@@ -243,6 +243,150 @@ article{scrollbar-width:thin}
 #mixer input:disabled,#mixer input:disabled+b,#mixer button:disabled{opacity:.4;cursor:default}
 @media(max-width:390px){#mixer .channel{gap:6px;font-size:13px}}
 @media(max-height:520px){#mixer label{height:40px}}
+#setup{align-items:stretch;white-space:nowrap}
+#formats,#locker{display:flex;gap:8px;align-items:center;padding:0 14px;background:#10233ce8;border:1px solid #ffffff47;border-radius:24px;font-size:14px;box-shadow:0 3px 9px #12122c26}
+#formats{background:#8ef8dd;color:#122841;border-color:#c5fff1}
+#formats svg,#locker svg{width:18px;height:18px}
+#formats i{border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);width:6px;height:6px;margin:-3px 1px 0 3px}
+#locker{position:fixed;right:var(--side);height:39px}
+#locker svg{color:var(--mint)}
+#clubMenu,#wardrobe{position:absolute;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
+#clubMenu{background:linear-gradient(155deg,#10173196,#07172eda);backdrop-filter:blur(9px)}
+#clubDialog{position:relative;width:min(760px,100%);max-height:96dvh;overflow:auto;touch-action:pan-y;padding:24px 10px 18px;text-align:center;scrollbar-width:thin}
+#clubClose{position:absolute;right:12px;top:12px;font-size:29px;font-weight:400}
+#clubDialog h1{font-size:clamp(25px,4vw,36px);margin:9px 0 6px;letter-spacing:-1.4px}
+#clubIntro,#clubFoot,#duoGuide p{font-size:14px;line-height:1.64;color:#d3dfed;word-break:keep-all}
+#clubIntro{margin:4px 0 24px}
+#clubFoot{margin-top:19px;font-size:13px}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:22px 21px;justify-content:flex-start;min-height:224px;isolation:isolate;overflow:hidden;touch-action:pan-y;border:1px solid #ffffff45;border-radius:19px;background:linear-gradient(150deg,#203554,#0e1b33 75%);box-shadow:0 6px 23px #020e223b}
+.tile:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background:radial-gradient(ellipse 105% 71% at 72% 0%,var(--tone),transparent)}
+.tile:after{content:"";position:absolute;top:0;left:18%;right:18%;height:2px;background:var(--tone);box-shadow:0 0 16px var(--tone)}
+.tile svg{width:51px;height:51px;color:var(--tone);stroke-width:1.55;filter:drop-shadow(0 3px 9px #0d1327a8);margin:3px 0 22px}
+.tile small{color:var(--tone);position:absolute;right:16px;top:18px;font-weight:800;font-size:12px;letter-spacing:.1px}
+.tile strong{font-size:22px;letter-spacing:-.7px}
+.tile span{margin-top:10px;font-size:14px;line-height:1.58;color:#d4e0ee;word-break:keep-all;font-weight:560}
+.tile.selected,.tile:focus-visible{border-color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone)}
+@media(hover:hover){button.tile:hover{transform:translateY(-4px);border-color:var(--tone);background:#253756}#locker:hover,#switchFormat:hover,#changeMode:hover{background:#31516a}#formats:hover{background:#c8ffef}}
+#switchFormat,#changeMode{border-radius:21px;width:100%;min-height:38px;background:#ffffff10;color:var(--mint);font-size:14px;margin:8px auto 0}
+#changeMode{width:auto;padding:0 23px}
+#buffs{position:absolute;top:calc(max(env(safe-area-inset-top),3.7vh) + 70px);right:var(--side);display:flex;gap:6px;align-items:center;padding:0}
+#buffs span{display:flex;align-items:center;gap:5px;padding:7px 10px;background:#10213beb;border-radius:20px;font-size:12px;color:var(--tone);box-shadow:inset 0 0 0 1px #ffffff35}
+#buffs svg{width:16px;height:16px}
+#buffs .spent{opacity:.45}
+#buffs .lit{box-shadow:0 0 13px var(--tone),inset 0 0 0 1px var(--tone)}
+#hud.waiting #buffs{top:calc(max(env(safe-area-inset-top),3.7vh) + 119px)}
+#wardrobe{padding:max(14px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom));background:linear-gradient(90deg,#0a182011 25%,#0b1528b8 93%);gap:10px}
+#turntable{align-self:stretch;flex:1;position:relative;display:flex;align-items:center;justify-content:space-between;cursor:grab;touch-action:none;min-width:0}
+#turntable button{font-size:30px;font-weight:400}
+#turntable span{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:12px;border-radius:20px;background:#11273fbd;padding:7px 14px;white-space:nowrap}
+#wardrobe article{width:min(380px,49%);padding:24px}
+#wardrobe h1{margin:6px 0 16px}
+#swatches section{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff1c;padding:12px 0}
+#swatches strong{font-size:13px;width:57px}
+#swatches small{display:block;color:#a8c1d7;margin-top:3px;font-size:11px}
+#swatches button{background:var(--tone);width:clamp(26px,3.6vw,34px);aspect-ratio:1;border-radius:50%;border:2px solid #122036;box-shadow:0 0 0 1px #ffffff47,inset 0 -4px 0 #0002;position:relative;touch-action:pan-y}
+#swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--mint)}
+#swatches button[aria-pressed=true]:after{content:"";position:absolute;width:10px;height:5px;border:solid white;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg);filter:drop-shadow(0 0 2px #000)}
+#lookCancel{background:#ffffff17;border-radius:22px}
+#hud.duo .movement,#hud.duo .shots,#hud.duo #pad{display:none}
+.duoHelp{display:flex;gap:10px;align-items:center;background:#0c1835db;border-radius:14px;padding:10px 14px;font-size:14px;white-space:nowrap}
+.duoHelp b,#duoGuide strong{color:var(--mint)}
+#farHelp b{color:#ff997d}
+@media(max-width:1050px){
+  #formats,#locker{font-size:12px;padding:0 10px;gap:5px}
+  #locker{height:35px}
+  #buffs span{font-size:0;gap:0;padding:9px}
+  .duoHelp{font-size:12px;padding:7px 10px;flex-direction:column;gap:2px}
+}
+@media(max-width:735px),(pointer:coarse){
+  #locker{position:static;padding:0;width:38px;height:auto}
+  #locker span{display:none}
+  #setup{gap:5px}
+  #formats{padding:0 10px}
+  #formats svg{width:15px}
+  #buffs,#hud.waiting #buffs{top:calc(max(env(safe-area-inset-top),14px) + 51px);right:var(--side);gap:4px}
+  #buffs span{padding:6px}
+}
+@media(max-width:600px) and (orientation:portrait){
+  #wardrobe{flex-direction:column;gap:7px;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+  #turntable{min-height:125px}
+  #turntable span{display:none}
+  #wardrobe article{width:min(404px,100%);max-height:52dvh;padding:16px 21px}
+  #wardrobe .eyebrow{display:none}#wardrobe h1{font-size:21px;margin:0 0 9px}
+  #swatches section{padding:7px 0}#swatches button{width:clamp(25px,8vw,34px)}
+  #wardrobe .actions{margin-top:6px}#wardrobe .actions button{height:40px}
+  #clubMenu{padding:11px}
+  #clubDialog{padding:10px 4px}
+  #clubClose{top:0;right:0;width:33px;height:33px}
+  #clubIntro{font-size:13px;margin:4px 12px 16px}
+  #tiles{grid-template-columns:1fr;gap:10px}
+  .tile{min-height:105px;padding:16px 14px 16px 78px;border-radius:15px}
+  .tile svg{position:absolute;left:19px;top:50%;width:40px;height:40px;transform:translateY(-50%)}
+  .tile strong{font-size:19px}.tile span{font-size:13px;margin-top:5px}.tile small{top:18px}
+  #clubFoot{margin-top:12px}
+}
+@media(max-width:374px){
+  #setup .pick svg,#formats svg{display:none}
+  #setup .pick select{padding-left:10px}
+  #buffs span{padding:4px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #locker{height:33px}
+  #clubMenu{padding:6px 21px}
+  #clubDialog{padding:7px 4px}
+  #clubDialog h1{font-size:23px;margin:4px auto}
+  #clubKicker{display:none}
+  #clubIntro{margin:3px 0 10px;font-size:12px}
+  .tile{min-height:155px;padding:13px;border-radius:14px}
+  .tile svg{width:31px;height:31px;margin:0 0 7px}
+  .tile strong{font-size:17px}.tile span{margin-top:6px;font-size:12px}
+  .tile small{top:13px;right:12px}
+  #clubFoot{font-size:12px;margin:7px 0 0}
+  #wardrobe article{padding:11px 18px;max-height:94dvh}
+  #wardrobe h1{font-size:18px;margin:0 0 5px}
+  #wardrobe .eyebrow{display:none}#swatches section{padding:5px 0}
+  #wardrobe .actions{margin-top:6px}#wardrobe .actions button{height:36px}
+  #buffs,#hud.waiting #buffs{top:calc(max(env(safe-area-inset-top),8px) + 52px)}
+}
+#hud.duo #controls{flex-direction:row}
+#nearHelp{--player:var(--mint)}
+#farHelp{--player:#ff997d}
+.duoHelp>span{display:flex;gap:9px;align-items:center}
+.pairPad,.pairShots{display:none}
+@media(pointer:coarse),(max-width:660px){
+  #hud.duo footer{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));height:clamp(64px,10vw,94px)}
+  .duoHelp{display:flex;flex-direction:row;gap:clamp(5px,1vw,13px);background:none;padding:0;pointer-events:auto}
+  .duoHelp>span{display:none}
+  #farHelp{flex-direction:row-reverse}
+  .pairPad{display:grid;place-items:center;aspect-ratio:1;width:clamp(67px,10vw,94px);border-radius:50%;background:radial-gradient(#101c3194 0 45%,#16233963 46%);border:1px solid var(--player);touch-action:none;box-shadow:0 2px 10px #090e1b55}
+  .pairPad i{display:grid;place-items:center;font:bold 14px Arial;color:var(--ink);width:46%;aspect-ratio:1;pointer-events:none;background:var(--player);border-radius:50%;box-shadow:0 3px 9px #0814255d}
+  .pairShots{display:flex;gap:4px}
+  .pairShots button{border-radius:50%;width:clamp(40px,5.9vw,62px);aspect-ratio:1;padding:0;box-shadow:0 3px 13px #10182b54;background:var(--glass);border:1px solid var(--player);font-size:clamp(10px,1.4vw,13px);touch-action:none}
+  .pairShots button.selected{color:var(--ink);background:var(--gold)}
+  #hud.duo .center{top:0}
+  #hud.duo #cue{padding:8px 10px;font-size:12px}
+}
+@media(max-width:700px) and (orientation:landscape){
+  #hud.duo .center{top:-50px}
+  #hud.duo #serve{min-width:100px}
+}
+@media(max-width:660px) and (orientation:portrait){
+  #hud.duo footer{height:128px}
+  #hud.duo .center{top:-102px}
+  #hud.duo .duoHelp{flex-direction:column;gap:9px}
+  #hud.duo .pairShots button{width:clamp(42px,12.8vw,51px)}
+  #hud.duo #grade{top:24%}
+}
+#hud.duo .center{transform:none;left:0;right:0;justify-content:center}
+#hud.duo #cue{position:fixed;transform:none;left:max(var(--side),calc(env(safe-area-inset-left) + 12px));top:max(96px,14vh)}
+@media(max-height:520px){#hud.duo #cue{top:57px}}
+@media(max-width:660px) and (orientation:portrait){#hud.duo #cue{top:135px}}
+@media(pointer:fine) and (min-width:661px) and (max-height:520px){
+  #setup{top:calc(max(8px,env(safe-area-inset-top)) + 65px)}
+  #replay{top:calc(max(8px,env(safe-area-inset-top)) + 67px)}
+  #hud.waiting #buffs{top:calc(max(8px,env(safe-area-inset-top)) + 108px)}
+}
 
 :root{--mint:#afe9df;--gold:#f8cb64;--glass:#0a151fda;--ink:#111c24}
 .brand{font-size:25px;letter-spacing:-.6px}
@@ -269,9 +413,9 @@ article{scrollbar-width:thin}
         <div>ASTRA<small>COURT EDITION</small></div>
       </div>
       <div id="score" aria-label="점수" aria-live="polite">
-        <div class="team left"><i></i>YOU<b id="us">0</b></div>
+        <div class="team left"><i></i><span id="nearName">YOU</span><b id="us">0</b></div>
         <span class="mark"></span>
-        <div class="team right"><b id="them">0</b>RIN<i></i></div>
+        <div class="team right"><b id="them">0</b><span id="farName">RIN</span><i></i></div>
       </div>
       <div id="matchInfo">단식 &nbsp;·&nbsp; 7점 경기</div>
       <nav>
@@ -285,22 +429,35 @@ article{scrollbar-width:thin}
       </nav>
     </header>
     <div id="setup">
-      <div class="pick">
+      <button id="formats" aria-label="경기 모드">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5m-5 1h10"/></svg>
+        <span id="formatLabel">경기 모드</span><i></i>
+      </button>
+      <div class="pick" id="levelPick">
         <svg viewBox="0 0 24 24"><path d="M4 19v-4M11 19V9M18 19V4" stroke-width="4"/></svg>
         <select id="selectLevel" aria-label="상대 난이도"><option value="0">입문</option><option value="1" selected>표준</option><option value="2">도전</option></select>
       </div>
       <div class="pick">
         <svg viewBox="0 0 24 24"><path d="m2 14 7-9 7 9M13 10l3-4 6 8M2 18h20"/></svg>
-        <select id="selectVenue" aria-label="코트 배경"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option></select>
+        <select id="selectVenue" aria-label="코트 배경"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option><option value="3">설산 체육관</option></select>
       </div>
+      <button id="locker" aria-label="라커룸" title="라커룸">
+        <svg viewBox="0 0 24 24"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3c-1 5-7 5-8 0Z"/></svg><span>라커룸</span>
+      </button>
     </div>
     <button id="replay" hidden aria-label="방금 타격 다시 보기 (R)">
       <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4z"/></svg>
       다시 보기 <kbd>R</kbd>
     </button>
+    <button id="buffs" hidden aria-label="내 증강 보기"></button>
     <div id="grade" hidden><strong></strong><span></span></div>
     <div id="result" hidden><small></small><strong></strong></div>
     <footer id="controls" class="arrows">
+      <div id="nearHelp" class="duoHelp" hidden>
+        <span><b>1P · 아래</b> WASD &nbsp; F G H</span>
+        <div id="nearPad" class="pairPad"><i id="nearStick">1P</i></div>
+        <div class="pairShots"><button data-dual="clear">클리어</button><button data-dual="drop">드롭</button><button data-dual="smash">스매시</button></div>
+      </div>
       <div class="movement">
         <div class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
         <div>이동<small id="alternate">WASD + JKL</small></div>
@@ -315,6 +472,11 @@ article{scrollbar-width:thin}
         <button data-kind="drop"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 6Q17 3 23 18m-5-2 5 2 2-5"/></svg><kbd id="capX">X</kbd><span>드롭</span></button>
         <button data-kind="smash"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 4 28 17m-7 0h7l-3-6M2 10l10 5"/></svg><kbd id="capC">C</kbd><span>스매시</span></button>
       </div>
+      <div id="farHelp" class="duoHelp" hidden>
+        <span><b>2P · 위</b> 방향키 &nbsp; J K L</span>
+        <div id="farPad" class="pairPad"><i id="farStick">2P</i></div>
+        <div class="pairShots"><button data-dual="clear">클리어</button><button data-dual="drop">드롭</button><button data-dual="smash">스매시</button></div>
+      </div>
     </footer>
   </div>
   <section id="film" hidden>
@@ -327,12 +489,43 @@ article{scrollbar-width:thin}
       <span id="clipStat"></span>
     </div>
   </section>
+  <section id="clubMenu" hidden>
+    <div id="clubDialog" role="dialog" aria-modal="true" aria-labelledby="clubTitle">
+      <button class="round" id="clubClose" aria-label="닫기">×</button>
+      <div id="clubKicker" class="eyebrow"></div>
+      <h1 id="clubTitle"></h1>
+      <p id="clubIntro"></p>
+      <div id="tiles"></div>
+      <div id="clubFoot"></div>
+      <button id="changeMode" hidden>다른 모드 선택</button>
+    </div>
+  </section>
+  <section id="wardrobe" hidden>
+    <div id="turntable">
+      <button id="turnLeft" class="round" aria-label="왼쪽 회전">‹</button>
+      <button id="turnRight" class="round" aria-label="오른쪽 회전">›</button>
+      <span>드래그로 회전</span>
+    </div>
+    <article role="dialog" aria-modal="true" aria-label="라커룸">
+      <div class="eyebrow">ASTRA &nbsp; / &nbsp; PLAYER 07</div>
+      <h1>라커룸</h1>
+      <div id="swatches"></div>
+      <div class="actions"><button id="lookCancel">취소</button><button id="lookApply" class="primary">착용하기</button></div>
+    </article>
+  </section>
   <section id="modal" hidden>
     <article role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
       <div class="eyebrow" id="caption">ASTRA &nbsp; / &nbsp; SINGLES</div>
       <h1 id="dialogTitle">일시정지</h1>
       <div id="stats" hidden></div>
       <button id="lastShot" hidden>마지막 타격 다시 보기</button>
+      <div id="duoGuide" hidden>
+        <p>두 사람 모두 화면을 기준으로 움직입니다. 서브권이 있는 쪽만 샷 버튼으로 서브할 수 있습니다.</p>
+        <p class="touchOnly">가로로 놓고 왼쪽 1P, 오른쪽 2P가 각자 패드로 이동하고 샷을 누르세요.</p>
+        <p class="keyOnly"><strong>아래 1P</strong>　WASD 이동 · F 클리어 · G 드롭 · H 스매시</p>
+        <p class="keyOnly"><strong>위 2P</strong>　방향키 이동 · J 클리어 · K 드롭 · L 스매시</p>
+        <p>드롭으로 짧은 서브, 클리어로 긴 서브를 넣습니다. 원으로 이동한 뒤 고리가 노랗게 변하면 샷을 누르거나 준비한 키를 놓으세요.</p>
+      </div>
       <div id="guideText" hidden>
         <p class="touchOnly"><strong>두 엄지로 플레이</strong> &nbsp; 왼쪽 패드로 원까지 이동하고 오른쪽 엄지로 샷을 누르세요. 짧은 서브는 드롭 버튼입니다.</p>
         <p class="keyOnly"><strong>원으로 이동</strong> &nbsp; 방향키로 이동하고 Z·X·C로 칩니다. WASD와 J·K·L도 쓸 수 있습니다. 긴 서브는 스페이스, 짧은 서브는 X 또는 K입니다.</p>
@@ -341,18 +534,20 @@ article{scrollbar-width:thin}
         <p class="touchOnly"><strong>방향과 속임수</strong> &nbsp; 왼쪽 패드로 코스를 정하세요. 클리어를 길게 누르고 상대가 물러서면 드롭으로 미끄러뜨려 놓으세요.</p>
         <p class="keyOnly"><strong>방향과 속임수</strong> &nbsp; 샷 키를 길게 누르면 상대 코트에 목표가 뜹니다. 칠 때 좌우로 코스를 정하세요. 클리어를 준비하고 상대가 물러서면 Z를 누른 채 X를 누르세요. J와 K로도 됩니다.</p>
         <p><strong>점프 스매시</strong> &nbsp; 높은 셔틀 뒤로 먼저 들어가 스매시를 누르고, 떠오르면서 노란 고리에 맞춰 놓으세요. 낮은 공은 드라이브나 리프트로 받아냅니다.</p>
-        <p class="muted">단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다. 득점 후에는 다시 보기에서 타점을 확인할 수 있습니다.</p>
+        <p><strong>길이 조절</strong> &nbsp; 원 안에서 샷을 길게 누르세요. 위로 밀면 더 깊게, 아래로 당기면 더 짧게 보냅니다.</p>
+        <p class="muted" id="ruleText"></p>
       </div>
       <div id="options">
-        <div class="optionTop"><strong>상대 난이도</strong><button id="mix" aria-label="음량 설정"><svg viewBox="0 0 24 24"><path d="M3 12v1m4-6v10m5-14v18m5-14v10m4-6v2"/></svg> 음량 설정</button></div>
-        <div class="levels" aria-label="난이도">
+        <div class="optionTop"><strong id="optTitle">상대 난이도</strong><button id="mix" aria-label="음량 설정"><svg viewBox="0 0 24 24"><path d="M3 12v1m4-6v10m5-14v18m5-14v10m4-6v2"/></svg> 음량 설정</button></div>
+        <div class="levels" id="difficulty" aria-label="난이도">
           <button data-level="0">입문</button><button data-level="1">표준</button><button data-level="2">도전</button>
         </div>
         <div id="levelHint"></div>
-        <label>코트 배경<select id="sceneChoice"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option></select></label>
+        <label>코트 배경<select id="sceneChoice"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option><option value="3">설산 체육관</option></select></label>
         <label>타점 가이드와 이동 보정<input type="checkbox" id="guide" checked></label>
         <label>친 뒤 중앙 복귀<input type="checkbox" id="autoBase" checked></label>
         <label>카메라 움직임 줄이기<input type="checkbox" id="still"></label>
+        <button id="switchFormat">경기 모드 변경</button>
       </div>
       <div id="mixer" hidden>
         <label>전체 소리<input type="checkbox" id="master" checked></label>
@@ -631,15 +826,15 @@ const Footwork=(()=>{
     // Phase comes from the actual supporting shoe. Both the pelvis and
     // counter-swing now slow down on a long stride or a braking plant.
     const [lf,rf]=m.feet;
-    const gait=clamp(p.speed/1.65)*(1-m.extend)*(m.flight||m.split?0:1);
+    const gait=ease((p.speed-.18)/2.11)*(1-m.extend)*(m.flight||m.split?0:1);
     const transfer=Number(rf.planted)-Number(lf.planted);
     const striding=clamp((lf.z-rf.z)*s*1.62,-1,1);
     blend('support',transfer*gait,22);
-    blend('swingLeg',striding*gait,27);
+    blend('swingLeg',striding*gait,19);
     blend('drive',sprint*gait*(runIn?1:lateral?.36:.48),15);
-    blend('rise',gait*(Math.min(lf.lift,rf.lift)>.004?.053:
-      .023*(1-sprint)-.031*Math.sin(Math.PI*clamp(Math.min(lf.age,rf.age)/.145))),32);
-    blend('sway',m.support*(.038-.025*pace),18);
+    blend('rise',gait*(Math.min(lf.lift,rf.lift)>.004?.036:
+      .017*(1-sprint)-.022*Math.sin(Math.PI*clamp(Math.min(lf.age,rf.age)/.145))),32);
+    blend('sway',m.support*(.029-.019*pace),18);
     const stride=-m.swingLeg;
     const reaching=low*(.38+m.backhand*.55);
     const show=(sw?.showing||p.prep)==='drop'?-.09:.04;
@@ -665,7 +860,7 @@ const Footwork=(()=>{
         for(const f of m.feet){
           const to=stance(p,f.k,.055,.334,.046);
           to.x+=p.vx*.096;to.z+=p.vz*.096;
-          start(f,to,.146,.036,'split');
+          start(f,to,.146,.027,'split');
         }
       }
     }
@@ -677,9 +872,9 @@ const Footwork=(()=>{
       if(a.t>=2*a.up){m.flight=null;m.hop=0;m.air=0;m.landing=.195}
     }
     const landing=Math.sin(m.landing/.195*Math.PI);
-    m.down=.099*landing;
+    m.down=.078*landing;
     const split=m.split>.054?Math.sin((m.split-.054)/.146*Math.PI):0;
-    m.bounce=.034*split+m.rise;
+    m.bounce=.022*split+m.rise;
     m.phase=m.flight?'flight':m.landing?'land':m.split?'split':m.extend>.28?'lunge':
       p.speed>.45?(Math.abs(p.vx)>Math.abs(p.vz)*1.35?'chasse':p.vz*s>0?'retreat':'run'):'ready';
     // Finish the approach with the racket leg, even when it is the
@@ -700,7 +895,7 @@ const Footwork=(()=>{
     if(!server&&!m.flight&&m.split<=.05&&m.delay<=0){
       const run=pace;
       const interval=clamp(.48/(1+p.speed*.27),.182,.39)*(lateral?.91:1);
-      const duration=p.speed<.52?.169:interval*(.85+.43*sprint);
+      const duration=p.speed<.52?.223:interval*(.85+.43*sprint);
       const lead=duration+Math.min(.39/Math.max(1,p.speed),interval*(.55-.17*sprint));
       const brace=low*lunge;
       const yaw=clamp(m.hip,-.75,.75);
@@ -727,14 +922,15 @@ const Footwork=(()=>{
         to.z=s*clamp(s*to.z,.115,7.48);
         const diff=distance(f,to);
         const priority=diff+(m.next===k?.105:0)+(forward?brace*.21:0);
-        if((diff>.135||Math.abs(to.yaw-f.yaw)>.36)&&(!candidate||priority>candidate.priority))
+        const settled=p.speed<.58&&brace<.05;
+        if((diff>(settled?.225:.146)||Math.abs(to.yaw-f.yaw)>(settled?.59:.405))&&(!candidate||priority>candidate.priority))
           candidate={f,to,priority,diff};
       }
       if(candidate){
         const {f,to,diff}=candidate;
         const push=brace>.25&&f.k===1;
         const length=push?clamp(eta-.018,.085,.172):duration;
-        const lift=.042+.028*clamp(diff)+sprint*(runIn?.157:lateral?.039:.077);
+        const lift=(p.speed<.7?.016:.036)+.028*clamp(diff)+sprint*(runIn?.157:lateral?.039:.077);
         start(f,to,length,lift,push?'reach':'step');
         f.step.drive=m.drive;
         m.next=-f.k;
@@ -1028,11 +1224,11 @@ const Rally = (() => {
   }
   function intercept(path,p,cpu,level) {
     let best=null,rank=1e9;
-    const v=cpu?[3.85,4.85,5.7][level]:5.7;
+    const v=cpu?[3.85,4.85,5.21][level]:5.7;
     for(const b of path){
       if(b.z*p.side<.18||b.y>2.52||b.y<.32||b.vy>1)continue;
       const s=station(b,p), d=dist(p,s);
-      const slack=b.t-(cpu?[.24,.17,.11][level]:.14)-d/v;
+      const slack=b.t-(cpu?[.24,.17,.158][level]:.14)-d/v;
       const cost=Math.abs(b.y-2.43)*.31+b.t*.11+Math.max(0,-slack)*1.7+d*.025;
       if(cost<rank){rank=cost;best={...s,b,t:b.t,slack}}
     }
@@ -1066,16 +1262,29 @@ const Rally = (() => {
   class Match {
     constructor(event=()=>{},rng=Math.random) {
       this.emit=event; this.rng=rng;
+      this.format='single';this.outfit=null;
       this.level=1; this.guide=true; this.autoBase=true;
       this.reset();
     }
-    reset(){
+    get duo(){return this.format==='duo'}
+    get arcade(){return this.format==='arcade'}
+    get receiver(){return this.duo&&this.last===1?this.ai:this.you}
+    get direction(){return this.duo&&this.last===1?this.second:this.input}
+    get needsCard(){return this.arcade&&this.phase==='ready'&&this.cards.length<3&&this.rounds>=2*this.cards.length}
+    has(id){return this.arcade&&this.cards.includes(id)}
+    equip(style){
+      this.outfit=style;this.you.outfit=style;
+    }
+    reset(format=this.format){
+      this.format=format;
+      this.second={x:0,z:0};this.cards=[];this.rounds=0;this.spent=false;this.offers=null;
       this.input={x:0,z:0};this.clock=0; this.scores=[0,0]; this.server=1; this.best=0;this.fastest=0;this.tricks=0;this.habits={};
       this.ready();
     }
     ready(){
       this.phase='ready';this.done=false;this.wait=0;this.age=0;this.rally=0;this.ball=null;
-      this.you=actor(1);this.ai=actor(-1);this.plan=null; this.last=null;
+      this.you=actor(1);this.you.outfit=this.outfit;this.ai=actor(-1);
+      this.combo=0;this.veil=0;this.proc=null;this.held=0;this.plan=null; this.last=null;
       this.hold=null;this.cool=0; this.pending=null;
       this.read=null; this.react=0;this.history=[];
       const s=this.server, r=s===1?this.you:this.ai, other=s===1?this.ai:this.you;
@@ -1086,64 +1295,85 @@ const Rally = (() => {
       this.skirt={x:0,y:1,z:0,wx:0,wy:0,wz:0,spin:0,rate:0};
       this.decision=null;this.graze=0;
     }
-    setMove(x,z){this.input={x,z}}
-    press(kind='clear') {
+    setMove(x,z,side=1){
+      // On a touchscreen the two thumbs often lift in the same frame.
+      // Keep a deliberate lane through the release, never across rallies.
+      if(this.hold&&side===-this.last&&(x||z))this.lastAim={x,z,t:this.clock};
+      if(side===1)this.input={x,z};else this.second={x,z};
+    }
+    press(kind='clear',side=1) {
+      if(this.needsCard)return;
+      if(this.duo&&side!==(this.phase==='ready'?this.server:-this.last))return;
       if(this.phase==='over'){this.reset();return}
       if(this.phase==='point'){if(this.wait>.32&&!this.done)this.ready();return}
       if(this.phase==='ready') {
         this.phase='service'; this.wait=0;
-        this.service=this.server===1?(kind==='drop'?'short':'serve'):
+        this.service=this.server===1||this.duo?(kind==='drop'?'short':'serve'):
           (this.rng()<.25?'short':'serve');
         const a=this.server===1?this.you:this.ai;
         a.prep=this.service;
         return;
       }
-      if(this.phase!=='play'||this.last===1||this.pending||this.cool>0)return;
-      if(this.hold&&this.hold!==kind){this.release(kind);return}
-      this.hold=kind;this.you.prep=kind;this.held=0;
+      if(this.phase!=='play'||(!this.duo&&this.last===1)||this.pending||this.cool>0)return;
+      if(this.hold&&this.hold!==kind){this.release(kind,side);return}
+      this.lastAim=null;this.hold=kind;this.receiver.prep=kind;this.held=0;
     }
     windup(){return (this.hold&&this.held>.13?11:22)*dt}
-    release(kind){
+    release(kind,side=1){
+      if(this.duo&&side!==-this.last)return;
       if(!this.hold||this.phase!=='play')return;
-      const wind=this.windup();
+      let wind=this.windup();
+      const p=this.receiver,stick=this.direction;
+      const axis=(!stick.x&&!stick.z&&this.lastAim&&this.clock-this.lastAim.t<.085)?this.lastAim:stick;
+      // Blend a slightly early release into the wind-up when already set.
+      // The racket must still reach the cork at the end of the motion.
+      if(this.guide&&this.plan&&dist(p,this.plan)<.67){
+        const early=this.plan.t-this.age-wind;
+        if(early>0&&early<=.066&&this.future(wind).y>2.45&&!this.canHit(kind))
+          wind+=Math.round(early/dt)*dt;
+      }
       this.hold=null;
-      this.pending={kind,wind,left:wind,aim:this.input.x};
-      const showing=this.you.prep;
-      this.you.prep=kind;
-      this.you.swing={time:-wind,wind,kind,showing,point:this.future(wind)};
+      this.pending={kind,wind,left:wind,aim:axis.x,depth:axis.z};
+      const showing=p.prep;
+      p.prep=kind;
+      p.swing={time:-wind,wind,kind,showing,point:this.future(wind)};
     }
     future(t) {
       const b={...this.ball};
       for(let i=0;i<Math.ceil(t/dt-1e-8);i++)fly(b);
       return {x:b.x,y:b.y,z:b.z};
     }
-    movePlayer(incoming,h){
-      const {you:p,plan:t,ball:b}=this,{x,z}=this.input;
+    movePlayer(incoming,h,p=this.you){
+      const {plan:t,ball:b}=this,{x,z}=p.side===1?this.input:this.second;
+      const dash=incoming&&this.age<.52&&this.cards.includes('dash');
       // Allow room for one braking step. Within the plant, the thumb
       // can choose the return lane without sending the player past it.
       const gap=incoming&&t&&this.guide?dist(p,t):Infinity;
       if(gap<.90&&(gap<.48||x*(t.x-p.x)+z*(t.z-p.z)>-.12)&&(x||z)){
         toward(p,t,5.65,32,h);
       }else if(!incoming&&this.autoBase&&!x&&!z&&!p.brake){
-        toward(p,{x:b.x*.055,z:3.43},3.98,19,h);
-      }else move(p,x,z,p.brake?2.4:5.85,(!x&&!z)?34:25,h);
+        const base={x:b.x*.055,z:p.side*3.43};
+        if(dist(p,base)<.24)move(p,0,0,0,24,h);
+        else toward(p,base,3.79,18,h);
+      }else move(p,x,z,p.brake?2.4:dash?7.23:5.85,(!x&&!z)?34:dash?36:25,h);
     }
     // The ring promises that releasing NOW can reach the cork. Run just
     // the player's next 11 or 22 ticks, with the same drift and foot plants
     // as a real stroke. Never consume RNG, predict an AI read or assist a hit.
     canHit(kind=this.hold||'clear'){
-      if(this.phase!=='play'||this.last!==-1||this.pending||this.cool>0)return false;
-      const wind=this.windup(),goal=this.future(wind);
-      if(goal.y<.21||goal.y>2.93||goal.z<.075||dist(this.you,goal)>2.28)return false;
-      const m=this.you.body;
+      if(this.phase!=='play'||(!this.duo&&this.last!==-1)||this.pending||this.cool>0)return false;
+      const wind=this.windup(),goal=this.future(wind),active=this.receiver;
+      if(goal.y<.21||goal.y>2.93||goal.z*active.side<.075||dist(active,goal)>2.28)return false;
+      const m=active.body;
       const body={...m,flight:m.flight&&{...m.flight},
         feet:m.feet.map(f=>({...f,step:f.step&&{...f.step}}))};
-      const p={...this.you,body,prep:kind,swing:{kind,point:goal,time:-wind,wind,showing:this.you.prep}};
+      const p={...active,body,prep:kind,swing:{kind,point:goal,time:-wind,wind,showing:active.prep}};
       const g={clock:this.clock,age:this.age,plan:this.plan,phase:'play',guide:this.guide,
-        last:-1,rally:this.rally,input:this.input,ball:{...this.ball},you:p,ai:this.ai};
+        last:this.last,rally:this.rally,input:this.input,second:this.second,cards:this.cards,ball:{...this.ball},
+        you:active.side===1?p:this.you,ai:active.side===1?this.ai:p};
       for(let left=Math.round(wind/dt);left>0;left--){
         g.clock+=dt;g.age+=dt;
-        this.movePlayer.call(g,true,dt);
+        this.movePlayer.call(g,true,dt,p);
         fly(g.ball);
         if(left>1)Steps.update(p,g,dt);
       }
@@ -1163,7 +1393,7 @@ const Rally = (() => {
     }
     launch(side,from,to,kind,q,trick){
       const a=side===1?this.you:this.ai, receiver=side===1?this.ai:this.you;
-      const vel=solve(from,to,kind,q,side===1?1:[.48,.69,.93][this.level]);
+      const vel=solve(from,to,kind,q,side===1||this.duo?1:[.48,.69,.798][this.level]);
       if(q<.37&&kind!=='clear')vel.vy-=(.37-q)*1.83;
       const speed=Math.round(3.6*Math.hypot(vel.vx,vel.vy,vel.vz));
 
@@ -1172,34 +1402,61 @@ const Rally = (() => {
       this.skirt.wz+=.46*vel.vx;
       this.decision=null;
       this.last=side;this.age=0;this.rally++;this.best=Math.max(this.best,this.rally);
-      this.history=[{...this.ball,t:0}];this.cool=side===1?.19:0;
+      this.history=[{...this.ball,t:0}];this.cool=side===1&&!this.duo?.19:0;
       this.flight=predict(this.ball);
-      this.plan=intercept(this.flight.path,receiver,side===1,this.level);
+      this.plan=intercept(this.flight.path,receiver,side===1&&!this.duo,this.level);
       a.swing={kind,time:0,point:{x:from.x,y:from.y,z:from.z},q,
         hand:a.body.backhand,velocity:[vel.vx,vel.vy,vel.vz],power:kind==='smash'&&from.y>1.82};
       a.swing.contact=Rig.contactFrame(this,a);
       a.prep=null; a.brake=kind==='smash'?.195:.125;
-      this.react=[.285,.232,.125][this.level]+(trick?[.23,.18,.12][this.level]:0);
+      this.react=[.285,.232,.157][this.level]+(trick?[.23,.18,.14][this.level]:0);
+      if(!this.duo&&side===1&&this.level===2&&kind!=='serve'&&kind!=='short'){
+        const wrongWay=(to.x-receiver.x)*receiver.vx+(to.z-receiver.z)*receiver.vz< -1.4;
+        this.react+=(wrongWay?.044:0)+.027*this.rng();
+      }
       this.pressure=clamp((speed-105)/120)*.2+(kind==='smash'?.155:kind==='drop'?.065:0);
       if(trick){this.tricks++;this.ai.stumble=.36}
+      if(side===1&&this.arcade&&this.rally>1){
+        this.combo|={clear:1,drop:2,smash:4}[kind];
+        const effects=[];
+        if(this.has('veil')&&this.held>.26){
+          this.react+=.225;this.veil=.46;effects.push('veil');
+        }
+        if(this.has('bolt')&&kind==='smash'&&from.y>1.7&&q>.55){
+          this.pressure+=.34;this.react+=.069;effects.push('bolt');
+        }
+        if(this.has('spin')&&kind==='drop'){this.react+=.085;effects.push('spin')}
+        if(this.has('chain')&&this.combo===7)effects.push('chain');
+        if(this.has('cross')&&from.x*to.x<-.55){this.react+=.132;effects.push('cross')}
+        this.proc=effects.join(' ');
+      }
+      this.held=0;
       if(!trick)this.read=null;
       if(side===1)this.fastest=Math.max(speed,this.fastest);
       this.emit({type:'hit',side,kind,q,speed,trick,p:{...from},rally:this.rally,
         jump:a.body.hop>.14&&kind==='smash'&&from.y>2.14});
     }
-    target(kind,aim,b,q=1){
-      const lane=Math.abs(aim)>.22?Math.sign(aim):(this.read?.dir||(this.ai.x>.1?-1:1));
+    target(kind,aim,b,q=1,depth=this.direction.z){
+      const p=this.receiver,s=p.side,other=s===1?this.ai:this.you;
+      const lane=Math.abs(aim)>.22?Math.sign(aim):(this.read?.dir||(other.x>.1?-1:1));
       // A square overhead at the top of a loaded jump can drive
       // through the receiver more steeply at a higher release speed.
-      const jump=clamp((this.you.body.hop-.09)/.13)*clamp((b.y-2.08)/.39);
-      const deep=kind==='drop'?(Math.abs(b.z)<2?.86:1.28+.18*Math.max(0,b.z-3)):
+      const jump=clamp((p.body.hop-.09)/.13)*clamp((b.y-2.08)/.39);
+      let deep=kind==='drop'?(Math.abs(b.z)<2?.86:1.28+.18*Math.max(0,Math.abs(b.z)-3)):
         kind==='smash'?(b.y<1.67?4.85:3.84+.72*q*jump):6.17;
-      return {x:lane*(1.12+q*.98),z:-deep};
+      // Once planted, the vertical direction changes the length within
+      // each shot family. Aiming into the opponent's court sends it deeper.
+      if(this.held>.13&&this.plan&&dist(p,this.plan)<.81){
+        const drive=-depth*s;
+        deep+=drive*(kind==='drop'?.45:kind==='smash'?.81:drive>0?.32:.93);
+      }
+      if(kind==='drop'&&this.has('spin'))deep-=.37;
+      return {x:lane*(1.12+q*.98),z:-s*clamp(deep,.68,6.49)};
     }
     strike(){
-      const {kind,aim}=this.pending;
-      this.pending=null;this.you.prep=null;
-      const b=this.ball, p=this.you;
+      const {kind,aim,depth}=this.pending;
+      const b=this.ball,p=this.receiver;
+      this.pending=null;p.prep=null;
       const f=fitness(p,b,kind==='smash');
       if(f<-.045||!Rig.reachable(this,p,b,kind)){
         this.cool=.26;this.read=null;
@@ -1208,7 +1465,7 @@ const Rally = (() => {
       }
       const delta=Math.abs((this.plan?.t||this.age)-this.age);
       const q=clamp(.42+.65*clamp(f*1.43)-Math.min(.56,delta*1.76));
-      const to=this.target(kind,aim,b,q);
+      const to=this.target(kind,aim,b,q,depth);
       const scatter=(1-q)*(1-q);
       const trick=this.read?.lock&&
         ((this.read.explicit&&this.read.dir*to.x<0)||
@@ -1219,13 +1476,14 @@ const Rally = (() => {
         const k=this.read.kind;
         this.habits[k]=clamp((this.habits[k]||0)+(trick?.39:-.51));
       }
-      this.launch(1,b,to,kind,q,!!trick);
+      this.launch(p.side,b,to,kind,q,!!trick);
     }
     opening(){
       return this.level!==2&&this.rally===1&&this.scores[0]+this.scores[1]<2;
     }
     rivalShot(b,r){
-      if(this.opening()||b.y<.78)return 'clear';
+      if(b.y<.78)return 'clear';
+      if(this.opening()&&(this.level===0||r>.21))return 'clear';
       // Choose from the visible position and momentum, before winding up.
       // The opponent never reads the user's next input.
       if(this.level===0){
@@ -1236,8 +1494,8 @@ const Rally = (() => {
         const depth=this.you.z+.22*this.you.vz;
         if(depth<2.46&&r>.15)return 'clear';
         if(depth>4.66&&r>.21)return 'drop';
-        if(b.y>1.85&&r<.34)return 'smash';
-        return r<.67?'drop':'clear';
+        if(b.y>1.85&&r<.275)return 'smash';
+        return r<.602?'drop':'clear';
       }
       if(b.y>1.85&&r<.235)return 'smash';
       return r<.555+(this.you.z>4.7?.17:0)?'drop':'clear';
@@ -1248,26 +1506,37 @@ const Rally = (() => {
       const projected=this.you.x+(this.level===2?.23*this.you.vx:0);
       const wide=projected>.28?-1:projected<-.28?1:this.rng()>.5?1:-1;
       const q=clamp(.28+f*.84);
-      const lane=this.rng()<[.55,.77,.91][this.level]?wide:-wide;
-      const x=lane*(this.opening()?.72:this.level===0?.53+this.rng()*.88:.85+this.rng()*.98+.16*this.level);
+      const lane=this.rng()<[.55,.77,.835][this.level]?wide:-wide;
+      const x=lane*(this.opening()?.72:this.level===0?.53+this.rng()*.88:.85+this.rng()*.98+.16*Math.min(1,this.level));
       const z=kind==='clear'?(f<.34?4.12:5.32)+this.rng()*.93:kind==='drop'?1.16+this.rng()*.76:3.2+this.rng()*1.64;
       const error=Math.max(0,.45-f)*[2.1,1.45,.9][this.level];
       this.launch(-1,b,{x:x+(this.rng()-.5)*error*2,z:z+(this.rng()-.5)*error*2},kind,q,false);
     }
     finish(winner,reason) {
-      this.scores[winner===1?0:1]++;
-      this.server=winner;this.phase='point';this.wait=0;
+      this.rounds++;
+      const bonus=winner===1&&this.has('chain')&&this.combo===7;
+      let amount=bonus?2:1;
+      if(bonus)reason='세 가지 샷 +2';
+      if(winner===-1&&this.has('appeal')&&!this.spent){
+        this.spent=true;
+        if(this.rng()<.5){amount=0;reason='우기기 성공'}
+        else reason='우기기 실패';
+      }
+      this.scores[winner===1?0:1]+=amount;
+      if(amount)this.server=winner;
+      this.phase='point';this.wait=0;
       this.hold=null;this.pending=null;this.you.prep=null;this.ai.prep=null;
       this.end={winner,reason};
       const [a,b]=this.scores;
-      this.done=Math.max(a,b)>=7&&(Math.abs(a-b)>=2||Math.max(a,b)>=11);
-      this.emit({type:'point',winner,reason,rally:this.rally,done:this.done,p:{...this.ball}});
+      this.done=this.arcade?Math.max(a,b)>=5:Math.max(a,b)>=7&&(Math.abs(a-b)>=2||Math.max(a,b)>=11);
+      this.emit({type:'point',winner,reason,amount,rally:this.rally,done:this.done,p:{...this.ball}});
     }
     step(h=dt) {
       this.advance(h);
       // Keep the support state identical for adjudication and the
       // contact frame. The next tick starts the follow-through.
       for(const p of [this.you,this.ai])if(p.swing?.time!==0)Steps.update(p,this,h);
+      this.veil=Math.max(0,this.veil-h);
       this.graze=Math.max(0,this.graze-h);
     }
     advance(h) {
@@ -1275,7 +1544,7 @@ const Rally = (() => {
       const p=this.you,c=this.ai;
       if(this.phase==='ready'||this.phase==='over')return;
       if(this.phase==='service'){
-        const delay=this.server===1?.23:.67;
+        const delay=this.duo||this.server===1?.23:.67;
         if(this.wait>=delay)this.serve();
         else{
           const a=this.server===1?p:c;
@@ -1309,24 +1578,26 @@ const Rally = (() => {
       const incoming=this.last===-1;
       if(this.hold){
         this.held+=h;
-        if(this.held>.135&&!this.read&&t&&t.t-this.age<.55) {
+        if(!this.duo&&this.held>.135&&!this.read&&t&&t.t-this.age<.55) {
           // Repeated identical feints teach the opponent to delay commitment.
-          const lock=this.rng()>[.04,.12,.22][this.level]+(this.habits[this.hold]||0)*.59;
+          const lock=this.rng()>[.04,.12,.167][this.level]+(this.habits[this.hold]||0)*.59;
           this.read={lock,kind:this.hold,explicit:Math.abs(x)>.2,dir:Math.abs(x)>.2?Math.sign(x):c.x>.1?-1:1,
             depth:this.hold==='drop'?1.22:this.hold==='clear'?5.86:3.52};
         }
       }
       this.movePlayer(incoming,h);
-      if(incoming){
+      if(this.duo)this.movePlayer(!incoming,h,c);
+      else if(incoming){
         const base=this.read?.lock?{x:this.read.dir*1.28,z:-this.read.depth}:{x:p.x*.125,z:-3.57};
-        toward(c,base,this.read?.lock?3.24:3.32,c.brake?9:18,h);
+        if(!this.read?.lock&&dist(c,base)<.21)move(c,0,0,0,21,h);
+        else toward(c,base,this.read?.lock?3.24:3.32,c.brake?9:18,h);
       }else if(t) {
         if(this.age<this.react){
           if(this.read)toward(c,{x:this.read.dir*1.56,z:-this.read.depth},3.23,14,h);
           else move(c,0,0,0,16,h);
         }else{
           this.read=null;
-          toward(c,t,[3.92,4.56,5.65][this.level],[15,17.2,24][this.level],h);
+          toward(c,t,[3.92,4.56,5.3][this.level],[15,17.2,20.1][this.level],h);
         }
         if(this.age>t.t-.34){
           if(!this.decision)this.decision={kind:this.rivalShot(t.b,this.rng())};
@@ -1347,13 +1618,13 @@ const Rally = (() => {
           b.y+=.021-margin;b.vz*=.58;b.vx*=.72;b.vy=Math.max(.24,b.vy*.55);
           this.skirt.wx+=this.last*28;
           this.flight=predict(b);
-          const next=intercept(this.flight.path,incoming?p:c,!incoming,this.level);
+          const next=intercept(this.flight.path,incoming?p:c,!incoming&&!this.duo,this.level);
           if(next)next.t+=this.age;
           this.plan=next;
           this.flight.offset=this.age;
           // The opponent may already have committed to the old contact.
           // Steer toward a tape deflection over the remaining swing.
-          if(!incoming&&next&&c.swing?.time<0){
+          if(!this.duo&&!incoming&&next&&c.swing?.time<0){
             c.swing.redirect={start:this.age,from:c.swing.point};
           }
         }
@@ -1369,12 +1640,12 @@ const Rally = (() => {
         this.history.push({...b,t:this.age});
         if(this.history.length>18)this.history.shift();
       }
-      if(incoming&&this.pending){
-        this.you.swing.point=this.future(this.pending.left-h);
+      if((incoming||this.duo)&&this.pending){
+        this.receiver.swing.point=this.future(this.pending.left-h);
         if((this.pending.left-=h)<1e-9)this.strike();
-      }else if(!incoming&&t&&this.age>=t.t-.115){
+      }else if(!this.duo&&!incoming&&t&&this.age>=t.t-.115){
         const f=fitness(c,b);
-        const threshold=[.21,.167,.055][this.level]+this.pressure*[.76,.61,.31][this.level];
+        const threshold=[.21,.167,.105][this.level]+this.pressure*[.76,.61,.46][this.level];
         if(!c.swing)c.swing={time:Math.min(-.001,this.age-t.t),wind:.115,point:t.b,kind:c.prep};
         if(c.swing.redirect){
           const {start,from}=c.swing.redirect;
@@ -1391,22 +1662,144 @@ const Rally = (() => {
     }
     rate(){
       if(this.phase!=='play')return 1;
-      if(this.level===2)return 1;
-      const pace=this.level===0?.74:.859;
-      if(this.last===1||!this.plan||!this.guide)return pace;
+      const pace=this.duo?.93:this.level===0?.74:this.level===1?.859:1;
+      if((!this.duo&&this.last===1)||!this.plan)return pace;
+      const slow=this.has('focus')&&this.scores[0]<=this.scores[1];
+      if(!this.guide&&!slow)return pace;
       const delta=this.plan.t-this.age;
       const focus=clamp((.39-Math.abs(delta))/ .25);
-      return pace*(1-focus*(this.level===0?.47:.381));
+      const assist=this.duo?.27:this.level===0?.47:this.level===1?.381:.17;
+      return pace*(1-focus*(slow?Math.min(.59,assist+.21):assist));
     }
   }
   return {dt,drag,fly,predict,solve,fitness,station,intercept,netHeight,Match,clamp,mix,dist};
 })();
 if(typeof module!=='undefined')module.exports=Rally;
 
+// Cosmetics never enter a trajectory, a collision test or the AI's decisions.
+const Club=(()=>{
+  'use strict';
+  const cards={
+    veil:['은신','샷을 0.26초 이상 준비하면 린이 방향을 늦게 읽습니다.','기만','#86ecff','M2 12Q12 -2 22 12Q12 26 2 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 21 21 3'],
+    dash:['첫걸음','상대 타구 직후 0.52초 동안 더 빠르게 가속합니다.','이동','#89ffd1','M2 8h7M1 12h5M3 16h6M11 6l6 6-6 6M17 6l6 6-6 6'],
+    spin:['회전 드롭','드롭이 네트에 더 가깝게 떨어져 린의 수비가 늦어집니다.','기술','#ffb3dd','M3 10c0-9 18-9 18 0 0 8-14 8-14 1 0-4 9-5 9-1M12 15v7m-4-4 4 4 4-4'],
+    bolt:['낙뢰','높은 타점에서 스매시를 잘 맞히면 린이 막기 어려워집니다.','공격','#ffda6c','M14 1 4 14h7l-1 9 11-14h-8z'],
+    cross:['역방향','반대편 사이드로 깊게 꺾은 크로스 샷에 린이 늦게 반응합니다.','코스','#b6adff','M3 5h3c4 0 8 14 12 14h3M18 16l3 3-3 3M3 19h3c4 0 8-14 12-14h3M18 2l3 3-3 3'],
+    focus:['집중력','동점이거나 지고 있을 때 타점 근처에서 시간이 더 느려집니다.','수비','#7ae4ff','M12 4a9 9 0 1 0 .01 0M12 8v5l3 2M9 1h6'],
+    appeal:['우기기','다음 실점 때 딱 한 번, 50% 확률로 그 점수를 무효로 하고 다시 칩니다.','승부수','#ff977e','M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM12 7v6m0 3v.2'],
+    chain:['삼색 랠리','한 랠리에서 세 종류의 샷을 모두 받아치고 이기면 2점!','연계','#fabc78','M12 2 2 20h20zM12 10l-3 6h6z']
+  };
+  function deal(g,random=Math.random){
+    if(!g.needsCard)return [];
+    if(!g.offers){
+      const pool=Object.keys(cards).filter(k=>!g.cards.includes(k));
+      g.offers=Array.from({length:3},()=>pool.splice(Math.floor(random()*pool.length),1)[0]);
+    }
+    return g.offers;
+  }
+  function pick(g,id){
+    if(!g.needsCard||!g.offers?.includes(id))return false;
+    g.cards.push(id);g.offers=null;return true;
+  }
+  const wardrobe=[
+    ['shirt','유니폼',[
+      ['민트',0xe9f7ee,0x04adad,0x102442],['체리',0xfd5276,0xffd5ba,0x501a40],
+      ['나이트',0x172342,0x79fcdb,0x080f2b],['유자',0xffc53b,0xfff1bb,0x402038],
+      ['아이리스',0x8358ed,0xdec2ff,0x252049],['코발트',0x1573cf,0xb8f3fc,0x0a1c41]
+    ]],
+    ['bat','라켓',[
+      ['라임',0xcaff54,0x102442],['산호',0xff643e,0xffdc99],['빙하',0x82f4ff,0x1b93ff],
+      ['자수정',0xba83fc,0x5829ba],['백금',0xfbf9ea,0xd19b49],['흑장미',0x202439,0xff3470]
+    ]],
+    ['shoe','신발',[
+      ['스노',0xfff6df,0x04adad],['먹물',0x172133,0xe8f8f8],['샤인',0xe4fc31,0x17505c],
+      ['파도',0x2ab4ff,0xe6f9ff],['석류',0xe32c58,0x2c1442],['피치',0xffac82,0x853165]
+    ]],
+    ['tone','피부',[
+      ['꿀',0xd98e68,0xe5a57b],['살구',0xffc4a1,0xffd2b3],['모래',0xe2a381,0xf7bc93],
+      ['밤',0xa8664b,0xbe795d],['코코아',0x754332,0x905b46],['월넛',0x4c2d26,0x643d30]
+    ]],
+    ['hair','헤어',[
+      ['숏',0x201e32],['포니',0x482336],['실버',0xb9c7da],['레드',0xbc4427],
+      ['묶음',0x211c2b],['골드',0xe9b755]
+    ]]
+  ];
+  function look(saved={}){
+    const result={};
+    for(const [k,,choices] of wardrobe){
+      const i=saved?.[k];
+      result[k]=Number.isInteger(i)&&choices[i]?i:0;
+    }
+    return result;
+  }
+  function style(look){
+    const o={};
+    for(const [k,,choices] of wardrobe)if(look[k])o[k]=choices[look[k]];
+    o.tail=look.hair===1||look.hair===4;
+    return o;
+  }
+  function hex(n){return '#'+n.toString(16).padStart(6,'0')}
+  // A shifted optical axis keeps the perspective correct when the fitting
+  // area sits beside or above the controls. No second GL context is needed.
+  function fitting(g,angle,box,w,h){
+    const p=g.you;
+    const height=Math.min(box.height*.82,box.width*1.07);
+    const eye=[p.x+3.61*Math.sin(angle),1.11,p.z+3.61*Math.cos(angle)];
+    const cam=Shape.camera(eye,[p.x,.855,p.z],2*Math.atan(1.02*h/(3.61*height)),w/h);
+    const x=(2*box.left+box.width)/w-1,y=1-(2*box.top+box.height)/h;
+    const a=cam.matrix;
+    for(let i=0;i<16;i+=4){a[i]+=x*a[i+3];a[i+1]+=y*a[i+3]}
+    return cam;
+  }
+  return {cards,deal,pick,wardrobe,look,style,hex,fitting};
+})();
+if(typeof module!=='undefined')module.exports=Club;
+
+// Layered curtains of light, an alpine ridge and their reflection. Both
+// the lakeside deck and the windows of the indoor court use these rays.
+const auroraSky=`
+  vec3 northern(vec2 uv) {
+    float x=uv.x,h=uv.y,t=time*.11;
+    float water=1.-step(-.025,h);
+    float ripple=water>.5?noise(vec2(x*27.+t,log(.017-h)*65.+time*.68))-.5:0.;
+    float y=abs(h+.025)+.051*ripple;
+    vec3 sky=mix(vec3(.374,.38,.671),vec3(.061,.109,.297),smoothstep(.025,.168,y));
+    sky=mix(sky,vec3(.023,.031,.142),smoothstep(.19,.61,y));
+    vec2 cell=vec2(x,y)*138.;
+    float seed=hash(floor(cell));
+    sky+=vec3(.77,.94,1.)*smoothstep(.903,1.,seed)*(1.-smoothstep(.018,.187,length(fract(cell)-.5)))*(.68+.31*sin(time*1.53+seed*527.));
+    for(int layer=0;layer<3;layer++){
+      float k=float(layer);
+      float w=x+.07*sin(t+2.7*x+k*2.1);
+      float base=.141+.051*k+.047*sin(w*6.3+k*2.4-t)+.019*sin(w*16.+k);
+      float d=y-base;
+      float ray=noise(vec2(w*81.+k,t))*.35+noise(vec2(w*204.,t*1.4))*.25+.46;
+      float band=exp(-abs(d)*(d<0.?41.:8.7))*smoothstep(-.063,.014,d);
+      vec3 a=mix(vec3(.066,1.,.758),vec3(.52,.21,.98),smoothstep(.017,.129,d+.051*sin(w*7.+k)));
+      float light=.55+.43*sin(10.*w+2.5*k+t);
+      sky+=a*band*light*ray*(.93-.17*k);
+    }
+    float moon=length(vec2(x-.251,y-.164));
+    sky+=vec3(.26,.49,.66)*exp(-moon*21.);
+    sky=mix(sky,vec3(.861,1.,1.),1.-smoothstep(.026,.028,moon));
+    for(int i=0;i<3;i++){
+      float k=float(i),a=x*4.91+2.76*k,f=fract(a+.11);
+      float crest=.018+.096*abs(f-.5)+.055*noise(vec2(a*2.15,k))-.023*k;
+      crest+=.006*noise(vec2(a*14.,0.));
+      vec3 rock=mix(vec3(.174,.248,.461),vec3(.039,.069,.151),k*.42);
+      float face=smoothstep(.406,.584,f);
+      rock*=.83+.28*face;
+      rock+=vec3(.42,.602,.67)*smoothstep(.058,.069,y+.023*k+.014*noise(vec2(x*86.+y*61.,y*14.)))*(.19+.62*face);
+      sky=mix(sky,rock,1.-smoothstep(crest-.002,crest,y));
+    }
+    return mix(sky,sky*vec3(.54,.63,.68)+vec3(.037,.078,.145)+ripple*.109,water);
+  }
+`;
+
 // One locally painted atlas for curved jersey prints, boards and signs.
 // RGB carries uv + fabric shading for textured triangles.
 const Prints=(()=>{
-  function paint(){
+  function paint(shirt){
     const cv=document.createElement('canvas');cv.width=cv.height=1024;
     const c=cv.getContext('2d');
     const white='#f5f4ef',dark='#092e3c',mint='#63d8d1',ochre='#e5aa4d';
@@ -1423,18 +1816,19 @@ const Prints=(()=>{
       c.restore();
     }
     for(let j=0;j<2;j++){
-      const x=j*512,tone=j?'#b03321':'#e8ede9',font=j?white:dark;
+      const custom=!j&&shirt;
+      const x=j*512,tone=custom?Club.hex(shirt[1]):j?'#b03321':'#e8ede9',font=j||custom&&shirt[1]!==0xffc53b?white:dark;
       c.fillStyle=tone;c.fillRect(x,0,512,512);
       const g=c.createLinearGradient(0,75,0,506);
-      g.addColorStop(0,tone);g.addColorStop(.53,j?'#e34629':'#f6f5f1');
-      g.addColorStop(1,j?'#781d2b':'#b7d4d3');
+      g.addColorStop(0,tone);g.addColorStop(.53,custom?tone:j?'#e34629':'#f6f5f1');
+      g.addColorStop(1,custom?tone:j?'#781d2b':'#b7d4d3');
       c.fillStyle=g;c.fillRect(x,0,512,512);
       for(const sign of [-1,1]){
         c.save();c.translate(x+256,0);c.scale(sign,1);
-        c.fillStyle=j?'#591b2e':'#113249';
+        c.fillStyle=custom?Club.hex(shirt[3]):j?'#591b2e':'#113249';
         c.beginPath();c.moveTo(49,5);c.lineTo(256,37);c.lineTo(256,492);
         c.lineTo(179,496);c.lineTo(208,118);c.closePath();c.fill();
-        c.fillStyle=j?ochre:'#1ab2ac';
+        c.fillStyle=custom?Club.hex(shirt[2]):j?ochre:'#1ab2ac';
         c.beginPath();c.moveTo(119,36);c.lineTo(214,106);c.lineTo(243,169);
         c.lineTo(193,109);c.closePath();c.fill();
         c.restore();
@@ -1484,8 +1878,11 @@ const Glass=(()=>{
   uniform int pass;
   out vec3 P,N,C;
   flat out int M;
+  flat out float veil;
   void main(){
-    P=pos;N=normal;C=tint;M=int(kind+.1);
+    P=pos;N=normal;C=tint;
+    veil=kind>=100.?fract(kind):0.;
+    M=int(kind+.1)-(kind>=100.?100:0);
     if(pass==4){
       gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,1.,1.);
       return;
@@ -1508,6 +1905,7 @@ const Glass=(()=>{
   precision highp float; precision highp int;
   in vec3 P,N,C;
   flat in int M;
+  flat in float veil;
   out vec4 outColor;
   uniform vec3 eye,nearP,farP,ball,shoeA,shoeB,shoeC,shoeD;
   uniform vec2 size;
@@ -1551,12 +1949,14 @@ const Glass=(()=>{
     float window=smoothstep(3.1,4.,h)*(1.-smoothstep(8.29,9.04,h));
     return window*(.45+.55*smoothstep(.015,.23,slats))*(.8+.2*cos(u*8.76));
   }
+  ${auroraSky}
   vec3 glass(vec3 V){
     // Parallax between the frame, nearby foliage and distant skyline.
     vec3 ray=-V/max(.1,max(abs(V.x),abs(V.z)));
     float x=abs(P.x)>8.7?ray.z:ray.x;
     vec2 q=vec2(x,ray.y);
     float y=ray.y;
+    if(venue==3)return northern(vec2(atan(V.x,V.z),ray.y-.089))*1.29;
     if(venue==0){
       float trees=fb(q*vec2(13.,14.))*.74+.26*fb(q*43.);
       vec3 tops=mix(vec3(.085,.245,.217),vec3(.942,.957,.576),smoothstep(.22,.78,trees));
@@ -1596,7 +1996,7 @@ const Glass=(()=>{
       if(a.y>1.98)line=max(line,band(v.x,.021));
     }
     float fleck=hash(floor(v*666.))-.5;
-    vec3 mat=venue==1?vec3(.103,.344,.59):venue==2?vec3(.093,.535,.38):vec3(.071,.456,.373);
+    vec3 mat=venue==3?vec3(.14,.43,.51):venue==1?vec3(.103,.344,.59):venue==2?vec3(.093,.535,.38):vec3(.071,.456,.373);
     mat*=1.+.044*(noise(v*3.)-.5)+.076*fleck;
     mat*=1.-.047*band(fract(v.x*.556+.5)-.5,.002);
     if(a.x>3.05||a.y>6.7)mat*=.84;
@@ -1713,6 +2113,10 @@ const Glass=(()=>{
       col=col*1.039-.018;
       col+=(hash(gl_FragCoord.xy)-.5)*.018;
     }
+    if(veil>.01){
+      if(hash(floor(gl_FragCoord.xy))<veil)discard;
+      col=mix(col,vec3(.36,1.,.94),veil*.9);
+    }
     outColor=vec4(col,M==3?0.:1.);
   }`;
   class Renderer{
@@ -1739,7 +2143,7 @@ const Glass=(()=>{
       this.reflection=this.target(640,400,true);
       gl.uniform1i(this.u.atlas,2);gl.uniform1i(this.u.hall,3);
       gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+      gl.bindTexture(gl.TEXTURE_2D,this.atlas=gl.createTexture());
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,Prints.paint());
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
       gl.generateMipmap(gl.TEXTURE_2D);
@@ -1785,6 +2189,12 @@ const Glass=(()=>{
     }
     render(scene,cam,time,near,far,ball){
       const gl=this.gl,u=this.u,{world,ground,posts,net,people,fx}=scene;
+      if(this.shirt!==scene.world.shirt){
+        this.shirt=scene.world.shirt;
+        gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.atlas);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,Prints.paint(scene.world.shirt));
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
       this.upload(people,true);this.upload(fx,true);
       gl.uniformMatrix4fv(u.vp,false,cam.matrix);gl.uniform3fv(u.eye,cam.eye);
       gl.uniform1f(u.flex,scene.netHit||0);
@@ -1830,7 +2240,7 @@ const Venues=(()=>{
   'use strict';
   const mint=0xb6ffea,pink=0xff8c62,steel=0x46545d,black=0x131e28;
   function build(m,id,rnd,pick){
-    const day=!id,tour=id===2;
+    const day=!id||id===3,tour=id===2;
     function wall(end,s){
       const width=end?8.9:11.5,r=end?11.5:8.9;
       const p=(u,h,d=0)=>end?[-s*u,h,s*(r-d)]:[s*(r-d),h,s*u];
@@ -1841,13 +2251,13 @@ const Venues=(()=>{
       face(0,-.03,0,2*width,10.5,day?0xa29a89:0x202839,17);
       if(!tour){
         // High transoms, graphite framing and sound-absorbing timber panels.
-        const sill=day?3.62:1.26;
+        const sill=id===3?2.18:day?3.62:1.26;
         face(0,sill,.045,width*2,8.75-sill,0xffffff,7);
         for(let k=0;k<n;k++){
           const x=(k+.5)*span-width;
           for(const u of [-1,0,1])box(x+u*span*.25,(8.75+sill)/2,.113,.048,8.75-sill,.106,steel);
           if(day){
-            face(x,.02,.11,span,3.6,0xae754b,18);
+            face(x,.02,.11,span,sill-.02,0xae754b,18);
             face(x,.09,.16,span-.08,1.52,0x20454d,19);
             box(x,1.63,.17,span,.049,.055,0x0d2634);
           }else face(x,.02,.11,span,sill,0x233649,19);
@@ -1869,7 +2279,7 @@ const Venues=(()=>{
           }
         }
         if(end){
-          const y=day?3.22:2.17;
+          const y=id===3?1.88:day?3.22:2.17;
           box(0,y,.439,5.34,1.38,.09,black);
           print(0,y-.64,.489,5.22,1.28,[0,768,1024,256]);
           for(const k of [-1,1]){
@@ -2073,7 +2483,7 @@ const Kit=(()=>{
     const v=sub(b,a),basis=axes(v,ref),f=frame(a,...basis);
     shape(m,f,rows.map(([h,...r])=>[h*len(v),...r]),t,material,n,crease);
   }
-  function shoes(m,f,k,base,accent){
+  function shoes(m,f,k,base,accent,trainer){
     const {foot,out,sole,up}=f;
     const at=frame(foot,out,up,sole);
     const last=(x,y,z)=>at(x*(1-.14*Math.sin(24*z)),y,z);
@@ -2083,7 +2493,7 @@ const Kit=(()=>{
       [-.046,.066,.147,0,-.047],[-.037,.065,.14,0,-.044]],0xf5f1e9,shoe,16);
     shape(m,last,[[-.047,.065,.146,0,-.047],[-.019,.064,.14,0,-.043],
       [.002,.059,.127,0,-.034],[.038,.053,.093,0,.006],[.056,.046,.068,0,.019,.67],
-      [.044,.039,.05,0,.018,.4]],0xf4f3ef,fibre,16);
+      [.044,.039,.05,0,.018,.4]],trainer?.[1]??0xf4f3ef,fibre,16);
     for(const sign of [-1,1]){
       const s=sign*.061;
       m.tri(at(s,-.041,.057),at(s,.018,.012),at(s*1.17,-.039,-.103),base,shoe);
@@ -2140,7 +2550,7 @@ const Kit=(()=>{
     const head=chest(0,.658,-.037),hr=right(M.look*.96+yaw*.18);
     const hb=unit(mad(cross(hr,Y),Y,-M.lookUp)),hu=cross(hb,hr);
     const b=[hr,hu,hb],f=frame(head,...b);
-    const dark=me?0x211a18:0x271a18;
+    const dark=p.outfit?.hair?.[1]??(me?0x211a18:0x271a18);
     shape(m,f,[[-.124,.022,.028,0,-.057,.6],[-.119,.043,.047,0,-.046,.76],
       [-.095,.069,.074,0,-.027,.92],[-.075,.077,.086,0,-.018],
       [-.057,.079,.094,0,-.011],[-.034,.085,.099,0,-.004],
@@ -2178,10 +2588,10 @@ const Kit=(()=>{
       const a=scalp(v-w,t,.013),d=scalp(v+w,t,.013),u=v+.093;
       const b=scalp(u-w*.74,t+h,.059),c=scalp(u+w*.74,t+h,.059);
       const tip=scalp(u+.116,t+h+.077,.05);
-      const n=unit(sub(c,head)),tone=j%3?0x261e1b:0x33241d;
+      const n=unit(sub(c,head)),tone=p.outfit?.hair?dark:j%3?0x261e1b:0x33241d;
       m.quad(a,b,c,d,tone,hair,n);m.tri(b,tip,c,tone,hair,n);
     }
-    if(!me){
+    if(!me||p.outfit?.tail){
       const knot=f(0,.082,.128),end=f(-p.vx*.02,-.145,.249-p.vz*.009);
       m.oval(knot,[.047,.043,.047],dark,hair,9,b);
       m.rod(knot,end,.045,.018,dark,hair,10);
@@ -2191,8 +2601,9 @@ const Kit=(()=>{
   }
   function dress(m,p,q,hinge){
     const {me,feet,waist,chest,R,B}=q;
-    const base=me?0xc48765:0xd39774,light=me?0xcf9470:0xe2a487;
-    const main=me?0xebece8:0xd84127,ink=me?0x132732:0x291e28,trim=me?0x18b1a4:0xffb24b;
+    const {tone,shirt,shoe:trainer}=p.outfit||{};
+    const base=tone?.[1]??(me?0xc48765:0xd39774),light=tone?.[2]??(me?0xcf9470:0xe2a487);
+    const main=shirt?.[1]??(me?0xebece8:0xd84127),ink=shirt?.[3]??(me?0x132732:0x291e28),trim=shirt?.[2]??(me?0x18b1a4:0xffb24b);
     const white=0xeceae4;
     for(const k of [-1,1]){
       const f=feet[k>0?1:0],{foot,heel,out}=f;
@@ -2210,7 +2621,7 @@ const Kit=(()=>{
       profile(m,foot,knee,heel,[[.01,.045],[.13,.044],[.25,.045],[.29,.045,.049],
         [.33,.047,.052],[.38,.053,.063],[.4,.055,.061],[.406,.047,.052]],white,fibre,11,.002);
       for(const y of [.293,.331])m.rod(lerp(foot,knee,y),lerp(foot,knee,y+.019),.053,.054,ink,fibre,11);
-      shoes(m,f,k,ink,trim);
+      shoes(m,f,k,ink,trainer?.[2]??trim,trainer);
     }
     shape(m,waist,[[-.157,.16,.115],[-.099,.193,.14,0,.015],[-.05,.199,.14,0,.016],
       [.016,.191,.133],[.104,.166,.112]],ink,fibre,19,.005);
@@ -2420,7 +2831,7 @@ const Athlete=(()=>{
     let across=cross(shaftDir,faceNormal);
     if(len(across)<.02)across=cross(shaftDir,Y);
     across=unit(add(mul(unit(across),Math.cos(pronation)),mul(unit(cross(shaftDir,across)),Math.sin(pronation))));
-    const tip=racket(m,grip,shaftDir,across,ink,me?0xcaff54:0xff9949);
+    const tip=racket(m,grip,shaftDir,across,p.outfit?.bat?.[2]??ink,p.outfit?.bat?.[1]??(me?0xcaff54:0xff9949));
     return {tip,grip,head,shoulder,elbow,reach,center,feet,hipAngle,yaw};
   }
   return {draw};
@@ -2442,6 +2853,11 @@ const Visual=(()=>{
       this.zoom=mix(this.zoom,live?1:0,ease);
       const narrow=clamp((1.24-aspect)*1.4),extra=clamp(.92/aspect-1,0,2);
       const b=g.ball, p=g.you;
+      if(g.duo){
+        const y=7.34,z=11.79+narrow*1.16+extra*1.89;
+        const pitch=.489-.046*narrow-.024*extra;
+        return camera([0,y,z],[0,y-Math.tan(pitch)*z,0],1.112+narrow*.098+extra*.118,aspect);
+      }
       this.pan=mix(this.pan,clamp(p.x*.41,-.98,.98),ease);
       const a=this.lowMotion?1:this.zoom;
       const x=this.lowMotion?0:this.pan;
@@ -2492,18 +2908,25 @@ const Visual=(()=>{
   function fill(scene,g,cam,t,preview,ready=false) {
     const m=scene.fx,people=scene.people;
     m.count=0;people.count=0;
-    const poses=[Athlete.draw(people,g,g.you),Athlete.draw(people,g,g.ai)];
+    scene.world.shirt=g.you.outfit?.shirt;
+    const front=Athlete.draw(people,g,g.you);
+    if(g.veil>0){
+      // Fragment shading can distinguish the near player from their rival.
+      const fade=smooth(Math.min(g.veil,.46-g.veil)*14);
+      for(let i=9;i<people.count*10;i+=10)people.data[i]+=100+fade*.75;
+    }
+    const poses=[front,Athlete.draw(people,g,g.ai)];
     scene.shoes=poses.flatMap(p=>p.feet.map(f=>f.foot));scene.netHit=g.graze||0;
     const b=g.ball, o=point(b||g.servePoint());
     if(!b){
-      const release=(g.server===1?.23:.67)-g.wait;
+      const release=(g.duo||g.server===1?.23:.67)-g.wait;
       o[1]+=.088*(g.phase==='ready'?1:1-clamp(1-release/.134)**2);
     }
     shuttle(m,o,g,cam,t);
     const plan=g.plan;
-    if(g.phase==='play'&&g.guide&&g.last===-1&&plan) {
+    if(g.phase==='play'&&g.guide&&(g.duo||g.last===-1)&&plan) {
       const remain=plan.t-g.age;
-      const inPlace=dist(plan,g.you)<.68;
+      const inPlace=dist(plan,g.receiver)<.68;
       const c=ready?gold:inPlace?mint:0xfff6aa;
       const spot=[plan.x,.014,plan.z];
       const radius=.485+.19*clamp(remain);
@@ -2513,7 +2936,7 @@ const Visual=(()=>{
       }
       m.arc(spot,X,Z,.42,.014,0,TAU,c);
       if(g.hold&&g.held>.09){
-        const aim=g.target(preview||g.hold,g.input.x,plan.b);
+        const aim=g.target(preview||g.hold,g.direction.x,plan.b);
         const marker=[aim.x,.018,aim.z];
         const ink=g.read?.lock?gold:mint;
         for(let j=0;j<4;j++){
@@ -2523,8 +2946,8 @@ const Visual=(()=>{
         m.arc(marker,X,Z,.063,.062,0,TAU,ink,1,12);
       }
       if(!inPlace){
-        const start=point(g.you),d=unit(sub(spot,start)),r=unit(cross(Y,d));
-        for(let i=.56;i<dist(plan,g.you)-.59;i+=.32){
+        const start=point(g.receiver),d=unit(sub(spot,start)),r=unit(cross(Y,d));
+        for(let i=.56;i<dist(plan,g.receiver)-.59;i+=.32){
           const q=mad(mad(start,Y,.021),d,i);
           m.tri(mad(q,r,.052),mad(q,r,-.052),mad(q,d,.117),0xb5f7dc,1);
         }
@@ -2538,6 +2961,13 @@ const Visual=(()=>{
     scene.world.cheer=g.phase==='point'?smooth(g.wait*5)*(1-smooth((g.wait-.76)/.73)):0;
     if(venue===2)Venues.scoreboard(m,g.scores);
     if(Kit.indoor)return {o,poses};
+    if(venue===3&&!cam.still)for(let i=0;i<84;i++){
+      const a=i*43.106,x=7.1*Math.sin(a)+.38*Math.cos(t+a);
+      if(Math.abs(x)<3.24)continue;
+      const y=((a-t*(.43+.12*Math.sin(a*4)))%6+6)%6;
+      const p=[x,y,-4+Math.cos(a*6.21)*9.2];
+      m.tri(p,add(p,[.014,.031,0]),add(p,[.033,.006,.01]),0xb5e8f9,1);
+    }
     // Drifting blossoms and a loose flock over the water.
     if(venue===0)for(let i=0;i<70;i++){
       const k=i*5.4861,z=Math.sin(i*35.11)*8-1;
@@ -2594,6 +3024,24 @@ const Visual=(()=>{
     if(g.phase==='play'){
       const [x,y]=project(point(b));
       const attack=(g.last===1?g.you:g.ai).swing?.power;
+      const proc=g.arcade&&g.last===1&&!still?g.proc:'';
+      // Tie the accent to the actual position and history of the cork.
+      if(proc){
+        const tone=Club.cards[proc.split(' ')[0]][3];
+        glow(x,y,24,tone+'80');
+        for(let i=0;i<2;i++){
+          const t=g.age*16+Math.PI*i;
+          ring(x,y,10,tone,1.65,t,t+1.87);
+        }
+      }
+      if(!still&&g.last===-1&&g.has('dash')&&g.age<.52&&g.you.speed>2.4){
+        c.strokeStyle='#99ffde91';c.lineWidth=2;
+        for(const f of poses[0].feet){
+          const start=f.foot,s=g.you;
+          c.beginPath();c.moveTo(...project(start));
+          c.lineTo(...project(add(start,[-s.vx*.078,.044,-s.vz*.078])));c.stroke();
+        }
+      }
       let last=[x,y];
       c.lineCap='round';
       for(let i=g.history.length-1;i>=0;i--){
@@ -2602,16 +3050,16 @@ const Visual=(()=>{
         const next=project(point(v));
         c.beginPath();c.moveTo(...last);c.lineTo(...next);
         c.lineWidth=(attack?5:3.6)*a+.2;
-        c.strokeStyle=attack?'rgba(255,186,61,'+a*.82+')':'rgba(255,246,175,'+a*.78+')';
+        c.strokeStyle=proc?Club.cards[proc.split(' ')[0]][3]+Math.floor(a*235).toString(16).padStart(2,'0'):attack?'rgba(255,186,61,'+a*.82+')':'rgba(255,246,175,'+a*.78+')';
         c.stroke();last=next;
       }
       glow(x,y,ok?23:16,'rgba(255,221,91,.51)');
       ring(x,y,4.6,'rgba(33,29,47,.78)',2.1);
       ring(x,y,3.8,'#fffbd1',1.8);
-      if(g.guide&&g.last===-1&&g.plan){
+      if(g.guide&&(g.duo||g.last===-1)&&g.plan){
         const remaining=g.plan.t-g.age;
         const radius=(13+clamp((remaining-.055)/.62)*21)*clamp(Math.min(w,h)/580,.77,1);
-        const style=ok?'#ffed67':dist(g.you,g.plan)<.75?'#99ffe5':'#fff7ce';
+        const style=ok?'#ffed67':dist(g.receiver,g.plan)<.75?'#99ffe5':'#fff7ce';
         for(let j=0;j<4;j++){
           const a=TAU*j/4+.27;
           ring(x,y,radius,'rgba(10,28,51,.56)',4.5,a,a+1.03);
@@ -2816,22 +3264,25 @@ class Music {
       [[42,57,61,64,68],[38,57,61,64,66],[45,56,59,61,64],[40,56,59,62,66],
        [42,57,61,64,68],[35,54,57,61,64],[38,54,57,61,64],[40,56,59,62,66]],
       [[36,55,60,63,70],[44,55,60,63,67],[39,55,58,62,65],[46,53,58,62,65],
-       [41,56,60,63,67],[44,55,60,63,67],[36,55,58,63,67],[46,53,58,60,65]]
+       [41,56,60,63,67],[44,55,60,63,67],[36,55,58,63,67],[46,53,58,60,65]],
+      [[40,55,59,62,66],[36,55,59,62,64],[43,55,57,59,62],[38,54,57,62,64],
+       [33,55,59,60,64],[40,55,59,62,67],[36,55,59,62,64],[38,54,57,62,66]]
     ];
     this.leads=[
       [[2,76],[5,74],[8,69],[14,72],[18,71],[21,67],[26,69],[31,64]],
       [[0,73],[3,76],[6,80],[10,76],[15,71],[19,69],[22,73],[27,68]],
-      [[0,67],[3,70],[7,72],[10,75],[14,72],[19,67],[25,65],[28,63]]
+      [[0,67],[3,70],[7,72],[10,75],[14,72],[19,67],[25,65],[28,63]],
+      [[0,83],[3,78],[7,79],[10,76],[15,74],[19,71],[23,74],[26,78],[31,76]]
     ];
   }
   reset(){this.tick=0;this.next=0}
   update(){
     const s=this.sound,t=s.ctx.currentTime,id=s.venue;
-    const beat=60/[98,116,128][id],unit=beat/4;
+    const beat=60/[98,116,128,86][id],unit=beat/4;
     if(this.next<t-.1)this.next=t+.026;
     while(this.next<t+.24){
       const k=this.tick%16,b=Math.floor(this.tick/16)%16,turn=b%8;
-      const at=this.next+(k%2===1?[.016,.007,.002][id]:0);
+      const at=this.next+(k%2===1?[.016,.007,.002,.011][id]:0);
       this.next+=unit;this.tick++;
       const play=(name,note,vol,pan,len,delay=0)=>{
         const base=name==='bass'?40:name==='bell'?72:60;
@@ -2950,12 +3401,12 @@ class Sound {
     }else this.fade(this.buses.music.gain,music);
     this.fade(this.buses.crowd.gain,Number(this.channels.crowd)*gain.crowd*(quiet?.11:film?.23:1));
     this.fade(this.buses.effects.gain,gain.effects);
-    if(this.bed)this.fade(this.bed.gain,(.061+this.intensity*.119)*[.8,.94,1.35][this.venue],.25);
+    if(this.bed)this.fade(this.bed.gain,(.061+this.intensity*.119)*[.8,.94,1.35,.47][this.venue],.25);
   }
   setVenue(v){
     if(v!==this.venue)this.music.reset();
     this.venue=v;
-    if(this.wet)this.fade(this.wet.gain,[.22,.35,.79][v],.18);
+    if(this.wet)this.fade(this.wet.gain,[.22,.35,.79,.48][v],.18);
     this.mix();
   }
   channel(bus,enabled){
@@ -3080,7 +3531,7 @@ class Highlight {
     this.frames.push(frame);
     // Keep the latest return by the player in preference to a subsequent
     // counter. If there was no return, show the opponent's winning stroke.
-    if(hit&&(!this.focus||g.last===1||this.focus.count===1)){
+    if(hit&&(g.duo||!this.focus||g.last===1||this.focus.count===1)){
       const p=g.last===1?g.you:g.ai;
       const lateral=g.ball.x-p.x;
       this.focus={clock:g.clock,side:g.last,kind:p.swing.kind,count:g.rally,
@@ -3155,7 +3606,7 @@ class Highlight {
     try{return JSON.parse(localStorage.getItem('astra.studio.1'))||{}}catch{return {}}
   })();
   const option=(v,fallback)=>[0,1,2].includes(v)?v:fallback;
-  let venue=option(saved.venue,0);
+  let venue=saved.venue===3?3:option(saved.venue,0);
   const director=new Visual.Director(),audio=new Sound();
   const keymap={Space:'clear',KeyZ:'clear',KeyX:'drop',KeyC:'smash',KeyJ:'clear',KeyK:'drop',KeyL:'smash'};
   const movement=[['KeyW','ArrowUp'],['KeyA','ArrowLeft'],['KeyS','ArrowDown'],['KeyD','ArrowRight']];
@@ -3204,10 +3655,11 @@ class Highlight {
     e.time=now;lastEvent=e;
     if(e.type==='hit'){
       const smash=e.kind==='smash'&&e.p.y>1.7;
-      if(e.side===1&&game.rally>1){
+      if((game.duo||e.side===1)&&game.rally>1){
         const name=e.jump?'점프 스매시':e.kind==='smash'&&!smash?(e.p.y<1.1?'리프트':'드라이브'):labels[e.kind];
         text($('#grade strong'),e.trick?'페인트 성공':e.q>.79?'완벽한 타점':e.q>.5?'좋은 타점':'수비 성공');
-        text($('#grade span'),name+'  ·  '+e.speed+' km/h');
+        const skill=game.proc&&Club.cards[game.proc.split(' ')[0]]?.[0];
+        text($('#grade span'),(game.duo?(e.side===1?'1P  ·  ':'2P  ·  '):skill?skill+'  ·  ':'')+name+'  ·  '+e.speed+' km/h');
         gradeUntil=now+1;
         if(!director.lowMotion){
           director.kick=smash?.145:.06;
@@ -3216,7 +3668,8 @@ class Highlight {
       }else if(e.side===-1)gradeUntil=Math.min(gradeUntil,now+.13);
     }else if(e.type==='point'){
       text($('#result small'),e.reason+'  ·  '+game.rally+'구 랠리');
-      text($('#result strong'),e.winner===1?'내 득점':'린 득점');
+      text($('#result strong'),e.amount===0?'다시 서브':game.duo?(e.winner===1?'1P 득점':'2P 득점'):e.winner===1?'내 득점':'린 득점');
+      if(e.done&&e.winner===1&&!game.duo){records[game.format]++;save()}
       gradeUntil=0;
     }else if(e.type==='miss'){
       gradeUntil=now+.68;
@@ -3269,19 +3722,23 @@ class Highlight {
       keys[i].classList.toggle('active',active);return Number(active);
     });
     const [w,a,s,d]=directions;
-    game.setMove(joy.x||d-a,joy.z||s-w);
+    if(game.duo){
+      const axis=(l,r)=>Number(held.has(r))-Number(held.has(l));
+      game.setMove(pair[0].x||axis('KeyA','KeyD'),pair[0].z||axis('KeyW','KeyS'));
+      game.setMove(pair[1].x||axis('ArrowLeft','ArrowRight'),pair[1].z||axis('ArrowUp','ArrowDown'),-1);
+    }else game.setMove(joy.x||d-a,joy.z||s-w);
   }
   function clearPad(){
     joy.x=joy.z=0;joy.pointer=null;$('#pad i').style.transform='';
   }
   function clearInput(){
-    held.clear();clearPad();inputs();
+    held.clear();clearPad();pair.forEach(p=>p.clear());inputs();
     cancelStroke();
   }
   const volumes=['music','effects','crowd'];
   const save=()=>{
     try{localStorage.setItem('astra.studio.1',JSON.stringify({
-      venue,level:game.level,channels:audio.channels,levels:audio.levels,enabled:audio.enabled,
+      venue,level:game.level,outfit:look,wins:records,channels:audio.channels,levels:audio.levels,enabled:audio.enabled,
       guide:game.guide,autoBase:game.autoBase,still:director.lowMotion
     }))}catch{}
   };
@@ -3298,15 +3755,15 @@ class Highlight {
     game.level=i;
     $('#selectLevel').value=String(i);
     levels.forEach((b,k)=>{b.classList.toggle('chosen',i===k);b.setAttribute('aria-pressed',String(i===k))});
-    text($('#levelHint'),['린이 중앙 쪽으로 길게 보냅니다. 스윙할 여유가 많습니다.','린이 드롭과 강타를 섞습니다. 가이드를 켜면 타점 부근에서 느려집니다.','린이 내 이동 방향을 읽고 빈 곳을 노립니다. 실시간 경기입니다.'][i]);
+    text($('#levelHint'),game.duo?formats.duo[1]:['린이 중앙 쪽으로 길게 보냅니다. 스윙할 여유가 많습니다.','린이 드롭과 강타를 섞습니다. 가이드를 켜면 타점 부근에서 느려집니다.','린이 내 이동 방향을 읽고 빈 곳을 노립니다. 가이드의 감속 효과가 작습니다.'][i]);
   }
   function panel(next){
     mode=next;clearInput();show(dialog,mode);show($('#hud'),!mode);
     if(!mode){document.activeElement?.blur();return}
     const guide=mode==='help',end=mode==='over',mix=mode==='mix';
     text($('#caption'),mix?'ASTRA  /  SOUND':end?'ASTRA  /  MATCH POINT':guide?'ASTRA  /  HOW TO PLAY':'ASTRA  /  SINGLES');
-    text($('#dialogTitle'),mix?'음량 설정':end?(game.scores[0]>game.scores[1]?'승리  ':'패배  ')+game.scores.join(' – '):guide?'플레이 방법':'일시정지');
-    show($('#lastShot'),end&&replay.finished);show(stats,end);show($('#guideText'),guide);show($('#options'),!guide&&!mix);show($('#mixer'),mix);
+    text($('#dialogTitle'),mix?'음량 설정':end?(game.duo?(game.scores[0]>game.scores[1]?'1P 승리  ':'2P 승리  '):game.scores[0]>game.scores[1]?'승리  ':'패배  ')+game.scores.join(' – '):guide?'플레이 방법':'일시정지');
+    show($('#lastShot'),end&&replay.finished);show(stats,end);show($('#guideText'),guide&&!game.duo);show($('#duoGuide'),guide&&game.duo);show($('#options'),!guide&&!mix);show($('#mixer'),mix);
     if(end)stats.innerHTML='<span><b>'+game.best+'</b>최장 랠리</span><span><b>'+game.fastest+'</b>최고 km/h</span><span><b>'+game.tricks+'</b>페인트 성공</span>';
     text($('#secondary'),guide||mix?'경기 설정':'플레이 방법');
     text($('#resume'),game.phase==='over'?'다시 경기':game.phase==='ready'?'코트로':'계속하기');
@@ -3315,7 +3772,7 @@ class Highlight {
   }
   function resume(){
     audio.start();
-    if(game.phase==='over'){game.reset();replay.clear();lastEvent=null;gradeUntil=freeze=0}
+    if(game.phase==='over')resetMatch(game.format);
     panel('');
   }
   function sound(){
@@ -3331,6 +3788,131 @@ class Highlight {
     $('#hearCrowd').disabled=!audio.channels.crowd;
     $('#sound').classList.toggle('off',!audio.enabled);
     $('#sound').setAttribute('aria-label',audio.enabled?'소리 끄기':'소리 켜기');
+  }
+  // Session menus do not advance simulation time or replace a live rally
+  // until another format has actually been selected.
+  const formats={
+    single:['단식','기본 7점 경기. 린의 빈 곳을 노려 클리어와 드롭을 섞어 보세요.','1인 · 7점','#80f4d0','M4 4h16v16H4zM4 9h16M4 15h16M12 4v5m0 6v5M2 12h20'],
+    arcade:['증강전','세 장 중 한 장씩 고르세요. 두 랠리마다 새 능력이 더해집니다.','1인 · 5점','#ffdb74','M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8zM4 3v4M2 5h4M20 17v4m-2-2h4'],
+    duo:['둘이서',matchMedia('(pointer:coarse)').matches?'한 화면으로 실시간 대결! 가로로 놓고 왼쪽은 1P, 오른쪽은 2P를 맡으세요.':'키보드 하나로 실시간 대결! 아래는 WASD와 FGH, 위는 방향키와 JKL을 씁니다.','로컬 · 2인','#ffac99','M8 4a3 3 0 1 0 .01 0M17 4a3 3 0 1 0 .01 0M2 20v-2a6 6 0 0 1 12 0v2zM16 12q6 0 6 6v2h-5']
+  };
+  const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+  let look=Club.look(saved.outfit),draft,model,turn=0,drag=null,clubFrom='',buffKey='';
+  const records={single:0,arcade:0};
+  for(const k in records)if(Number.isSafeInteger(saved.wins?.[k])&&saved.wins[k]>0)records[k]=saved.wins[k];
+  game.equip(Club.style(look));
+  function updateFormat(){
+    const duo=game.duo;
+    text($('#formatLabel'),game.format==='single'?'경기 모드':formats[game.format][0]);
+    text($('#nearName'),duo?'1P':'YOU');text($('#farName'),duo?'2P':'RIN');
+    $('#hud').classList.toggle('duo',duo);
+    show($('#nearHelp'),duo);show($('#farHelp'),duo);
+    show($('#levelPick'),!duo);show($('#difficulty'),!duo);
+    text($('#optTitle'),duo?'둘이서 · 로컬 2인':'상대 난이도');
+    text($('#ruleText'),game.arcade?'5점 선취. 두 랠리마다 한 장씩, 최대 세 장을 선택합니다.':'단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다.');
+    difficulty(game.level);buffKey='';
+  }
+  function resetMatch(format){
+    clearInput();game.reset(format);replay.clear();lastEvent=null;gradeUntil=freeze=budget=0;
+    updateFormat();needsRedraw=true;
+  }
+  function closeClub(next=clubFrom){
+    show($('#clubMenu'),false);show($('#wardrobe'),false);
+    drag=null;model=null;needsRedraw=true;previous=0;
+    panel(next);
+    if(!mode)hud();
+  }
+  function tile(id,source,active,staticTile=false){
+    const [title,desc,tag,tone,svg]=source[id],name=staticTile?'div':'button';
+    return '<'+name+' class="tile'+(active?' selected':'')+'" data-item="'+id+'" style="--tone:'+tone+'">'+
+      icon(svg)+'<small>'+tag+'</small><strong>'+title+'</strong><span>'+desc+'</span></'+name+'>';
+  }
+  function club(which){
+    if(!['formats','draft','collection'].includes(mode))clubFrom=mode;
+    mode=which;clearInput();show(dialog,false);show($('#hud'),false);show($('#clubMenu'),true);
+    const menu=which==='formats',choosing=which==='draft';
+    const keys=menu?Object.keys(formats):choosing?Club.deal(game):game.cards;
+    const score=game.scores.join(' – ');
+    const point=game.rounds>0||game.phase!=='ready';
+    text($('#clubKicker'),menu?'ASTRA   /   MATCH':choosing?'DRAFT    0'+(game.cards.length+1)+'   /   03':'ASTRA   /   LOADOUT');
+    text($('#clubTitle'),menu?'경기 모드':choosing?'증강을 선택하세요':'내 증강');
+    text($('#clubIntro'),menu?(point?'모드를 바꾸면 지금 경기가 종료됩니다.':'원하는 경기 방식을 고르세요.'):
+      choosing?'5점 선취 · 두 랠리마다 한 장씩, 최대 세 장을 모으세요.':'이번 경기 동안 자동으로 발동합니다.');
+    $('#tiles').innerHTML=keys.map(id=>tile(id,menu?formats:Club.cards,menu&&game.format===id,!menu&&!choosing)).join('');
+    const summary=game.cards.map(k=>Club.cards[k][0]+(k==='appeal'&&game.spent?' (사용함)':'')).join(' · ');
+    text($('#clubFoot'),menu?'누적 승리　 단식 '+records.single+'승　 증강전 '+records.arcade+'승':
+      (summary?summary+'　':'')+'YOU  '+score+'  RIN');
+    show($('#changeMode'),!menu&&game.phase==='ready');
+    $('#clubDialog').scrollTo?.(0,0);
+    $('#clubClose').focus({preventScroll:true});
+  }
+  function selectTile(id){
+    if(mode==='formats'){
+      if(id===game.format){closeClub();return}
+      resetMatch(id);closeClub('');audio.start();
+    }else if(mode==='draft'&&Club.pick(game,id)){
+      audio.start();closeClub('');
+    }
+  }
+  $('#tiles').onclick=e=>{
+    const item=e.target.closest('button[data-item]');
+    if(item)selectTile(item.dataset.item);
+  };
+  $('#formats').onclick=$('#switchFormat').onclick=$('#changeMode').onclick=()=>club('formats');
+  $('#clubClose').onclick=()=>closeClub();
+  $('#buffs').onclick=()=>club('collection');
+  function buffs(){
+    const status=game.cards.join(' ')+game.spent+game.proc+
+      (game.last===-1&&game.age<.52)+(game.last===-1&&game.scores[0]<=game.scores[1]);
+    if(buffKey===status)return;
+    buffKey=status;
+    show($('#buffs'),game.arcade&&game.cards.length);
+    $('#buffs').innerHTML=game.cards.map(k=>{
+      const [title,,,tone,path]=Club.cards[k];
+      const lit=game.last===-1?(k==='dash'&&game.age<.52||k==='focus'&&game.scores[0]<=game.scores[1]):game.proc?.includes(k);
+      return '<span style="--tone:'+tone+'" class="'+(lit?'lit':k==='appeal'&&game.spent?'spent':'')+'">'+icon(path)+title+'</span>';
+    }).join('');
+  }
+  function swatches(){
+    model.equip(Club.style(draft));
+    $('#swatches').innerHTML=Club.wardrobe.map(([key,name,items])=>
+      '<section><strong>'+name+'<small>'+items[draft[key]][0]+'</small></strong>'+
+      items.map(([label,c,trim],i)=>'<button style="--tone:'+(trim&&key!=='tone'?
+        'linear-gradient(136deg,'+Club.hex(c)+' 65%,'+Club.hex(trim)+' 66%)':Club.hex(c))+
+        '" aria-pressed="'+(draft[key]===i)+'" aria-label="'+name+' '+label+'" data-slot="'+key+'" data-n="'+i+'"></button>').join('')+'</section>').join('');
+    needsRedraw=true;
+  }
+  $('#locker').onclick=()=>{
+    clearInput();clubFrom='';mode='locker';draft={...look};turn=.37;
+    model=new Rally.Match();model.server=-1;model.ready();
+    show($('#hud'),false);show($('#wardrobe'),true);swatches();
+    $('#lookApply').focus({preventScroll:true});
+  };
+  $('#swatches').onclick=e=>{
+    const {slot,n}=e.target.dataset;
+    if(!slot)return;
+    draft[slot]=+n;swatches();
+    $('#swatches [data-slot="'+slot+'"][data-n="'+n+'"]').focus({preventScroll:true});
+  };
+  $('#lookApply').onclick=()=>{look=draft;game.equip(Club.style(look));save();closeClub('')};
+  $('#lookCancel').onclick=()=>closeClub('');
+  function rotate(d){turn+=d;needsRedraw=true}
+  $('#turnLeft').onclick=()=>rotate(-Math.PI/3);
+  $('#turnRight').onclick=()=>rotate(Math.PI/3);
+  const table=$('#turntable');
+  table.onpointerdown=e=>{
+    if(e.target!==table)return;
+    table.setPointerCapture(e.pointerId);drag={x:e.clientX,id:e.pointerId};
+  };
+  table.onpointermove=e=>{
+    if(drag?.id===e.pointerId){rotate((drag.x-e.clientX)*.013);drag.x=e.clientX}
+  };
+  table.onpointerup=table.onlostpointercapture=table.onpointercancel=()=>drag=null;
+  function fitting(){
+    const cam=Club.fitting(model,turn,table.getBoundingClientRect(),width,height);
+    const {o}=Visual.fill(scene,model,cam,now);
+    renderer.render(scene,cam,now,Shape.point(model.you),Shape.point(model.ai),o);
+    ctx.clearRect(0,0,width,height);needsRedraw=false;
   }
   $('#sound').onclick=sound;$('#pause').onclick=()=>panel('pause');$('#help').onclick=()=>panel('help');
   $('#resume').onclick=resume;
@@ -3371,12 +3953,24 @@ class Highlight {
   $('#guide').onchange=e=>{game.guide=e.target.checked;save()};
   $('#autoBase').onchange=e=>{game.autoBase=e.target.checked;save()};
   $('#still').onchange=e=>{director.lowMotion=e.target.checked;save()};
-  serve.onclick=()=>{if(!mode&&game.phase==='ready'){audio.start();game.press()}};
-  function press(kind){if(!mode){audio.start();game.press(kind)}}
-  function release(kind){if(!mode&&game.hold===kind)game.release(kind)}
+  serve.onclick=()=>{if(!mode&&game.phase==='ready')press('clear',game.server)};
+  const duelKeys={KeyF:'clear',KeyG:'drop',KeyH:'smash',KeyJ:'clear',KeyK:'drop',KeyL:'smash'};
+  const sideOf=k=>game.duo&&['KeyJ','KeyK','KeyL'].includes(k)?-1:1;
+  function press(kind,side=1){
+    if(mode)return;
+    if(game.needsCard){club('draft');return}
+    audio.start();game.press(kind,game.duo?side:1);
+  }
+  function release(kind,side=1){if(!mode&&game.hold===kind)game.release(kind,side)}
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.altKey||e.ctrlKey)return;
     const k=e.code;
+    if(['locker','formats','draft','collection'].includes(mode)){
+      if(k==='Escape'){e.preventDefault();closeClub()}
+      else if(mode==='locker'&&k.startsWith('Arrow')){e.preventDefault();rotate(k==='ArrowLeft'?-.41:.41)}
+      else if(mode==='draft'&&/^Digit[123]$/.test(k)&&!e.repeat){e.preventDefault();selectTile(game.offers[+k.at(-1)-1])}
+      return;
+    }
     if(e.target?.tagName==='SELECT'||(e.target?.tagName==='INPUT'&&k!=='Escape'&&mode!=='replay'))return;
     if(mode==='replay'){
       if(!['Space','KeyR','Escape','ArrowRight','ArrowLeft'].includes(k))return;
@@ -3398,24 +3992,26 @@ class Highlight {
       if(k==='Space'&&e.target===$('#resume')){e.preventDefault();if(!e.repeat)resume()}
       return;
     }
-    if(!(k in keymap||movement.some(group=>group.includes(k))))return;
+    const map=game.duo?duelKeys:keymap;
+    if(game.duo&&k==='Space'&&game.phase==='ready'){e.preventDefault();if(!e.repeat)serve.onclick();return}
+    if(!(k in map||movement.some(group=>group.includes(k))))return;
     e.preventDefault();if(e.repeat||held.has(k))return;
-    if(k!=='Space')keyboardLayout(k.startsWith('Arrow')||['KeyZ','KeyX','KeyC'].includes(k));
+    if(!game.duo&&k!=='Space')keyboardLayout(k.startsWith('Arrow')||['KeyZ','KeyX','KeyC'].includes(k));
     held.add(k);inputs();
-    if(keymap[k]&&game.hold!==keymap[k])press(keymap[k]);
+    if(map[k]&&game.hold!==map[k])press(map[k],sideOf(k));
   });
   window.addEventListener('keyup',e=>{
     if(!held.delete(e.code))return;
     inputs();
-    const kind=keymap[e.code];
-    if(kind&&![...held].some(k=>keymap[k]===kind))release(kind);
+    const map=game.duo?duelKeys:keymap,kind=map[e.code],side=sideOf(e.code);
+    if(kind&&![...held].some(k=>map[k]===kind&&sideOf(k)===side))release(kind,side);
   });
   // A slide transfers a prepared shot to the adjacent button without
   // lifting the thumb or losing the opponent's original read.
   let shotFinger=null,preview=null;
   function cancelStroke(){
     shotFinger=null;preview=null;
-    if(game.hold){game.hold=null;game.you.prep=null;game.read=null}
+    if(game.hold){game.hold=null;game.receiver.prep=null;game.read=null}
   }
   function slide(e){
     if(e.pointerId!==shotFinger||!game.hold||!Number.isFinite(e.clientX))return;
@@ -3465,6 +4061,51 @@ class Highlight {
   pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
     if(joy.pointer===e.pointerId){clearPad();inputs()}
   };
+  // Each end of a shared screen owns one pad and one independent finger.
+  // A stray lift from the previous hitter cannot release the next swing.
+  const pair=['near','far'].map((name,i)=>{
+    const side=i?-1:1,base=$('#'+name+'Pad'),stick=$('#'+name+'Stick');
+    const keys=all('#'+name+'Help [data-dual]');
+    const state={clear(){
+      state.x=state.z=0;state.pad=state.shot=null;
+      stick.style.transform='';
+      for(const b of keys)b.classList.toggle('selected',false);
+    }};
+    state.clear();
+    function steer(e){
+      if(e.pointerId!==state.pad)return;
+      const rect=base.getBoundingClientRect(),r=rect.width/2;
+      const x=e.clientX-rect.left-r,z=e.clientY-rect.top-r;
+      const len=Math.hypot(x,z)||.001,k=Rally.clamp((len-3)/(r*.47))/len;
+      state.x=x*k;state.z=z*k;
+      stick.style.transform='translate('+state.x*r*.55+'px,'+state.z*r*.55+'px)';
+      inputs();
+    }
+    base.onpointerdown=e=>{
+      if(mode||state.pad!==null)return;
+      e.preventDefault();state.pad=e.pointerId;base.setPointerCapture(e.pointerId);steer(e);
+    };
+    base.onpointermove=steer;
+    base.onpointerup=base.onpointercancel=base.onlostpointercapture=e=>{
+      if(state.pad!==e.pointerId)return;
+      state.pad=null;state.x=state.z=0;stick.style.transform='';inputs();
+    };
+    for(const b of keys){
+      const kind=b.dataset.dual;
+      b.onpointerdown=e=>{
+        if(mode||state.shot!==null||side!==(game.phase==='ready'?game.server:-game.last))return;
+        e.preventDefault();state.shot=e.pointerId;b.setPointerCapture(e.pointerId);
+        b.classList.toggle('selected',true);press(kind,side);
+      };
+      b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+        if(state.shot!==e.pointerId)return;
+        b.classList.toggle('selected',false);state.shot=null;
+        if(e.type==='pointerup')release(kind,side);
+        else if(side===-game.last&&game.hold===kind)cancelStroke();
+      };
+    }
+    return state;
+  });
   function blur(){
     clearInput();
     if(mode==='replay')replay.playing=false;
@@ -3487,22 +4128,26 @@ class Highlight {
   });
   function hud(){
     if(game.phase==='over'&&!mode)panel('over');
-    const playing=game.phase==='play',ready=game.phase==='ready',inc=playing&&game.last===-1;
+    if(game.needsCard&&!game.offers&&!mode)club('draft');
+    buffs();
+    const playing=game.phase==='play',ready=game.phase==='ready',inc=playing&&(game.duo||game.last===-1);
+    $('#hud').classList.toggle('waiting',ready);
     text($('#us'),String(game.scores[0]));text($('#them'),String(game.scores[1]));
     score.classList.toggle('cpu',game.server===-1);
-    text($('#matchInfo'),playing?game.rally+'구 랠리':Math.min(...game.scores)>=6?'듀스  ·  11점 상한':'단식  ·  7점 경기');
+    text($('#matchInfo'),playing?game.rally+'구 랠리':game.arcade?'증강전  ·  5점 선취':Math.min(...game.scores)>=6?'듀스  ·  11점 상한':game.duo?'둘이서  ·  7점 경기':'단식  ·  7점 경기');
     show($('#replay'),replay.finished&&(ready||game.phase==='point'));
     show(result,game.phase==='point');show(grade,now<gradeUntil&&playing);
-    show($('#setup'),ready);show(serve,ready);text($('#serve span'),game.server===1?'서브':'리시브 준비');
+    show($('#setup'),ready);show(serve,ready);text($('#serve span'),game.needsCard?'증강 선택':game.duo?(game.server===1?'1P 서브':'2P 서브'):game.server===1?'서브':'리시브 준비');
     buttons.forEach(b=>b.classList.toggle('active',(preview||game.hold)===b.dataset.kind||game.pending?.kind===b.dataset.kind));
     const showCue=inc&&game.plan&&game.guide&&!game.pending&&game.cool<=0;
     show(cue,showCue);
     if(showCue){
-      const d=Rally.dist(game.you,game.plan);
+      const d=Rally.dist(game.receiver,game.plan);
       cue.classList.toggle('fire',canHit);
       let hint=d>.73?'원으로 이동':game.hold?'노란 고리에 맞춰 놓기':'노란 고리에 맞춰 치기';
       if(game.read?.lock&&game.hold)hint=shotFinger!==null?'밀어서 샷 바꾸기':'다른 샷 키로 속이기';
       if(canHit)hint=game.hold?'지금 놓기!':'지금 타격!';
+      if(game.duo)hint=(game.last===1?'2P  ·  ':'1P  ·  ')+hint;
       text(cue,hint);
     }
   }
@@ -3524,7 +4169,9 @@ class Highlight {
         hud();
       }
       try{audio.update(game,mode)}catch(err){audio.unavailable(err);showSound()}
-      if(mode==='replay'){
+      if(mode==='locker'){
+        if(needsRedraw)fitting();
+      }else if(mode==='replay'){
         renderFilm(dt);
       }else if(!mode||needsRedraw){
         const cam=director.view(game,width/height,dt);
@@ -3546,7 +4193,7 @@ class Highlight {
     game.guide=$('#guide').checked=saved.guide!==false;
     game.autoBase=$('#autoBase').checked=saved.autoBase!==false;
     director.lowMotion=$('#still').checked=typeof saved.still==='boolean'?saved.still:reduced;
-    difficulty(option(saved.level,game.level));chooseVenue(venue);
+    difficulty(option(saved.level,game.level));chooseVenue(venue);updateFormat();
     renderer=new Glass.Renderer(canvas);scene=Coast.create(renderer,venue);
     window.addEventListener('resize',()=>needsRedraw=true);
     looping=true;requestAnimationFrame(frame);
