@@ -232,6 +232,17 @@ article{scrollbar-width:thin}
  .optionTop{margin-bottom:5px}
  article{max-height:94dvh}
 }
+@media(min-width:661px) and (pointer:fine){
+  #controls.arrows{flex-direction:row-reverse}
+  #controls.arrows .movement{flex-direction:row-reverse;text-align:right}
+  #controls.arrows .keys kbd{font-size:17px}
+}
+#mixer .channel{display:grid;grid-template-columns:minmax(80px,1.15fr) minmax(58px,1.66fr) 26px 36px;gap:10px;align-items:center;border-top:1px solid #ffffff1c}
+#mixer .channel label{border:0;white-space:nowrap}
+#mixer .channel input[type=range]{margin:0;width:100%;min-width:0}
+#mixer input:disabled,#mixer input:disabled+b,#mixer button:disabled{opacity:.4;cursor:default}
+@media(max-width:390px){#mixer .channel{gap:6px;font-size:13px}}
+@media(max-height:520px){#mixer label{height:40px}}
 </style>
 </head>
 <body>
@@ -280,10 +291,10 @@ article{scrollbar-width:thin}
     </button>
     <div id="grade" hidden><strong></strong><span></span></div>
     <div id="result" hidden><small></small><strong></strong></div>
-    <footer>
+    <footer id="controls" class="arrows">
       <div class="movement">
-        <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
-        <div>이동<small>또는 방향키</small></div>
+        <div class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+        <div>이동<small id="alternate">WASD + JKL</small></div>
       </div>
       <div id="pad" aria-label="이동 조이스틱"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="m43 15 7-6 7 6M15 43l-6 7 6 7m28 28 7 6 7-6m28-42 6 7-6 7"/></svg><i></i></div>
       <div class="center">
@@ -291,9 +302,9 @@ article{scrollbar-width:thin}
         <div id="cue" hidden></div>
       </div>
       <div class="shots">
-        <button data-kind="clear"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 18Q11 -7 28 14m-5-1 5 1-1-5"/></svg><kbd>J</kbd><span>클리어</span></button>
-        <button data-kind="drop"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 6Q17 3 23 18m-5-2 5 2 2-5"/></svg><kbd>K</kbd><span>드롭</span></button>
-        <button data-kind="smash"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 4 28 17m-7 0h7l-3-6M2 10l10 5"/></svg><kbd>L</kbd><span>스매시</span></button>
+        <button data-kind="clear"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 18Q11 -7 28 14m-5-1 5 1-1-5"/></svg><kbd id="capZ">Z</kbd><span>클리어</span></button>
+        <button data-kind="drop"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 6Q17 3 23 18m-5-2 5 2 2-5"/></svg><kbd id="capX">X</kbd><span>드롭</span></button>
+        <button data-kind="smash"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 4 28 17m-7 0h7l-3-6M2 10l10 5"/></svg><kbd id="capC">C</kbd><span>스매시</span></button>
       </div>
     </footer>
   </div>
@@ -315,11 +326,11 @@ article{scrollbar-width:thin}
       <button id="lastShot" hidden>마지막 타격 다시 보기</button>
       <div id="guideText" hidden>
         <p class="touchOnly"><strong>두 엄지로 플레이</strong> &nbsp; 왼쪽 패드로 원까지 이동하고 오른쪽 엄지로 샷을 누르세요. 짧은 서브는 드롭 버튼입니다.</p>
-        <p class="keyOnly"><strong>원으로 이동</strong> &nbsp; WASD나 방향키로 바닥의 원에 들어가세요. 서브는 스페이스, 짧은 서브는 K입니다.</p>
+        <p class="keyOnly"><strong>원으로 이동</strong> &nbsp; 방향키로 이동하고 Z·X·C로 칩니다. WASD와 J·K·L도 쓸 수 있습니다. 긴 서브는 스페이스, 짧은 서브는 X 또는 K입니다.</p>
         <p><strong>타점 잡기</strong> &nbsp; 셔틀 주위의 고리가 노랗게 변할 때 샷을 톡 누르세요. 미리 누르고 있었다면 그때 놓으세요.</p>
-        <div class="list"><span><b>J</b> 깊은 클리어</span><span><b>K</b> 짧은 드롭</span><span><b>L</b> 스매시</span></div>
+        <div class="list keyOnly"><span><b>Z / J</b> 깊은 클리어</span><span><b>X / K</b> 짧은 드롭</span><span><b>C / L</b> 스매시</span></div>
         <p class="touchOnly"><strong>방향과 속임수</strong> &nbsp; 왼쪽 패드로 코스를 정하세요. 클리어를 길게 누르고 상대가 물러서면 드롭으로 미끄러뜨려 놓으세요.</p>
-        <p class="keyOnly"><strong>방향과 속임수</strong> &nbsp; 샷 키를 길게 누르면 상대 코트에 목표가 뜹니다. 칠 때 좌우로 코스를 정하세요. J를 누르고 있다가 상대가 뒤로 물러서면 J를 누른 채 K를 눌러 보세요.</p>
+        <p class="keyOnly"><strong>방향과 속임수</strong> &nbsp; 샷 키를 길게 누르면 상대 코트에 목표가 뜹니다. 칠 때 좌우로 코스를 정하세요. 클리어를 준비하고 상대가 물러서면 Z를 누른 채 X를 누르세요. J와 K로도 됩니다.</p>
         <p><strong>점프 스매시</strong> &nbsp; 높은 셔틀 뒤로 먼저 들어가 스매시를 누르고, 떠오르면서 노란 고리에 맞춰 놓으세요. 낮은 공은 드라이브나 리프트로 받아냅니다.</p>
         <p class="muted">단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다. 득점 후에는 다시 보기에서 타점을 확인할 수 있습니다.</p>
       </div>
@@ -336,9 +347,9 @@ article{scrollbar-width:thin}
       </div>
       <div id="mixer" hidden>
         <label>전체 소리<input type="checkbox" id="master" checked></label>
-        <label>배경음악<input id="music" type="range" min="0" max="100" value="49"><b id="musicText">49</b></label>
-        <label>타구와 발소리<input id="effects" type="range" min="0" max="100" value="93"><b id="effectsText">93</b></label>
-        <label>관중 반응<input id="crowd" type="range" min="0" max="100" value="73"><b id="crowdText">73</b></label>
+        <div class="channel"><label for="music">배경음악</label><input id="music" type="range" min="0" max="100" value="49"><b id="musicText">49</b><input id="musicOn" type="checkbox" role="switch" aria-label="배경음악" checked></div>
+        <div class="channel"><label for="effects">타구와 발소리</label><input id="effects" type="range" min="0" max="100" value="93"><b id="effectsText">93</b></div>
+        <div class="channel"><label for="crowd">관중 환호</label><input id="crowd" type="range" min="0" max="100" value="73"><b id="crowdText">73</b><input id="crowdOn" type="checkbox" role="switch" aria-label="관중 환호" checked></div>
         <div class="listen"><button id="hearHit">스매시 듣기</button><button id="hearCrowd">응원 듣기</button></div>
       </div>
       <div class="actions">
@@ -890,7 +901,7 @@ const Rally = (() => {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const netHeight=x=>1.524+.026*(x/3.05)**2;
   const norm=(x,z)=>{let n=Math.hypot(x,z)||1;return [x/n,z/n]};
-  
+
   // Midpoint integration of quadratic drag. Predictors and live play share this step.
   function resistance(kind) {
     return kind==='drop'?.228:kind==='short'?.218:drag;
@@ -2050,42 +2061,12 @@ const Coast=(()=>{
   return {create};
 })();
 
-// Two-link chains use a pole vector to keep elbows out and knees pointing
-// toward the toes. A contact is expressed in world space, never frame numbers.
-const Athlete=(()=>{
+// Classic player meshes. Reach, foot plants and strokes are shared across builds.
+const Kit=(()=>{
   'use strict';
-  const {X,Y,Z,TAU,add,sub,mul,mad,lerp,dot,cross,unit,len,frame,axes,point}=Shape;
-  const {clamp,mix}=Rally;
-  const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
-  const aim=(a,b)=>unit(sub(b,a));
-  const reject=(v,n)=>mad(v,n,-dot(v,n));
-  function hinge(a,b,L,R,pole){
-    const u=aim(a,b), d=Math.max(.001,len(sub(a,b)));
-    const x=clamp((d*d+L*L-R*R)/(2*d),0,L);
-    return mad(mad(a,u,x),unit(reject(pole,u)),Math.sqrt(Math.max(0,L*L-x*x)));
-  }
-  function racket(m,hand,dir,across,edge,accent){
-    const u=unit(reject(across,dir)), tip=mad(hand,dir,.545);
-    const f=frame(tip,u,dir,cross(u,dir));
-    m.rod(mad(hand,dir,-.074),mad(hand,dir,.094),.021,.016,edge);
-    m.rod(mad(hand,dir,-.08),mad(hand,dir,-.06),.022,.022,accent);
-    m.rod(mad(hand,dir,.087),f(0,-.144,0),.009,.006,0xc8d7dd,5);
-    m.rod(mad(hand,dir,.076),mad(hand,dir,.14),.019,.008,accent);
-    const w=.113,h=.144;
-    for(let i=-6;i<=6;i++){
-      const t=i/7,b=Math.sqrt(1-t*t);
-      m.rod(f(w*t,-h*b,0),f(w*t,h*b,0),.0017,.0017,0xd2ece2,6,3);
-      m.rod(f(-w*b,h*t,0),f(w*b,h*t,0),.0017,.0017,0xd2ece2,6,3);
-    }
-    let prev=f(w,0,0);
-    for(let i=1;i<=28;i++){
-      const a=i*TAU/28,p=f(w*Math.cos(a),h*Math.sin(a),0);
-      m.rod(prev,p,.0085,.0085,i<4||i>24||i>10&&i<17?accent:edge,5,5);prev=p;
-    }
-    return tip;
-  }
-  function draw(m,game,p) {
-    const {s,me,M,sw,tau,step,phase,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,right,yaw,hipAngle,hipR,hipB,center,feet,waist,spine,R,B,chest,shoulder}=Posture.pose(game,p);
+  const {Y,mad,sub,mul,unit,cross,axes,len,frame,lerp}=Shape;
+  function dress(m,p,q,hinge){
+    const {s,me,M,phase,right,yaw,hipR,hipB,center,feet,waist,spine,R,B,chest}=q;
     const skin=me?0xd98e68:0xf4ac80, warm=me?0xe5a57b:0xfab58f;
     const hair=me?0x201e32:0x4a2539,ink=me?0x102442:0x302041;
     const main=me?0xe9f7ee:0xfa523c,trim=me?0x04adad:0xffb343;
@@ -2163,6 +2144,60 @@ const Athlete=(()=>{
       m.rod(knot,end,.066,.027,hair,0,9);
       m.rod(lerp(knot,end,.15),lerp(knot,end,.26),.067,.067,band,6,8);
     }
+    function arm(side,start,elbow,end){
+      m.rod(start,elbow,.074,.048,skin,0,9);
+      m.oval(elbow,[.051,.055,.05],skin,0,7);
+      m.rod(elbow,lerp(elbow,end,.36),.049,.053,warm,0,9);
+      m.rod(lerp(elbow,end,.34),end,.054,.033,warm,0,9);
+      m.oval(start,[.092,.092,.099],me?ink:main,0,9);
+      m.rod(start,lerp(start,elbow,.58),.092,.078,me?ink:main,0,10);
+      m.rod(lerp(start,elbow,.47),lerp(start,elbow,.56),.082,.081,trim,0,9);
+      m.rod(lerp(elbow,end,.68),lerp(elbow,end,.849),.049,.044,side===1?band:ink,6,8);
+      m.oval(end,[.046,.056,.05],warm,0,8);
+    }
+    return {head,ink,arm};
+  }
+  return {dress};
+})();
+
+// Two-link chains use a pole vector to keep elbows out and knees pointing
+// toward the toes. A contact is expressed in world space, never frame numbers.
+const Athlete=(()=>{
+  'use strict';
+  const {X,Y,Z,TAU,add,sub,mul,mad,lerp,dot,cross,unit,len,frame,axes,point}=Shape;
+  const {clamp,mix}=Rally;
+  const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+  const aim=(a,b)=>unit(sub(b,a));
+  const reject=(v,n)=>mad(v,n,-dot(v,n));
+  function hinge(a,b,L,R,pole){
+    const u=aim(a,b), d=Math.max(.001,len(sub(a,b)));
+    const x=clamp((d*d+L*L-R*R)/(2*d),0,L);
+    return mad(mad(a,u,x),unit(reject(pole,u)),Math.sqrt(Math.max(0,L*L-x*x)));
+  }
+  function racket(m,hand,dir,across,edge,accent){
+    const u=unit(reject(across,dir)), tip=mad(hand,dir,.545);
+    const f=frame(tip,u,dir,cross(u,dir));
+    m.rod(mad(hand,dir,-.074),mad(hand,dir,.094),.021,.016,edge);
+    m.rod(mad(hand,dir,-.08),mad(hand,dir,-.06),.022,.022,accent);
+    m.rod(mad(hand,dir,.087),f(0,-.144,0),.009,.006,0xc8d7dd,5);
+    m.rod(mad(hand,dir,.076),mad(hand,dir,.14),.019,.008,accent);
+    const w=.113,h=.144;
+    for(let i=-6;i<=6;i++){
+      const t=i/7,b=Math.sqrt(1-t*t);
+      m.rod(f(w*t,-h*b,0),f(w*t,h*b,0),.0017,.0017,0xd2ece2,6,3);
+      m.rod(f(-w*b,h*t,0),f(w*b,h*t,0),.0017,.0017,0xd2ece2,6,3);
+    }
+    let prev=f(w,0,0);
+    for(let i=1;i<=28;i++){
+      const a=i*TAU/28,p=f(w*Math.cos(a),h*Math.sin(a),0);
+      m.rod(prev,p,.0085,.0085,i<4||i>24||i>10&&i<17?accent:edge,5,5);prev=p;
+    }
+    return tip;
+  }
+  function draw(m,game,p) {
+    const q=Posture.pose(game,p);
+    const {s,me,M,sw,tau,step,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,yaw,hipAngle,center,feet,R,B,chest,shoulder}=q;
+    const {head,ink,arm}=Kit.dress(m,p,q,hinge);
     const servePos=serve?point(game.servePoint()):null;
     const stroke=sw?.kind||p.prep;
     const soft=stroke==='drop'||stroke==='short';
@@ -2261,15 +2296,7 @@ const Athlete=(()=>{
     const grip=mad(shoulder,unit(handDelta),Math.min(.638,len(handDelta)));
     function armChain(side,start,end,pole){
       const elbow=hinge(start,end,.314,.325,pole);
-      m.rod(start,elbow,.074,.048,skin,0,9);
-      m.oval(elbow,[.051,.055,.05],skin,0,7);
-      m.rod(elbow,lerp(elbow,end,.36),.049,.053,warm,0,9);
-      m.rod(lerp(elbow,end,.34),end,.054,.033,warm,0,9);
-      m.oval(start,[.092,.092,.099],me?ink:main,0,9);
-      m.rod(start,lerp(start,elbow,.58),.092,.078,me?ink:main,0,10);
-      m.rod(lerp(start,elbow,.47),lerp(start,elbow,.56),.082,.081,trim,0,9);
-      m.rod(lerp(elbow,end,.68),lerp(elbow,end,.849),.049,.044,side===1?band:ink,6,8);
-      m.oval(end,[.046,.056,.05],warm,0,8);
+      arm(side,start,elbow,end,shaftDir);
       return elbow;
     }
     const rightPole=add(mul(R,.71-.45*backhand+.36*high),add(mul(B,.46+.27*anticipate),mul(Y,-.94+high*anticipate*.88)));
@@ -2332,7 +2359,8 @@ const Visual=(()=>{
       const shake=this.lowMotion?0:Math.sin(96*this.kick)*this.kick*.115;
       const eye=[x,y+shake,z];
       const cam=camera(eye,[x*.32,y-Math.tan(pitch)*z,0],fov,aspect);
-      cam.fov=fov;return cam;
+      cam.fov=fov;
+      return Kit.camera?Kit.camera(cam,aspect,a,p):cam;
     }
   }
   function shuttle(m,o,g,cam,t) {
@@ -2404,6 +2432,7 @@ const Visual=(()=>{
     const venue=scene.world.venue;
     scene.world.cheer=g.phase==='point'?smooth(g.wait*5)*(1-smooth((g.wait-.76)/.73)):0;
     if(venue===2)Venues.scoreboard(m,g.scores);
+    if(Kit.indoor)return {o,poses};
     // Drifting blossoms and a loose flock over the water.
     if(venue===0)for(let i=0;i<70;i++){
       const k=i*5.4861,z=Math.sin(i*35.11)*8-1;
@@ -2735,6 +2764,7 @@ class Sound {
   constructor(){
     this.enabled=true;this.venue=0;this.intensity=0;
     this.contacts=new WeakMap();this.swishes=new WeakSet();
+    this.channels={music:true,crowd:true};
     this.levels={music:.49,effects:.93,crowd:.73};
     this.rng=Timbre.random(183);this.music=new Music(this);
     this.samples={};this.bank={};this.state='ready';this.hidden=false;
@@ -2782,13 +2812,13 @@ class Sound {
         this.buses={};
         for(const key in this.levels){
           const bus=this.buses[key]=a.createGain();
-          bus.gain.value=this.levels[key];bus.connect(this.master);
+          bus.gain.value=this.channels[key]===false?0:this.levels[key];bus.connect(this.master);
           const send=a.createGain();send.gain.value=key==='effects'?1:key==='crowd'?.54:.29;
           bus.connect(send);send.connect(room);
         }
         this.setVenue(this.venue);
         this.bed=this.source('fan0','crowd',.082,0,1,a.currentTime,0,true);
-        this.mix();this.music.update();
+        this.mix();if(this.channels.music)this.music.update();
       }
       if(!this.hidden&&['suspended','interrupted'].includes(this.ctx.state)&&this.ctx.resume)this.ctx.resume().catch(()=>{});
     }catch(error){this.unavailable(error)}
@@ -2807,13 +2837,13 @@ class Sound {
     const quiet=this.state==='pause'||this.state==='help',film=this.state==='replay';
     const gain=this.levels;
     this.fade(this.master.gain,this.enabled&&!this.hidden?.83:0,.016);
-    const music=gain.music*(quiet?.61:film?.43:1-.32*this.intensity);
+    const music=Number(this.channels.music)*gain.music*(quiet?.61:film?.43:1-.32*this.intensity);
     if(this.duckUntil>this.ctx.currentTime){
       const level=this.buses.music.gain;
       this.fade(level,music*.32,.004);
       level.setTargetAtTime(music,this.duckUntil,.12);
     }else this.fade(this.buses.music.gain,music);
-    this.fade(this.buses.crowd.gain,gain.crowd*(quiet?.11:film?.23:1));
+    this.fade(this.buses.crowd.gain,Number(this.channels.crowd)*gain.crowd*(quiet?.11:film?.23:1));
     this.fade(this.buses.effects.gain,gain.effects);
     if(this.bed)this.fade(this.bed.gain,(.061+this.intensity*.119)*[.8,.94,1.35][this.venue],.25);
   }
@@ -2822,6 +2852,9 @@ class Sound {
     this.venue=v;
     if(this.wet)this.fade(this.wet.gain,[.22,.35,.79][v],.18);
     this.mix();
+  }
+  channel(bus,enabled){
+    this.channels[bus]=enabled;this.mix();
   }
   setVolume(bus,n){
     this.levels[bus]=Rally.clamp(n);this.mix();
@@ -2861,7 +2894,7 @@ class Sound {
     this.source(key,'effects',volume,pan,rate,this.ctx.currentTime+delay);
   }
   crowd(big,gain,delay){
-    if(!this.buses||!this.enabled||this.failed)return;
+    if(!this.channels.crowd||!this.buses||!this.enabled||this.failed)return;
     this.source(big?'fan2':'fan1','crowd',gain,0,.89+.235*this.rng(),this.ctx.currentTime+delay);
   }
   play(e){
@@ -2893,7 +2926,7 @@ class Sound {
     if(this.state!==state||this.intensity!==heat){
       this.intensity=heat;this.state=state;this.mix();
     }
-    this.music.update();
+    if(this.channels.music)this.music.update();
     if(mode)return;
     if(g.graze>0&&!(this.tape>0))this.effect('hit0',.36,0,.62);
     this.tape=g.graze;
@@ -3019,7 +3052,7 @@ class Highlight {
   const option=(v,fallback)=>[0,1,2].includes(v)?v:fallback;
   let venue=option(saved.venue,0);
   const director=new Visual.Director(),audio=new Sound();
-  const keymap={Space:'clear',KeyJ:'clear',KeyK:'drop',KeyL:'smash'};
+  const keymap={Space:'clear',KeyZ:'clear',KeyX:'drop',KeyC:'smash',KeyJ:'clear',KeyK:'drop',KeyL:'smash'};
   const movement=[['KeyW','ArrowUp'],['KeyA','ArrowLeft'],['KeyS','ArrowDown'],['KeyD','ArrowRight']];
   const buttons=all('[data-kind]'),keys=all('.keys kbd'),held=new Set();
   const levels=all('[data-level]'),joy={x:0,z:0,pointer:null};
@@ -3116,6 +3149,15 @@ class Highlight {
     text($('#error'),'게임을 열 수 없습니다. '+(e.message||e));
     console.error(e);
   }
+  let arrowLayout=true;
+  function keyboardLayout(arrows){
+    if(arrows===arrowLayout)return;
+    arrowLayout=arrows;
+    $('#controls').classList.toggle('arrows',arrows);
+    keys.forEach((key,i)=>text(key,(arrows?'↑←↓→':'WASD')[i]));
+    for(let i=0;i<3;i++)text($('#cap'+'ZXC'[i]),(arrows?'ZXC':'JKL')[i]);
+    text($('#alternate'),arrows?'WASD + JKL':'방향키 + ZXC');
+  }
   function inputs(){
     const directions=movement.map((group,i)=>{
       const active=group.some(code=>held.has(code));
@@ -3134,7 +3176,7 @@ class Highlight {
   const volumes=['music','effects','crowd'];
   const save=()=>{
     try{localStorage.setItem('astra.court.1',JSON.stringify({
-      venue,level:game.level,levels:audio.levels,enabled:audio.enabled,
+      venue,level:game.level,channels:audio.channels,levels:audio.levels,enabled:audio.enabled,
       guide:game.guide,autoBase:game.autoBase,still:director.lowMotion
     }))}catch{}
   };
@@ -3176,6 +3218,12 @@ class Highlight {
   }
   function showSound(){
     $('#master').checked=audio.enabled;
+    for(const bus of ['music','crowd']){
+      const on=audio.channels[bus];
+      $('#'+bus+'On').checked=on;
+      $('#'+bus).disabled=!on;
+    }
+    $('#hearCrowd').disabled=!audio.channels.crowd;
     $('#sound').classList.toggle('off',!audio.enabled);
     $('#sound').setAttribute('aria-label',audio.enabled?'소리 끄기':'소리 켜기');
   }
@@ -3184,6 +3232,14 @@ class Highlight {
   $('#secondary').onclick=()=>panel(mode==='help'||mode==='mix'?(game.phase==='over'?'over':'pause'):'help');
   $('#mix').onclick=()=>{audio.start();panel('mix')};
   $('#master').onchange=sound;
+  for(const bus of ['music','crowd']){
+    audio.channel(bus,saved.channels?.[bus]!==false);
+    $('#'+bus+'On').onchange=e=>{
+      audio.channel(bus,e.target.checked);
+      if(e.target.checked&&audio.enabled)audio.start();
+      showSound();save();
+    };
+  }
   $('#hearHit').onclick=()=>{
     if(!audio.enabled)sound();audio.start();
     audio.play({type:'hit',side:1,p:{x:.5,y:2.65},kind:'smash',q:.94});
@@ -3239,12 +3295,15 @@ class Highlight {
     }
     if(!(k in keymap||movement.some(group=>group.includes(k))))return;
     e.preventDefault();if(e.repeat||held.has(k))return;
+    if(k!=='Space')keyboardLayout(k.startsWith('Arrow')||['KeyZ','KeyX','KeyC'].includes(k));
     held.add(k);inputs();
-    if(keymap[k])press(keymap[k]);
+    if(keymap[k]&&game.hold!==keymap[k])press(keymap[k]);
   });
   window.addEventListener('keyup',e=>{
-    held.delete(e.code);inputs();
-    if(keymap[e.code])release(keymap[e.code]);
+    if(!held.delete(e.code))return;
+    inputs();
+    const kind=keymap[e.code];
+    if(kind&&![...held].some(k=>keymap[k]===kind))release(kind);
   });
   // A slide transfers a prepared shot to the adjacent button without
   // lifting the thumb or losing the opponent's original read.
