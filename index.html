@@ -114,7 +114,15 @@ input:checked:before{transform:translateX(14px);background:var(--ink)}
 #replay{top:calc(max(env(safe-area-inset-top),3.7vh) + 74px);gap:8px;padding:9px 14px;border-radius:23px;font-size:14px;background:var(--glass)}
 #replay kbd{height:18px;min-width:19px;font-size:11px}
 #replay svg{width:16px;height:16px;color:var(--mint)}
-#lastShot{width:100%;background:#24394d;color:var(--mint);height:38px;border-radius:12px;margin:-8px 0 18px}
+#resultLinks{display:flex;gap:9px}
+#resultLinks button{flex:1;background:#24394d;color:var(--mint);height:40px;border-radius:12px;font-size:14px}
+@media(max-height:500px){
+  #modal article:has(#stats:not([hidden])){padding:14px 20px}
+  #stats{margin:6px 0 13px}#stats b{font-size:21px}
+  #modal #nextChallenge,#modal #cardReport{margin-bottom:10px;padding:9px 12px}
+  #modal #cardReport span{margin-top:4px}
+  #modal article:has(#stats:not([hidden])) h1{margin-bottom:10px}
+}
 #film{position:absolute;inset:0;background:linear-gradient(#11172e71,transparent 22%,transparent 75%,#0b142db3);touch-action:none}
 .filmHead,.filmControls{background:var(--glass);display:flex;align-items:center;border-radius:30px;padding:10px 17px;gap:12px;backdrop-filter:blur(14px)}
 .filmHead b{font:800 italic 15px Arial;letter-spacing:1.6px;color:var(--gold)}
@@ -293,6 +301,15 @@ article{scrollbar-width:thin}
 #serveHint{position:absolute;bottom:calc(50% + 33px);left:50%;transform:translateX(-50%);padding:6px 11px;border-radius:18px;background:var(--glass);font-size:12px;color:#ebf8ff;white-space:nowrap}
 @media(max-height:520px){#serveHint{display:none}}
 @media(max-width:600px) and (orientation:portrait){#serveHint{bottom:calc(50% + 28px);font-size:11px}}
+
+article button,#clubDialog button{touch-action:pan-y}
+#result{width:max-content;max-width:94vw;word-break:keep-all}
+#result strong{white-space:nowrap}
+#clubIntro.warning{color:var(--gold);font-weight:700}
+/* Leave the near baseline free for 2P's two projected service targets. */
+@media(orientation:landscape){
+  #hud.duo.farServe #serve{position:fixed;right:max(5vw,env(safe-area-inset-right));top:48%;height:40px;font-size:14px;padding:0 15px;min-width:104px}
+}
 #setup{align-items:stretch;white-space:nowrap}
 #formats,#locker{display:flex;gap:8px;align-items:center;padding:0 14px;background:#10233ce8;border:1px solid #ffffff47;border-radius:24px;font-size:14px;box-shadow:0 3px 9px #12122c26}
 #formats{background:#8ef8dd;color:#122841;border-color:#c5fff1}
@@ -437,6 +454,24 @@ article{scrollbar-width:thin}
   #replay{top:calc(max(8px,env(safe-area-inset-top)) + 67px)}
   #hud.waiting #buffs{top:calc(max(8px,env(safe-area-inset-top)) + 108px)}
 }
+.draftPick{display:flex;flex-direction:column;gap:7px;min-width:0}
+.draftPick .tile{flex:1}
+.reserve{min-height:38px;border:1px solid #ffffff32;border-radius:13px;font-weight:750;font-size:14px;background:#162d44}
+.reserve[aria-pressed=true]{background:var(--tone);color:#081c34}
+.draftPick:has([aria-pressed=true]) .tile{border-color:var(--tone)}
+#nextChallenge,#cardReport{border-radius:15px;background:linear-gradient(115deg,#194656,#162f4c);border:1px solid #74ecc657;padding:13px 16px;margin:0 0 18px;width:100%;text-align:left}
+#nextChallenge{justify-content:space-between;gap:8px;font-size:16px;font-weight:800}
+#nextChallenge b{color:var(--mint);font:26px Arial}
+#nextChallenge small{display:block;margin-bottom:5px;color:var(--mint);font-size:12px}
+#cardReport{font-size:13px}
+#cardReport span{display:flex;justify-content:space-between;color:var(--tone);margin-top:8px}
+#cardReport b{color:white}
+@media(max-height:520px) and (orientation:landscape){
+  .draftPick .tile{min-height:130px;padding:12px}
+  .draftPick .tile svg{width:25px;height:25px;margin-bottom:4px}
+  .draftPick .tile span{line-height:1.38}
+  .reserve{min-height:33px;font-size:13px}
+}
 #clubDialog:has(.tile[data-item=online]){width:min(964px,100%)}
 #tiles:has(.tile[data-item=online]){grid-template-columns:repeat(4,minmax(0,1fr))}
 #online{position:absolute;inset:0;display:grid;place-items:center;z-index:13;padding:14px max(14px,env(safe-area-inset-left));background:linear-gradient(135deg,#101c336e,#06132bbf);backdrop-filter:blur(9px)}
@@ -553,7 +588,7 @@ article{scrollbar-width:thin}
   #hud:not(.duo) #serve{min-width:104px;padding:0 13px;font-size:14px}
 }
 @media(max-width:760px) and (max-height:365px) and (orientation:landscape){
-  #clubDialog:has(.tile[data-item=online]) #clubIntro{display:none}
+  #clubDialog:has(.tile[data-item=online]) #clubIntro:not(.warning){display:none}
   #clubDialog:has(.tile[data-item=online]) h1{margin:4px 0 10px}
   #tiles:has(.tile[data-item=online]) .tile{min-height:69px;padding:9px 9px 9px 42px}
   #tiles:has(.tile[data-item=online]) .tile span{font-size:11px;line-height:1.36}
@@ -742,7 +777,12 @@ article{scrollbar-width:thin}
       <div class="eyebrow" id="caption">ASTRA &nbsp; / &nbsp; SINGLES</div>
       <h1 id="dialogTitle">일시정지</h1>
       <div id="stats" hidden></div>
-      <button id="lastShot" hidden>마지막 타격 다시 보기</button>
+      <div id="cardReport" hidden></div>
+      <button id="nextChallenge" hidden></button>
+      <div id="resultLinks" hidden>
+        <button id="lastShot" hidden>다시 보기</button>
+        <button id="endModes">경기 모드</button>
+      </div>
       <div id="duoGuide" hidden>
         <p>두 사람 모두 화면을 기준으로 움직입니다. 서브권이 있는 쪽만 샷 버튼으로 서브할 수 있습니다.</p>
         <p class="touchOnly">가로로 놓고 왼쪽 1P, 오른쪽 2P가 각자 패드로 이동하고 샷을 누르세요.</p>
@@ -757,6 +797,7 @@ article{scrollbar-width:thin}
         <div class="list keyOnly"><span><b>Z / J</b> 깊은 클리어</span><span><b>X / K</b> 짧은 드롭</span><span><b>C / L</b> 스매시</span></div>
         <p class="touchOnly"><strong>방향과 속임수</strong> &nbsp; 왼쪽 패드로 코스를 정하세요. 클리어를 길게 누르고 상대가 물러서면 드롭으로 미끄러뜨려 놓으세요.</p>
         <p class="keyOnly"><strong>방향과 속임수</strong> &nbsp; 샷 키를 길게 누르면 상대 코트에 목표가 뜹니다. 칠 때 좌우로 코스를 정하세요. 클리어를 준비하고 상대가 물러서면 Z를 누른 채 X를 누르세요. J와 K로도 됩니다.</p>
+        <p><strong>스매시 수비</strong> &nbsp; 상대가 달려오면 허리 위에서 스매시로 빈 옆선을 향해 낮고 빠르게 받아치세요. 뒤에 남았다면 드롭으로 네트 앞에 짧게 막으세요.</p>
         <p><strong>점프 스매시</strong> &nbsp; 높은 셔틀 뒤로 먼저 들어가 스매시를 누르고, 떠오르면서 노란 고리에 맞춰 놓으세요. 낮은 공은 드라이브나 리프트로 받아냅니다.</p>
         <p><strong>서브와 리시브</strong> &nbsp; 서브 전에 좌우로 중앙선이나 바깥쪽을 조준하세요. 방향을 놓으면 몸쪽입니다. 민트색 원은 긴 서브, 노란 원은 짧은 서브입니다. 받을 때는 앞뒤로 움직여 기다릴 수 있습니다.</p>
         <p><strong>라인 공략</strong> &nbsp; 샷을 준비하고 좌우로 끝까지 밀면 주황색 목표가 뜹니다. 자세가 흔들리면 아웃될 수도 있습니다.</p>
@@ -920,7 +961,7 @@ const Shape=(()=>{
       const v=sub(p,eye),w=dot(f,v);
       return [.5+.5*dot(x,v)/w,.5-.5*dot(y,v)/w,w];
     }
-    return {matrix,eye,project};
+    return {matrix,eye,project,fov};
   }
   // Shadow and reflection passes are independent of the HUD pixel ratio.
   function targets(renderer,light,indoor){
@@ -933,7 +974,7 @@ const Shape=(()=>{
     gl.activeTexture(gl.TEXTURE0);
     const size=light?512:indoor?1024:768;
     renderer.shadow=renderer.target(size,size,indoor);
-    renderer.reflection=renderer.target(light?320:640,light?200:400,true);
+    renderer.reflection=light?null:renderer.target(640,400,true);
     renderer.light=light;
   }
   return {targets,Mesh,add,sub,mul,mad,lerp,dot,cross,len,unit,X,Y,Z,TAU,point,color,frame,axes,circle,camera};
@@ -991,6 +1032,12 @@ const Footwork=(()=>{
       const tuck=arc*clamp(.5+f.k*(.45-u)*3)*clamp(step.lift*4);
       f.lift+=.137*tuck;
       f.z+=.148*tuck*m.side;
+      if(step.scissor){
+        // Load the racket leg behind the hips, then pass the other leg
+        // while the shoulders uncoil. Both ends retain their plant.
+        const behind=ease(u/.24)*(1-ease((u-.24)/.48));
+        f.z+=m.side*f.k*behind*step.scissor;
+      }
     }
     f.pitch=(1-u)*step.angle+arc*(deck?.06:flight?.28+.19*f.k*Math.cos(u*Math.PI):.49-.66*u);
     if(gait){
@@ -1002,6 +1049,7 @@ const Footwork=(()=>{
       const toe=Math.sin(Math.PI*clamp((u-.64)/.36));
       f.lift=step.base*(1-a)+step.lift*bend*bend*(1+.48*drive*(1-2*u));
       f.pitch=step.angle*(1-a)+(.26+.66*drive)*heel-(.16+.07*drive)*toe;
+      if(step.reverse)f.pitch=step.angle*(1-a)-.12*heel+(.23+.22*drive)*toe;
       f.x+=m.side*f.k*.047*bend;
     }
     if(u>=1){
@@ -1110,7 +1158,8 @@ const Footwork=(()=>{
     const lateral=Math.abs(p.vx)>Math.abs(p.vz)*1.35;
     const sprint=ease((p.speed-1.35)/3.5);
     const runIn=!lateral&&p.vz*s<0;
-    const sideOn=clamp(p.vx*s*(runIn?.157:.092),-.74,.74);
+    const retreat=local&&!lateral?ease((p.vz*s-.55)/2.6)*(1-ease((tau+.18)/.17)):0;
+    const sideOn=clamp(p.vx*s*(runIn?.157:.092)+retreat*(.57+.22*high),-.74,.91);
     // Phase comes from the actual supporting shoe. Both the pelvis and
     // counter-swing now slow down on a long stride or a braking plant.
     const [lf,rf]=m.feet;
@@ -1153,7 +1202,13 @@ const Footwork=(()=>{
     if(!m.flight&&!m.split&&m.landing<=0){
       if(overhead&&((power&&eta<=.226)||(sw&&eta<=.114)||(p.prep&&eta<=.141))){
         takeoff(p,m,power,eta);
-        if(local)m.flight.release=initialSpring;
+        if(local){
+          m.flight.release=initialSpring;
+          if(power){
+            const depth=(rf.z-lf.z)*s;
+            for(const f of m.feet)f.step.scissor=clamp((.52-depth)*.47,.07,.37);
+          }
+        }
       }else if(splitSoon&&p.speed<2.9&&tau<-.15){
         m.split=.20;m.delay=.15;
         for(const f of m.feet){
@@ -1259,6 +1314,7 @@ const Footwork=(()=>{
     const starts=local?[lf.x,lf.z,rf.x,rf.z]:null;
     if(local)for(const f of m.feet)paceStep(p,m,f,h);
     for(const f of m.feet){
+      if(local&&f.step&&f.step.reverse===undefined)f.step.reverse=p.vz*s>.38&&!lateral;
       advance(f,m,h);
       // Enforce each leg's horizontal workspace in the hip frame. An
       // unexpected change of direction may require an early toe-off.
@@ -1301,6 +1357,15 @@ const Footwork=(()=>{
       }
     }
     if(local){
+      // Transfer the actual ankle tilt across takeoff, touchdown and
+      // a change of support. Keep heel and toe pivots continuous.
+      for(const f of m.feet){
+        const trail=(f.x-p.x)*p.vx+(f.z-p.z)*p.vz;
+        const push=ease((-trail-.32)/1.42)*(.18+.28*m.drive);
+        const wanted=f.pitch+(f.step?0:push+(f.k<0?.34*m.extend:0));
+        const prev=f.solePitch??0;
+        f.solePitch=prev+clamp(wanted-prev,-12*h,12*h);
+      }
       if(m.extend>.26&&rf.planted&&(!lf.planted||!lf.age)&&m.dz*s<-.28){
         lf.z=s*Math.max(lf.z*s,rf.z*s+.24*m.extend);
       }
@@ -1343,6 +1408,9 @@ const Posture=(()=>{
   const {Y,add,sub,mul,mad,cross,unit,len,frame,point}=vectors;
   const clamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v));
   const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+  // Distance from grip to contact on the string bed. Online keeps the
+  // published reach, with contact a little farther up the strings.
+  const shaft=game=>game.network?.545:.516;
   function pose(game,p,sw=p.swing){
     const s=p.side,me=s===1,t=game.clock,M=p.body;
     const tau=sw?.time??-1,step=clamp(p.run),phase=p.stride;
@@ -1377,7 +1445,7 @@ const Posture=(()=>{
       const out=right(f.yaw),heel=back(f.yaw);
       const trailing=(f.x-p.x)*p.vx+(f.z-p.z)*p.vz;
       const push=ease((-trailing-.32)/1.42)*(.18+.28*M.drive);
-      const pitch=f.pitch+(f.step?0:push+(f.k<0?.34*M.extend:0));
+      const pitch=f.solePitch??(f.pitch+(f.step?0:push+(f.k<0?.34*M.extend:0)));
       const sole=unit(mad(heel,Y,pitch)),up=cross(sole,out);
       const offset=pitch>0?.176:.094;
       // Rotate the ankle about the toe contact instead of sliding the sole.
@@ -1430,14 +1498,15 @@ const Posture=(()=>{
     let shoulder=chest(.204,.448+.069*high*reach,0);
     if(target&&reach){
       // Scapular protraction at the limit of a reaching stroke.
-      const extension=clamp(len(sub(target,shoulder))-1.165,0,.087);
+      const extra=.545-shaft(game);
+      const extension=clamp(len(sub(target,shoulder))-1.165+extra,0,.087+extra);
       shoulder=mad(shoulder,unit(sub(target,shoulder)),extension*reach);
     }
     return {s,me,M,sw,tau,step,phase,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,right,yaw,hipAngle,hipR,hipB,center,feet,waist,spine,R,B,chest,shoulder};
   }
   function reachable(game,p,point,kind){
     const body=pose(game,p,{point,kind,time:0});
-    return len(sub(body.shoulder,body.target))<=1.182;
+    return len(sub(body.shoulder,body.target))<=(game.network?1.182:.637+shaft(game));
   }
   function contactFrame(game,p){
     // Solve in the contact frame once. Let the chest turn past that
@@ -1445,7 +1514,7 @@ const Posture=(()=>{
     const q=pose(game,p,{...p.swing,time:0});
     return {origin:q.shoulder,head:q.chest(0,.658,-.037)};
   }
-  return {pose,reachable,contactFrame};
+  return {pose,reachable,contactFrame,shaft};
 })();
 if(typeof module!=='undefined')module.exports=Posture;
 
@@ -1505,7 +1574,7 @@ const Rally = (() => {
     const drop=kind==='drop'||kind==='short';
     const max=drop||clear?Infinity:(32+47*quality)*power;
     const tape=netHeight(p.x+(to.x-p.x)*net/range)+cork+
-      (drop?.09+.14*(1-quality):clear?.46:.085+.21*(1-quality));
+      (drop?.09+.14*(1-quality):clear?.46:to.drive?.044+.13*(1-quality):.085+.21*(1-quality));
     let u=clear?(kind==='serve'?1.23:(to.slope??.75)+.085*(1-quality)):0;
     let vh=speed(u);
     if(!clear || crossing<tape) {
@@ -1544,7 +1613,18 @@ const Rally = (() => {
     const rx=q.x+h*(q.wy*q.z-q.wz*q.y), ry=q.y+h*(q.wz*q.x-q.wx*q.z), rz=q.z+h*(q.wx*q.y-q.wy*q.x);
     const n=Math.hypot(rx,ry,rz);
     q.x=rx/n;q.y=ry/n;q.z=rz/n;
-    q.rate=mix(q.rate,Math.min(105,v*3.6),1-Math.exp(-8*h));q.spin+=q.rate*h;
+    if(!g.network)q.axis=transport(q,q.axis);
+    const spin=g.network?Math.min(105,v*3.6):Math.min(64,v*1.28);
+    q.rate=mix(q.rate,spin,1-Math.exp(-8*h));q.spin+=q.rate*h;
+  }
+  // Transport a tangent with the skirt. Picking a new reference
+  // from a world axis each frame flips the feathers on steep shots.
+  function transport(q,u=[1,0,0]){
+    const d=u[0]*q.x+u[1]*q.y+u[2]*q.z;
+    const x=u[0]-d*q.x,y=u[1]-d*q.y,z=u[2]-d*q.z;
+    const length=Math.hypot(x,y,z);
+    if(length<1e-5)return transport(q,Math.abs(q.y)<.8?[0,1,0]:[0,0,1]);
+    return [x/length,y/length,z/length];
   }
   function predict(ball) {
     const b={...ball},path=[];
@@ -1555,6 +1635,12 @@ const Rally = (() => {
       if(b.y<=cork)break;
     }
     return {path,land:b};
+  }
+  // Outer edge of each painted band, plus the radius of the cork.
+  // The live v1 server measures from band centres. Keep that contract.
+  function gapToLine(b,network){
+    return Math.min(half+cork+(network?0:.021)-Math.abs(b.x),
+      back+cork+(network?0:.022)-Math.abs(b.z));
   }
   function actor(side) {
     return {side,x:0,z:side*3.6,vx:0,vz:0,stride:0,speed:0,run:0,
@@ -1647,11 +1733,17 @@ const Rally = (() => {
     reset(format=this.format,stage=0){
       if(format==='tour')this.stage=stage;else delete this.stage;
       this.format=format;
+      if(format==='arcade'){
+        this.reserve=this.kept=this.featured=null;this.skipped=[];this.cardStats={};
+      }
+      if(format==='single')this.winners={clear:0,drop:0,smash:0};
+      else delete this.winners;
       this.second={x:0,z:0};this.cards=[];this.rounds=0;this.spent=false;this.offers=null;
       this.input={x:0,z:0};this.clock=0; this.scores=[0,0]; this.server=1; this.best=0;this.fastest=0;this.tricks=0;this.habits={};
       this.ready();
     }
     ready(){
+      if(this.arcade)this.activeCards=[];
       this.phase='ready';this.done=false;this.wait=0;this.age=0;this.rally=0;this.ball=null;
       if(this.duo){
         delete this.chance;delete this.tactic;delete this.lastAttack;delete this.runLength;
@@ -1702,6 +1794,25 @@ const Rally = (() => {
       if(this.phase!=='play'||(!this.duo&&this.last===1)||this.pending||this.cool>0)return;
       if(this.hold&&this.hold!==kind){this.release(kind,side);return}
       this.lastAim=null;this.hold=kind;this.receiver.prep=kind;this.held=0;
+      if(!this.network&&kind==='smash')this.loadOverhead();
+    }
+    loadOverhead(){
+      const p=this.receiver,t=this.plan;
+      if(!t||t.b.y<2.24||t.t-this.age<.245||p.body.flight)return;
+      // Aim a prepared jump at full extension. Only advance the contact
+      // if the receiver still has room to plant before take-off.
+      const offset=this.flight.offset||0;
+      let best=t,error=Math.abs(t.b.y-2.63);
+      for(const b of this.flight.path){
+        const time=b.t+offset;
+        if(time>=t.t)break;
+        if(time<t.t-.084||time-this.age<.207||b.vy>0||b.y>2.69)continue;
+        const pos=station(b,p),d=dist(p,pos);
+        if(d>.68+5.7*(time-this.age-.2)||Math.abs(b.y-2.63)>=error)continue;
+        best={...pos,b,t:time,slack:t.slack+time-t.t};
+        error=Math.abs(b.y-2.63);
+      }
+      this.plan=best;
     }
     windup(){return (this.hold&&this.held>.13?11:22)*dt}
     aim(){
@@ -1760,7 +1871,7 @@ const Rally = (() => {
       if(goal.y<.21||goal.y>2.93||goal.z*active.side<.075||dist(active,goal)>2.28)return false;
       const m=active.body;
       const body={...m,flight:m.flight&&{...m.flight},
-        feet:m.feet.map(f=>({...f,step:f.step&&{...f.step}}))};
+        feet:m.feet.map(f=>({...f,step:f.step&&{...f.step,to:{...f.step.to}}}))};
       const p={...active,body,prep:kind,swing:{kind,point:goal,time:-wind,wind,showing:active.prep}};
       const g={clock:this.clock,network:this.network,age:this.age,plan:this.plan,phase:'play',guide:this.guide,
         last:this.last,rally:this.rally,input:this.input,second:this.second,cards:this.cards,ball:{...this.ball},
@@ -1807,6 +1918,12 @@ const Rally = (() => {
       this.last=side;this.age=0;this.rally++;this.best=Math.max(this.best,this.rally);
       this.history=[{...this.ball,t:0}];this.cool=side===1&&!this.duo?.19:0;
       this.flight=predict(this.ball);
+      if(!this.network){
+        this.leaveOut=side===1&&!this.duo&&this.level>0&&
+          gapToLine(this.flight.land,false)<-(this.level===2?.055:.14);
+        this.attack=kind==='smash'&&from.y>1.7&&!to.drive;
+        this.lastKind=kind;
+      }
       this.plan=intercept(this.flight.path,receiver,side===1&&!this.duo,this.level);
       a.swing={kind,time:0,point:{x:from.x,y:from.y,z:from.z},q,
         hand:a.body.backhand,velocity:[vel.vx,vel.vy,vel.vz],power:kind==='smash'&&from.y>1.82};
@@ -1840,12 +1957,19 @@ const Rally = (() => {
         if(this.has('chain')&&this.combo===7)effects.push('chain');
         if(this.has('cross')&&from.x*to.x<-.55){this.react+=.132;effects.push('cross')}
         this.proc=effects.join(' ');
+        for(const id of effects)if(id!=='chain')this.activate(id);
       }
       this.held=0;
       if(!trick)this.read=null;
       if(side===1||this.duo&&!this.network)this.fastest=Math.max(speed,this.fastest);
       this.emit({type:'hit',side,kind,q,speed,trick,p:{...from},rally:this.rally,
+        ...(!this.network&&to.drive?{drive:true}:{}),
         jump:a.body.hop>.14&&kind==='smash'&&from.y>2.14});
+    }
+    // Use the existing smash button to take a hard incoming shuttle
+    // flat past a rushing attacker. Below the hip it remains a lift.
+    canDrive(b){
+      return this.attack&&b.y>=.79&&b.y<1.84&&Math.abs(b.z)>1.52;
     }
     target(kind,aim,b,q=1,depth=this.direction.z){
       const p=this.receiver,s=p.side,other=s===1?this.ai:this.you;
@@ -1863,6 +1987,9 @@ const Rally = (() => {
       }
       if(kind==='drop'&&this.has('spin'))deep-=.37;
       const to={x:lane*(1.12+q*.98),z:-s*clamp(deep,.68,6.49)};
+      if(kind==='smash'&&this.canDrive(b)){
+        to.drive=true;to.z=-s*(5.49+.63*q);to.x=lane*(1.61+.49*q);
+      }
       if(!this.network&&this.held>.13){
         // Commit the stick to a sideline. A hurried stroke has much less
         // margin for error than a planted one, even on the same bearing.
@@ -1884,7 +2011,14 @@ const Rally = (() => {
       }
       const early=(this.plan?.t||this.age)-this.age;
       const delta=Math.abs(early);
-      const q=clamp(.42+.65*clamp(f*1.43)-Math.min(.56,delta*1.76));
+      let q=clamp(.42+.65*clamp(f*1.43)-Math.min(.56,delta*1.76));
+      if(!this.network&&kind==='smash'&&p.body.hop>.14&&b.y>2.14){
+        const height=b.y-p.body.hop;
+        // Reward a high interception relative to the jump, not simply
+        // being airborne with a bent elbow under a falling shuttle.
+        const extension=clamp((height-2.13)/.22);
+        q=clamp(q+.23*extension*(1-clamp(delta/.11)),0,.73+.27*extension);
+      }
       const to=this.target(kind,aim,b,q,depth);
       const line=!this.network&&Math.abs(to.x)>2.4;
       const scatter=(1-q)*(1-q);
@@ -1893,6 +2027,8 @@ const Rally = (() => {
         (this.read.expected!==kind&&Math.abs(this.read.depth+to.z)>1.88));
       to.x+=(this.rng()-.5)*(line?.045+.95*(1-q):scatter*1.95);
       to.z+=(this.rng()-.5)*scatter*2.05;
+      if(this.duo&&!this.network&&this.held>.13&&p.swing.showing&&p.swing.showing!==kind)
+        this.tricks++; // successful shot changes, not an inferred human reaction
       if(this.read){
         const k=this.read.kind;
         // Learn the actual switch even when the defender waited. A real
@@ -1904,7 +2040,7 @@ const Rally = (() => {
         this.runLength=this.lastAttack===kind?this.runLength+1:1;
         this.lastAttack=kind;
         const wide=(to.x-this.ai.x)*this.ai.vx<-1.25;
-        this.tactic=early>.067&&f>.48?'빠른 차단':this.chance&&kind==='smash'?'짧은 리턴 공략':trick?(this.read.counter?'예측 역이용':'페인트 성공'):
+        this.tactic=to.drive?'드라이브 역습':early>.067&&f>.48?'빠른 차단':this.chance&&kind==='smash'?'짧은 리턴 공략':trick?(this.read.counter?'예측 역이용':'페인트 성공'):
           wide?'역동작 유도':Math.abs(to.z)-Math.abs(this.ai.z)>2.3?'후방 공략':
           Math.abs(this.ai.z)-Math.abs(to.z)>2.2?'네트 앞 공략':'';
         this.chance=false;
@@ -1921,6 +2057,14 @@ const Rally = (() => {
       const atNet={net:.67,guard:.21,read:.43,rally:.38,rin:.42}[this.rival];
       const shift=this.you.z<2.6?-.18:this.you.z>3.65?.24:0;
       return r<clamp(atNet+shift,.12,.85)?'drop':'clear';
+    }
+    defence(b,r){
+      // Read the attacker's recovery, including their momentum. A badly
+      // stretched defender can still be forced to lift (see reply).
+      const rush=this.you.z+.42*this.you.vz;
+      if((rush<3.54||this.you.vz< -2.65)&&this.canDrive(b)&&r<(this.level===2?.87:.69))return 'smash';
+      if(rush>4.08&&r<(this.rival==='net'?.91:.73))return 'drop';
+      return r<.43?'drop':'clear';
     }
     rivalShot(b,r){
       if(this.rally===1&&this.service==='short'&&this.level>0)return this.receiveShort(r);
@@ -1957,7 +2101,10 @@ const Rally = (() => {
         const z=net?(this.opening()?1.72:1.05)+this.rng()*.83:4.91+this.rng()*1.38;
         this.launch(-1,b,{x,z},kind,clamp(.42+.54*f),false);return;
       }
-      const stretched=(f<.40&&this.ai.speed>3.45||f<.28||this.ai.body.extend>.62)&&
+      // A low, braced block uses a lunge even on a clean contact.
+      // Distinguish that from scrambling at the very limit of reach.
+      const braced=this.attack&&this.level>0&&f>.39&&this.ai.speed<3.85;
+      const stretched=!braced&&(f<.40&&this.ai.speed>3.45||f<.28||this.ai.body.extend>.62)&&
         !this.opening()&&(this.runLength<2||f<.24);
       if(stretched){
         // A defender reaching from a corner lifts the cork into midcourt.
@@ -1974,9 +2121,16 @@ const Rally = (() => {
       const q=clamp(.28+f*.84);
       const lane=this.rng()<[.55,.77,.835][this.level]?wide:-wide;
       const x=lane*(this.opening()?.72:this.level===0?.53+this.rng()*.88:.85+this.rng()*.98+.16*Math.min(1,this.level));
+      if(kind==='smash'&&this.canDrive(b)){
+        this.launch(-1,b,{x:wide*(1.72+.43*q),z:5.58+.52*q,drive:true},kind,q,false);
+        return;
+      }
       const z=kind==='clear'?(f<.34?4.12:5.32)+this.rng()*.93:kind==='drop'?1.16+this.rng()*.76:3.2+this.rng()*1.64;
       const error=Math.max(0,.45-f)*[2.1,1.45,.9][this.level];
       this.launch(-1,b,{x:x+(this.rng()-.5)*error*2,z:z+(this.rng()-.5)*error*2},kind,q,false);
+    }
+    activate(id){
+      if(!this.activeCards.includes(id))this.activeCards.push(id);
     }
     finish(winner,reason) {
       this.rounds++;
@@ -1984,10 +2138,19 @@ const Rally = (() => {
       let amount=bonus?2:1;
       if(bonus)reason='세 가지 샷 +2';
       if(winner===-1&&this.has('appeal')&&!this.spent){
-        this.spent=true;
+        this.spent=true;this.activate('appeal');
         if(this.rng()<.5){amount=0;reason='우기기 성공'}
         else reason='우기기 실패';
       }
+      if(this.arcade){
+        if(bonus)this.activate('chain');
+        for(const id of this.activeCards){
+          const record=this.cardStats[id]??={rounds:0,won:0};
+          record.rounds++;if(winner===1)record.won++;
+        }
+      }
+      if(this.format==='single'&&winner===1&&this.last===1&&this.rally>1&&this.lastKind in this.winners&&reason==='인')
+        this.winners[this.lastKind]++;
       this.scores[winner===1?0:1]+=amount;
       if(amount)this.server=winner;
       this.phase='point';this.wait=0;
@@ -2047,6 +2210,10 @@ const Rally = (() => {
       const {x}=this.input;
       const t=this.plan, b=this.ball;
       const incoming=this.last===-1;
+      if(incoming&&this.arcade){
+        if(this.has('dash')&&this.age<.52&&(x||this.input.z))this.activate('dash');
+        if(this.has('focus')&&this.scores[0]<=this.scores[1]&&t&&Math.abs(t.t-this.age)<.39)this.activate('focus');
+      }
       if(this.hold){
         this.held+=h;
         if(!this.duo&&this.held>.135&&!this.read&&t&&t.t-this.age<.55) {
@@ -2068,6 +2235,8 @@ const Rally = (() => {
           {x:p.x*.125,z:this.rival==='net'?-2.64:this.rival==='guard'?-3.98:-3.57};
         if(!commit&&dist(c,base)<.21)move(c,0,0,0,21,h);
         else toward(c,base,c.stumble>.2?1.91:commit?3.15:3.32,c.brake?9:18,h);
+      }else if(this.leaveOut||this.decision?.miss){
+        move(c,0,0,0,18,h);
       }else if(t) {
         if(this.age<this.react){
           if(this.read)toward(c,{x:this.read.dir*1.56,z:-this.read.depth},3.23,14,h);
@@ -2079,6 +2248,10 @@ const Rally = (() => {
         }
         if(this.age>t.t-.34){
           if(!this.decision)this.decision={kind:this.rivalShot(t.b,this.rng())};
+          // Keep the defence open until the final racket preparation.
+          if(this.attack&&this.level>0&&!this.decision.committed&&t.t-this.age<.15){
+            this.decision={kind:this.defence(t.b,this.rng()),committed:true};
+          }
           c.prep=this.decision.kind;
         }
       }
@@ -2096,6 +2269,7 @@ const Rally = (() => {
           b.y+=.021-margin;b.vz*=.58;b.vx*=.72;b.vy=Math.max(.24,b.vy*.55);
           this.skirt.wx+=this.last*28;
           this.flight=predict(b);
+          if(!this.network)this.leaveOut=false;
           const next=intercept(this.flight.path,incoming?p:c,!incoming&&!this.duo,this.level);
           if(next)next.t+=this.age;
           this.plan=next;
@@ -2104,6 +2278,7 @@ const Rally = (() => {
           // Steer toward a tape deflection over the remaining swing.
           if(!this.duo&&!incoming&&next&&c.swing?.time<0){
             c.swing.redirect={start:this.age,from:c.swing.point};
+            c.swing.time=this.age-next.t;c.swing.wind=Math.max(c.swing.wind,-c.swing.time);
           }
         }
       }
@@ -2111,12 +2286,11 @@ const Rally = (() => {
         const f=clamp((prev.y-cork)/(prev.y-b.y));
         b.x=mix(prev.x,b.x,f);b.z=mix(prev.z,b.z,f);b.y=cork;
         if(!this.network&&b.z*this.last>=0){this.finish(-this.last,'네트 미통과');return}
-        const outside=Math.abs(b.x)>half+cork||Math.abs(b.z)>back+cork;
-        if(!this.network&&this.rally>1){
-          const gap=Math.min(half+cork-Math.abs(b.x),back+cork-Math.abs(b.z));
-          if(Math.abs(gap)<.235)this.lineCall={inside:!outside,cm:Math.round(Math.abs(gap)*100)};
-        }
-        const wrong=this.rally===1&&(Math.abs(b.z)<1.98-cork||b.x*this.court>cork);
+        const gap=gapToLine(b,this.network),outside=gap<0;
+        if(!this.network&&this.rally>1&&Math.abs(gap)<.235)
+          this.lineCall={inside:!outside,cm:Math.round(Math.abs(gap)*100)};
+        const edge=this.network?cork:cork+.021;
+        const wrong=this.rally===1&&(Math.abs(b.z)<1.98-edge||b.x*this.court>edge);
         this.finish(outside||wrong?-this.last:this.last,outside?'아웃':wrong?'서비스 폴트':'인');return;
       }
       if(this.age-this.history.at(-1).t>=.008){
@@ -2126,21 +2300,30 @@ const Rally = (() => {
       if((incoming||this.duo)&&this.pending){
         this.receiver.swing.point=this.future(this.pending.left-h);
         if((this.pending.left-=h)<1e-9)this.strike();
-      }else if(!this.duo&&!incoming&&t&&this.age>=t.t-.115){
+      }else if(!this.duo&&!incoming&&!this.leaveOut&&!this.decision?.miss&&t&&this.age>=t.t-.115){
         const f=fitness(c,b);
         const threshold=[.21,.167,.105][this.level]+this.pressure*[.76,.61,.46][this.level]
           -(this.rival==='guard'?.052:0);
-        if(!c.swing)c.swing={time:Math.min(-.001,this.age-t.t),wind:.115,point:t.b,kind:c.prep};
+        if(!c.swing?.attempt){
+          // Commit once to an intercept. A stretched defender can take
+          // the shuttle a little later but cannot drag it down the court.
+          const time=Math.max(0,t.t-this.age);
+          const at={x:c.x+c.vx*time,z:c.z+c.vz*time,side:c.side};
+          const wait=fitness(at,t.b)<threshold?Math.min(this.attack?.043:.072,.022+.055*dist(at,t)):0;
+          c.swing={attempt:true,time:this.age-t.t-wait,wind:.115+wait,point:wait?this.future(time+wait):t.b,kind:c.prep};
+        }
         if(c.swing.redirect){
           const {start,from}=c.swing.redirect;
           const u=clamp((this.age-start)/Math.max(h,t.t-start));
           const k=u*u*(3-2*u);
           c.swing.point={x:mix(from.x,t.b.x,k),y:mix(from.y,t.b.y,k),z:mix(from.z,t.b.z,k)};
         }
-        if(this.age>=t.t&&f>=threshold&&Rig.reachable(this,c,b,c.prep))this.reply(f);
-        else if(c.swing){
-          c.swing.time=Math.min(-.001,c.swing.time);
-          if(this.age>t.t)c.swing.point={x:b.x,y:b.y,z:b.z};
+        if(c.swing.time>=-1e-8){
+          if(f>=threshold&&Rig.reachable(this,c,b,c.prep))this.reply(f);
+          else{
+            this.decision={miss:true};c.prep=null;
+            c.swing.time=0;c.swing.contact=Rig.contactFrame(this,c);
+          }
         }
       }
     }
@@ -2156,7 +2339,7 @@ const Rally = (() => {
       return pace*(1-focus*(slow?Math.min(.59,assist+.21):assist));
     }
   }
-  return {dt,drag,fly,predict,solve,fitness,station,intercept,netHeight,Match,clamp,mix,dist};
+  return {dt,drag,fly,transport,predict,solve,fitness,station,intercept,netHeight,Match,clamp,mix,dist};
 })();
 if(typeof module!=='undefined')module.exports=Rally;
 
@@ -2298,7 +2481,11 @@ const Netplay=(()=>{
       this.server=s*confirmed.server;this.last=s*g.last;
       this.scores=flip?[...confirmed.scores].reverse():confirmed.scores;
       this.end=g.end&&{...g.end,winner:g.end.winner*s};
-      this.ball=flip?turn(g.ball):g.ball;this.skirt=flip?turn(g.skirt):g.skirt;
+      this.ball=flip?turn(g.ball):g.ball;
+      // A visual reference only. Do not write it into the authority
+      // snapshot or the prediction state shared by both seats.
+      const skirt=flip?turn(g.skirt):g.skirt;
+      this.skirt={...skirt,axis:R.transport(skirt,g.phase==='ready'?undefined:this.skirt.axis)};
       this.history=flip?g.history.map(turn):g.history;
       if(this.source!==g.flight){
         this.source=g.flight;
@@ -2538,7 +2725,7 @@ const Friend=(()=>{
       get active(){return !!match},
       get latency(){return latency},
       get live(){return screen==='live'},
-      pause,escape(){if(screen!=='match')close();else if(!resume.disabled)resume.onclick()},
+      pause,escape(){if(screen!=='match')close();else if(!resume.disabled&&pred.frame.game.phase!=='over')resume.onclick()},
       steer(x,z){move={x:Math.round(x*100)/100,z:Math.round(z*100)/100};flush(!x&&!z)},
       stroke(op,kind){flush(true);input(op,{kind})},
       frame(preview){
@@ -2568,13 +2755,22 @@ const Club=(()=>{
   function deal(g,random=Math.random){
     if(!g.needsCard)return [];
     if(!g.offers){
-      const pool=Object.keys(cards).filter(k=>!g.cards.includes(k));
-      g.offers=Array.from({length:3},()=>pool.splice(Math.floor(random()*pool.length),1)[0]);
+      const first=g.kept||g.featured;
+      const pool=Object.keys(cards).filter(k=>!g.cards.includes(k)&&k!==first&&!g.skipped.includes(k));
+      g.offers=first?[first]:[];
+      while(g.offers.length<3)g.offers.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
     }
     return g.offers;
   }
+  function reserve(g,id){
+    if(!g.needsCard||g.cards.length>=2||!g.offers?.includes(id))return;
+    g.reserve=g.reserve===id?null:id;
+  }
   function pick(g,id){
     if(!g.needsCard||!g.offers?.includes(id))return false;
+    g.kept=g.reserve===id?null:g.reserve;
+    g.skipped=g.offers.filter(k=>k!==id&&k!==g.kept);
+    g.reserve=g.featured=null;
     g.cards.push(id);g.offers=null;return true;
   }
   const wardrobe=[
@@ -2627,7 +2823,7 @@ const Club=(()=>{
     for(let i=0;i<16;i+=4){a[i]+=x*a[i+3];a[i+1]+=y*a[i+3]}
     return cam;
   }
-  return {cards,deal,pick,wardrobe,look,style,hex,fitting};
+  return {cards,deal,reserve,pick,wardrobe,look,style,hex,fitting};
 })();
 if(typeof module!=='undefined')module.exports=Club;
 
@@ -2767,7 +2963,7 @@ const Glass=(()=>{
   uniform vec2 size;
   uniform int pass,venue;
   uniform float time;
-  uniform bool lite;
+  uniform bool lite,online;
   uniform sampler2D shadows,mirror;
   float sat(float x){return clamp(x,0.,1.);}
   float hash(vec2 p){
@@ -2895,9 +3091,11 @@ const Glass=(()=>{
     mat+=vec3(.014,.017,.017)*hash(floor(v*520.));
     float court=max(a.x-3.49,a.y-7.14);
     float singles=max(a.x-2.59,a.y-6.7);
-    float line=band(max(a.x-3.05,a.y-6.7),.022);
+    // In v1 the line centre is the outer limit. Paint inwards.
+    float inset=online?.021:0.;
+    float line=band(max(a.x-3.05,a.y-6.7+(online?.022:0.)),.022);
     if(a.x<3.06&&a.y<6.71) {
-      line=max(line,max(band(a.x-2.59,.021),band(a.y-1.98,.021)));
+      line=max(line,max(band(a.x-2.59+inset,.021),band(a.y-1.98-inset,.021)));
       line=max(line,band(a.y-5.94,.021));
       if(a.y>1.98)line=max(line,band(v.x,.021));
     }
@@ -2999,7 +3197,7 @@ const Glass=(()=>{
       if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
       gl.useProgram(pr);
       this.u={};
-      for(const name of ['vp','eye','time','pass','lite','venue','cheer','flex','shoeA','shoeB','shoeC','shoeD','size','shadows','mirror','nearP','farP','ball'])
+      for(const name of ['vp','eye','time','pass','lite','online','venue','cheer','flex','shoeA','shoeB','shoeC','shoeD','size','shadows','mirror','nearP','farP','ball'])
         this.u[name]=gl.getUniformLocation(pr,name);
       gl.uniform1i(this.u.shadows,0);gl.uniform1i(this.u.mirror,1);
       // Use a complete, separate sampler binding while writing to each
@@ -3043,6 +3241,7 @@ const Glass=(()=>{
       }
       gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);
       gl.bufferData(gl.ARRAY_BUFFER,mesh.data.subarray(0,mesh.count*10),dynamic?gl.STREAM_DRAW:gl.STATIC_DRAW);
+      if(!dynamic)mesh.data=null; // Context restoration rebuilds the static scene.
       return mesh;
     }
     render(scene,cam,time,near,far,ball){
@@ -3050,7 +3249,7 @@ const Glass=(()=>{
       this.upload(people,true);this.upload(fx,true);
       gl.uniformMatrix4fv(u.vp,false,cam.matrix);gl.uniform3fv(u.eye,cam.eye);
       gl.uniform1f(u.flex,scene.netHit||0);
-      gl.uniform1i(u.venue,world.venue||0);gl.uniform1i(u.lite,this.light?1:0);
+      gl.uniform1i(u.venue,world.venue||0);gl.uniform1i(u.lite,this.light?1:0);gl.uniform1i(u.online,world.online?1:0);
       gl.uniform1f(u.cheer,world.cheer||0);
       if(scene.shoes)for(let i=0;i<4;i++)gl.uniform3fv(u['shoe'+'ABCD'[i]],scene.shoes[i]);
       gl.uniform1f(u.time,time);gl.uniform3fv(u.nearP,near);gl.uniform3fv(u.farP,far);gl.uniform3fv(u.ball,ball);
@@ -3065,8 +3264,12 @@ const Glass=(()=>{
       };
       bind(0,this.empty);bind(1,this.empty);
       pass(2,this.shadow);draw(posts);draw(people);
-      if(!this.light){pass(1,this.reflection);draw(world);draw(posts);draw(people)}
-      bind(0,this.shadow.tex);bind(1,this.reflection.tex);
+      if(!this.light){
+        pass(1,this.reflection);draw(world);draw(posts);draw(people);
+        gl.bindVertexArray(fx.vao);gl.drawArrays(gl.TRIANGLES,0,fx.reflected);
+        gl.enable(gl.BLEND);draw(net);gl.disable(gl.BLEND);
+      }
+      bind(0,this.shadow.tex);bind(1,this.reflection?.tex||this.empty);
       pass(0);draw(ground);draw(world);draw(posts);draw(people);
       // The opaque cork writes depth first. Only the part behind the
       // tape is then seen through the transparent mesh.
@@ -3332,7 +3535,7 @@ const Venues=(()=>{
         const x=(team*1.56+(j-(value.length-1)/2)*.89)*side;
         const points=[[0,1],[1,.5],[1,-.5],[0,-1],[-1,-.5],[-1,.5],[0,0]];
         points.forEach(([u,v],n)=>{
-          const a=x+u*.326,b=4.1+v*.613,w=u?.064:.304,h=u?.284:.056;
+          const a=x+side*u*.326,b=4.1+v*.613,w=u?.064:.304,h=u?.284:.056;
           const z=-side*9;
           m.quad([a-w,b-h,z],[a+w,b-h,z],[a+w,b+h,z],[a-w,b+h,z],masks[value[j]]&(1<<n)?color:0x161f38,1);
         });
@@ -3349,7 +3552,7 @@ const Coast=(()=>{
     let seed=853;
     const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     const rand=(a,b)=>a+rnd()*(b-a),pick=a=>a[Math.floor(rnd()*a.length)];
-    const world=new Mesh(175000),ground=new Mesh(),posts=new Mesh(),net=new Mesh();
+    const world=new Mesh(32768),ground=new Mesh(6),posts=new Mesh(2048),net=new Mesh(512);
     const m=world;
     // Cover the entire horizon, also behind the baseline in a reverse angle.
     for(let i=0;i<4;i++){
@@ -3612,14 +3815,14 @@ const Athlete=(()=>{
     const x=clamp((d*d+L*L-R*R)/(2*d),0,L);
     return mad(mad(a,u,x),unit(reject(pole,u)),Math.sqrt(Math.max(0,L*L-x*x)));
   }
-  function racket(m,hand,dir,across,edge,accent){
-    const u=unit(reject(across,dir)), tip=mad(hand,dir,.545);
-    const f=frame(tip,u,dir,cross(u,dir));
-    m.rod(mad(hand,dir,-.074),mad(hand,dir,.094),.021,.016,edge);
-    m.rod(mad(hand,dir,-.08),mad(hand,dir,-.06),.022,.022,accent);
-    m.rod(mad(hand,dir,.087),f(0,-.144,0),.009,.006,0xc8d7dd,5);
+  function racket(m,hand,dir,across,edge,accent,shaft){
+    const u=unit(reject(across,dir)), tip=mad(hand,dir,shaft);
+    const f=frame(mad(hand,dir,.49),u,dir,cross(u,dir));
+    m.rod(mad(hand,dir,-.049),mad(hand,dir,.094),.021,.016,edge);
+    m.rod(mad(hand,dir,-.052),mad(hand,dir,-.038),.022,.022,accent);
+    m.rod(mad(hand,dir,.087),f(0,-.129,0),.009,.006,0xc8d7dd,5);
     m.rod(mad(hand,dir,.076),mad(hand,dir,.14),.019,.008,accent);
-    const w=.113,h=.144;
+    const w=.104,h=.129;
     for(let i=-6;i<=6;i++){
       const t=i/7,b=Math.sqrt(1-t*t);
       m.rod(f(w*t,-h*b,0),f(w*t,h*b,0),.0017,.0017,0xd2ece2,6,3);
@@ -3633,7 +3836,7 @@ const Athlete=(()=>{
     return tip;
   }
   function draw(m,game,p) {
-    const q=Posture.pose(game,p);
+    const q=Posture.pose(game,p),shaft=Posture.shaft(game);
     // End-of-point gestures belong to the pose, never the simulation.
     const react=game.phase==='point'&&game.end&&game.end.reason!=='우기기 성공'?
       ease((game.wait-.29)/.29)*(1-ease((game.wait-1.03)/.41)):0;
@@ -3682,7 +3885,7 @@ const Athlete=(()=>{
       // circle. Pick the orientation for an overhead, scoop or backhand.
       const contact=sw.contact||Posture.contactFrame(game,p);
       const delta=sub(target,contact.origin),distance=len(delta),axis=unit(delta);
-      const arm=mix(.637,clamp(distance-.385,.535,.637),high),shaft=.545;
+      const arm=mix(.637,clamp(distance-.361,.535,.637),high);
       const cosine=clamp((distance**2+shaft**2-arm**2)/(2*Math.max(distance,.001)*shaft),-.63,1);
       // On a block favour the shortest route from the ready hand,
       // even when the shuttle has crossed to the non-racket side.
@@ -3791,7 +3994,7 @@ const Athlete=(()=>{
     let across=cross(shaftDir,faceNormal);
     if(len(across)<.02)across=cross(shaftDir,Y);
     across=unit(add(mul(unit(across),Math.cos(pronation)),mul(unit(cross(shaftDir,across)),Math.sin(pronation))));
-    const tip=racket(m,grip,shaftDir,across,p.outfit?.bat?.[2]??ink,p.outfit?.bat?.[1]??(me?0xcaff54:0xff9949));
+    const tip=racket(m,grip,shaftDir,across,p.outfit?.bat?.[2]??ink,p.outfit?.bat?.[1]??(me?0xcaff54:0xff9949),shaft);
     return {tip,grip,head,shoulder,elbow,reach,center,feet,hipAngle,yaw,across};
   }
   return {draw};
@@ -3860,7 +4063,7 @@ const Visual=(()=>{
     const b=g.ball;
     const q=g.skirt;
     const dir=unit([q.x,q.y,q.z]);
-    const [u,,v]=axes(dir);
+    const u=q.axis?unit(cross(dir,cross(q.axis,dir))):axes(dir)[0],v=cross(u,dir);
     const l=Math.max(1.17,len(sub(cam.eye,o))*.16);
     const a=q.spin, r=add(mul(u,Math.cos(a)),mul(v,Math.sin(a)));
     const f=frame(o,mul(r,l),mul(dir,l),mul(cross(r,dir),l));
@@ -3881,6 +4084,8 @@ const Visual=(()=>{
     const m=scene.fx,people=scene.people;
     m.count=0;people.count=0;
     scene.world.shirt=g.you.outfit?.shirt;scene.world.farShirt=g.ai.outfit?.shirt;
+    scene.world.online=!!g.network;
+    people.eye=cam.eye;people.lens=cam.fov||.85;
     scene.world.stage=g.stage;scene.world.guest=g.seat===-1;
     const front=Athlete.draw(people,g,g.you);
     if(g.veil>0){
@@ -3896,6 +4101,8 @@ const Visual=(()=>{
       o[1]+=.088*(g.phase==='ready'?1:1-clamp(1-release/.134)**2);
     }
     shuttle(m,o,g,cam,t);
+    if(scene.world.venue===2)Venues.scoreboard(m,g.scores);
+    m.reflected=m.count; // Do not mirror HUD targets or landing markers.
     const plan=g.plan;
     if(g.phase==='play'&&g.guide&&(g.duo||g.last===-1)&&plan) {
       const remain=plan.t-g.age;
@@ -3932,7 +4139,6 @@ const Visual=(()=>{
     }
     const venue=scene.world.venue;
     scene.world.cheer=g.phase==='point'?smooth(g.wait*5)*(1-smooth((g.wait-.76)/.73)):0;
-    if(venue===2)Venues.scoreboard(m,g.scores);
     if(Kit.indoor)return {o,poses};
     if(venue===3&&!cam.still)for(let i=0;i<84;i++){
       const a=i*43.106,x=7.1*Math.sin(a)+.38*Math.cos(t+a);
@@ -3997,7 +4203,7 @@ const Visual=(()=>{
       const sw=(i?g.ai:g.you).swing,trail=strokes[i];
       if(still||!sw||sw.time>.24||g.phase!=='play'){trail.length=0;continue}
       const {tip,grip}=poses[i];
-      const a=lerp(grip,tip,1.23),b=lerp(grip,tip,.77);
+      const a=lerp(grip,tip,.619/Posture.shaft(g)),b=lerp(grip,tip,.361/Posture.shaft(g));
       trail.push({a,b,t:now});
       while(trail[0].t<now-.098)trail.shift();
       if(trail.length<2)continue;
@@ -4464,6 +4670,7 @@ class Sound {
   setVolume(bus,n){
     this.levels[bus]=Rally.clamp(n);
     if(bus==='music'&&!this.levels.music)this.silenceMusic();
+    if(bus==='effects'&&!this.levels.effects)this.duckUntil=0;
     this.mix();
   }
   visibility(hidden){
@@ -4503,7 +4710,7 @@ class Sound {
     return v;
   }
   effect(key,volume,pan=0,rate=1,delay=0){
-    this.source(key,'effects',volume,pan,rate,this.ctx.currentTime+delay);
+    if(this.levels.effects)this.source(key,'effects',volume,pan,rate,this.ctx.currentTime+delay);
   }
   crowd(big,gain,delay){
     if(!this.channels.crowd||!this.buses||!this.enabled||this.failed)return;
@@ -4520,7 +4727,7 @@ class Sound {
       const k=hard?3:e.kind==='drop'||e.kind==='short'?0:e.kind==='serve'?1:2;
       const volume=[.47,.63,.9,1.22][k]*(e.side===1?1:.74)*(.74+.26*e.q);
       this.effect('hit'+k,volume,x,.92+.051*this.rng()+.07*e.q+(e.jump?.047:0));
-      this.duckUntil=this.ctx.currentTime+.083;this.mix();
+      if(this.levels.effects){this.duckUntil=this.ctx.currentTime+.083;this.mix()}
       if(e.trick||e.jump||e.rally>=7&&e.rally%4===3)this.crowd(false,e.trick?.36:.22,.078);
     }else if(e.type==='miss'){
       this.effect('swing',.29,x,.71);
@@ -4543,6 +4750,10 @@ class Sound {
     const k=m.impact*(p.side===1?1:.55),pan=p.x*.22+.052*m.stamp;
     this.effect('shoe',.288*k,pan,.87+this.rng()*.25);
     if(m.impact>.8||p.speed>4&&this.rng()<.33)this.effect('squeak',.076*k,pan,.71+this.rng()*.38,.017);
+  }
+  syncFeet(g){
+    for(const p of [g.you,g.ai])this.contacts.set(p,p.body.stepId);
+    this.tape=g.graze;
   }
   update(g,mode){
     if(!this.ctx||this.failed||!this.enabled||this.hidden)return;
@@ -4590,7 +4801,7 @@ class Highlight {
     this.subsample=0;this.count=g.rally;
     const frame={clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,
       you:this.actor(g.you),ai:this.actor(g.ai),ball:g.ball&&{...g.ball},skirt:{...g.skirt},rally:g.rally,
-      graze:g.graze,history:[],guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
+      graze:g.graze,veil:g.veil,history:[],guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
     // Keep a short rolling lead-in and pin the selected impact independently.
     // Long, floating clears can outlast the previous rolling buffer.
     while(this.lead.length&&this.lead[0].clock<g.clock-.67)this.lead.shift();
@@ -4606,7 +4817,7 @@ class Highlight {
         cameraSide:Math.abs(g.ball.x-p.x)>.14?Math.sign(g.ball.x-p.x):g.last,
         speed:Math.round(3.6*Math.hypot(g.ball.vx,g.ball.vy,g.ball.vz))};
       if(g.last===-1)this.receive=this.feed?{hit:frame.hit,frames:this.lead.slice()}:null;
-      if(g.duo||!this.focus||g.last===1||this.focus.count===1){
+      if(g.duo||!this.focus||g.last===1){
         this.focus=frame.hit;this.clip=this.lead.slice();
       }
     }
@@ -4734,7 +4945,7 @@ class Highlight {
     clearInput();replay.playing=false;
     practice??={reason:$('#result small').textContent,winner:$('#result strong').textContent};
     game=replay.practice(event,offline);
-    waitingFeed=true;mode='';previous=budget=gradeUntil=freeze=0;needsRedraw=true;
+    audio.syncFeet(game);waitingFeed=true;mode='';previous=budget=gradeUntil=freeze=0;needsRedraw=true;
     lastEvent=null;director.zoom=1;director.kick=0;
     show(film,false);show($('#hud'),true);
     $('#hud').classList.toggle('drilling',true);show($('#practiceBar'),true);
@@ -4810,7 +5021,7 @@ class Highlight {
     if(e.type==='hit'){
       const smash=e.kind==='smash'&&e.p.y>1.7;
       if((game.duo||e.side===1)&&e.rally>1){
-        const name=e.jump?'점프 스매시':e.kind==='smash'&&!smash?(e.p.y<1.1?'리프트':'드라이브'):labels[e.kind];
+        const name=e.drive?'역습 드라이브':e.jump?'점프 스매시':e.kind==='smash'&&!smash?(e.p.y<1.1?'리프트':'드라이브'):labels[e.kind];
         text($('#grade strong'),e.trick?'페인트 성공':e.q>.79?'완벽한 타점':e.q>.5?'좋은 타점':'수비 성공');
         const skill=game.proc&&Club.cards[game.proc.split(' ')[0]]?.[0];
         text($('#grade span'),(game.duo?(e.side===1?'1P  ·  ':'2P  ·  '):skill?skill+'  ·  ':'')+name+'  ·  '+e.speed+' km/h');
@@ -4823,7 +5034,7 @@ class Highlight {
     }else if(e.type==='point'){
       const finish=e.winner===1&&e.reason==='인'&&game.tactic?game.tactic:e.reason;
       const close=game.lineCall;
-      const call=close?(close.cm?close.cm+'cm '+(close.inside?'안쪽':'바깥'):'라인 접점')+'  ·  ':'';
+      const call=close?(close.cm?close.cm+'cm ':'1cm 미만 ')+(close.inside?'안쪽':'바깥')+'  ·  ':'';
       text($('#result small'),call+finish+'  ·  '+game.rally+'구 랠리');
       text($('#result strong'),e.amount===0?'다시 서브':game.duo?(e.winner===1?'1P 득점':'2P 득점'):e.winner===1?'내 득점':friend.active?'친구 득점':stageName()+' 득점');
       if(practice){
@@ -4838,7 +5049,7 @@ class Highlight {
     }else if(e.type==='miss'){
       gradeUntil=now+.68;
       text($('#grade strong'),e.early?'조금 빨라요':'한 걸음 더');
-      text($('#grade span'),e.early?'노란 고리를 기다리세요':'셔틀에 가까이 붙으세요');
+      text($('#grade span'),e.early?(game.guide?'노란 고리를 기다리세요':'조금 더 기다렸다 치세요'):'셔틀에 가까이 붙으세요');
     }
   }
   // Keep the controls, timing ring and effects sharp. Only the 3D buffer
@@ -4943,6 +5154,31 @@ class Highlight {
     levels.forEach((b,k)=>{b.classList.toggle('chosen',i===k);b.setAttribute('aria-pressed',String(i===k))});
     text($('#levelHint'),game.tour?Tour.stops[game.stage][2]:game.duo?formats.duo[1]:['린이 중앙 쪽으로 길게 보냅니다. 스윙할 여유가 많습니다.','린이 드롭과 강타를 섞습니다. 가이드를 켜면 타점 부근에서 느려집니다.','린이 내 이동 방향을 읽고 빈 곳을 노립니다. 가이드의 감속 효과가 작습니다.'][i]);
   }
+  // A single optional follow-up. Leave the explicit rematch action
+  // and the user's saved difficulty alone until a choice is made.
+  function challenge(){
+    const [us,them]=game.scores,level=game.level;
+    const {drop,smash}=game.winners;
+    if(us>=7&&them<=1&&level<2)return {
+      title:['표준 단식','도전 단식'][level],hint:us+' – '+them+' 승리 · 한 단계 높은 난이도',level:level+1};
+    if(smash>=2&&smash>=drop)return {
+      title:'낙뢰로 시작하는 증강전',hint:'스매시 '+smash+'득점 · 첫 후보에 낙뢰 추가',card:'bolt'};
+    if(drop>=2&&tourProgress[level]===0)return {
+      title:'회전 드롭으로 증강전',hint:'드롭 '+drop+'득점 · 첫 후보에 회전 드롭 추가',card:'spin'};
+    const stage=drop>=2?1:Math.min(tourProgress[level],3);
+    const [name,role]=Tour.stops[stage];
+    return {title:'라이벌 투어  ·  '+name,hint:role+' 상대와 5점 선취',stage};
+  }
+  const nextChallenge=$('#nextChallenge'),report=$('#cardReport');
+  let offer;
+  nextChallenge.onclick=()=>{
+    if(!offer||mode!=='over'||game.format!=='single')return;
+    const {level,stage,card}=offer;
+    if(level!==undefined){difficulty(level);save({level})}
+    resetMatch(card?'arcade':stage!==undefined?'tour':'single',stage);
+    if(card)game.featured=card;
+    audio.start();panel('');hud();
+  };
   function panel(next){
     if(next!=='mix')audio.previewPending=false;
     if(friend.active){friend.pause(next==='help');return}
@@ -4952,11 +5188,20 @@ class Highlight {
     show($('#difficulty'),!practice&&!game.tour&&!game.duo);
     show($('#venueOption'),!practice&&!game.tour);
     const guide=mode==='help',end=mode==='over',mix=mode==='mix';
-    text($('#caption'),mix?'ASTRA  /  SOUND':end?'ASTRA  /  MATCH POINT':guide?'ASTRA  /  HOW TO PLAY':'ASTRA  /  '+({duo:'LOCAL DUEL',arcade:'AUGMENT',tour:'TOUR'}[game.format]||'SINGLES'));
-    text($('#dialogTitle'),mix?'음량 설정':end?(game.duo?(game.scores[0]>game.scores[1]?'1P 승리  ':'2P 승리  '):game.scores[0]>game.scores[1]?'승리  ':'패배  ')+game.scores.join(' – '):guide?'플레이 방법':'일시정지');
-    show($('#lastShot'),end&&replay.finished);show(stats,end);show($('#guideText'),guide&&!game.duo);show($('#duoGuide'),guide&&game.duo);show($('#options'),!guide&&!mix);show($('#mixer'),mix);
-    if(end)stats.innerHTML='<span><b>'+game.best+'</b>최장 랠리</span><span><b>'+game.fastest+'</b>최고 km/h</span><span><b>'+game.tricks+'</b>페인트 성공</span>';
-    text($('#secondary'),guide||mix?'경기 설정':'플레이 방법');
+    text($('#caption'),mix?'ASTRA  /  SOUND':end?'ASTRA  /  MATCH RESULT':guide?'ASTRA  /  HOW TO PLAY':'ASTRA  /  '+({duo:'LOCAL DUEL',arcade:'AUGMENT',tour:'TOUR'}[game.format]||'SINGLES'));
+    text($('#dialogTitle'),mix?'음량 설정':end?(game.duo?(game.scores[0]>game.scores[1]?'1P 승리  ':'2P 승리  '):game.scores[0]>game.scores[1]?'승리  ':'패배  ')+game.scores.join(' – '):guide?'플레이 방법':game.phase==='over'?'경기 설정':'일시정지');
+    show($('#resultLinks'),end);show($('#lastShot'),end&&replay.finished);show(stats,end);show($('#guideText'),guide&&!game.duo);show($('#duoGuide'),guide&&game.duo);show($('#options'),!end&&!guide&&!mix);show($('#mixer'),mix);
+    offer=end&&game.format==='single'?challenge():null;
+    show(nextChallenge,!!offer);show(report,end&&game.arcade);
+    if(offer)nextChallenge.innerHTML='<span><small>'+offer.hint+'</small>'+offer.title+'</span><b>›</b>';
+    if(end&&game.arcade){
+      report.innerHTML='<strong>증강별 발동 랠리</strong>'+game.cards.map(id=>{
+        const record=game.cardStats[id]||{rounds:0,won:0};
+        return '<span style="--tone:'+Club.cards[id][3]+'">'+Club.cards[id][0]+'<b>'+record.rounds+'회 · '+record.won+'회 득점</b></span>';
+      }).join('');
+    }
+    if(end)stats.innerHTML='<span><b>'+game.best+'</b>최장 랠리</span><span><b>'+game.fastest+'</b>최고 km/h</span><span><b>'+game.tricks+'</b>'+(game.duo?'샷 전환':'페인트 성공')+'</span>';
+    text($('#secondary'),guide||mix||end?'경기 설정':'플레이 방법');
     text($('#resume'),game.phase==='over'?(end?'다시 경기':'결과로'):game.phase==='ready'?'코트로':'계속하기');
     if(practice&&!guide&&!mix){
       text($('#dialogTitle'),'리턴 연습 일시정지');text($('#resume'),'연습 계속');
@@ -5045,10 +5290,10 @@ class Highlight {
     panel(next);
     if(!mode)hud();
   }
-  function tile(id,source,active,staticTile=false){
+  function tile(id,source,active,staticTile=false,kept=false){
     const [title,desc,tag,tone,svg]=source[id],name=staticTile?'div':'button';
     return '<'+name+' class="tile'+(active?' selected':'')+'" data-item="'+id+'" style="--tone:'+tone+'">'+
-      icon(svg)+'<small>'+tag+'</small><strong>'+title+'</strong><span>'+desc+'</span></'+name+'>';
+      icon(svg)+'<small>'+(kept?'보류한 카드':tag)+'</small><strong>'+title+'</strong><span>'+desc+'</span></'+name+'>';
   }
   function club(which){
     if(!['formats','draft','collection','tour'].includes(mode))clubFrom=mode;
@@ -5057,6 +5302,8 @@ class Highlight {
     show($('#tourEntry'),menu);
     const unlocked=tourProgress[game.level],level=['입문','표준','도전'][game.level];
     text($('#tourRank'),level+'　'+(unlocked===4?'우승':unlocked+' / 4'));
+    const point=game.phase!=='over'&&(game.rounds>0||game.phase!=='ready');
+    $('#clubIntro').classList.toggle('warning',menu&&point);
     if(which==='tour'){
       text($('#clubKicker'),'ASTRA   /   TOUR');
       text($('#clubTitle'),'라이벌 투어');
@@ -5069,13 +5316,20 @@ class Highlight {
       return;
     }
     const keys=menu?Object.keys(formats):choosing?Club.deal(game):game.cards;
+    const canReserve=choosing&&game.cards.length<2;
     const score=game.scores.join(' – ');
-    const point=game.rounds>0||game.phase!=='ready';
     text($('#clubKicker'),menu?'ASTRA   /   MATCH':choosing?'DRAFT    0'+(game.cards.length+1)+'   /   03':'ASTRA   /   LOADOUT');
     text($('#clubTitle'),menu?'경기 모드':choosing?'증강을 선택하세요':'내 증강');
     text($('#clubIntro'),menu?(point?'모드를 바꾸면 지금 경기가 종료됩니다.':'원하는 경기 방식을 고르세요.'):
-      choosing?'5점 선취 · 두 랠리마다 한 장씩, 최대 세 장을 모으세요.':'이번 경기 동안 자동으로 발동합니다.');
-    $('#tiles').innerHTML=keys.map(id=>tile(id,menu?formats:Club.cards,menu&&game.format===id,!menu&&!choosing)).join('');
+      choosing?(canReserve?'카드를 눌러 장착하세요. 다른 한 장은 다음 선택까지 보류할 수 있어요.':'마지막 증강입니다. 한 장을 장착하세요.'):'이번 경기 동안 자동으로 발동합니다.');
+    $('#tiles').innerHTML=keys.map(id=>{
+      const card=tile(id,menu?formats:Club.cards,menu&&game.format===id,!menu&&!choosing,choosing&&id===game.kept);
+      if(!canReserve)return card;
+      const held=id===game.reserve;
+      return '<div class="draftPick" style="--tone:'+Club.cards[id][3]+'">'+card+
+        '<button class="reserve" data-reserve="'+id+'" aria-pressed="'+held+'" aria-label="'+Club.cards[id][0]+' 보류">'+
+        (held?'✓ 보류 중':'＋ 보류')+'</button></div>';
+    }).join('');
     const summary=game.cards.map(k=>Club.cards[k][0]+(k==='appeal'&&game.spent?' (사용함)':'')).join(' · ');
     text($('#clubFoot'),menu?'누적 승리　 단식 '+records.single+'승　 증강전 '+records.arcade+'승':
       (summary?summary+'　':'')+'YOU  '+score+'  RIN');
@@ -5099,10 +5353,19 @@ class Highlight {
     }
   }
   $('#tiles').onclick=e=>{
+    const reserve=e.target.closest('[data-reserve]')?.dataset.reserve;
+    if(reserve&&mode==='draft'){
+      Club.reserve(game,reserve);
+      for(const b of all('[data-reserve]')){
+        const chosen=b.dataset.reserve===game.reserve;
+        b.setAttribute('aria-pressed',String(chosen));text(b,chosen?'✓ 보류 중':'＋ 보류');
+      }
+      return;
+    }
     const item=e.target.closest('button[data-item]');
     if(item)selectTile(item.dataset.item);
   };
-  $('#formats').onclick=$('#switchFormat').onclick=$('#changeMode').onclick=()=>club('formats');
+  $('#formats').onclick=$('#endModes').onclick=$('#switchFormat').onclick=$('#changeMode').onclick=()=>club('formats');
   $('#tourEntry').onclick=()=>club('tour');
   $('#clubClose').onclick=()=>mode==='tour'?club('formats'):closeClub();
   $('#buffs').onclick=()=>club('collection');
@@ -5177,7 +5440,7 @@ class Highlight {
   $('#pauseFeed').onclick=()=>panel('pause');
   $('#sound').onclick=sound;$('#pause').onclick=()=>panel('pause');$('#help').onclick=()=>panel('help');
   $('#resume').onclick=resume;
-  $('#secondary').onclick=()=>panel(mode==='help'||mode==='mix'?(game.phase==='over'?'over':'pause'):'help');
+  $('#secondary').onclick=()=>panel(mode==='help'||mode==='mix'||mode==='over'?'pause':'help');
   $('#mix').onclick=()=>{audio.start();panel('mix')};
   $('#master').onchange=sound;
   for(const bus of ['music','crowd']){
@@ -5224,6 +5487,20 @@ class Highlight {
       waitingFeed=false;
     }else if(!mode&&game.phase==='ready')press('clear',game.server);
   };
+  // Only the first finger is guaranteed a click. Commit a second
+  // touch just like a shot, while the other thumb still owns the pad.
+  for(const button of [serve,$('#pause'),$('#pauseFeed'),$('#help'),$('#sound')]){
+    let handled=null;
+    button.onpointerdown=e=>{
+      handled=null;
+      if(e.pointerType!=='touch'||e.isPrimary||button.disabled||button.hidden)return;
+      e.preventDefault();handled=e.pointerId;button.onclick();
+    };
+    button.addEventListener('click',e=>{
+      if(e.pointerId===handled&&e.detail>0){e.preventDefault();e.stopImmediatePropagation()}
+      handled=null;
+    },true);
+  }
   const duelKeys={KeyF:'clear',KeyG:'drop',KeyH:'smash',KeyJ:'clear',KeyK:'drop',KeyL:'smash'};
   const sideOf=k=>game.duo&&['KeyJ','KeyK','KeyL'].includes(k)?-1:1;
   const queued=new Map();
@@ -5283,7 +5560,8 @@ class Highlight {
       else if(mode==='draft'&&/^Digit[123]$/.test(k)&&!e.repeat){e.preventDefault();selectTile(game.offers[+k.at(-1)-1])}
       return;
     }
-    if(e.target?.tagName==='SELECT'||(e.target?.tagName==='INPUT'&&k!=='Escape'&&mode!=='replay'))return;
+    const shortcut=['Escape','KeyP','KeyH','KeyM'].includes(k);
+    if(e.target?.tagName==='SELECT'||(e.target?.tagName==='INPUT'&&!shortcut&&mode!=='replay'))return;
     if(mode==='replay'){
       if(k==='KeyM'){e.preventDefault();if(!e.repeat)sound();return}
       if(k==='Space'&&e.target?.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
@@ -5476,6 +5754,7 @@ class Highlight {
     buffs();
     const playing=game.phase==='play',ready=game.phase==='ready',inc=playing&&(game.duo||game.last===-1);
     $('#hud').classList.toggle('waiting',ready);
+    $('#hud').classList.toggle('farServe',ready&&game.duo&&game.server===-1);
     text($('#us'),String(game.scores[0]));text($('#them'),String(game.scores[1]));
     score.classList.toggle('cpu',game.server===-1);
     const label=playing?game.rally+'구 랠리':game.tour?'투어 '+(game.stage+1)+'/4  ·  5점 선취':game.arcade?'증강전  ·  5점 선취':
@@ -5518,9 +5797,13 @@ class Highlight {
         if(Math.abs(stick.x)>.82)hint='라인 공략';
         else if(game.hold==='clear'&&Math.abs(stick.z)>.42)hint=stick.z*game.receiver.side<0?'공격 클리어':'수비 클리어';
       }
+      if(!game.hold&&!canHit&&d<=.73&&game.canDrive(game.plan.b))hint='드롭은 블록 · 스매시는 역습';
       if(game.chance&&!game.hold&&!canHit)hint='짧은 리턴  ·  공격 기회';
       if(game.read?.counter&&game.hold&&!canHit)hint='상대가 전진 중  ·  뒤를 노리세요';
-      if(canHit)hint=game.hold?'지금 놓기!':'지금 타격!';
+      if(canHit){
+        const drive=game.canDrive(game.ball)&&(selectedShot()||game.hold)==='smash';
+        hint=drive?'역습 드라이브 · 지금 놓기!':game.hold?'지금 놓기!':'지금 타격!';
+      }
       if(game.duo)hint=(game.last===1?'2P  ·  ':'1P  ·  ')+hint;
       text(cue,hint);
     }
@@ -5547,7 +5830,7 @@ class Highlight {
         }
         hud();
       }
-      try{audio.update(game,mode)}catch(err){audio.unavailable(err);showSound()}
+      try{audio.update(game,mode||(waitingFeed?'waiting':''))}catch(err){audio.unavailable(err);showSound()}
       if(mode==='locker'){
         if(needsRedraw)fitting();
       }else if(mode==='replay'){
