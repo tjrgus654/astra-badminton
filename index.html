@@ -551,6 +551,38 @@ article button,#clubDialog button{touch-action:pan-y}
 }
 #online .netRules{font-size:12px;margin:-10px 0 16px;color:var(--mint)}
 #online #netHelp{padding:12px;border-radius:16px;background:#06172b88;color:#d3fff6}
+#online article{overflow-y:auto}
+#roomAugment,#roomDraft button{width:100%;border-radius:13px;padding:12px;margin-top:7px;background:#a78fff20;border:1px solid #c4baff50;color:#e1dbff}
+#roomDraft button{display:block;font-size:13px;text-align:left;line-height:1.5;word-break:keep-all}
+#roomDraft b{display:block;color:var(--tone);font-size:15px}
+#roomMatch:has(#roomDraft:not([hidden])) p{display:none}
+#buffs{flex-wrap:wrap;justify-content:flex-end;width:max-content;max-width:min(340px,48vw)}
+#buffs small{flex-basis:100%;background:#101d35e8;border-radius:12px;padding:5px 8px;font-size:11px;color:#ffcfdf;text-align:right;word-break:keep-all}
+#buffs:disabled{opacity:1;cursor:default}
+
+#contacts{margin:0 0 14px;padding:11px 14px;background:#09182c99;border-radius:15px;text-align:left;font-size:13px}
+#contacts summary{cursor:pointer;color:var(--mint);padding:4px}
+#contacts label,#contacts div div,#chatPanel>div:first-child,#chatForm{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#contacts label{margin:12px 0 6px}
+#contacts small{display:block;color:#bdd3ed;line-height:1.55}
+#contacts h3{margin:16px 0 6px;font-size:14px}
+#contacts span{flex:1;overflow-wrap:anywhere}
+#contacts button,#roomChat,#liveChat,#chatPanel button,#addFriend{background:#83efdd19;border-radius:12px;padding:9px 12px;font-size:13px;color:var(--mint);min-height:36px}
+#contacts div div,#roomChat,#addFriend{margin:6px 0}
+#liveChat,#chatPanel,#chatBubble{position:absolute;top:max(calc(env(safe-area-inset-top) + 68px),12vh);left:max(var(--side),env(safe-area-inset-left));background:#0d2039f7;box-shadow:0 5px 22px #0003;z-index:14}
+#chatPanel{padding:10px;border-radius:17px;width:min(310px,90vw);max-height:52dvh;overflow:auto;touch-action:pan-y;border:1px solid #badffc44}
+#chatPanel button{touch-action:pan-y}
+#quickChat{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:7px 0}
+#quickChat button{color:white;padding:6px 2px}
+#chatInput{flex:1;min-width:0;font-size:16px;background:#061327;color:white;border:1px solid #badffc44;border-radius:10px;padding:9px;user-select:text;-webkit-user-select:text}
+#chatBubble{z-index:15;pointer-events:none;left:50%;transform:translateX(-50%);max-width:min(78vw,370px);width:max-content;overflow-wrap:anywhere;border-radius:17px 17px 17px 3px;padding:10px 15px;font-size:13px;line-height:1.4}
+#online:not([hidden])~#chatPanel{top:50%;left:50%;transform:translate(-50%,-50%);max-height:90dvh}
+#online:not([hidden])~#chatBubble{top:max(8px,env(safe-area-inset-top))}
+@media(max-height:480px){
+  #chatPanel{width:min(375px,70vw);padding:6px;top:8px}
+  #quickChat{margin:4px 0}
+  #chatPanel button{min-height:30px;padding:4px}
+}
 #tourEntry{position:relative;display:flex;align-items:center;text-align:left;gap:15px;width:100%;margin:0 0 14px;background:linear-gradient(114deg,#143855,#1d5361 58%,#15394a);padding:14px 21px;border-radius:17px;border:1px solid #9ae6d585;overflow:hidden;touch-action:pan-y}
 #tourEntry svg{width:32px;height:32px;color:var(--mint)}
 #tourEntry strong{font-size:19px;white-space:nowrap}
@@ -806,9 +838,17 @@ article button,#clubDialog button{touch-action:pan-y}
       <p id="roomHint" aria-live="polite"></p>
       <div id="roomForm">
         <p class="netRules">두 선수 모두 타점 보정과 자동 중앙 복귀를 사용합니다.</p>
+        <details id="contacts">
+          <summary id="contactTitle">친구 · 최근 상대</summary>
+          <label>내 닉네임<input id="nickname" autocomplete="off" maxlength="12" placeholder="닉네임"></label>
+          <small>개인정보는 넣지 마세요. 무작위 ID와 닉네임만 상대에게 표시됩니다. 초대는 일반전 방을 만든 뒤 직접 공유하세요.</small>
+          <h3>친구</h3><div id="friends"></div>
+          <h3>최근 상대</h3><div id="recent"></div>
+        </details>
         <button id="roomCreate" class="primary">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>방 만들기
         </button>
+        <button id="roomAugment">증강전 방 만들기 · 각자 3장</button>
         <div id="orJoin">초대를 받았다면</div>
         <form id="joinForm">
           <input id="roomInput" aria-label="방 코드 또는 초대 링크" placeholder="방 코드 6자리" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" maxlength="512" enterkeyhint="go">
@@ -825,6 +865,8 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
       <div id="roomMatch" hidden>
         <div id="roomScore"></div>
+        <div id="roomDraft" hidden></div>
+        <button id="addFriend" hidden>친구 추가</button>
         <div id="roomRecap" class="recap" hidden></div>
         <p id="netHelp" hidden>샷을 누르고 목표를 정한 뒤 노란 고리에서 놓으세요. 짧은 서브는 드롭입니다. 두 선수 모두 타점 보정과 자동 중앙 복귀를 사용합니다.</p>
         <p id="roomGuide" class="keyOnly">방향키와 Z · X · C 또는 WASD와 J · K · L<br>클리어 · 드롭 · 스매시 순으로 칩니다.</p>
@@ -834,10 +876,21 @@ article button,#clubDialog button{touch-action:pan-y}
           <button id="roomResume" class="primary">계속하기</button>
         </div>
       </div>
+      <button id="roomChat" hidden>채팅</button>
       <div id="roomNotice" role="status"></div>
       <button id="roomBack">경기 모드로</button>
     </article>
   </section>
+  <button id="liveChat" hidden>채팅</button>
+  <aside id="chatPanel" aria-label="방 채팅" hidden>
+    <div><button id="chatMute" aria-pressed="false">상대 채팅 끄기</button><button id="chatClose">닫기</button></div>
+    <div id="quickChat">
+      <button>안녕하세요</button><button>감사합니다</button><button>나이스!</button>
+      <button>한 판 더?</button><button>잘했어요</button><button>잠깐만요</button>
+    </div>
+    <form id="chatForm"><input id="chatInput" aria-label="채팅 40자 이내" placeholder="최대 40자" autocomplete="off" enterkeyhint="send"><button>전송</button></form>
+  </aside>
+  <div id="chatBubble" role="status" hidden></div>
   <section id="clubMenu" hidden>
     <div id="clubDialog" role="dialog" aria-modal="true" aria-labelledby="clubTitle">
       <button class="round" id="clubClose" aria-label="닫기">×</button>
@@ -1730,7 +1783,7 @@ const Rally = (() => {
     if(a<.00001&&dot<0){ax=1;ay=0;az=0;a=1}
     // The spin card tumbles a drop before the feathers straighten. Do
     // not disturb the planned cork path or the ordinary rally simulation.
-    const tumble=g.last===1&&g.age<.28&&g.proc?.includes('spin')?clamp((.28-g.age)/.12):0;
+    const tumble=g.age<.28&&g.proc?.includes('spin')?clamp((.28-g.age)/.12):0;
     const frequency=clamp(18+2.22*v,20,94)*(1-.56*tumble);
     const impulse=frequency**2*Math.atan2(a,dot)*h/(a||1);
     const damping=Math.exp(-1.28*frequency*h);
@@ -1847,6 +1900,12 @@ const Rally = (() => {
     const f=clamp(Math.min(d*2,Math.sqrt(2*a*d)/speed));
     move(p,x*f,z*f,speed,a,h);
   }
+  // Lateral coordinates rotate with the athlete, including the guest view.
+  function grip(p,b){
+    const offset=(b.x-p.x)*p.side;
+    return Math.abs(offset)<.14?'body':offset<0?'back':'fore';
+  }
+  const sharedCards=['dash','spin','cross','appeal','chain'];
   class Match {
     constructor(event=()=>{},rng=Math.random) {
       this.emit=event; this.rng=rng;
@@ -1862,13 +1921,22 @@ const Rally = (() => {
     get receiver(){return this.duo&&this.last===1?this.ai:this.you}
     get direction(){return this.duo&&this.last===1?this.second:this.input}
     get needsCard(){return this.arcade&&this.phase==='ready'&&this.cards.length<3&&this.rounds>=2*this.cards.length}
-    has(id){return this.arcade&&this.cards.includes(id)}
+    has(id,side=1){
+      return (this.arcade||this.augmented)&&(side===1?this.cards:this.rivalCards).includes(id);
+    }
+    draw(side,count){
+      const pool=sharedCards.filter(id=>!this.has(id,side)&&
+        !(this.arcade&&id==='chain'&&this.scores[side===1?0:1]>=4));
+      return Array.from({length:count},()=>pool.splice(Math.floor(this.rng()*pool.length),1)[0]);
+    }
     equip(style){
       this.outfit=style;this.you.outfit=style;
     }
     reset(format=this.format,stage=0){
       if(format==='tour')this.stage=stage;else delete this.stage;
       this.format=format;
+      this.augmented=false;this.draft=null;this.rivalCards=[];this.rivalSpent=false;
+      this.laneRun=this.priorLean=0;
       if(format==='arcade'){
         this.reserve=this.kept=this.featured=null;this.skipped=[];this.cardStats={};
       }
@@ -1881,6 +1949,9 @@ const Rally = (() => {
     }
     ready(){
       if(this.arcade)this.activeCards=[];
+      this.attack=false;this.rivalCombo=0;
+      if(this.augmented&&this.cards.length<3&&this.rounds>=2*this.cards.length)
+        this.draft=[this.draw(1,3),this.draw(-1,3)];
       this.phase='ready';this.done=false;this.wait=0;this.age=0;this.rally=0;this.ball=null;
       if(this.duo){
         delete this.chance;delete this.tactic;delete this.lastAttack;delete this.runLength;
@@ -1906,7 +1977,7 @@ const Rally = (() => {
       if(side===1)this.input={x,z};else this.second={x,z};
     }
     press(kind='clear',side=1) {
-      if(this.needsCard)return;
+      if(this.needsCard||this.draft)return;
       if(this.duo&&side!==(this.phase==='ready'?this.server:-this.last))return;
       if(this.phase==='over'){this.reset();return}
       if(this.phase==='point'){if(this.wait>.32&&!this.done)this.ready();return}
@@ -1991,7 +2062,8 @@ const Rally = (() => {
         const tip=p.swing.point;
         const to=this.target(kind,axis.x,tip,.85,axis.z);
         if(to.body)this.pending.body=to;
-        const v=solve(tip,to,kind,.85);
+        const preview=this.shape(side,tip,to,kind);
+        const v=solve(tip,preview.to,preview.shot,.85);
         p.swing.exit=[v.vx,v.vy,v.vz];
       }
     }
@@ -2010,7 +2082,7 @@ const Rally = (() => {
     }
     movePlayer(incoming,h,p=this.you){
       const {plan:t,ball:b}=this,{x,z}=p.side===1?this.input:this.second;
-      const dash=incoming&&this.age<.52&&this.cards.includes('dash');
+      const dash=incoming&&this.age<.52&&(p.side===1?this.cards:this.rivalCards).includes('dash');
       // Allow room for one braking step. Within the plant, the thumb
       // can choose the return lane without sending the player past it.
       const gap=incoming&&t&&this.guide?dist(p,t):Infinity;
@@ -2020,7 +2092,7 @@ const Rally = (() => {
         const base={x:b.x*.055,z:p.side*3.43};
         if(dist(p,base)<.24)move(p,0,0,0,24,h);
         else toward(p,base,3.79,18,h);
-      }else move(p,x,z,p.brake?2.4:dash?7.23:5.85,(!x&&!z)?34:dash?36:25,h,.43,7.04,!this.network);
+      }else move(p,x,z,p.brake?2.4:dash?6.65:5.85,(!x&&!z)?34:dash?31:25,h,.43,7.04,!this.network);
     }
     // The ring promises that releasing NOW can reach the cork. Run just
     // the player's next 11 or 22 ticks, with the same drift and foot plants
@@ -2046,7 +2118,7 @@ const Rally = (() => {
         feet:m.feet.map(f=>({...f,step:f.step&&{...f.step,to:{...f.step.to}}}))};
       const p={...active,body,prep:kind,swing:{kind,point:goal,time:-wind,wind,showing:active.prep}};
       const g={clock:this.clock,network:this.network,age:this.age,plan:this.plan,phase:'play',guide:this.guide,
-        last:this.last,rally:this.rally,input:this.input,second:this.second,cards:this.cards,ball:{...this.ball},
+        last:this.last,rally:this.rally,input:this.input,second:this.second,cards:this.cards,rivalCards:this.rivalCards,ball:{...this.ball},
         you:active.side===1?p:this.you,ai:active.side===1?this.ai:p};
       for(let left=Math.round(wind/dt);left>0;left--){
         g.clock+=dt;g.age+=dt;
@@ -2094,10 +2166,38 @@ const Rally = (() => {
       this.phase='play';this.wait=0;
       this.launch(s,p,to,this.service,1,false);
     }
+    shape(side,from,to,kind){
+      to={...to};
+      const defence=this.attack&&from.y<1.84?grip(side===1?this.you:this.ai,from):null;
+      // Only shape an already accepted hit. Keep the stroke identity for
+      // animation and scoring, even when a jammed drive becomes a lift.
+      let shot=kind;
+      if(defence==='body'){
+        shot='clear';to={x:from.x*.35,z:-side*3.55,slope:1.48};
+      }else if(defence==='back'){
+        shot='drop';
+        const lane=Math.sign(to.x)||side;
+        to={x:lane*clamp(Math.abs(to.x)+.32,1.75,2.39),z:-side*1.68,clearance:.068};
+      }else if(defence==='fore'&&kind!=='drop'){
+        const drive=kind==='smash'&&this.canDrive(from);
+        shot=drive?'smash':'clear';
+        to={x:clamp(mix(from.x,to.x,.32),-2.32,2.32),z:-side*(drive?6.16:6.38),drive,slope:.62};
+      }
+      const spin=kind==='drop'&&shot==='drop'&&this.has('spin',side);
+      const cross=from.x*to.x<-.55&&this.has('cross',side);
+      if(spin)to.z=-side*Math.max(.68,Math.abs(to.z)-.19);
+      if(cross)to.x=Math.sign(to.x)*Math.min(2.48,Math.abs(to.x)+.16);
+      return {to,defence,shot,spin,cross};
+    }
     launch(side,from,to,kind,q,trick){
       const a=side===1?this.you:this.ai, receiver=side===1?this.ai:this.you;
-      const vel=solve(from,to,kind,q,side===1||this.duo?1:[.48,.69,.798][this.level]);
-      if(q<.37&&kind!=='clear')vel.vy-=(.37-q)*1.83;
+      const hand=a.body.backhand;
+      const result=this.shape(side,from,to,kind);
+      const {defence,shot,spin,cross}=result;
+      to=result.to;
+      if(defence==='body'&&side===-1&&!this.duo)this.chance=true;
+      const vel=solve(from,to,shot,q,side===1||this.duo?1:[.48,.69,.798][this.level]);
+      if(q<.37&&shot!=='clear'&&!defence)vel.vy-=(.37-q)*1.83;
       const speed=Math.round(3.6*Math.hypot(vel.vx,vel.vy,vel.vz));
 
       this.ball={x:from.x,y:from.y,z:from.z,...vel};
@@ -2107,15 +2207,15 @@ const Rally = (() => {
       this.last=side;this.age=0;this.rally++;this.best=Math.max(this.best,this.rally);
       this.history=[{...this.ball,t:0}];this.cool=side===1&&!this.duo?.19:0;
       this.flight=predict(this.ball);
+      this.attack=shot==='smash'&&(from.y>1.7||!!to.drive);
       if(!this.network){
         this.leaveOut=side===1&&!this.duo&&this.level>0&&
           gapToLine(this.flight.land,false)<-(this.level===2?.055:.14);
-        this.attack=kind==='smash'&&from.y>1.7&&!to.drive;
-        this.lastKind=kind==='smash'&&!this.attack?(from.y<1.1?'lift':'drive'):kind;
+        this.lastKind=kind==='smash'&&(!this.attack||to.drive)?(from.y<1.1?'lift':'drive'):kind;
       }
       this.plan=intercept(this.flight.path,receiver,side===1&&!this.duo,this.level);
       a.swing={kind,time:0,point:{x:from.x,y:from.y,z:from.z},q,
-        hand:a.body.backhand,velocity:[vel.vx,vel.vy,vel.vz],power:kind==='smash'&&from.y>1.82};
+        hand,velocity:[vel.vx,vel.vy,vel.vz],power:kind==='smash'&&from.y>1.82};
       a.swing.contact=Rig.contactFrame(this,a);
       a.prep=null; a.brake=kind==='smash'?.195:.125;
       this.react=[.285,.232,.157][this.level]+(trick?[.23,.18,.14][this.level]:0);
@@ -2134,29 +2234,39 @@ const Rally = (() => {
         this.pressure*=.82;
       }
       if(trick){this.tricks++;this.ai.stumble=.36}
-      if(side===1&&this.arcade&&this.rally>1){
-        this.combo|={clear:1,drop:2,smash:4}[kind];
-        const effects=[];
-        if(this.has('veil')&&this.held>.26){
-          this.react+=.225;this.veil=.46;effects.push('veil');
+      if(!this.duo&&side===1&&this.rally>1){
+        const lane=Math.abs(to.x)>.65?Math.sign(to.x):0;
+        this.priorLean=Math.abs(this.laneRun)>=2?this.laneRun*.21:0;
+        this.laneRun=lane&&Math.sign(this.laneRun)===lane?clamp(this.laneRun+lane,-3,3):lane;
+      }
+      if((this.arcade||this.augmented)&&this.rally>1){
+        const bits=side===1?'combo':'rivalCombo';
+        this[bits]|={clear:1,drop:2,smash:4}[kind];
+        const effects=[],againstAI=this.arcade&&side===1;
+        if(againstAI&&this.has('veil')&&this.held>.26){
+          this.react+=.105;this.veil=.46;effects.push('veil');
         }
-        if(this.has('bolt')&&kind==='smash'&&from.y>1.7&&q>.55){
-          this.pressure+=.34;this.react+=.069;effects.push('bolt');
+        if(againstAI&&this.has('bolt')&&shot==='smash'&&from.y>1.7&&q>.55){
+          this.pressure+=.16;this.react+=.035;effects.push('bolt');
         }
-        if(this.has('spin')&&kind==='drop'){
-          this.skirt.wx+=37;this.skirt.rate+=58;
-          this.react+=.085;effects.push('spin');
+        if(spin){
+          this.skirt.wx+=side*37;this.skirt.rate+=58;
+          if(againstAI)this.react+=.04;
+          effects.push('spin');
         }
-        if(this.has('chain')&&this.combo===7)effects.push('chain');
-        if(this.has('cross')&&from.x*to.x<-.55){this.react+=.132;effects.push('cross')}
+        if(this.has('chain',side)&&this[bits]===7)effects.push('chain');
+        if(cross){
+          if(againstAI)this.react+=.06;
+          effects.push('cross');
+        }
         this.proc=effects.join(' ');
-        for(const id of effects)if(id!=='chain')this.activate(id);
+        if(againstAI)for(const id of effects)if(id!=='chain')this.activate(id);
       }
       this.held=0;
       if(!trick)this.read=null;
       if(side===1||this.duo&&!this.network)this.fastest=Math.max(speed,this.fastest);
       this.emit({type:'hit',side,kind,q,speed,trick,p:{...from},rally:this.rally,
-        ...(!this.network&&to.drive?{drive:true}:{}),
+        grip:defence||(hand>.5?'back':'fore'),defence,...(to.drive?{drive:true}:{}),
         ...(to.body?{body:true}:{}),
         jump:a.body.hop>.14&&kind==='smash'&&from.y>2.14});
     }
@@ -2179,7 +2289,6 @@ const Rally = (() => {
         const drive=-depth*s;
         deep+=drive*(kind==='drop'?.45:kind==='smash'?.81:drive>0?.32:.93);
       }
-      if(kind==='drop'&&this.has('spin'))deep-=.37;
       const to={x:lane*(1.12+q*.98),z:-s*clamp(deep,.68,6.49)};
       if(kind==='smash'&&this.canDrive(b)){
         to.drive=true;to.z=-s*(5.49+.63*q);to.x=lane*(1.61+.49*q);
@@ -2347,16 +2456,17 @@ const Rally = (() => {
     }
     finish(winner,reason) {
       this.rounds++;
-      const bonus=winner===1&&this.has('chain')&&this.combo===7;
+      const bonus=this.has('chain',winner)&&(winner===1?this.combo:this.rivalCombo)===7;
       let amount=bonus?2:1;
       if(bonus)reason='세 가지 샷 +2';
-      if(winner===-1&&this.has('appeal')&&!this.spent){
-        this.spent=true;this.activate('appeal');
+      if(this.has('appeal',-winner)&&!(winner===1?this.rivalSpent:this.spent)){
+        if(winner===1)this.rivalSpent=true;
+        else{this.spent=true;if(this.arcade)this.activate('appeal')}
         if(this.rng()<.5){amount=0;reason='우기기 성공'}
         else reason='우기기 실패';
       }
       if(this.arcade){
-        if(bonus)this.activate('chain');
+        if(bonus&&winner===1)this.activate('chain');
         for(const id of this.activeCards){
           const record=this.cardStats[id]??={rounds:0,won:0};
           record.rounds++;if(winner===1)record.won++;
@@ -2389,6 +2499,7 @@ const Rally = (() => {
       this.emit({type:'point',winner,reason,amount,rally:this.rally,done:this.done,p:{...this.ball}});
     }
     step(h=dt) {
+      if(this.draft)return;
       this.advance(h);
       // Keep the support state identical for adjudication and the
       // contact frame. The next tick starts the follow-through.
@@ -2456,11 +2567,12 @@ const Rally = (() => {
         }
       }
       this.movePlayer(incoming,h);
+      const lean=Math.abs(this.laneRun)>=2?this.laneRun*.21:0;
       if(this.duo)this.movePlayer(!incoming,h,c);
       else if(incoming){
         const commit=this.read?.lock||this.read?.counter;
         const base=commit?{x:this.read.dir*1.12,z:-this.read.depth}:
-          {x:p.x*.125,z:this.rival==='net'?-2.64:this.rival==='guard'?-3.98:-3.57};
+          {x:p.x*.125+lean,z:this.rival==='net'?-2.64:this.rival==='guard'?-3.98:-3.57};
         if(!commit&&dist(c,base)<.21)move(c,0,0,0,21,h);
         else toward(c,base,c.stumble>.2?1.91:commit?3.15:3.32,c.brake?9:18,h);
       }else if(this.leaveOut||this.decision?.miss){
@@ -2468,11 +2580,13 @@ const Rally = (() => {
       }else if(t) {
         if(this.age<this.react){
           if(this.read)toward(c,{x:this.read.dir*1.56,z:-this.read.depth},3.23,14,h);
+          else if(this.priorLean&&this.rally>1)toward(c,{x:this.priorLean,z:c.z},2.4,14,h);
           else move(c,0,0,0,16,h);
         }else{
           this.read=null;
           const pace=this.rival==='guard'?1.073:this.rival==='net'&&t.z>-2.6?1.11:1;
-          toward(c,t,[3.92,4.56,5.3][this.level]*pace,[15,17.2,20.1][this.level],h);
+          const dash=this.age<.52&&this.has('dash',-1);
+          toward(c,t,[3.92,4.56,5.3][this.level]*pace*(dash?1.13:1),[15,17.2,20.1][this.level]*(dash?1.24:1),h);
         }
         if(this.age>t.t-.34){
           if(!this.decision)this.decision={kind:this.rivalShot(t.b,this.rng())};
@@ -2565,10 +2679,10 @@ const Rally = (() => {
       const delta=this.plan.t-this.age;
       const focus=clamp((.39-Math.abs(delta))/ .25);
       const assist=this.duo?.27:this.level===0?.47:this.level===1?.381:.17;
-      return pace*(1-focus*(slow?Math.min(.59,assist+.21):assist));
+      return pace*(1-focus*(slow?Math.min(.54,assist+.115):assist));
     }
   }
-  return {dt,drag,fly,transport,predict,solve,fitness,station,intercept,netHeight,Match,clamp,mix,dist};
+  return {grip,dt,drag,fly,transport,predict,solve,fitness,station,intercept,netHeight,Match,clamp,mix,dist};
 })();
 if(typeof module!=='undefined')module.exports=Rally;
 
@@ -2577,19 +2691,35 @@ if(typeof module!=='undefined')module.exports=Rally;
 const Netplay=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
-  const version=1, tickMs=5, leadLimit=48;
+  const version=3, tickMs=5, leadLimit=48;
   const strokes=['clear','drop','smash'];
   const codePattern=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
+  function clean(value,max=40){
+    if(typeof value!=='string')return '';
+    return Array.from(value.replace(/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\u061c\u200b-\u200f\u202a-\u202e\u2060-\u206f]/gu,'').trim()).slice(0,max).join('');
+  }
+  function profile(value){
+    const name=clean(value?.name,12);
+    return name&&typeof value.id==='string'&&/^[a-f0-9]{32}$/.test(value.id)?{id:value.id,name}:null;
+  }
   function create(seed,server=1,emit){
     const g=new R.Match(emit);
-    // Never change the movement or scoring of the published v1 simulation.
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
     g.reset('duo');g.server=server;g.ready();g.seed=seed;
     g.rng=()=>((g.seed=Math.imul(g.seed,1664525)+1013904223>>>0)/4294967296);
     return g;
   }
+  function augment(g){
+    g.augmented=true;g.ready();
+  }
+  function pick(g,choices){
+    if(!g.draft||choices.length!==2||!g.draft.every((offer,i)=>offer.includes(choices[i])))return false;
+    g.cards.push(choices[0]);g.rivalCards.push(choices[1]);g.draft=null;
+    return true;
+  }
   function apply(g,a){
+    if(g.draft)return;
     const {op,side,kind}=a;
     if(op==='move'){g.setMove(side*a.x,side*a.z,side);return}
     if(op==='down'&&(g.phase==='play'||g.phase==='ready'))g.press(kind,side);
@@ -2653,7 +2783,7 @@ const Netplay=(()=>{
       const ahead=Math.min(205,32+this.rtt);
       const steps=Math.floor((Math.max(0,now-this.time)+ahead)/tickMs);
       const end=this.frame.tick+Math.min(steps,this.frame.game.phase==='ready'?540:180);
-      while(this.tick<end&&this.g.phase!=='over'){
+      while(this.tick<end&&!this.g.draft&&this.g.phase!=='over'){
         if(this.g.phase==='point'&&(this.frame.game.phase!=='point'||this.g.wait>=1.52))break;
         ++this.tick;
         while(this.queue.length&&this.queue[0].t<=this.tick)apply(this.g,this.queue.shift());
@@ -2707,6 +2837,9 @@ const Netplay=(()=>{
       const s=this.seat,flip=s===-1;
       for(const k of ['clock','wait','age','rally','phase','held','cool','service','graze','rounds','best','done'])
         this[k]=g[k];
+      this.attack=g.attack;this.augmented=g.augmented;this.proc=g.proc;
+      this.cards=flip?g.rivalCards:g.cards;this.rivalCards=flip?g.cards:g.rivalCards;
+      this.spent=flip?g.rivalSpent:g.spent;this.rivalSpent=flip?g.spent:g.rivalSpent;
       this.server=s*confirmed.server;this.last=s*g.last;
       this.scores=flip?[...confirmed.scores].reverse():confirmed.scores;
       this.end=g.end&&{...g.end,winner:g.end.winner*s};
@@ -2740,7 +2873,7 @@ const Netplay=(()=>{
       return this;
     }
   }
-  return {create,apply,neutral,pack,restore,Prediction,View,event,order,version,codePattern,tickMs,leadLimit,strokes};
+  return {clean,profile,create,augment,pick,apply,neutral,pack,restore,Prediction,View,event,order,version,codePattern,tickMs,leadLimit,strokes};
 })();
 if(typeof module!=='undefined')module.exports=Netplay;
 
@@ -2770,7 +2903,7 @@ class Recap {
 const Friend=(()=>{
   'use strict';
   const notices={
-    version:'게임과 서버의 버전이 다릅니다. 페이지를 새로 열어 주세요.',
+    version:'게임과 서버의 버전이 다릅니다. 새로고침해 주세요.',
     full:'이미 두 명이 경기 중입니다.',missing:'방을 찾지 못했습니다. 코드를 다시 확인하세요.',
     away:'친구가 다시 접속 중입니다. 잠시 뒤에 입장하세요.',
     invalid:'연결을 유지할 수 없습니다. 다시 입장하세요.',expired:'재접속 시간이 지났습니다. 새 방을 만들어 주세요.',
@@ -2791,11 +2924,112 @@ const Friend=(()=>{
   function lobby({$,text,show,menu,back,enter,leave,sound,hit,outfit}){
     const dialog=$('#online'),field=$('#roomInput'),notice=$('#roomNotice'),resume=$('#roomResume');
     let ws,timer,pulse,code='',ticket='',side,match,pred,screen='',link='',lastMessage,probe,latency=null;
-    let recap;
+    let recap,augmented=false;
+    const draft=$('#roomDraft');
+    draft.onclick=e=>{
+      const id=e.target.closest('[data-pick]')?.dataset.pick;
+      if(id&&pred&&screen==='match')send({op:'pick',id,epoch:pred.frame.epoch});
+    };
     let series=[0,0],counted=false,help=false;
     let failedAt=0,attempt=0,move,previousMove='',lastMove=0,paused=false,oldState;
     const send=m=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))};
+    const key='astra.social.1',nick=$('#nickname'),add=$('#addFriend');
+    const panel=$('#chatPanel'),inputBox=$('#chatInput'),bubble=$('#chatBubble');
+    let me,opponent,inviting='',friends=[],recent=[],muted=false,bubbleTimer;
+    function save(){
+      try{localStorage.setItem(key,JSON.stringify({me,friends,recent,muted}));return true}
+      catch{return false}
+    }
+    function load(){
+      if(me)return;
+      try{
+        const data=JSON.parse(localStorage.getItem(key));
+        me=Netplay.profile(data?.me);
+        if(me){
+          friends=data.friends.map(Netplay.profile).filter(Boolean);
+          recent=data.recent.map(Netplay.profile).filter(Boolean).slice(0,10);
+          muted=data.muted===true;
+        }
+      }catch{}
+      if(!me){
+        const bytes=new Uint8Array(16);
+        if(globalThis.crypto)crypto.getRandomValues(bytes);
+        else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+        const id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+        me={id,name:'셔틀'+id.slice(0,4)};
+        save();
+      }
+      nick.value=me.name;muteLabel();
+    }
+    function list(el,items,editable){
+      text(el,items.length?'':'아직 없습니다.');
+      if(!items.length)return;
+      el.replaceChildren();
+      for(const p of items){
+        const row=document.createElement('div'),label=document.createElement('span');
+        text(label,p.name+' · '+p.id.slice(0,6));row.append(label);
+        function button(title,action){
+          const b=document.createElement('button');text(b,title);b.onclick=action;row.append(b);
+        }
+        button('초대',()=>{inviting=p.name;augmented=false;connect('create')});
+        if(editable)button('삭제',()=>{
+          friends=friends.filter(v=>v.id!==p.id);
+          if(!save())text(notice,'이 기기에 저장하지 못했습니다.');
+          contacts();
+        });
+        el.append(row);
+      }
+    }
+    function contacts(){
+      text($('#contactTitle'),me.name+' · 친구 '+friends.length+' · 최근 상대');
+      list($('#friends'),friends,true);list($('#recent'),recent,false);
+    }
+    nick.onchange=()=>{
+      me.name=Netplay.clean(nick.value,12)||me.name;nick.value=me.name;
+      if(!save())text(notice,'이 기기에 저장하지 못했습니다.');
+      contacts();
+    };
+    function addLabel(){
+      add.disabled=friends.some(p=>p.id===opponent.id);
+      text(add,opponent.name+(add.disabled?' · 이미 친구입니다':' · 친구 추가'));
+    }
+    add.onclick=()=>{
+      if(!opponent||add.disabled)return;
+      friends.unshift(opponent);
+      if(save())addLabel();
+      else{friends.shift();text(notice,'이 기기에 저장하지 못했습니다.')}
+    };
+    function closeChat(){
+      show(panel,false);inputBox.blur();
+    }
+    function muteLabel(){
+      text($('#chatMute'),muted?'상대 채팅 켜기':'상대 채팅 끄기');
+      $('#chatMute').setAttribute('aria-pressed',String(muted));
+    }
+    $('#chatMute').onclick=()=>{
+      muted=!muted;muteLabel();save();show(bubble,false);
+    };
+    $('#roomChat').onclick=$('#liveChat').onclick=()=>show(panel,panel.hidden);
+    $('#chatClose').onclick=closeChat;
+    function say(value){
+      const message=Netplay.clean(value);
+      if(!message)return;
+      send({op:'chat',text:message});inputBox.value='';closeChat();
+    }
+    $('#quickChat').onclick=e=>{if(e.target.tagName==='BUTTON')say(e.target.textContent)};
+    $('#chatForm').onsubmit=e=>{e.preventDefault();say(inputBox.value)};
+    inputBox.oninput=e=>{
+      if(!e.isComposing)inputBox.value=Array.from(inputBox.value).slice(0,40).join('');
+    };
+    function chat(m){
+      if(m.side!==side&&muted)return;
+      text(bubble,(m.side===side?'나':opponent?.name||'상대')+' · '+m.text);
+      show(bubble,true);clearTimeout(bubbleTimer);
+      bubbleTimer=setTimeout(()=>show(bubble,false),2400);
+    }
     function display(page,title,hint,note=''){
+      closeChat();show($('#liveChat'),false);
+      show($('#roomChat'),page==='invite'||page==='match');
       screen=page;menu();show(dialog,true);
       text($('#roomTitle'),title);text($('#roomHint'),hint);text(notice,note);
       show($('#roomForm'),page==='form');show($('#roomInvite'),page==='invite');
@@ -2805,6 +3039,7 @@ const Friend=(()=>{
       document.activeElement?.blur();
     }
     function form(note=''){
+      load();contacts();inviting='';
       display('form','온라인 대전','친구와 7점 경기 · 각자 화면 아래에서 평소처럼 조작하세요.',note);
     }
     function stop(){
@@ -2813,6 +3048,8 @@ const Friend=(()=>{
       if(prior)prior.close();
     }
     function clear(){
+      opponent=null;closeChat();show($('#liveChat'),false);show(bubble,false);
+      clearTimeout(bubbleTimer);inputBox.value='';
       series=[0,0];counted=help=false;stop();latency=null;failedAt=attempt=0;ticket=code='';move=null;previousMove='';
       if(match){match=pred=null;leave()}
     }
@@ -2827,7 +3064,8 @@ const Friend=(()=>{
       clear();form(notices[reason]||notices.failed);
     }
     function wait(){
-      display('invite','친구를 기다리는 중','초대 링크나 아래 코드를 보내세요. 두 명이 모이면 코트가 열립니다.');
+      display('invite',augmented?'증강전 · 친구 대기 중':'친구를 기다리는 중','초대 링크나 아래 코드를 보내세요. 두 명이 모이면 코트가 열립니다.');
+      if(inviting)text($('#roomHint'),inviting+'님에게 공유하거나 링크 또는 코드를 복사해 보내세요.');
       text($('#roomCode'),code);
       link='';
       if(/^https?:$/.test(location.protocol)){
@@ -2861,12 +3099,15 @@ const Friend=(()=>{
       const m=oldState,i=side===1?0:1;
       show($('#netHelp'),help&&m.paused[i]&&pred.frame.game.phase!=='over');
       const over=pred.frame.game.phase==='over';
+      show(add,over&&!!opponent);
+      if(over&&opponent)addLabel();
       show($('#roomRecap'),over);
       if(over)text($('#roomRecap'),match.rounds+'랠리 · 최장 '+match.best+'구\n'+recap.summary());
       if(!over)counted=false;
       else if(!counted){
         counted=true;series[match.scores[0]>match.scores[1]?0:1]++;
       }
+      show(draft,false);show(resume,true);
       if(m.offline.some(Boolean)){
         prompt('친구와 연결이 끊겼어요','경기를 멈췄습니다. 30초 동안 친구의 자리를 유지합니다.','재접속 대기',true);
       }else if(pred.frame.game.phase==='over'){
@@ -2876,14 +3117,26 @@ const Friend=(()=>{
       }else if(m.paused.some(Boolean)){
         prompt(m.paused[i]?(help?'플레이 방법':'일시정지'):'친구가 잠시 멈췄어요','두 사람 모두 준비되면 이어서 진행합니다.',
           m.paused[i]?'계속하기':'친구 준비 중',!m.paused[i]);
+      }else if(m.frame.game.draft){
+        const done=m.picked[i];
+        prompt('증강 선택 '+(match.cards.length+1)+' / 3',
+          done?'친구가 고르는 중입니다.':m.picked[1-i]?'친구가 선택했습니다. 한 장을 고르세요.':'각자 한 장씩 고르면 경기가 시작됩니다.',
+          '선택 대기',true);
+        show(resume,false);show(draft,!done);
+        const hints={spin:'드롭이 네트에 더 가깝게 떨어집니다.',cross:'크로스 샷이 옆선에 더 가깝게 떨어집니다.'};
+        draft.innerHTML=m.frame.game.draft[i].map(id=>{
+          const [title,desc,,tone]=Club.cards[id];
+          return '<button data-pick="'+id+'" style="--tone:'+tone+'"><b>'+title+'</b>'+(hints[id]||desc)+'</button>';
+        }).join('');
       }else{
-        screen='live';help=false;show(dialog,false);enter(match);
+        closeChat();show($('#liveChat'),true);screen='live';help=false;show(dialog,false);enter(match);
         if(document.hidden)pause();
       }
     }
     function receive(m){
       lastMessage=performance.now();
       if(m.type==='error'){fail(m.reason);return}
+      if(m.type==='chat'){chat(m);return}
       if(m.type==='seat'){
         code=m.code;ticket=m.resume;side=m.side;attempt=failedAt=0;
         if(!match)wait();
@@ -2893,6 +3146,13 @@ const Friend=(()=>{
         if(pred)pred.rtt=Math.min(500,latency);
       }else if(m.type==='state'){
         oldState=m;
+        if(!opponent){
+          opponent=Netplay.profile(m.profiles?.[side===1?1:0]);
+          if(opponent&&opponent.id!==me.id){
+            recent=[opponent,...recent.filter(p=>p.id!==opponent.id)].slice(0,10);
+            friends=friends.map(p=>p.id===opponent.id?opponent:p);save();
+          }else opponent=null;
+        }
         if(!match||(counted&&m.frame.game.rounds===0))recap=new Recap();
         if(!match){
           pred=new Netplay.Prediction(side);
@@ -2940,7 +3200,7 @@ const Friend=(()=>{
       lastMessage=performance.now();
       socket.onopen=()=>{
         if(socket!==ws)return;
-        send({v:Netplay.version,op,code:ticket?code:id,resume:ticket,look:outfit()});
+        send({v:Netplay.version,op,augmented:op==='create'&&augmented,code:ticket?code:id,resume:ticket,look:outfit(),profile:me});
       };
       socket.onmessage=e=>{
         if(socket!==ws)return;
@@ -2967,11 +3227,12 @@ const Friend=(()=>{
     function pause(guide=false){if(screen==='live'){help=guide;flush(true);send({op:'pause'})}}
     $('#roomClose').onclick=$('#roomBack').onclick=close;
     $('#roomExit').onclick=exit;
-    $('#roomCreate').onclick=()=>connect('create');
+    $('#roomCreate').onclick=()=>{augmented=false;connect('create')};
+    $('#roomAugment').onclick=()=>{augmented=true;connect('create')};
     $('#joinForm').onsubmit=e=>{
       e.preventDefault();const id=parse(field.value);
       if(!id){text(notice,'6자리 방 코드나 초대 링크를 입력하세요.');field.focus();return}
-      field.value=id;connect('join',id);
+      augmented=false;field.value=id;connect('join',id);
     };
     resume.onclick=()=>{
       sound();
@@ -2982,7 +3243,7 @@ const Friend=(()=>{
       get active(){return !!match},
       get latency(){return latency},
       get live(){return screen==='live'},
-      pause,escape(){if(screen!=='match')close();else if(!resume.disabled&&pred.frame.game.phase!=='over')resume.onclick()},
+      pause,escape(){if(!panel.hidden){closeChat();return}if(screen!=='match')close();else if(!resume.disabled&&pred.frame.game.phase!=='over')resume.onclick()},
       steer(x,z){move={x:Math.round(x*100)/100,z:Math.round(z*100)/100};flush(!x&&!z)},
       stroke(op,kind){flush(true);input(op,{kind})},
       frame(preview){
@@ -3004,7 +3265,7 @@ const Club=(()=>{
     dash:['첫걸음','상대 타구 직후 0.52초 동안 더 빠르게 가속합니다.','이동','#89ffd1','M2 8h7M1 12h5M3 16h6M11 6l6 6-6 6M17 6l6 6-6 6'],
     spin:['회전 드롭','드롭이 네트에 더 가깝게 떨어져 린의 수비가 늦어집니다.','기술','#ffb3dd','M3 10c0-9 18-9 18 0 0 8-14 8-14 1 0-4 9-5 9-1M12 15v7m-4-4 4 4 4-4'],
     bolt:['낙뢰','높은 타점에서 스매시를 잘 맞히면 린이 막기 어려워집니다.','공격','#ffda6c','M14 1 4 14h7l-1 9 11-14h-8z'],
-    cross:['역방향','반대편 사이드로 깊게 꺾은 크로스 샷에 린이 늦게 반응합니다.','코스','#b6adff','M3 5h3c4 0 8 14 12 14h3M18 16l3 3-3 3M3 19h3c4 0 8-14 12-14h3M18 2l3 3-3 3'],
+    cross:['역방향','크로스 샷이 옆선에 더 붙고 린이 늦게 반응합니다.','코스','#b6adff','M3 5h3c4 0 8 14 12 14h3M18 16l3 3-3 3M3 19h3c4 0 8-14 12-14h3M18 2l3 3-3 3'],
     focus:['집중력','동점이거나 지고 있을 때 타점 근처에서 시간이 더 느려집니다.','수비','#7ae4ff','M12 4a9 9 0 1 0 .01 0M12 8v5l3 2M9 1h6'],
     appeal:['우기기','다음 실점 때 딱 한 번, 50% 확률로 그 점수를 무효로 하고 다시 칩니다.','승부수','#ff977e','M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM12 7v6m0 3v.2'],
     chain:['삼색 랠리','한 랠리에서 세 종류의 샷을 모두 받아치고 이기면 2점!','연계','#fabc78','M12 2 2 20h20zM12 10l-3 6h6z']
@@ -3030,6 +3291,7 @@ const Club=(()=>{
     g.kept=g.reserve===id?null:g.reserve;
     g.skipped=g.offers.filter(k=>k!==id&&k!==g.kept);
     g.reserve=g.featured=null;
+    g.rivalCards.push(g.draw(-1,1)[0]);
     g.cards.push(id);g.offers=null;return true;
   }
   const wardrobe=[
@@ -4422,7 +4684,8 @@ const Visual=(()=>{
       }
       m.arc(spot,X,Z,.42,.014,0,TAU,c);
       if(g.hold&&g.held>.09){
-        const stick=g.aim(),aim=g.target(preview||g.hold,stick.x,plan.b,1,stick.z);
+        const stick=g.aim(),kind=preview||g.hold;
+        const aim=g.shape(g.receiver.side,plan.b,g.target(kind,stick.x,plan.b,1,stick.z),kind).to;
         const marker=[aim.x,.018,aim.z];
         const ink=aim.body?0xffbaf4:Math.abs(aim.x)>2.4?0xffae75:g.read?.lock?gold:mint;
         for(let j=0;j<4;j++){
@@ -4525,8 +4788,17 @@ const Visual=(()=>{
     }
     if(g.phase==='play'){
       const [x,y]=project(point(b));
+      if(!still&&g.plan&&(g.duo||g.last===-1)){
+        const p=g.receiver,contact=p.swing?.time<0?p.swing.point:g.age>=g.plan.t?b:g.plan.b;
+        const hand=g.attack&&contact.y<1.84?Rally.grip(p,contact):p.body.backhand>.5?'back':'fore';
+        const [cx,cy]=project([p.x,.04,p.z]);
+        c.save();c.font='bold 13px sans-serif';c.textAlign='center';
+        c.fillStyle='#07192de6';c.fillRect(cx-17,cy+5,34,19);
+        c.fillStyle=hand==='back'?'#ffbafa':hand==='body'?'#ffe490':'#89ffe0';
+        c.fillText(hand==='back'?'백':hand==='body'?'몸쪽':'포',cx,cy+19);c.restore();
+      }
       const attack=(g.last===1?g.you:g.ai).swing?.power;
-      const proc=g.arcade&&g.last===1&&!still?g.proc:'';
+      const proc=(g.arcade||g.augmented)&&!still?g.proc:'';
       // Tie the accent to the actual position and history of the cork.
       if(proc){
         const tone=Club.cards[proc.split(' ')[0]][3];
@@ -5042,7 +5314,7 @@ class Sound {
       const hard=e.kind==='smash'&&e.p.y>1.7;
       const k=hard?3:e.kind==='drop'||e.kind==='short'?0:e.kind==='serve'?1:2;
       const volume=[.47,.63,.9,1.22][k]*(e.side===1?1:.74)*(.74+.26*e.q);
-      this.effect('hit'+k,volume,x,.92+.051*this.rng()+.07*e.q+(e.jump?.047:0));
+      this.effect('hit'+k,volume,x,.92+.051*this.rng()+.07*e.q+(e.jump?.047:0)+(e.grip==='back'?.135:e.grip==='fore'?-.055:0));
       if(this.levels.effects){this.duckUntil=this.ctx.currentTime+.083;this.mix()}
       if(e.trick||e.jump||e.rally>=7&&e.rally%4===3)this.crowd(false,e.trick?.36:.22,.078);
     }else if(e.type==='miss'){
@@ -5361,7 +5633,7 @@ class Highlight {
     if(e.type==='hit'){
       const smash=e.kind==='smash'&&e.p.y>1.7;
       if((game.duo||e.side===1)&&e.rally>1){
-        const name=e.body?'몸쪽 스매시':e.drive?'역습 드라이브':e.jump?'점프 스매시':e.kind==='smash'&&!smash?(e.p.y<1.1?'리프트':'드라이브'):labels[e.kind];
+        const name=e.defence==='body'?'몸쪽 찬스볼':e.defence==='back'?'백핸드 블록':e.body?'몸쪽 스매시':e.drive?'역습 드라이브':e.jump?'점프 스매시':e.kind==='smash'&&!smash?(e.p.y<1.1?'리프트':'드라이브'):labels[e.kind];
         text($('#grade strong'),e.trick?'페인트 성공':e.q>.79?'완벽한 타점':e.q>.5?'좋은 타점':'수비 성공');
         const skill=game.proc&&Club.cards[game.proc.split(' ')[0]]?.[0];
         text($('#grade span'),(game.duo?(e.side===1?'1P  ·  ':'2P  ·  '):skill?skill+'  ·  ':'')+name+'  ·  '+e.speed+' km/h');
@@ -5742,18 +6014,22 @@ class Highlight {
   $('#zoneEntry').onclick=()=>selectTile('zones');
   $('#tourEntry').onclick=()=>club('tour');
   $('#clubClose').onclick=()=>mode==='tour'?club('formats'):closeClub();
-  $('#buffs').onclick=()=>club('collection');
+  $('#buffs').onclick=()=>{if(!friend.active)club('collection')};
   function buffs(){
-    const status=game.cards.join(' ')+game.spent+game.proc+
+    const status=game.rivalCards.join(' ')+game.rivalSpent+game.cards.join(' ')+game.spent+game.proc+
       (game.last===-1&&game.age<.52)+(game.last===-1&&game.scores[0]<=game.scores[1]);
     if(buffKey===status)return;
     buffKey=status;
-    show($('#buffs'),game.arcade&&game.cards.length);
+    show($('#buffs'),(game.arcade||game.augmented)&&game.cards.length);
+    $('#buffs').disabled=friend.active;
+    const rivals=game.rivalCards.map(k=>Club.cards[k][0]+(k==='appeal'&&game.rivalSpent?' ✓':'')).join(' · ');
+    const opponent=friend.active?'친구':'린';
     $('#buffs').innerHTML=game.cards.map(k=>{
       const [title,,,tone,path]=Club.cards[k];
       const lit=game.last===-1?(k==='dash'&&game.age<.52||k==='focus'&&game.scores[0]<=game.scores[1]):game.proc?.includes(k);
       return '<span style="--tone:'+tone+'" class="'+(lit?'lit':k==='appeal'&&game.spent?'spent':'')+'">'+icon(path)+title+'</span>';
-    }).join('');
+    }).join('')+'<small>'+opponent+'　'+rivals+'</small>';
+    $('#buffs').setAttribute('aria-label','내 증강 '+game.cards.map(k=>Club.cards[k][0]).join(', ')+' / '+opponent+' '+rivals);
   }
   function swatches(){
     model.equip(Club.style(draft));
@@ -5956,6 +6232,10 @@ class Highlight {
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.altKey||e.ctrlKey)return;
     const k=e.code;
+    if(!$('#chatPanel').hidden&&(k==='Escape'||e.target===$('#chatInput'))){
+      if(k==='Escape'){e.preventDefault();friend.escape()}
+      return;
+    }
     if(mode==='net'){
       if(k==='Escape'&&!e.repeat){e.preventDefault();friend.escape()}
       return;
@@ -6191,7 +6471,7 @@ class Highlight {
     score.classList.toggle('cpu',game.server===-1);
     const label=playing?game.rally+'구 랠리':game.zones?'점령전  ·  7점 선취':game.tour?'투어 '+(game.stage+1)+'/4  ·  5점 선취':game.arcade?'증강전  ·  5점 선취':
       Math.min(...game.scores)>=6?'듀스  ·  11점 상한':
-      (friend.active?'온라인':game.duo?'둘이서':'단식')+'  ·  7점 경기';
+      (friend.active?(game.augmented?'온라인 증강전':'온라인'):game.duo?'둘이서':'단식')+'  ·  7점 경기';
     zoneBoard();
     $('#matchInfo').classList.toggle('deuce',!game.arcade&&!game.tour&&!game.zones&&Math.min(...game.scores)>=6&&!playing);
     text($('#matchInfo'),friend.active&&friend.latency?label+'  ·  '+friend.latency+' ms':label);
@@ -6231,11 +6511,16 @@ class Highlight {
         if(Math.abs(stick.x)>.82)hint='라인 공략';
         else if(game.hold==='clear'&&Math.abs(stick.z)>.42)hint=stick.z*game.receiver.side<0?'공격 클리어':'수비 클리어';
       }
-      if(!game.hold&&!canHit&&d<=.73&&game.canDrive(game.plan.b))hint='드롭은 블록 · 스매시는 역습';
+      const grip=game.attack&&game.plan.b.y<1.84?Rally.grip(game.receiver,game.plan.b):null;
+      if(!game.hold&&!canHit&&d<=.73&&grip){
+        if(grip==='body')hint='몸쪽 · 짧게 뜹니다';
+        else if(grip==='back')hint='백핸드 · 각도 블록';
+        else if(game.canDrive(game.plan.b))hint='드롭은 블록 · 스매시는 역습';
+      }
       if(game.chance&&!game.hold&&!canHit)hint='짧은 리턴  ·  공격 기회';
       if(game.read?.counter&&game.hold&&!canHit)hint='상대가 전진 중  ·  뒤를 노리세요';
       if(canHit){
-        const drive=game.canDrive(game.ball)&&(selectedShot()||game.hold)==='smash';
+        const drive=grip==='fore'&&game.canDrive(game.ball)&&(selectedShot()||game.hold)==='smash';
         hint=drive?'역습 드라이브 · 지금 놓기!':game.hold?'지금 놓기!':'지금 타격!';
       }
       if(assisted())hint=!game.hold?'샷을 눌러 예약':labels[game.hold]+' 예약  ·  '+(d>.73?'원으로 이동':game.read?.lock?'다른 샷으로 속이기':'방향 선택');
