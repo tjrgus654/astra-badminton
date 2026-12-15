@@ -282,6 +282,17 @@ article{scrollbar-width:thin}
 }
 @media(max-width:360px){.filmHead{padding:10px 12px}.filmHead span{display:none}}
 @media(max-height:520px){#tryFeed{top:max(9px,env(safe-area-inset-top))}}
+#changeShot{position:absolute;left:max(var(--side),env(safe-area-inset-left));top:calc(max(calc(env(safe-area-inset-top) + 15px),4vh) + 49px);height:37px;background:var(--glass);border-radius:22px;color:var(--mint);font-size:13px;padding:0 14px}
+#changeShot:before{content:'⇄';margin-right:8px;font-size:18px}
+#practiceBar #pauseFeed{padding:0;width:38px}
+@media(max-width:380px){
+  #practiceBar{gap:4px;left:9px;right:9px}
+  #practiceBar b,#practiceBar button{padding:0 9px}
+  #tryFeed{font-size:12px}
+}
+#serveHint{position:absolute;bottom:calc(50% + 33px);left:50%;transform:translateX(-50%);padding:6px 11px;border-radius:18px;background:var(--glass);font-size:12px;color:#ebf8ff;white-space:nowrap}
+@media(max-height:520px){#serveHint{display:none}}
+@media(max-width:600px) and (orientation:portrait){#serveHint{bottom:calc(50% + 28px);font-size:11px}}
 #setup{align-items:stretch;white-space:nowrap}
 #formats,#locker{display:flex;gap:8px;align-items:center;padding:0 14px;background:#10233ce8;border:1px solid #ffffff47;border-radius:24px;font-size:14px;box-shadow:0 3px 9px #12122c26}
 #formats{background:#8ef8dd;color:#122841;border-color:#c5fff1}
@@ -318,7 +329,7 @@ article{scrollbar-width:thin}
 #wardrobe{padding:max(14px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom));background:linear-gradient(90deg,#0a182011 25%,#0b1528b8 93%);gap:10px}
 #turntable{align-self:stretch;flex:1;position:relative;display:flex;align-items:center;justify-content:space-between;cursor:grab;touch-action:none;min-width:0}
 #turntable button{font-size:30px;font-weight:400}
-#turntable span{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:12px;border-radius:20px;background:#11273fbd;padding:7px 14px;white-space:nowrap}
+#turntable span{pointer-events:none;position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:12px;border-radius:20px;background:#11273fbd;padding:7px 14px;white-space:nowrap}
 #wardrobe article{width:min(380px,49%);padding:24px}
 #wardrobe h1{margin:6px 0 16px}
 #swatches section{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff1c;padding:12px 0}
@@ -483,6 +494,8 @@ article{scrollbar-width:thin}
   #tiles:has(.tile[data-item=online]) .tile svg{position:absolute;left:9px;top:26px}
   #tiles:has(.tile[data-item=online]) .tile small{display:none}
 }
+#online .netRules{font-size:12px;margin:-10px 0 16px;color:var(--mint)}
+#online #netHelp{padding:12px;border-radius:16px;background:#06172b88;color:#d3fff6}
 #tourEntry{position:relative;display:flex;align-items:center;text-align:left;gap:15px;width:100%;margin:0 0 14px;background:linear-gradient(114deg,#143855,#1d5361 58%,#15394a);padding:14px 21px;border-radius:17px;border:1px solid #9ae6d585;overflow:hidden;touch-action:pan-y}
 #tourEntry svg{width:32px;height:32px;color:var(--mint)}
 #tourEntry strong{font-size:19px;white-space:nowrap}
@@ -536,7 +549,7 @@ article{scrollbar-width:thin}
 @media(max-width:620px) and (min-width:445px) and (orientation:landscape){
   #hud:not(.duo) .center{top:0;left:calc(50% - 38px)}
   #hud:not(.duo) .shots button{width:50px;height:50px}
-  #hud:not(.duo) #cue{max-width:154px;white-space:normal;text-align:center}
+  #hud:not(.duo) #cue{width:max-content;max-width:clamp(140px,calc(100vw - 315px),205px);white-space:normal;word-break:keep-all;text-align:center;line-height:1.3}
   #hud:not(.duo) #serve{min-width:104px;padding:0 13px;font-size:14px}
 }
 @media(max-width:760px) and (max-height:365px) and (orientation:landscape){
@@ -545,7 +558,7 @@ article{scrollbar-width:thin}
   #tiles:has(.tile[data-item=online]) .tile{min-height:69px;padding:9px 9px 9px 42px}
   #tiles:has(.tile[data-item=online]) .tile span{font-size:11px;line-height:1.36}
   #tiles:has(.tile[data-item=online]) .tile svg{width:24px;top:18px}
-  #hud.duo .center{top:-65px}
+  #hud.duo .center{top:0}
   #hud.duo #serve{height:37px;font-size:14px}
   #hud.tour #setup{min-height:33px}
 }
@@ -553,6 +566,9 @@ article{scrollbar-width:thin}
   #setup{left:var(--side);transform:none}
   #locker{position:fixed;right:var(--side);width:auto;height:38px;padding:0 11px}
   #locker span{display:inline}
+}
+@media(max-width:539px) and (orientation:landscape){
+  #hud.duo .center{top:-68px;left:auto;right:19%}
 }
 
 :root{--mint:#afe9df;--gold:#f8cb64;--glass:#0a151fda;--ink:#111c24}
@@ -597,6 +613,7 @@ article{scrollbar-width:thin}
     </header>
     <div id="practiceBar" hidden>
       <b>리턴 연습<small>점수에 반영되지 않아요</small></b>
+      <button id="pauseFeed" aria-label="연습 일시정지">Ⅱ</button>
       <button id="retryFeed" title="처음부터 다시 (R)">↻ 다시</button>
       <button id="endPractice" title="경기 복귀 (Esc)">경기 복귀</button>
     </div>
@@ -637,6 +654,7 @@ article{scrollbar-width:thin}
       </div>
       <div id="pad" aria-label="이동 조이스틱"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="m43 15 7-6 7 6M15 43l-6 7 6 7m28 28 7 6 7-6m28-42 6 7-6 7"/></svg><i></i></div>
       <div class="center">
+        <div id="serveHint" hidden></div>
         <button id="serve" class="primary"><kbd>SPACE</kbd><span>서브</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
         <div id="cue" hidden></div>
       </div>
@@ -654,6 +672,7 @@ article{scrollbar-width:thin}
   </div>
   <section id="film" hidden>
     <div class="filmHead"><b>REPLAY</b><span>0.35×</span></div>
+    <button id="changeShot" hidden></button>
     <button id="tryFeed" hidden title="마지막으로 받은 공 다시 치기">리턴 연습 <span>›</span></button>
     <button class="round" id="leaveFilm" aria-label="다시 보기 닫기">×</button>
     <div class="filmControls">
@@ -670,6 +689,7 @@ article{scrollbar-width:thin}
       <h1 id="roomTitle">온라인 대전</h1>
       <p id="roomHint" aria-live="polite"></p>
       <div id="roomForm">
+        <p class="netRules">두 선수 모두 타점 보정과 자동 중앙 복귀를 사용합니다.</p>
         <button id="roomCreate" class="primary">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>방 만들기
         </button>
@@ -689,6 +709,7 @@ article{scrollbar-width:thin}
       </div>
       <div id="roomMatch" hidden>
         <div id="roomScore"></div>
+        <p id="netHelp" hidden>샷을 누르고 목표를 정한 뒤 노란 고리에서 놓으세요. 짧은 서브는 드롭입니다. 두 선수 모두 타점 보정과 자동 중앙 복귀를 사용합니다.</p>
         <p id="roomGuide" class="keyOnly">방향키와 Z · X · C 또는 WASD와 J · K · L<br>클리어 · 드롭 · 스매시 순으로 칩니다.</p>
         <p class="touchOnly">왼손으로 이동하고 오른손으로 샷을 준비하세요.<br>노란 고리에 맞춰 버튼을 놓으세요.</p>
         <div class="actions">
@@ -746,7 +767,9 @@ article{scrollbar-width:thin}
         <p class="touchOnly"><strong>방향과 속임수</strong> &nbsp; 왼쪽 패드로 코스를 정하세요. 클리어를 길게 누르고 상대가 물러서면 드롭으로 미끄러뜨려 놓으세요.</p>
         <p class="keyOnly"><strong>방향과 속임수</strong> &nbsp; 샷 키를 길게 누르면 상대 코트에 목표가 뜹니다. 칠 때 좌우로 코스를 정하세요. 클리어를 준비하고 상대가 물러서면 Z를 누른 채 X를 누르세요. J와 K로도 됩니다.</p>
         <p><strong>점프 스매시</strong> &nbsp; 높은 셔틀 뒤로 먼저 들어가 스매시를 누르고, 떠오르면서 노란 고리에 맞춰 놓으세요. 낮은 공은 드라이브나 리프트로 받아냅니다.</p>
-        <p><strong>길이 조절</strong> &nbsp; 원 안에서 샷을 길게 누르세요. 위로 밀면 더 깊게, 아래로 당기면 더 짧게 보냅니다.</p>
+        <p><strong>서브와 리시브</strong> &nbsp; 서브 전에 좌우로 중앙선이나 바깥쪽을 조준하세요. 방향을 놓으면 몸쪽입니다. 민트색 원은 긴 서브, 노란 원은 짧은 서브입니다. 받을 때는 앞뒤로 움직여 기다릴 수 있습니다.</p>
+        <p><strong>라인 공략</strong> &nbsp; 샷을 준비하고 좌우로 끝까지 밀면 주황색 목표가 뜹니다. 자세가 흔들리면 아웃될 수도 있습니다.</p>
+        <p><strong>길이 조절</strong> &nbsp; 원 안에서 샷을 길게 누르세요. 위로 밀면 더 깊게, 아래로 당기면 더 짧게 보냅니다. 클리어는 앞으로 밀면 낮고 빠르게, 당기면 높이 떠오릅니다.</p>
         <p><strong>리턴 연습</strong> &nbsp; 단식과 투어에서는 다시 보기를 열고 마지막에 받은 공을 여러 번 쳐 볼 수 있습니다. 점수는 그대로입니다.</p>
         <p class="muted" id="ruleText"></p>
       </div>
@@ -1004,6 +1027,32 @@ const Footwork=(()=>{
     const allowed=.057*ease((speed-2.05)/2.3)*(1-m.extend);
     return other.step.duration-other.step.t>allowed;
   }
+  // Pay attention to the *other* leg. As its planted shoe runs out
+  // of reach, finish the swing earlier, before that shoe has to leave.
+  // This also works when the player accelerates during a walking step.
+  function paceStep(p,m,f,h){
+    const step=f.step;
+    if(!step||step.t<0||!['step','push'].includes(step.type)||p.speed<.55)return;
+    const foot=m.feet[f.k===1?0:1];
+    if(!foot.planted)return;
+    const hip=offset(p,foot.k*.103,0,m.hip);
+    const ux=p.vx/p.speed,uz=p.vz/p.speed;
+    const dx=hip.x-foot.x,dz=hip.z-foot.z;
+    const behind=dx*ux+dz*uz,across=dx*uz-dz*ux;
+    const reach=Math.sqrt(Math.max(.08,.475**2-across**2));
+    const float=.048*ease((p.speed-2.05)/2.3)*(1-m.extend);
+    const window=Math.max(h,(reach-behind)/p.speed+float);
+    const left=step.duration-step.t;
+    const rate=clamp(left/window,1,3);
+    step.t+=h*(rate-1);
+    // Follow acceleration during the stride instead of planting behind
+    // the hips at the target computed when the foot first lifted.
+    if(m.extend>.14)return;
+    const ahead=(step.to.x-p.x)*ux+(step.to.z-p.z)*uz;
+    const target=p.speed*(left/rate+.055);
+    const push=clamp(target-ahead,-h*5,h*8)*ease((p.speed-.75)/1.9);
+    step.to.x+=ux*push;step.to.z+=uz*push;
+  }
   function takeoff(p,m,power,time){
     // The feet change places mid-air. The non-racket leg absorbs the first
     // landing, followed by a shorter contact on the racket side.
@@ -1022,6 +1071,7 @@ const Footwork=(()=>{
   function update(p,g,h){
     const m=p.body,s=p.side,sw=p.swing;
     const local=!g.network;
+    const initialSpring=m.spring||0;
     if(local){
       // Finish the stride before cutting back. Shorten just the last
       // swing, without snapping either shoe down at a direction change.
@@ -1112,6 +1162,7 @@ const Footwork=(()=>{
     if(!m.flight&&!m.split&&m.landing<=0){
       if(overhead&&((power&&eta<=.226)||(sw&&eta<=.114)||(p.prep&&eta<=.141))){
         takeoff(p,m,power,eta);
+        if(local)m.flight.release=initialSpring;
       }else if(splitSoon&&p.speed<2.9&&tau<-.15){
         m.split=.20;m.delay=.15;
         for(const f of m.feet){
@@ -1127,7 +1178,7 @@ const Footwork=(()=>{
       m.air=clamp(a.t/(2*a.up));
       m.hop=4*m.air*(1-m.air)*a.height;
       if(local){
-        m.pushOff=ease(1-a.t/.096);m.spring=.062*m.pushOff;
+        m.pushOff=ease(1-a.t/.096);m.spring=a.release*m.pushOff;
         m.recoil=clamp(a.height/.25);
       }
       if(a.t>=2*a.up){
@@ -1166,10 +1217,11 @@ const Footwork=(()=>{
       start(f,to,duration,.113,'reach');
       m.next=-1;m.braceId=g.rally;m.delay=duration+.04;
     }
-    if(!server&&!m.flight&&m.split<=.05&&m.delay<=0){
+    const absorb=local&&m.landing>0&&m.landTime-m.landing<.126;
+    if(!server&&!m.flight&&!absorb&&m.split<=.05&&m.delay<=0){
       const run=pace;
       const interval=clamp(.48/(1+p.speed*.27),.182,.39)*(lateral?.91:1);
-      const duration=p.speed<.52?.223:interval*(.85+.43*sprint);
+      const duration=p.speed<.52?.223:interval*(local?.79+.24*sprint:.85+.43*sprint);
       const lead=duration+Math.min(.39/Math.max(1,p.speed),interval*(.55-.17*sprint));
       const brace=low*lunge;
       const yaw=clamp(m.hip,-.75,.75);
@@ -1196,7 +1248,8 @@ const Footwork=(()=>{
         }
         to.z=s*clamp(s*to.z,.115,7.48);
         const diff=distance(f,to);
-        const priority=diff+(m.next===k?.105:0)+(forward?brace*.21:0);
+        const open=local&&lateral&&p.speed>.62&&k*p.vx*s>0&&distance(lf,rf)<.5;
+        const priority=diff+(open?.76:0)+(m.next===k?.105:0)+(forward?brace*.21:0);
         const settled=p.speed<.58&&brace<.05;
         if((diff>(settled?.225:.146)||Math.abs(to.yaw-f.yaw)>(settled?.59:.405))&&(!candidate||priority>candidate.priority))
           candidate={f,to,priority,diff};
@@ -1212,6 +1265,8 @@ const Footwork=(()=>{
         m.delay=push||p.speed<.52?length:interval;
       }
     }
+    const starts=local?[lf.x,lf.z,rf.x,rf.z]:null;
+    if(local)for(const f of m.feet)paceStep(p,m,f,h);
     for(const f of m.feet){
       advance(f,m,h);
       // Enforce each leg's horizontal workspace in the hip frame. An
@@ -1224,7 +1279,7 @@ const Footwork=(()=>{
       const d=distance(f,hip);
       const behind=(f.x-hip.x)*p.vx+(f.z-hip.z)*p.vz<0;
       if(f.planted&&f.age>0&&d>radius-.049&&(behind||d>radius+.035)&&
-        (!local||!airborneTooLong(m,f,p.speed))){
+        (!absorb||d>.55)&&(!local||!airborneTooLong(m,f,p.speed))){
         const to=stance(p,k,clamp(m.hip,-.75,.75),.18,.035);
         if(k<0&&m.extend>.29){
           to.x=p.x+p.vx*.082-m.dx*.355-.13*s;
@@ -1255,12 +1310,31 @@ const Footwork=(()=>{
       }
     }
     if(local){
+      if(m.extend>.26&&rf.planted&&(!lf.planted||!lf.age)&&m.dz*s<-.28){
+        lf.z=s*Math.max(lf.z*s,rf.z*s+.24*m.extend);
+      }
       m.coast=!m.flight&&!m.split&&m.feet.every(f=>!f.planted&&['step','push'].includes(f.step?.type));
     }
     // Preserve space for a shoe on quick changes of direction.
     const axisX=Math.cos(m.hip)*s,axisZ=Math.sin(m.hip)*s;
     const separation=(rf.x-lf.x)*axisX+(rf.z-lf.z)*axisZ;
-    if(separation<.16&&distance(lf,rf)<.25){
+    if(local){
+      // Steer a moving shoe past the supporting one throughout touchdown,
+      // including the exact tick it plants. Never move a loaded sole.
+      const clearance=.175*(1-ease((Math.abs((rf.z-lf.z)*axisX-(rf.x-lf.x)*axisZ)-.12)/.21));
+      const left=!lf.planted||!lf.age,right=!rf.planted||!rf.age;
+      if(separation<clearance){
+        const gap=(clearance-separation)*(left&&right?.5:1);
+        if(left){lf.x-=gap*axisX;lf.z-=gap*axisZ}
+        if(right){rf.x+=gap*axisX;rf.z+=gap*axisZ}
+      }
+      for(const f of m.feet)if(!f.planted||!f.age){
+        const i=f.k+1,x=starts[i],z=starts[i+1];
+        const limit=h*(4.6+2.12*p.speed+9*m.extend);
+        const ratio=Math.min(1,limit/(Math.hypot(f.x-x,f.z-z)||1e-6));
+        f.x=mix(x,f.x,ratio);f.z=s*clamp(s*mix(z,f.z,ratio),.115,7.48);
+      }
+    }else if(separation<.16&&distance(lf,rf)<.25){
       for(const f of m.feet)if(!f.planted){
         const adjust=(.16-separation)*(lf.planted||rf.planted?1:.5)*f.k;
         f.x+=adjust*axisX;f.z+=adjust*axisZ;
@@ -1284,7 +1358,13 @@ const Posture=(()=>{
     const service=sw?.kind==='serve'||sw?.kind==='short';
     const serve=(game.phase==='ready'||game.phase==='service')&&s===game.server;
     const plan=game.last===-s&&game.phase==='play'?game.plan:null;
-    const target=sw?point(sw.point):plan?point(game.age>plan.t?game.ball:plan.b):null;
+    const tracked=plan?point(game.age>plan.t?game.ball:plan.b):null;
+    let target=sw?point(sw.point):tracked;
+    // At release the player is still looking at the incoming shuttle.
+    // Blend the aim from anticipation to contact over the wind-up.
+    if(tracked&&sw?.wind&&tau<0&&(!game.network||game.format==='online')){
+      target=vectors.lerp(tracked,target,ease((1+tau/sw.wind)*1.6));
+    }
     const high=target?ease((target[1]-1.39)/.83):0;
     const reach=sw?ease(1+tau/(sw.wind||.1))*(1-ease(tau/.19)):0;
     const follow=sw?ease(tau/.128)*(1-ease((tau-.16)/.265)):0;
@@ -1435,7 +1515,7 @@ const Rally = (() => {
     const max=drop||clear?Infinity:(32+47*quality)*power;
     const tape=netHeight(p.x+(to.x-p.x)*net/range)+cork+
       (drop?.09+.14*(1-quality):clear?.46:.085+.21*(1-quality));
-    let u=clear?(kind==='serve'?1.23:.75+.085*(1-quality)):0;
+    let u=clear?(kind==='serve'?1.23:(to.slope??.75)+.085*(1-quality)):0;
     let vh=speed(u);
     if(!clear || crossing<tape) {
       let lo=-p.y/range,hi=Math.max(.52,(tape-p.y)/Math.max(.12,net)+.8);
@@ -1519,7 +1599,7 @@ const Rally = (() => {
     }
     return best;
   }
-  function move(p,x,z,speed,accel,h){
+  function move(p,x,z,speed,accel,h,minZ=.43,maxZ=7.04){
     const want=Math.min(1,Math.hypot(x,z)), [ux,uz]=norm(x,z);
     let ax=ux*speed*want-p.vx,az=uz*speed*want-p.vz;
     const k=Math.min(1,h*accel/(Math.hypot(ax,az)||1));
@@ -1539,9 +1619,9 @@ const Rally = (() => {
       if(-p.vz*p.side>safe)p.vz=p.side*Math.min(-safe,p.vz*p.side+33*h);
     }
     p.x=clamp(p.x+p.vx*h,-3.18,3.18);
-    p.z=p.side*clamp(p.z*p.side+p.vz*p.side*h,.43,7.04);
+    p.z=p.side*clamp(p.z*p.side+p.vz*p.side*h,minZ,maxZ);
     if(Math.abs(p.x)>=3.18&&p.x*p.vx>0)p.vx=0;
-    if((p.z*p.side<=.43&&p.vz*p.side<0)||(p.z*p.side>=7.04&&p.vz*p.side>0))p.vz=0;
+    if((p.z*p.side<=minZ&&p.vz*p.side<0)||(p.z*p.side>=maxZ&&p.vz*p.side>0))p.vz=0;
     p.speed=Math.hypot(p.vx,p.vz);
     p.stride+=p.speed*h*(3.7-.20*p.speed);
     p.run=mix(p.run,clamp(p.speed/3.7),h*16);
@@ -1597,7 +1677,7 @@ const Rally = (() => {
       other.x=-1.12*this.court;other.z=-3.66*s;
       Steps.init(r,true);Steps.init(other,false);
       this.skirt={x:0,y:1,z:0,wx:0,wy:0,wz:0,spin:0,rate:0};
-      this.decision=null;this.graze=0;
+      this.decision=null;this.graze=0;delete this.lineCall;
     }
     setMove(x,z,side=1){
       // On a touchscreen the two thumbs often lift in the same frame.
@@ -1615,6 +1695,16 @@ const Rally = (() => {
         this.service=this.server===1||this.duo?(kind==='drop'?'short':'serve'):
           (this.rng()<.25?'short':'serve');
         const a=this.server===1?this.you:this.ai;
+        if(!this.network){
+          const receiver=this.server===1?this.ai:this.you;
+          if(!this.duo&&this.server===-1){
+            // A receiver crowding the tape invites a flick to the back.
+            const r=this.rng();
+            if(receiver.z<3.21&&r<.76)this.service='serve';
+            if(receiver.z>4.12&&r<.62)this.service='short';
+            this.course=this.rng()<[.09,.27,.4][this.level]?1:0;
+          }else this.course=this.serveLane();
+        }
         a.prep=this.service;
         return;
       }
@@ -1623,12 +1713,15 @@ const Rally = (() => {
       this.lastAim=null;this.hold=kind;this.receiver.prep=kind;this.held=0;
     }
     windup(){return (this.hold&&this.held>.13?11:22)*dt}
+    aim(){
+      const stick=this.direction;
+      return !stick.x&&!stick.z&&this.lastAim&&this.clock-this.lastAim.t<.085?this.lastAim:stick;
+    }
     release(kind,side=1){
       if(this.duo&&side!==-this.last)return;
       if(!this.hold||this.phase!=='play')return;
       let wind=this.windup();
-      const p=this.receiver,stick=this.direction;
-      const axis=(!stick.x&&!stick.z&&this.lastAim&&this.clock-this.lastAim.t<.085)?this.lastAim:stick;
+      const p=this.receiver,axis=this.aim();
       // Blend a slightly early release into the wind-up when already set.
       // The racket must still reach the cork at the end of the motion.
       if(this.guide&&this.plan&&dist(p,this.plan)<.67){
@@ -1689,6 +1782,15 @@ const Rally = (() => {
       }
       return fitness(p,goal,kind==='smash')>=-.045&&Rig.reachable(g,p,goal,kind);
     }
+    serveLane(){
+      if(this.network)return 0;
+      const x=(this.server===1?this.input:this.second).x;
+      return Math.abs(x)<.32?0:Math.sign(-x*this.court);
+    }
+    serveTarget(short,lane){
+      const width=lane>0?(short?2.07:2.23):lane<0?.24:short?(this.network?.46:1.03):1.31;
+      return {x:-this.court*width,z:-this.server*(short?2.33:6.09)};
+    }
     servePoint(){
       const a=this.server===1?this.you:this.ai;
       return {x:a.x+.51*a.side,y:1.10,z:a.z-.53*a.side};
@@ -1697,7 +1799,7 @@ const Rally = (() => {
       const s=this.server;
       const p=this.servePoint();
       const short=this.service==='short';
-      const to={x:-this.court*(short?.46:1.31),z:-s*(short?2.33:6.09)};
+      const to=this.serveTarget(short,this.network?0:this.course);
       this.phase='play';this.wait=0;
       this.launch(s,p,to,this.service,1,false);
     }
@@ -1769,7 +1871,15 @@ const Rally = (() => {
         deep+=drive*(kind==='drop'?.45:kind==='smash'?.81:drive>0?.32:.93);
       }
       if(kind==='drop'&&this.has('spin'))deep-=.37;
-      return {x:lane*(1.12+q*.98),z:-s*clamp(deep,.68,6.49)};
+      const to={x:lane*(1.12+q*.98),z:-s*clamp(deep,.68,6.49)};
+      if(!this.network&&this.held>.13){
+        // Commit the stick to a sideline. A hurried stroke has much less
+        // margin for error than a planted one, even on the same bearing.
+        if(Math.abs(aim)>.82)to.x=lane*2.455;
+        if(kind==='clear'&&Math.abs(depth)>.42&&this.plan&&dist(p,this.plan)<.81)
+          to.slope=depth*s<0?.57:1.07;
+      }
+      return to;
     }
     strike(){
       const {kind,aim,depth}=this.pending;
@@ -1781,14 +1891,16 @@ const Rally = (() => {
         this.emit({type:'miss',early:b.y>2.68||this.plan?.t>this.age+.12,p:{...b}});
         return;
       }
-      const delta=Math.abs((this.plan?.t||this.age)-this.age);
+      const early=(this.plan?.t||this.age)-this.age;
+      const delta=Math.abs(early);
       const q=clamp(.42+.65*clamp(f*1.43)-Math.min(.56,delta*1.76));
       const to=this.target(kind,aim,b,q,depth);
+      const line=!this.network&&Math.abs(to.x)>2.4;
       const scatter=(1-q)*(1-q);
       const trick=(this.read?.lock||this.read?.counter)&&
         ((this.read.explicit&&this.read.dir*to.x<0)||
         (this.read.expected!==kind&&Math.abs(this.read.depth+to.z)>1.88));
-      to.x+=(this.rng()-.5)*scatter*1.95;
+      to.x+=(this.rng()-.5)*(line?.045+.95*(1-q):scatter*1.95);
       to.z+=(this.rng()-.5)*scatter*2.05;
       if(this.read){
         const k=this.read.kind;
@@ -1801,17 +1913,26 @@ const Rally = (() => {
         this.runLength=this.lastAttack===kind?this.runLength+1:1;
         this.lastAttack=kind;
         const wide=(to.x-this.ai.x)*this.ai.vx<-1.25;
-        this.tactic=this.chance&&kind==='smash'?'짧은 리턴 공략':trick?(this.read.counter?'예측 역이용':'페인트 성공'):
+        this.tactic=early>.067&&f>.48?'빠른 차단':this.chance&&kind==='smash'?'짧은 리턴 공략':trick?(this.read.counter?'예측 역이용':'페인트 성공'):
           wide?'역동작 유도':Math.abs(to.z)-Math.abs(this.ai.z)>2.3?'후방 공략':
           Math.abs(this.ai.z)-Math.abs(to.z)>2.2?'네트 앞 공략':'';
         this.chance=false;
       }
       this.launch(p.side,b,to,kind,q,!!trick);
+      if(!this.duo&&early>.067&&f>.48)this.react+=Math.min(.094,early*.69);
     }
     opening(){
       return this.level!==2&&this.rally===1&&this.scores[0]+this.scores[1]<2;
     }
+    receiveShort(r){
+      // A tight serve can be brushed back across the tape or lifted.
+      // Choose before the swing from the striker's *visible* recovery.
+      const atNet={net:.67,guard:.21,read:.43,rally:.38,rin:.42}[this.rival];
+      const shift=this.you.z<2.6?-.18:this.you.z>3.65?.24:0;
+      return r<clamp(atNet+shift,.12,.85)?'drop':'clear';
+    }
     rivalShot(b,r){
+      if(this.rally===1&&this.service==='short'&&this.level>0)return this.receiveShort(r);
       if(b.y<.78)return 'clear';
       if(this.tour){
         if(this.rival==='net')return this.you.z<2.55?'clear':r<.66?'drop':b.y>1.9?'smash':'clear';
@@ -1837,6 +1958,14 @@ const Rally = (() => {
     }
     reply(f){
       const b=this.ball;
+      if(this.rally===1&&this.service==='short'&&this.level>0){
+        const kind=this.decision?.kind||this.receiveShort(this.rng());
+        const net=kind==='drop',opposite=this.you.x>.12?-1:this.you.x<-.12?1:this.rng()<.5?-1:1;
+        const lane=this.rng()<.74?opposite:-opposite;
+        const x=lane*(.65+(this.opening()?.54:1.46)*this.rng());
+        const z=net?(this.opening()?1.72:1.05)+this.rng()*.83:4.91+this.rng()*1.38;
+        this.launch(-1,b,{x,z},kind,clamp(.42+.54*f),false);return;
+      }
       const stretched=(f<.40&&this.ai.speed>3.45||f<.28||this.ai.body.extend>.62)&&
         !this.opening()&&(this.runLength<2||f<.24);
       if(stretched){
@@ -1888,6 +2017,11 @@ const Rally = (() => {
     advance(h) {
       this.clock+=h;this.wait+=h;
       const p=this.you,c=this.ai;
+      if(!this.network&&(this.phase==='ready'||this.phase==='service')&&(this.duo||this.server===-1)){
+        const receiver=this.server===1?c:p;
+        const input=receiver===p?this.input:this.second;
+        move(receiver,0,this.phase==='ready'?input.z:0,2.32,20,h,2.5,4.66);
+      }
       if(this.phase==='ready'||this.phase==='over')return;
       if(this.phase==='service'){
         const delay=this.duo||this.server===1?.23:.67;
@@ -1987,6 +2121,10 @@ const Rally = (() => {
         b.x=mix(prev.x,b.x,f);b.z=mix(prev.z,b.z,f);b.y=cork;
         if(!this.network&&b.z*this.last>=0){this.finish(-this.last,'네트 미통과');return}
         const outside=Math.abs(b.x)>half+cork||Math.abs(b.z)>back+cork;
+        if(!this.network&&this.rally>1){
+          const gap=Math.min(half+cork-Math.abs(b.x),back+cork-Math.abs(b.z));
+          if(Math.abs(gap)<.235)this.lineCall={inside:!outside,cm:Math.round(Math.abs(gap)*100)};
+        }
         const wrong=this.rally===1&&(Math.abs(b.z)<1.98-cork||b.x*this.court>cork);
         this.finish(outside||wrong?-this.last:this.last,outside?'아웃':wrong?'서비스 폴트':'인');return;
       }
@@ -2075,10 +2213,10 @@ const Netplay=(()=>{
   class Prediction {
     constructor(side){
       this.side=side;this.seq=0;this.rtt=50;this.local=[];
-      this.played=new Set();this.effects=[];
+      this.played=new Set();
     }
-    // Impacts are audiovisual only. Deduplicate the predictive copy, any
-    // rewinds and the eventual authoritative event for the same return.
+    // Only a server event may confirm contact. Reconciliation can undo
+    // a speculative swing, but cannot take back the sound of a smash.
     impact(e,round){
       const key=round+'/'+e.rally+'/'+e.side;
       if(this.played.has(key))return false;
@@ -2086,7 +2224,7 @@ const Netplay=(()=>{
     }
     sync(frame,now){
       const reset=this.frame?.epoch!==frame.epoch;
-      if(reset&&frame.tick===0){this.played.clear();this.effects=[]}
+      if(reset&&frame.tick===0)this.played.clear();
       this.frame=frame;this.time=now;
       const ack=frame.ack[this.side===1?0:1];
       this.seq=reset?ack:Math.max(this.seq,ack);
@@ -2096,9 +2234,6 @@ const Netplay=(()=>{
     }
     rewind(){
       this.g=restore(this.frame.game);this.tick=this.frame.tick;
-      this.g.emit=e=>{
-        if(e.type==='hit'&&this.impact(e,this.g.rounds))this.effects.push(e);
-      };
       this.queue=[...this.actions,...this.local].sort(order);
     }
     accept(a){
@@ -2158,7 +2293,7 @@ const Netplay=(()=>{
   }
   class View extends R.Match {
     constructor(side,looks){
-      super();this.format='online';this.seat=side;this.looks=looks;
+      super();this.format='online';this.network=true;this.seat=side;this.looks=looks;
     }
     target(kind,aim,b,q,depth){
       // Determine the automatic lane in the server's coordinates first.
@@ -2180,6 +2315,7 @@ const Netplay=(()=>{
       }
       this.plan=flip&&g.plan?{...turn(g.plan),b:turn(g.plan.b)}:g.plan;
       this.input=flip?turn(g.second):g.input;
+      this.lastAim=flip?turn(g.lastAim):g.lastAim;
       this.hold=this.last===-1?g.hold:null;
       this.pending=this.last===-1?g.pending:null;
       for(const [i,p] of [this.you,this.ai].entries()){
@@ -2226,7 +2362,7 @@ const Friend=(()=>{
   function lobby({$,text,show,menu,back,enter,leave,sound,hit,outfit}){
     const dialog=$('#online'),field=$('#roomInput'),notice=$('#roomNotice'),resume=$('#roomResume');
     let ws,timer,pulse,code='',ticket='',side,match,pred,screen='',link='',lastMessage,probe,latency=null;
-    let series=[0,0],counted=false;
+    let series=[0,0],counted=false,help=false;
     let failedAt=0,attempt=0,move,previousMove='',lastMove=0,paused=false,oldState;
     const send=m=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))};
     function display(page,title,hint,note=''){
@@ -2247,7 +2383,7 @@ const Friend=(()=>{
       if(prior)prior.close();
     }
     function clear(){
-      series=[0,0];counted=false;stop();latency=null;failedAt=attempt=0;ticket=code='';move=null;previousMove='';
+      series=[0,0];counted=help=false;stop();latency=null;failedAt=attempt=0;ticket=code='';move=null;previousMove='';
       if(match){match=pred=null;leave()}
     }
     function exit(){
@@ -2293,6 +2429,7 @@ const Friend=(()=>{
     }
     function stateOverlay(){
       const m=oldState,i=side===1?0:1;
+      show($('#netHelp'),help&&m.paused[i]&&pred.frame.game.phase!=='over');
       if(pred.frame.game.phase!=='over')counted=false;
       else if(!counted){
         counted=true;series[match.scores[0]>match.scores[1]?0:1]++;
@@ -2304,10 +2441,10 @@ const Friend=(()=>{
           '이 방 전적 '+series[0]+'승 '+series[1]+'패 · '+(m.again[1-i]?'친구가 재경기를 신청했습니다.':'최장 랠리 '+match.best+'구'),
           m.again[i]?'친구 응답 대기':'다시 경기',m.again[i]);
       }else if(m.paused.some(Boolean)){
-        prompt(m.paused[i]?'일시정지':'친구가 잠시 멈췄어요','두 사람 모두 준비되면 이어서 진행합니다.',
+        prompt(m.paused[i]?(help?'플레이 방법':'일시정지'):'친구가 잠시 멈췄어요','두 사람 모두 준비되면 이어서 진행합니다.',
           m.paused[i]?'계속하기':'친구 준비 중',!m.paused[i]);
       }else{
-        screen='live';show(dialog,false);enter(match);
+        screen='live';help=false;show(dialog,false);enter(match);
         if(document.hidden)pause();
       }
     }
@@ -2392,7 +2529,7 @@ const Friend=(()=>{
       if(key!==previousMove){input('move',move);previousMove=key;lastMove=t}
       move=null;
     }
-    function pause(){if(screen==='live'){flush(true);send({op:'pause'})}}
+    function pause(guide=false){if(screen==='live'){help=guide;flush(true);send({op:'pause'})}}
     $('#roomClose').onclick=$('#roomBack').onclick=close;
     $('#roomExit').onclick=exit;
     $('#roomCreate').onclick=()=>connect('create');
@@ -2417,8 +2554,6 @@ const Friend=(()=>{
         flush(false);
         const g=pred.sample(performance.now());
         match.project(g,pred.frame.game);
-        for(const e of pred.effects)hit(Netplay.event(e,side));
-        pred.effects.length=0;
         return g.last===-side&&g.canHit(preview||g.hold||'clear');
       }
     };
@@ -2595,7 +2730,7 @@ const auroraSky=`
 // One locally painted atlas for curved jersey prints, boards and signs.
 // RGB carries uv + fabric shading for textured triangles.
 const Prints=(()=>{
-  function paint(near,far){
+  function paint(near,far,stage,guest){
     const cv=document.createElement('canvas');cv.width=cv.height=1024;
     const c=cv.getContext('2d');
     const white='#f5f4ef',dark='#092e3c',mint='#63d8d1',ochre='#e5aa4d';
@@ -2634,9 +2769,12 @@ const Prints=(()=>{
         c.beginPath();c.moveTo(x,297+k*6);c.lineTo(x+512,387+k*5);c.stroke();
       }
       mark(x+256,49,.36,font);
-      label(x+256,124,49,j&&!far?'RIN':'ASTRA',font);
+      const rival=j&&stage!==undefined;
+      const name=rival?['HARU','YUJIN','SEORI','RIN'][stage]:j&&!far?'RIN':'ASTRA';
+      const number=rival?['04','17','23','12'][stage]:j!==Number(!!guest)?'12':'07';
+      label(x+256,124,49,name,font);
       c.save();c.translate(x+256,0);c.scale(.82,1);
-      label(0,313,198,j?'12':'07',font);c.restore();
+      label(0,313,198,number,font);c.restore();
       label(x+256,371,17,'B A D M I N T O N',font);
     }
     for(let i=0;i<4;i++){
@@ -2707,7 +2845,8 @@ const Glass=(()=>{
   uniform vec2 size;
   uniform int pass,venue;
   uniform float time;
-  uniform sampler2D shadows,mirror,atlas,hall;
+  uniform bool lite;
+  uniform sampler2D shadows,mirror,atlas,hall,hallDepth;
   float sat(float x){return clamp(x,0.,1.);}
   float hash(vec2 p){
     vec3 s=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -2810,7 +2949,7 @@ const Glass=(()=>{
     float grazing=pow(1.-V.y,3.);
     vec2 d=vec2(.0016,.0076);
     vec2 x=st+vec2(0.,.004*(grain+fleck-.5));
-    vec3 refl=(texture(mirror,x).rgb*2.+texture(mirror,x+d).rgb+texture(mirror,x-d).rgb
+    vec3 refl=lite?result*.67:(texture(mirror,x).rgb*2.+texture(mirror,x+d).rgb+texture(mirror,x-d).rgb
       +texture(mirror,x+2.*d).rgb+texture(mirror,x-2.*d).rgb)/6.;
     float gloss=mix(.069,venue==2?.14:.284,apron)+grazing*.15;
     result=mix(result,refl,gloss);
@@ -2877,6 +3016,7 @@ const Glass=(()=>{
         texture(hall,st+vec2(r.x,-r.y)).rgb+texture(hall,st+vec2(-r.x,r.y)).rgb;
       outColor=vec4(center.rgb*.25+.1875*blur,1.);return;
     }
+    if(pass==0&&!lite&&gl_FragCoord.z>texelFetch(hallDepth,ivec2(gl_FragCoord.xy),0).r+.000002)discard;
     // Only cut the obstacles directly behind this baseline. During a
     // side-on replay the end of the opposite side wall is still visible.
     if(M!=3&&abs(eye.z)>8.15&&P.z*sign(eye.z)>8.11&&abs(P.x)<6.1
@@ -2914,7 +3054,7 @@ const Glass=(()=>{
       if(hash(floor(gl_FragCoord.xy))<veil)discard;
       col=mix(col,vec3(.36,1.,.94),veil*.9);
     }
-    outColor=vec4(col,M==3?0.:1.);
+    outColor=vec4(col,M==3?0.:smoothstep(6.,18.,length(P-eye)));
   }`;
   class Renderer{
     constructor(canvas,light=false) {
@@ -2930,14 +3070,14 @@ const Glass=(()=>{
       if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
       gl.useProgram(pr);
       this.u={};
-      for(const name of ['vp','eye','time','pass','venue','cheer','flex','shoeA','shoeB','shoeC','shoeD','size','shadows','mirror','atlas','hall','nearP','farP','ball'])
+      for(const name of ['vp','eye','time','pass','lite','venue','cheer','flex','shoeA','shoeB','shoeC','shoeD','size','shadows','mirror','atlas','hall','hallDepth','nearP','farP','ball'])
         this.u[name]=gl.getUniformLocation(pr,name);
       gl.uniform1i(this.u.shadows,0);gl.uniform1i(this.u.mirror,1);
       // Use a complete, separate sampler binding while writing to each
       // offscreen target. No pass samples a texture it is also drawing to.
       this.empty=this.target(1,1,false).tex;
       Shape.targets(this,light,true);
-      gl.uniform1i(this.u.atlas,2);gl.uniform1i(this.u.hall,3);
+      gl.uniform1i(this.u.atlas,2);gl.uniform1i(this.u.hall,3);gl.uniform1i(this.u.hallDepth,4);
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D,this.atlas=gl.createTexture());
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,Prints.paint());
@@ -2955,15 +3095,20 @@ const Glass=(()=>{
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
       gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
       gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
-      let rb;
-      if(depth){
+      let rb,depthTex;
+      if(depth==='hall'){
+        depthTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,depthTex);
+        for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depthTex,0);
+      }else if(depth){
         rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);
         gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
         gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
       }
       if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Framebuffer');
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);
-      return {tex,fb,w,h,rb};
+      return {tex,fb,w,h,rb,depthTex};
     }
     release(scene){
       for(const mesh of Object.values(scene))if(mesh?.vao){
@@ -2985,17 +3130,18 @@ const Glass=(()=>{
     }
     render(scene,cam,time,near,far,ball){
       const gl=this.gl,u=this.u,{world,ground,posts,net,people,fx}=scene;
-      if(this.shirt!==scene.world.shirt||this.farShirt!==scene.world.farShirt){
-        this.farShirt=scene.world.farShirt;
-        this.shirt=scene.world.shirt;
+      // Snapshots restored for a drill contain new arrays with identical colours.
+      const printKey=[world.shirt,world.farShirt,world.stage,world.guest].join('|');
+      if(this.printKey!==printKey){
+        this.printKey=printKey;
         gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.atlas);
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,Prints.paint(this.shirt,this.farShirt));
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,Prints.paint(world.shirt,world.farShirt,world.stage,world.guest));
         gl.generateMipmap(gl.TEXTURE_2D);
       }
       this.upload(people,true);this.upload(fx,true);
       gl.uniformMatrix4fv(u.vp,false,cam.matrix);gl.uniform3fv(u.eye,cam.eye);
       gl.uniform1f(u.flex,scene.netHit||0);
-      gl.uniform1i(u.venue,world.venue||0);
+      gl.uniform1i(u.venue,world.venue||0);gl.uniform1i(u.lite,this.light?1:0);
       gl.uniform1f(u.cheer,world.cheer||0);
       if(scene.shoes)for(let i=0;i<4;i++)gl.uniform3fv(u['shoe'+'ABCD'[i]],scene.shoes[i]);
       gl.uniform1f(u.time,time);gl.uniform3fv(u.nearP,near);gl.uniform3fv(u.farP,far);gl.uniform3fv(u.ball,ball);
@@ -3008,24 +3154,31 @@ const Glass=(()=>{
         gl.bindFramebuffer(gl.FRAMEBUFFER,target?.fb||null);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       };
-      bind(0,this.empty);bind(1,this.empty);bind(3,this.empty);
+      bind(0,this.empty);bind(1,this.empty);bind(3,this.empty);bind(4,this.empty);
       const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
-      if(this.hall?.w!==w||this.hall.h!==h){
+      if(this.light||this.hall?.w!==w||this.hall.h!==h){
         if(this.hall){
           gl.deleteFramebuffer(this.hall.fb);gl.deleteTexture(this.hall.tex);
-          gl.deleteRenderbuffer(this.hall.rb);
+          gl.deleteTexture(this.hall.depthTex);this.hall=null;
         }
-        this.hall=this.target(w,h,true);bind(3,this.empty);
+        if(!this.light){this.hall=this.target(w,h,'hall');bind(4,this.empty)}
       }
       pass(2,this.shadow);draw(posts);draw(people);
-      pass(1,this.reflection);draw(world);draw(posts);draw(people);
+      if(!this.light){pass(1,this.reflection);draw(world);draw(posts);draw(people)}
       bind(0,this.shadow.tex);bind(1,this.reflection.tex);
-      pass(3,this.hall);draw(ground);draw(world);
-      pass(4);bind(3,this.hall.tex);
-      gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
-      gl.uniform1i(u.pass,0);draw(posts);draw(people);
-      gl.enable(gl.BLEND);gl.depthMask(false);draw(net);gl.depthMask(true);gl.disable(gl.BLEND);
+      if(this.light){
+        pass(0);draw(ground);draw(world);
+      }else{
+        pass(3,this.hall);draw(ground);draw(world);
+        pass(4);bind(3,this.hall.tex);bind(4,this.hall.depthTex);
+        gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
+        gl.uniform1i(u.pass,0);
+      }
+      draw(posts);draw(people);
+      // The opaque cork writes depth first. Only the part behind the
+      // tape is then seen through the transparent mesh.
       draw(fx);
+      gl.enable(gl.BLEND);gl.depthMask(false);draw(net);gl.depthMask(true);gl.disable(gl.BLEND);
     }
   }
   return {Renderer,vertex,fragment};
@@ -3045,7 +3198,7 @@ const Venues=(()=>{
       const face=(u,y,d,w,h,c,t=0)=>m.quad(p(u-w/2,y,d),p(u+w/2,y,d),p(u+w/2,y+h,d),p(u-w/2,y+h,d),c,t);
       const print=(u,y,d,w,h,b)=>Prints.quad(m,p(u-w/2,y,d),p(u+w/2,y,d),p(u+w/2,y+h,d),p(u-w/2,y+h,d),b);
       const n=end?6:8,span=2*width/n;
-      face(0,-.03,0,2*width,10.5,day?0xa29a89:0x202839,17);
+      face(0,-.03,0,2*width,14.95,day?0xa29a89:0x202839,17);
       if(!tour){
         // High transoms, graphite framing and sound-absorbing timber panels.
         const sill=id===3?2.18:day?3.62:1.26;
@@ -3170,6 +3323,9 @@ const Venues=(()=>{
       }
     }
     for(const s of [-1,1]){wall(true,s);wall(false,s)}
+    // Leave a full clear above the playing area, including the low
+    // chord of the trusses. The same flight must work on both editions.
+    const roofStart=m.count;
     m.quad([-9,9.55,-12],[9,9.55,-12],[9,9.55,12],[-9,9.55,12],day?0x7a7064:0x19232c,17);
     for(let j=-3;j<=3;j++){
       const z=j*3.7;
@@ -3182,6 +3338,7 @@ const Venues=(()=>{
       }
     }
     for(let i=-4;i<=4;i++)m.box([i*1.9,9.386,0],[.116,.225,23],steel);
+    for(let i=roofStart;i<m.count;i++)m.data[i*10+1]+=5.18;
   }
   function scoreboard(m,scores){
     const masks=[63,6,91,79,102,109,125,7,127,111];
@@ -3427,7 +3584,7 @@ const Kit=(()=>{
     profile(m,chest(0,.472,0),chest(0,.642,-.023),B,[[0,.082],[.35,.065],[.74,.054],[1,.054]],base,skin,12);
     jersey(m,q,main,trim,ink);
     const head=face(m,p,q,base,light);
-    function arm(k,start,elbow,end,shaft){
+    function arm(k,start,elbow,end,shaft,pinch){
       profile(m,start,elbow,B,[[.31,.051],[.38,.057,.061],[.53,.061,.064,0,0,.75],
         [.69,.059,.065],[.91,.043,.044],[1,.041,.041]],base,skin,11);
       m.oval(elbow,[.043,.045,.043],base,skin,8);
@@ -3448,11 +3605,18 @@ const Kit=(()=>{
       m.oval(end,[.034,.048,.035],light,skin,8,b);
       for(let j=0;j<4;j++){
         const t=(j-1.5)*.018;
-        const a=f(.019,t,-.014),e=k>0?f(.01,t,.029):mad(a,direction,.061-.006*Math.abs(j-1));
+        const a=f(.019,t,-.014);
+        let e=k>0?f(.01,t,.029):mad(a,direction,.061-.006*Math.abs(j-1));
+        if(pinch){
+          const closed=j===3?mad(pinch.edge,pinch.inward,-.009):mad(mad(end,Y,-.032),direction,.02+.005*j);
+          e=lerp(e,closed,pinch.weight);
+        }
         m.rod(a,e,.01,.008,light,skin,6);
         if(k>0)m.rod(e,f(-.019,t,.018),.0087,.008,base,skin,5);
       }
-      m.rod(f(-.019,.022,-.013),f(-.03,.019,.022),.014,.011,light,skin,6);
+      let thumb=f(-.03,.019,.022);
+      if(pinch)thumb=lerp(thumb,mad(pinch.edge,pinch.inward,.011),pinch.weight);
+      m.rod(f(-.019,.022,-.013),thumb,.014,.011,light,skin,6);
     }
     return {head,ink,arm};
   }
@@ -3508,6 +3672,11 @@ const Athlete=(()=>{
   }
   function draw(m,game,p) {
     const q=Posture.pose(game,p);
+    // End-of-point gestures belong to the pose, never the simulation.
+    const react=game.phase==='point'&&game.end&&game.end.reason!=='우기기 성공'?
+      ease((game.wait-.29)/.29)*(1-ease((game.wait-1.03)/.41)):0;
+    const won=game.end?.winner===p.side;
+    if(react)q.M={...q.M,look:mix(q.M.look,0,react),lookUp:mix(q.M.lookUp,won?.1:-.46,react)};
     const {s,me,M,sw,tau,step,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,yaw,hipAngle,center,feet,R,B,chest,shoulder}=q;
     const {head,ink,arm}=Kit.dress(m,p,q,hinge);
     const servePos=serve?point(game.servePoint()):null;
@@ -3627,9 +3796,9 @@ const Athlete=(()=>{
         shaftDir=mad(mul(transverse,Math.sqrt(1-spare*spare)),front,spare);
       }
     }
-    function armChain(side,start,end,pole){
+    function armChain(side,start,end,pole,pinch){
       const elbow=hinge(start,end,.314,.325,pole);
-      arm(side,start,elbow,end,shaftDir);
+      arm(side,start,elbow,end,shaftDir,pinch);
       return elbow;
     }
     const rightPole=add(mul(R,.71-.45*backhand+.36*high),add(mul(B,.46+.27*anticipate),mul(Y,-.94+high*anticipate*.88)));
@@ -3641,10 +3810,22 @@ const Athlete=(()=>{
     leftHand=lerp(leftHand,chest(-.544,.291,.43),M.extend);
     const tuck=high*clamp(.5*cock+reach+follow);
     leftHand=lerp(leftHand,chest(-.083-.17*follow,.243-.066*follow,-.22),tuck);
-    if(serve)leftHand=lerp(mad(servePos,Y,.155),chest(-.44,.258,.038),ease((tau+.119)/.104));
-    else if(service)leftHand=lerp(chest(-.44,.258,.038),leftHand,ease(tau/.32));
+    let pinch;
+    if(serve){
+      // Pinch the near edge of the feather skirt. Open the fingers first,
+      // then clear the hand from the cork's path as the racket accelerates.
+      const rim=mad(servePos,Y,.18),inward=aim(rim,other);
+      const edge=mad(rim,inward,.035);
+      pinch={edge,inward,weight:1-ease((tau+.13)/.042)};
+      leftHand=lerp(mad(edge,inward,Kit.indoor?.057:.039),chest(-.44,.258,.038),ease((tau+.119)/.104));
+    }else if(service)leftHand=lerp(chest(-.44,.258,.038),leftHand,ease(tau/.32));
+    if(react){
+      const pull=ease((game.wait-.48)/.17);
+      const hand=won?chest(-.371,.623-.16*pull,-.31+.116*pull):chest(-.29,-.12,-.12);
+      leftHand=lerp(leftHand,hand,react);
+    }
     leftHand=mad(other,aim(other,leftHand),Math.min(.635,len(sub(leftHand,other))));
-    armChain(-1,other,leftHand,mad(mul(R,-.67),Y,-.93));
+    armChain(-1,other,leftHand,mad(mul(R,-.67),Y,-.93),pinch);
     let across=cross(shaftDir,faceNormal);
     if(len(across)<.02)across=cross(shaftDir,Y);
     across=unit(add(mul(unit(across),Math.cos(pronation)),mul(unit(cross(shaftDir,across)),Math.sin(pronation))));
@@ -3670,15 +3851,24 @@ const Visual=(()=>{
       this.zoom=mix(this.zoom,live?1:0,ease);
       const narrow=clamp((1.24-aspect)*1.4),extra=clamp(.92/aspect-1,0,2);
       const b=g.ball, p=g.you;
+      if(this.lowMotion){
+        // One fixed lens covers the rear line AND a steep lift near the
+        // tape. No pan, zoom, pitch correction or camera kick.
+        const y=g.duo?7.55:6.3,z=(g.duo?12.74:12.35)+1.14*narrow+extra*2.21;
+        const pitch=g.duo?.245:.105;
+        const cam=camera([0,y,z],[0,y-Math.tan(pitch)*z,0],1.535+.095*extra,aspect);
+        cam.still=true;this.kick=0;return cam;
+      }
       if(g.duo){
         const y=7.34,z=11.79+narrow*1.16+extra*1.89;
-        const pitch=.489-.046*narrow-.024*extra;
-        const cam=camera([0,y,z],[0,y-Math.tan(pitch)*z,0],1.112+narrow*.098+extra*.118,aspect);
+        const rise=b?Math.max(0,Math.atan2(b.y-y,z-b.z)+.016):0;
+        this.height=Math.max(rise,this.height*Math.exp(-dt*3.6));
+        const pitch=.489-.046*narrow-.024*extra-.50*this.height;
+        const cam=camera([0,y,z],[0,y-Math.tan(pitch)*z,0],1.112+narrow*.098+extra*.118+1.13*this.height,aspect);
         cam.still=this.lowMotion;return cam;
       }
       this.pan=mix(this.pan,clamp(p.x*.41,-.98,.98),ease);
-      const a=this.lowMotion?1:this.zoom;
-      const x=this.lowMotion?0:this.pan;
+      const a=this.zoom,x=this.pan;
       // Anticipate a high clear by looking ahead on the same trajectory.
       // Frame the shuttle and the rear service court simultaneously.
       const z=mix(8.64+narrow*1.22+extra*4.4,11.12+narrow*.74+extra*.67,a);
@@ -3691,12 +3881,12 @@ const Visual=(()=>{
         }
       }
       this.height=mix(this.height,Math.max(0,high-.017),1-Math.exp(-dt*(high>this.height?13:4)));
-      if(this.lowMotion)this.height=.145;
+      if(b)this.height=Math.max(this.height,Math.atan2(b.y-y,z-b.z)-.02);
       const start=mix(.2,.343+.125*narrow+.036*extra,a),bonus=this.height;
       const pitch=start-.5*bonus+narrow*.04;
       const fov=mix(.85+narrow*.16+extra*.23,1.035+narrow*.104+extra*.18,a)+bonus*1.035;
       this.kick=Math.max(0,this.kick-dt);
-      const shake=this.lowMotion?0:Math.sin(96*this.kick)*this.kick*.115;
+      const shake=Math.sin(96*this.kick)*this.kick*.115;
       const eye=[x,y+shake,z];
       const cam=camera(eye,[x*.32,y-Math.tan(pitch)*z,0],fov,aspect);
       cam.fov=fov;
@@ -3729,6 +3919,7 @@ const Visual=(()=>{
     const m=scene.fx,people=scene.people;
     m.count=0;people.count=0;
     scene.world.shirt=g.you.outfit?.shirt;scene.world.farShirt=g.ai.outfit?.shirt;
+    scene.world.stage=g.stage;scene.world.guest=g.seat===-1;
     const front=Athlete.draw(people,g,g.you);
     if(g.veil>0){
       // Fragment shading can distinguish the near player from their rival.
@@ -3756,9 +3947,9 @@ const Visual=(()=>{
       }
       m.arc(spot,X,Z,.42,.014,0,TAU,c);
       if(g.hold&&g.held>.09){
-        const aim=g.target(preview||g.hold,g.direction.x,plan.b);
+        const stick=g.aim(),aim=g.target(preview||g.hold,stick.x,plan.b,1,stick.z);
         const marker=[aim.x,.018,aim.z];
-        const ink=g.read?.lock?gold:mint;
+        const ink=Math.abs(aim.x)>2.4?0xffae75:g.read?.lock?gold:mint;
         for(let j=0;j<4;j++){
           const u=TAU*j/4-.41;
           m.arc(marker,X,Z,.32,.055,u,u+.82,ink,1,8);
@@ -3823,6 +4014,23 @@ const Visual=(()=>{
       c.fillStyle=grad;c.fillRect(x-r,y-r,r*2,r*2);
     };
     const b=g.ball;
+    // Project the service targets onto the floor but keep both rings
+    // legible through the tape and the mesh from the low baseline lens.
+    if(!b&&g.guide&&!g.network&&(g.duo||g.server===1)){
+      const lane=g.phase==='ready'?g.serveLane():g.course;
+      if(lane||g.phase==='service')for(const short of [true,false]){
+        if(g.phase==='service'&&short!==(g.service==='short'))continue;
+        const aim=g.serveTarget(short,lane),spot=[aim.x,.017,aim.z];
+        const [x,y]=project(spot),color=short?'#ffe069':'#79ffde';
+        const rx=Math.max(9,Math.abs(project(mad(spot,X,.26))[0]-x));
+        const ry=Math.max(3.5,Math.abs(project(mad(spot,Z,.26))[1]-y));
+        c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);
+        c.fillStyle='rgba(10,32,47,.52)';c.fill();
+        c.lineWidth=3.5;c.strokeStyle='rgba(5,22,32,.52)';c.stroke();
+        c.lineWidth=1.8;c.strokeStyle=color;c.stroke();
+        c.beginPath();c.ellipse(x,y,rx*.31,ry*.43,0,0,TAU);c.fillStyle=color;c.fill();
+      }
+    }
     for(let i=0;i<2;i++){
       const sw=(i?g.ai:g.you).swing,trail=strokes[i];
       if(still||!sw||sw.time>.24||g.phase!=='play'){trail.length=0;continue}
@@ -4169,7 +4377,7 @@ class Sound {
     const next=()=>{
       if(!this.enabled||this.hidden||this.failed){this.warming=false;return}
       const todo=['hit1','hit2','hit3','hit0','swing','shoe','squeak','bell'];
-      if(this.channels.music)todo.push('keys','bass','kick','hat','brush');
+      if(this.channels.music&&this.levels.music)todo.push('keys','bass','kick','hat','brush');
       if(this.channels.crowd)todo.push('fan0','fan1','fan2');
       const key=todo.find(k=>!this.samples[k]);
       if(!key){this.warming=false;return}
@@ -4184,11 +4392,18 @@ class Sound {
         if(task.parts.length===2){
           this.samples[key]=task.parts;this.voices=null;
           this.ambience();
+          if(this.previewPending&&key==='fan2')this.previewCrowd();
         }
       }else this.make(key);
       window.setTimeout(next,7);
     };
     window.setTimeout(next,25);
+  }
+  previewCrowd(){
+    this.previewPending=false;
+    if(!this.buses||!this.enabled||this.failed||this.hidden||!this.channels.crowd)return;
+    if(this.warming&&!this.samples.fan2){this.previewPending=true;return}
+    this.crowd(true,.68,.02);
   }
   ambience(){
     if(!this.buses||this.bed||!this.channels.crowd||!this.enabled)return;
@@ -4238,7 +4453,7 @@ class Sound {
         }
         this.setVenue(this.venue);
         this.preload();this.ambience();
-        this.mix();if(this.channels.music)this.music.update();
+        this.mix();if(this.channels.music&&this.levels.music)this.music.update();
       }
       if(!this.hidden&&['suspended','interrupted'].includes(this.ctx.state)&&this.ctx.resume)this.ctx.resume().catch(()=>{});
     }catch(error){this.unavailable(error)}
@@ -4249,6 +4464,7 @@ class Sound {
     try{this.ctx?.close?.()?.catch(()=>{})}catch{}
     this.ctx=this.buses=this.master=this.bed=this.wet=null;
     this.bank={};delete this.samples.room;this.duckUntil=0;this.notes.clear();this.music.reset();
+    this.previewPending=false;this.onFailure?.();
     console.warn('오디오를 사용할 수 없습니다.',error.name);
   }
   fade(param,value,duration=.045){
@@ -4278,14 +4494,18 @@ class Sound {
   }
   channel(bus,enabled){
     this.channels[bus]=enabled;
+    if(!enabled&&bus==='crowd')this.previewPending=false;
     if(!enabled&&bus==='music')this.silenceMusic();
     if(enabled&&this.ctx){this.preload();this.ambience()}
     this.mix();
   }
   setVolume(bus,n){
-    this.levels[bus]=Rally.clamp(n);this.mix();
+    this.levels[bus]=Rally.clamp(n);
+    if(bus==='music'&&!this.levels.music)this.silenceMusic();
+    this.mix();
   }
   visibility(hidden){
+    if(hidden)this.previewPending=false;
     this.hidden=hidden;this.mix();
     if(!this.ctx||this.failed)return;
     if(hidden)this.ctx.suspend().catch(()=>{});
@@ -4295,7 +4515,7 @@ class Sound {
     this.failed=false;
     this.enabled=!this.enabled;
     if(this.enabled){this.preload();this.start();this.ambience()}
-    else this.silenceMusic();
+    else{this.previewPending=false;this.silenceMusic()}
     this.mix();
   }
   source(key,bus,volume,pan=0,rate=1,at=this.ctx.currentTime,duration=0,loop=false){
@@ -4369,7 +4589,7 @@ class Sound {
     if(this.state!==state||this.intensity!==heat){
       this.intensity=heat;this.state=state;this.mix();
     }
-    if(this.channels.music)this.music.update();
+    if(this.channels.music&&this.levels.music)this.music.update();
     if(mode)return;
     if(g.graze>0&&!(this.tape>0))this.effect('hit0',.36,0,.62);
     this.tape=g.graze;
@@ -4393,7 +4613,7 @@ class Highlight {
   constructor(){this.clear()}
   clear(){
     this.frames=[];this.lead=[];this.clip=[];this.focus=null;this.count=0;this.rally=null;this.subsample=0;
-    this.feed=null;this.finished=false;this.playing=false;this.cursor=0;
+    this.primary=this.receive=null;this.feed=null;this.finished=false;this.playing=false;this.cursor=0;
   }
   actor(p){
     const body={...p.body,flight:p.body.flight&&{...p.body.flight},feet:p.body.feet.map(f=>({...f,step:!!f.step}))};
@@ -4408,7 +4628,7 @@ class Highlight {
     this.subsample=0;this.count=g.rally;
     const frame={clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,
       you:this.actor(g.you),ai:this.actor(g.ai),ball:g.ball&&{...g.ball},skirt:{...g.skirt},rally:g.rally,
-      graze:g.graze,history:[],guide:false,end:g.end,server:g.server,duo:g.duo,servePoint:g.servePoint};
+      graze:g.graze,history:[],guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
     // Keep a short rolling lead-in and pin the selected impact independently.
     // Long, floating clears can outlast the previous rolling buffer.
     while(this.lead.length&&this.lead[0].clock<g.clock-.67)this.lead.shift();
@@ -4423,6 +4643,7 @@ class Highlight {
       frame.hit={clock:g.clock,side:g.last,kind:p.swing.kind,count:g.rally,
         cameraSide:Math.abs(g.ball.x-p.x)>.14?Math.sign(g.ball.x-p.x):g.last,
         speed:Math.round(3.6*Math.hypot(g.ball.vx,g.ball.vy,g.ball.vz))};
+      if(g.last===-1)this.receive=this.feed?{hit:frame.hit,frames:this.lead.slice()}:null;
       if(g.duo||!this.focus||g.last===1||this.focus.count===1){
         this.focus=frame.hit;this.clip=this.lead.slice();
       }
@@ -4430,24 +4651,34 @@ class Highlight {
     this.lead.push(frame);
     if(serve)return;
     if(this.focus&&g.clock<=this.focus.clock+.99)this.clip.push(frame);
+    if(this.receive&&g.clock<=this.receive.hit.clock+.99)this.receive.frames.push(frame);
     if(!landed){
       this.frames.push(frame);
       if(this.frames.length>120)this.frames.shift();
       return;
     }
     if(!this.focus)return;
-    this.frames=this.clip;this.lead=[];
+    this.primary={frames:this.clip,hit:this.focus};this.lead=[];
+    this.select(false);
+  }
+  select(incoming){
+    const clip=incoming?this.receive:this.primary;
+    this.frames=clip.frames;this.focus=clip.hit;
     this.first=0;this.last=this.frames.length-1;
     this.duration=this.frames[this.last].clock-this.frames[0].clock;
     this.finished=this.duration>.085;
   }
-  practice(emit){
+  practice(emit,current){
     // Each attempt has its own score, reactions and deterministic random
     // stream. The original point and the highlight remain paused.
     let seed=712;
     const g=Object.assign(new Rally.Match(emit,()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)),
       JSON.parse(this.feed));
     g.flight=Rally.predict(g.ball);
+    if(current){
+      g.guide=current.guide;g.autoBase=current.autoBase;g.level=current.level;
+      g.equip(current.outfit);g.ai.outfit=current.ai.outfit;
+    }
     g.setMove(0,0);g.hold=g.you.prep=g.lastAim=null;
     return g;
   }
@@ -4504,9 +4735,15 @@ class Highlight {
   const canvas=$('#court'),fx=$('#sparks'),ctx=fx.getContext('2d');
   let width,height,renderer,scene;
   // The game also works in a file tab, a private tab or with storage denied.
-  const saved=(()=>{
-    try{return JSON.parse(localStorage.getItem('astra.studio.1'))||{}}catch{return {}}
-  })();
+  const saveKey='astra.studio.1';
+  function load(){
+    try{
+      const data=JSON.parse(localStorage.getItem(saveKey));
+      if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+    }catch{}
+    return {};
+  }
+  const saved=load();
   const option=(v,fallback)=>[0,1,2].includes(v)?v:fallback;
   let venue=saved.venue===3?3:option(saved.venue,0);
   let light=$('#lite').checked=saved.light===true;
@@ -4534,7 +4771,7 @@ class Highlight {
     if(!replay.feed||friend.active||(!practice&&mode!=='replay'))return;
     clearInput();replay.playing=false;
     practice??={reason:$('#result small').textContent,winner:$('#result strong').textContent};
-    game=replay.practice(event);
+    game=replay.practice(event,offline);
     waitingFeed=true;mode='';previous=budget=gradeUntil=freeze=0;needsRedraw=true;
     lastEvent=null;director.zoom=1;director.kick=0;
     show(film,false);show($('#hud'),true);
@@ -4554,10 +4791,21 @@ class Highlight {
   function watch(){
     if(practice){tryFeed();return}
     if(friend.active||!replay.finished||mode==='replay'||game.phase==='service')return;
-    replay.begin();drawnFrame=null;clearInput();mode='replay';show($('#tryFeed'),!!replay.feed);
+    clearInput();mode='replay';
+    show($('#tryFeed'),!!replay.feed);
+    show($('#changeShot'),!!replay.receive&&replay.primary.hit!==replay.receive.hit);
+    selectShot(false);
     text($('#clipStat'),replay.focus.speed+' km/h');
     show($('#hud'),false);show(dialog,false);show(film,true);
   }
+  function selectShot(receive){
+    replay.select(receive);replay.begin();drawnFrame=null;
+    if(replay.receive){
+      text($('#changeShot'),receive?'내 '+replay.primary.hit.count+'구 보기':'상대 '+replay.receive.hit.count+'구 보기');
+      text($('#tryFeed'),replay.receive.hit.count+'구 리턴 연습');
+    }
+  }
+  $('#changeShot').onclick=()=>selectShot(replay.focus===replay.primary.hit);
   function leaveFilm(){
     drawnFrame=null;show(film,false);panel(game.phase==='over'?'over':'');
     needsRedraw=true;lastEvent=null;
@@ -4612,7 +4860,9 @@ class Highlight {
       }else if(e.side===-1)gradeUntil=Math.min(gradeUntil,now+.13);
     }else if(e.type==='point'){
       const finish=e.winner===1&&e.reason==='인'&&game.tactic?game.tactic:e.reason;
-      text($('#result small'),finish+'  ·  '+game.rally+'구 랠리');
+      const close=game.lineCall;
+      const call=close?(close.cm?close.cm+'cm '+(close.inside?'안쪽':'바깥'):'라인 접점')+'  ·  ':'';
+      text($('#result small'),call+finish+'  ·  '+game.rally+'구 랠리');
       text($('#result strong'),e.amount===0?'다시 서브':game.duo?(e.winner===1?'1P 득점':'2P 득점'):e.winner===1?'내 득점':friend.active?'친구 득점':stageName()+' 득점');
       if(practice){
         text($('#result strong'),e.winner===1?'연습 득점':'다시 도전!');
@@ -4620,8 +4870,7 @@ class Highlight {
       }
       if(e.done&&e.winner===1&&!game.duo&&!friend.active){
         if(game.tour)tourProgress[game.level]=Math.max(game.stage+1,tourProgress[game.level]);
-        else records[game.format]++;
-        save();
+        save({},game.tour?null:game.format);
       }
       gradeUntil=0;
     }else if(e.type==='miss'){
@@ -4694,12 +4943,29 @@ class Highlight {
     cancelStroke();
   }
   const volumes=['music','effects','crowd'];
-  const save=()=>{
-    try{localStorage.setItem('astra.studio.1',JSON.stringify({
-      light,venue:homeVenue,tour:tourProgress,level:offline.level,outfit:look,wins:records,channels:audio.channels,levels:audio.levels,enabled:audio.enabled,
-      guide:offline.guide,autoBase:offline.autoBase,still:director.lowMotion
-    }))}catch{}
-  };
+  // Other tabs may have finished a tour stop since we loaded. Merge the
+  // monotone records before each write and patch only the option that changed.
+  function progress(data){
+    const unlocked=Tour.progress(data.tour);
+    unlocked.forEach((n,i)=>tourProgress[i]=Math.max(tourProgress[i],n));
+    for(const k in records){
+      const n=data.wins?.[k];
+      if(Number.isSafeInteger(n))records[k]=Math.max(records[k],n);
+    }
+  }
+  function save(change={},win){
+    const data=load();
+    progress(data);
+    if(win)records[win]++;
+    for(const field of ['levels','channels'])if(change[field])
+      change[field]={...data[field],...change[field]};
+    try{localStorage.setItem(saveKey,JSON.stringify({...data,...change,tour:tourProgress,wins:records}))}catch{}
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key!==saveKey)return;
+    progress(load());
+    if(mode==='tour'||mode==='formats')club(mode);
+  });
   function chooseVenue(v){
     $('#selectVenue').value=$('#sceneChoice').value=String(v);
     if(scene&&venue!==v&&!lost){
@@ -4716,9 +4982,13 @@ class Highlight {
     text($('#levelHint'),game.tour?Tour.stops[game.stage][2]:game.duo?formats.duo[1]:['린이 중앙 쪽으로 길게 보냅니다. 스윙할 여유가 많습니다.','린이 드롭과 강타를 섞습니다. 가이드를 켜면 타점 부근에서 느려집니다.','린이 내 이동 방향을 읽고 빈 곳을 노립니다. 가이드의 감속 효과가 작습니다.'][i]);
   }
   function panel(next){
-    if(friend.active){friend.pause();return}
+    if(next!=='mix')audio.previewPending=false;
+    if(friend.active){friend.pause(next==='help');return}
     mode=next;clearInput();show(dialog,mode);show($('#hud'),!mode);
     if(!mode){document.activeElement?.blur();return}
+    show($('#switchFormat'),!practice);
+    show($('#difficulty'),!practice&&!game.tour&&!game.duo);
+    show($('#venueOption'),!practice&&!game.tour);
     const guide=mode==='help',end=mode==='over',mix=mode==='mix';
     text($('#caption'),mix?'ASTRA  /  SOUND':end?'ASTRA  /  MATCH POINT':guide?'ASTRA  /  HOW TO PLAY':'ASTRA  /  '+({duo:'LOCAL DUEL',arcade:'AUGMENT',tour:'TOUR'}[game.format]||'SINGLES'));
     text($('#dialogTitle'),mix?'음량 설정':end?(game.duo?(game.scores[0]>game.scores[1]?'1P 승리  ':'2P 승리  '):game.scores[0]>game.scores[1]?'승리  ':'패배  ')+game.scores.join(' – '):guide?'플레이 방법':'일시정지');
@@ -4726,6 +4996,9 @@ class Highlight {
     if(end)stats.innerHTML='<span><b>'+game.best+'</b>최장 랠리</span><span><b>'+game.fastest+'</b>최고 km/h</span><span><b>'+game.tricks+'</b>페인트 성공</span>';
     text($('#secondary'),guide||mix?'경기 설정':'플레이 방법');
     text($('#resume'),game.phase==='over'?(end?'다시 경기':'결과로'):game.phase==='ready'?'코트로':'계속하기');
+    if(practice&&!guide&&!mix){
+      text($('#dialogTitle'),'리턴 연습 일시정지');text($('#resume'),'연습 계속');
+    }
     if(game.tour&&end){
       const won=game.scores[0]>game.scores[1],last=game.stage===3;
       text($('#caption'),'ASTRA TOUR    /    0'+(game.stage+1)+'   '+stageName());
@@ -4748,7 +5021,7 @@ class Highlight {
     panel('');
   }
   function sound(){
-    audio.toggle();showSound();save();
+    audio.toggle();showSound();if(!audio.failed)save({enabled:audio.enabled});
   }
   function showSound(){
     $('#master').checked=audio.enabled;
@@ -4904,14 +5177,14 @@ class Highlight {
     draft[slot]=+n;swatches();
     $('#swatches [data-slot="'+slot+'"][data-n="'+n+'"]').focus({preventScroll:true});
   };
-  $('#lookApply').onclick=()=>{look=draft;game.equip(Club.style(look));save();closeClub('')};
+  $('#lookApply').onclick=()=>{look=draft;game.equip(Club.style(look));save({outfit:look});closeClub('')};
   $('#lookCancel').onclick=()=>closeClub('');
   function rotate(d){turn+=d;needsRedraw=true}
   $('#turnLeft').onclick=()=>rotate(-Math.PI/3);
   $('#turnRight').onclick=()=>rotate(Math.PI/3);
   const table=$('#turntable');
   table.onpointerdown=e=>{
-    if(e.target!==table)return;
+    if(e.target.closest?.('button'))return;
     table.setPointerCapture(e.pointerId);drag={x:e.clientX,id:e.pointerId};
   };
   table.onpointermove=e=>{
@@ -4931,7 +5204,7 @@ class Highlight {
     },
     back(){mode='formats';club('formats')},
     enter(view){
-      game=view;mode='';gradeUntil=freeze=budget=0;lastEvent=null;
+      game=view;game.guide=offline.guide;mode='';gradeUntil=freeze=budget=0;lastEvent=null;
       previous=0;needsRedraw=true;updateFormat();show($('#hud'),true);hud();
     },
     leave(){
@@ -4939,6 +5212,7 @@ class Highlight {
       previous=0;needsRedraw=true;updateFormat();
     }
   });
+  $('#pauseFeed').onclick=()=>panel('pause');
   $('#sound').onclick=sound;$('#pause').onclick=()=>panel('pause');$('#help').onclick=()=>panel('help');
   $('#resume').onclick=resume;
   $('#secondary').onclick=()=>panel(mode==='help'||mode==='mix'?(game.phase==='over'?'over':'pause'):'help');
@@ -4949,7 +5223,7 @@ class Highlight {
     $('#'+bus+'On').onchange=e=>{
       audio.channel(bus,e.target.checked);
       if(e.target.checked&&audio.enabled)audio.start();
-      showSound();save();
+      showSound();save({channels:{[bus]:audio.channels[bus]}});
     };
   }
   $('#hearHit').onclick=()=>{
@@ -4958,7 +5232,7 @@ class Highlight {
   };
   $('#hearCrowd').onclick=()=>{
     audio.start();
-    if(audio.enabled)audio.crowd(true,.68,.02);
+    if(audio.enabled)audio.previewCrowd();
   };
   for(const k of volumes){
     if(Number.isFinite(saved.levels?.[k]))audio.setVolume(k,saved.levels[k]);
@@ -4966,22 +5240,22 @@ class Highlight {
     el.value=String(Math.round(audio.levels[k]*100));text(out,el.value);
     el.oninput=()=>{
       if(audio.enabled)audio.start();audio.setVolume(k,Number(el.value)/100);
-      text(out,el.value);save();
+      text(out,el.value);save({levels:{[k]:audio.levels[k]}});
     };
   }
-  levels.forEach((button,i)=>button.onclick=()=>{difficulty(i);save()});
-  $('#selectLevel').onchange=e=>{difficulty(+e.target.value);save();e.target.blur()};
+  levels.forEach((button,i)=>button.onclick=()=>{difficulty(i);save({level:i})});
+  $('#selectLevel').onchange=e=>{difficulty(+e.target.value);save({level:game.level});e.target.blur()};
   $('#selectVenue').onchange=$('#sceneChoice').onchange=e=>{
-    homeVenue=+e.target.value;chooseVenue(homeVenue);audio.start();save();e.target.blur();
+    homeVenue=+e.target.value;chooseVenue(homeVenue);audio.start();save({venue:homeVenue});e.target.blur();
   };
-  $('#guide').onchange=e=>{game.guide=e.target.checked;save()};
-  $('#autoBase').onchange=e=>{game.autoBase=e.target.checked;save()};
+  $('#guide').onchange=e=>{game.guide=offline.guide=e.target.checked;save({guide:game.guide})};
+  $('#autoBase').onchange=e=>{game.autoBase=offline.autoBase=e.target.checked;save({autoBase:game.autoBase})};
   $('#lite').onchange=e=>{
     light=e.target.checked;
     Shape.targets(renderer,light,!!Kit.indoor);scene.people.light=light;
-    resize();needsRedraw=true;save();
+    resize();needsRedraw=true;save({light});
   };
-  $('#still').onchange=e=>{director.lowMotion=e.target.checked;save()};
+  $('#still').onchange=e=>{director.lowMotion=e.target.checked;save({still:director.lowMotion})};
   serve.onclick=()=>{
     if(practice){
       if(game.phase==='point')tryFeed();
@@ -5049,6 +5323,8 @@ class Highlight {
     }
     if(e.target?.tagName==='SELECT'||(e.target?.tagName==='INPUT'&&k!=='Escape'&&mode!=='replay'))return;
     if(mode==='replay'){
+      if(k==='KeyM'){e.preventDefault();if(!e.repeat)sound();return}
+      if(k==='Space'&&e.target?.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
       if(!['Space','KeyR','Escape','ArrowRight','ArrowLeft'].includes(k))return;
       e.preventDefault();
       if(e.repeat&&!k.startsWith('Arrow'))return;
@@ -5058,14 +5334,15 @@ class Highlight {
       return;
     }
     if(k==='Space'&&e.target?.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
-    if(practice){
-      if(['Escape','KeyP','KeyH'].includes(k)){e.preventDefault();if(!e.repeat)endPractice();return}
+    if(practice&&!mode){
+      if(k==='Escape'){e.preventDefault();if(!e.repeat)endPractice();return}
       if(k==='Space'&&(waitingFeed||game.phase==='point')){e.preventDefault();if(!e.repeat)serve.onclick();return}
     }
     if(k==='KeyR'&&(!mode||mode==='over')&&!e.repeat){watch();return}
     if(k==='Escape'||k==='KeyP'||k==='KeyH'&&!game.duo){
       e.preventDefault();if(e.repeat)return;
       if(mode==='over')return;
+      if(mode==='mix'||mode==='help'){panel(game.phase==='over'?'over':'pause');return}
       if(mode)resume();else panel(k==='KeyH'?'help':'pause');
       return;
     }
@@ -5151,7 +5428,7 @@ class Highlight {
     const side=i?-1:1,base=$('#'+name+'Pad'),stick=$('#'+name+'Stick');
     const keys=all('#'+name+'Help [data-dual]');
     const state={clear(){
-      state.x=state.z=0;state.pad=state.shot=null;
+      state.x=state.z=0;state.pad=state.shot=state.preview=null;
       stick.style.transform='';
       for(const b of keys)b.classList.toggle('selected',false);
     }};
@@ -5174,17 +5451,30 @@ class Highlight {
       if(state.pad!==e.pointerId)return;
       state.pad=null;state.x=state.z=0;stick.style.transform='';inputs();
     };
+    function slidePair(e){
+      if(state.shot!==e.pointerId||!Number.isFinite(e.clientX))return;
+      const next=keys.find(button=>{
+        const r=button.getBoundingClientRect();
+        return e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-18&&e.clientY<=r.bottom+18;
+      });
+      if(!next)return;
+      state.preview=next.dataset.dual;
+      for(const k of keys)k.classList.toggle('selected',k===next);
+    }
     for(const b of keys){
       const kind=b.dataset.dual;
+      b.onpointermove=slidePair;
       b.onpointerdown=e=>{
         if(mode||state.shot!==null)return;
         e.preventDefault();state.shot=e.pointerId;b.setPointerCapture(e.pointerId);
-        b.classList.toggle('selected',true);press(kind,side);
+        state.preview=kind;b.classList.toggle('selected',true);press(kind,side);
       };
       b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
         if(state.shot!==e.pointerId)return;
-        b.classList.toggle('selected',false);state.shot=null;
-        if(e.type==='pointerup')release(kind,side);
+        slidePair(e);
+        const shot=state.preview;state.shot=state.preview=null;
+        for(const k of keys)k.classList.toggle('selected',false);
+        if(e.type==='pointerup')release(shot,side,true);
         else{
           queued.delete(side);
           if(side===-game.last&&game.hold===kind){game.hold=null;game.receiver.prep=null}
@@ -5193,9 +5483,12 @@ class Highlight {
     }
     return state;
   });
+  function selectedShot(){
+    return game.duo?pair[game.last===1?1:0].preview:preview;
+  }
   function blur(){
     clearInput();
-    if(practice){tryFeed();return}
+    if(practice&&!mode){panel('pause');return}
     if(mode==='replay')replay.playing=false;
     if(friend.active){if(document.hidden)friend.pause();return}
     if(!mode&&['service','play'].includes(game.phase))panel('pause');
@@ -5237,6 +5530,19 @@ class Highlight {
       show(serve,waitingFeed||game.phase==='point'&&game.wait>.36);
       text($('#serve span'),waitingFeed?'연습 시작':'다시 연습');
     }
+    const coach=ready&&!friend.active&&!game.needsCard&&game.guide&&!game.duo;
+    show($('#serveHint'),coach);
+    if(coach){
+      const lane=game.serveLane();
+      text($('#serveHint'),game.server===-1?'↕ 앞뒤로 리시브 위치 조절':
+        lane?'긴 서브  /  드롭으로 짧게':'↔ 좌우로 서브 코스 선택');
+    }
+    if(ready&&!friend.active&&!game.needsCard){
+      const lane=game.serveLane();
+      if(lane&&(game.duo||game.server===1))text($('#serve span'),(game.duo?(game.server===1?'1P ':'2P '):'')+(lane>0?'외곽':'중앙')+' 서브');
+      else if(!game.duo&&game.server===-1&&Math.abs(game.you.z-3.66)>.4)
+        text($('#serve span'),game.you.z<3.66?'전진 리시브':'후방 리시브');
+    }
     buttons.forEach(b=>b.classList.toggle('active',(preview||game.hold||queued.get(1))===b.dataset.kind||game.pending?.kind===b.dataset.kind));
     const showCue=!waitingFeed&&inc&&game.plan&&game.guide&&!game.pending&&game.cool<=0;
     show(cue,showCue);
@@ -5245,6 +5551,11 @@ class Highlight {
       cue.classList.toggle('fire',canHit);
       let hint=d>.73?'원으로 이동':game.hold?'노란 고리에 맞춰 놓기':'노란 고리에 맞춰 치기';
       if(game.read?.lock&&game.hold)hint=shotFinger!==null?'밀어서 샷 바꾸기':'다른 샷 키로 속이기';
+      const stick=game.aim();
+      if(game.hold&&game.held>.13&&!game.network&&d<.81&&!canHit){
+        if(Math.abs(stick.x)>.82)hint='라인 공략';
+        else if(game.hold==='clear'&&Math.abs(stick.z)>.42)hint=stick.z*game.receiver.side<0?'공격 클리어':'수비 클리어';
+      }
       if(game.chance&&!game.hold&&!canHit)hint='짧은 리턴  ·  공격 기회';
       if(game.read?.counter&&game.hold&&!canHit)hint='상대가 전진 중  ·  뒤를 노리세요';
       if(canHit)hint=game.hold?'지금 놓기!':'지금 타격!';
@@ -5270,7 +5581,7 @@ class Highlight {
             if(!practice)replay.record(game);
             if(freeze>0){budget=0;break}
           }
-          canHit=game.guide&&game.canHit(preview||game.hold||'clear');
+          canHit=game.guide&&game.canHit(selectedShot()||game.hold||'clear');
         }
         hud();
       }
@@ -5282,12 +5593,12 @@ class Highlight {
       }else if(!mode||needsRedraw){
         // Keep inputs, networking and audio responsive at display rate,
         // but redraw a waiting court at 30 (or 20) frames per second.
-        if((game.phase==='ready'||waitingFeed)&&!needsRedraw&&ms-lastIdle<(light?48:32)){
+        if((game.phase==='ready'||waitingFeed||practice&&game.phase==='point'&&game.wait>.8)&&!needsRedraw&&ms-lastIdle<(light?48:32)){
           requestAnimationFrame(frame);return;
         }
         const cam=director.view(game,width/height,Math.min(.18,Math.max(dt,(ms-lastIdle)/1000)));
         lastIdle=ms;
-        const {o,poses}=Visual.fill(scene,game,cam,now,preview,canHit);
+        const {o,poses}=Visual.fill(scene,game,cam,now,selectedShot(),canHit);
         const [x,y]=cam.project(o);
         const overlap=game.phase==='play'&&Math.abs(x-.5)*width<145&&y*height<151;
         score.style.opacity=overlap?'.27':'1';
@@ -5301,7 +5612,7 @@ class Highlight {
   }
   try{
     resize();
-    audio.enabled=saved.enabled!==false;showSound();audio.preload();
+    audio.onFailure=showSound;audio.enabled=saved.enabled!==false;showSound();audio.preload();
     game.guide=$('#guide').checked=saved.guide!==false;
     game.autoBase=$('#autoBase').checked=saved.autoBase!==false;
     director.lowMotion=$('#still').checked=typeof saved.still==='boolean'?saved.still:reduced;
@@ -5309,7 +5620,7 @@ class Highlight {
     renderer=new Glass.Renderer(canvas,light);scene=Coast.create(renderer,venue);scene.people.light=light;
     window.addEventListener('resize',()=>needsRedraw=true);
     function invitation(){
-      if(mode||!window.location?.hash?.startsWith('#room=')||friend.active)return;
+      if(mode||practice||!window.location?.hash?.startsWith('#room=')||friend.active)return;
       const invite=Friend.parse(window.location.hash);
       if(invite){clubFrom='';friend.open(invite)}
     }
