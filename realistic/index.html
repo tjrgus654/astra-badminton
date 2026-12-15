@@ -310,6 +310,26 @@ article button,#clubDialog button{touch-action:pan-y}
 @media(orientation:landscape){
   #hud.duo.farServe #serve{position:fixed;right:max(5vw,env(safe-area-inset-right));top:48%;height:40px;font-size:14px;padding:0 15px;min-width:104px}
 }
+
+/* Keep the high-clear lane clear without fading either score. */
+@media (min-width:960px) and (min-height:540px) and (pointer:fine){
+  #score{background:#0d182d;backdrop-filter:none}
+  #hud .brand{visibility:hidden}
+  #hud #score{left:0;transform:none}
+}
+.recap{white-space:pre-line;line-height:1.75;font-size:13px;background:#091629;border-radius:12px;padding:10px 14px;margin:0 0 14px;color:#e2efff}
+#stats{margin-bottom:12px}
+#lesson{position:absolute;top:calc(max(env(safe-area-inset-top),3.7vh) + 94px);right:var(--side);width:min(264px,90vw);background:#0d182df5;border:1px solid #ffffff35;border-radius:14px;padding:8px 14px 13px;font-size:14px;line-height:1.5}
+#lessonTitle{color:var(--gold);line-height:32px}
+#skipLesson{float:right;font-size:12px;color:var(--mint);height:32px}
+@media(max-width:980px),(pointer:coarse){
+  #lesson{top:calc(max(env(safe-area-inset-top),3.7vh) + 90px);font-size:12px;width:min(54%,245px);padding:4px 10px 9px}
+  #hud.waiting #lesson{top:calc(max(env(safe-area-inset-top),3.7vh) + 135px)}
+}
+@media(max-height:520px){
+  #lesson,#hud.waiting #lesson{top:70px;width:28%;font-size:11px;padding:4px 8px 7px}
+  #lessonTitle,#skipLesson{line-height:24px;height:24px;font-size:11px}
+}
 #setup{align-items:stretch;white-space:nowrap}
 #formats,#locker{display:flex;gap:8px;align-items:center;padding:0 14px;background:#10233ce8;border:1px solid #ffffff47;border-radius:24px;font-size:14px;box-shadow:0 3px 9px #12122c26}
 #formats{background:#8ef8dd;color:#122841;border-color:#c5fff1}
@@ -712,6 +732,10 @@ article button,#clubDialog button{touch-action:pan-y}
         </button>
       </nav>
     </header>
+    <aside id="lesson" hidden>
+      <strong id="lessonTitle"></strong><button id="skipLesson">건너뛰기</button>
+      <div id="lessonTip" aria-live="polite"></div>
+    </aside>
     <div id="practiceBar" hidden>
       <b>리턴 연습<small>점수에 반영되지 않아요</small></b>
       <button id="pauseFeed" aria-label="연습 일시정지">Ⅱ</button>
@@ -810,6 +834,7 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
       <div id="roomMatch" hidden>
         <div id="roomScore"></div>
+        <div id="roomRecap" class="recap" hidden></div>
         <p id="netHelp" hidden>샷을 누르고 목표를 정한 뒤 노란 고리에서 놓으세요. 짧은 서브는 드롭입니다. 두 선수 모두 타점 보정과 자동 중앙 복귀를 사용합니다.</p>
         <p id="roomGuide" class="keyOnly">방향키와 Z · X · C 또는 WASD와 J · K · L<br>클리어 · 드롭 · 스매시 순으로 칩니다.</p>
         <p class="touchOnly">왼손으로 이동하고 오른손으로 샷을 준비하세요.<br>노란 고리에 맞춰 버튼을 놓으세요.</p>
@@ -855,9 +880,11 @@ article button,#clubDialog button{touch-action:pan-y}
       <div class="eyebrow" id="caption">ASTRA &nbsp; / &nbsp; SINGLES</div>
       <h1 id="dialogTitle">일시정지</h1>
       <div id="stats" hidden></div>
+      <div id="recap" class="recap" hidden></div>
       <div id="cardReport" hidden></div>
       <button id="nextChallenge" hidden></button>
       <div id="resultLinks" hidden>
+        <button id="retryStage" hidden>다시 하기</button>
         <button id="lastShot" hidden>다시 보기</button>
         <button id="endModes">경기 모드</button>
       </div>
@@ -2726,6 +2753,28 @@ const Netplay=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=Netplay;
 
+// Only observed contacts count. Never write presentation data into a match snapshot.
+class Recap {
+  constructor(){
+    this.shots={clear:0,drop:0,smash:0};
+    this.losses=new Map();
+  }
+  record(e){
+    if(e.type==='hit'&&e.side===1&&Object.hasOwn(this.shots,e.kind))this.shots[e.kind]++;
+    if(e.type==='point'&&e.winner===-1&&e.amount!==0){
+      const reason=e.reason==='인'?'리턴 실패':e.reason;
+      this.losses.set(reason,(this.losses.get(reason)||0)+1);
+    }
+  }
+  summary(){
+    const {clear,drop,smash}=this.shots,total=clear+drop+smash;
+    const pct=n=>Math.round(n*100/total)+'%';
+    const shots=total?'클리어 '+pct(clear)+' · 드롭 '+pct(drop)+' · 스매시 '+pct(smash):'서브 외 타격 없음';
+    const losses=Array.from(this.losses,([reason,n])=>reason+' '+n+'회');
+    return shots+'\n실점  '+(losses.join(' · ')||'없음');
+  }
+}
+
 // The only online entry point. Reading an invitation never starts a socket.
 const Friend=(()=>{
   'use strict';
@@ -2751,6 +2800,7 @@ const Friend=(()=>{
   function lobby({$,text,show,menu,back,enter,leave,sound,hit,outfit}){
     const dialog=$('#online'),field=$('#roomInput'),notice=$('#roomNotice'),resume=$('#roomResume');
     let ws,timer,pulse,code='',ticket='',side,match,pred,screen='',link='',lastMessage,probe,latency=null;
+    let recap;
     let series=[0,0],counted=false,help=false;
     let failedAt=0,attempt=0,move,previousMove='',lastMove=0,paused=false,oldState;
     const send=m=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))};
@@ -2819,7 +2869,10 @@ const Friend=(()=>{
     function stateOverlay(){
       const m=oldState,i=side===1?0:1;
       show($('#netHelp'),help&&m.paused[i]&&pred.frame.game.phase!=='over');
-      if(pred.frame.game.phase!=='over')counted=false;
+      const over=pred.frame.game.phase==='over';
+      show($('#roomRecap'),over);
+      if(over)text($('#roomRecap'),match.rounds+'랠리 · 최장 '+match.best+'구\n'+recap.summary());
+      if(!over)counted=false;
       else if(!counted){
         counted=true;series[match.scores[0]>match.scores[1]?0:1]++;
       }
@@ -2827,8 +2880,8 @@ const Friend=(()=>{
         prompt('친구와 연결이 끊겼어요','경기를 멈췄습니다. 30초 동안 친구의 자리를 유지합니다.','재접속 대기',true);
       }else if(pred.frame.game.phase==='over'){
         prompt(match.scores[0]>match.scores[1]?'승리':'패배',
-          '이 방 전적 '+series[0]+'승 '+series[1]+'패 · '+(m.again[1-i]?'친구가 재경기를 신청했습니다.':'최장 랠리 '+match.best+'구'),
-          m.again[i]?'친구 응답 대기':'다시 경기',m.again[i]);
+          '이 방 전적 '+series[0]+'승 '+series[1]+'패'+(m.again[1-i]?' · 친구가 재경기를 신청했습니다.':''),
+          m.again[i]?'친구 응답 대기':'다시 하기',m.again[i]);
       }else if(m.paused.some(Boolean)){
         prompt(m.paused[i]?(help?'플레이 방법':'일시정지'):'친구가 잠시 멈췄어요','두 사람 모두 준비되면 이어서 진행합니다.',
           m.paused[i]?'계속하기':'친구 준비 중',!m.paused[i]);
@@ -2849,6 +2902,7 @@ const Friend=(()=>{
         if(pred)pred.rtt=Math.min(500,latency);
       }else if(m.type==='state'){
         oldState=m;
+        if(!match||(counted&&m.frame.game.rounds===0))recap=new Recap();
         if(!match){
           pred=new Netplay.Prediction(side);
           if(latency!==null)pred.rtt=Math.min(500,latency);
@@ -2868,7 +2922,8 @@ const Friend=(()=>{
         for(const e of m.events){
           if(e.type==='miss'&&e.side!==side)continue;
           if(e.type==='hit'&&!pred.impact(e,m.game.rounds-Number(m.game.phase==='point')))continue;
-          hit(Netplay.event(e,side));
+          const local=Netplay.event(e,side);
+          recap.record(local);hit(local);
         }
         if(m.game.phase==='over')stateOverlay();
       }else if(m.type==='action'&&pred)pred.accept(m.a);
@@ -4043,7 +4098,7 @@ const Kit=(()=>{
   }
   // A lower baseline lens while waiting for the serve. Rally and slow
   // motion still use the common trajectory-aware director.
-  function camera(cam,aspect,a,p){
+  function camera(cam,aspect,a,p,wide=0){
     const b=(1-a)*clamp((aspect-.51)/.91);
     if(!b)return cam;
     const receive=clamp((p.z-2.65)/.96);
@@ -4051,7 +4106,7 @@ const Kit=(()=>{
     const fov=mix(cam.fov,.756+.045*receive,b);
     const top=cam.project([cam.eye[0],cam.eye[1],0])[1];
     const slope=(top-.5)*2*Math.tan(cam.fov*.5);
-    const pitch=mix(-Math.atan(slope),.102+.047*receive,b);
+    const pitch=mix(-Math.atan(slope),.102+.047*receive-.064*wide,b);
     return Shape.camera(eye,[mix(cam.eye[0]*.32,.13,b),eye[1]-Math.tan(pitch)*eye[2],0],fov,aspect);
   }
   return {dress,indoor:true,camera};
@@ -4277,7 +4332,7 @@ const Visual=(()=>{
   const gold=0xffdf62, mint=0x7affdb;
   class Director {
     constructor(){
-      this.zoom=0; this.pan=.25; this.height=0; this.kick=0; this.lowMotion=false;
+      this.desktop=false;this.zoom=0; this.pan=.25; this.height=0; this.kick=0; this.lowMotion=false;
     }
     view(g,aspect,dt) {
       const live=g.phase==='play'||g.phase==='point'||g.phase==='over';
@@ -4317,14 +4372,16 @@ const Visual=(()=>{
       this.height=mix(this.height,Math.max(0,high-.017),1-Math.exp(-dt*(high>this.height?13:4)));
       if(b)this.height=Math.max(this.height,Math.atan2(b.y-y,z-b.z)-.02);
       const start=mix(.2,.343+.125*narrow+.036*extra,a),bonus=this.height;
-      const pitch=start-.5*bonus+narrow*.04;
-      const fov=mix(.85+narrow*.16+extra*.23,1.035+narrow*.104+extra*.18,a)+bonus*1.035;
+      // Leave headroom for a lift, but bring the near baseline down on wide displays.
+      const wide=this.desktop?clamp((aspect-1.1)*4):0;
+      const pitch=start-.5*bonus+narrow*.04-wide*mix(.065,.052,a);
+      const fov=mix(.85+narrow*.16+extra*.23,1.035+narrow*.104+extra*.18,a)+bonus*1.035-wide*mix(.04,.054,a);
       this.kick=Math.max(0,this.kick-dt);
       const shake=Math.sin(96*this.kick)*this.kick*.115;
       const eye=[x,y+shake,z];
       const cam=camera(eye,[x*.32,y-Math.tan(pitch)*z,0],fov,aspect);
       cam.fov=fov;
-      const result=Kit.camera?Kit.camera(cam,aspect,a,p):cam;
+      const result=Kit.camera?Kit.camera(cam,aspect,a,p,wide):cam;
       result.still=this.lowMotion;return result;
     }
   }
@@ -5247,8 +5304,16 @@ class Highlight {
   const serve=$('#serve'),cue=$('#cue'),pad=$('#pad');
   const text=(el,str)=>{if(el.textContent!==str)el.textContent=str};
   const show=(el,yes)=>{if(el.hidden===!!yes)el.hidden=!yes};
-  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  director.lowMotion=$('#still').checked=reduced;
+  const motion=matchMedia('(prefers-reduced-motion:reduce)');
+  const touch=matchMedia('(pointer:coarse)');
+  let still=saved.still===true,recap=new Recap();
+  function applyMotion(){
+    director.lowMotion=$('#still').checked=motion.matches||still;
+    $('#still').disabled=motion.matches;
+    if(director.lowMotion)freeze=director.kick=0;
+    needsRedraw=true;
+  }
+  motion.addEventListener?.('change',applyMotion);
   let reservation=$('#reserveShot').checked=saved.reservation===true;
   const assisted=()=>reservation&&!game.duo&&!game.network;
   let mode='',canHit=false,now=0,lastEvent,gradeUntil=0,freeze=0,needsRedraw=false;
@@ -5336,6 +5401,14 @@ class Highlight {
   function event(e){
     playSound(e.type==='miss'?{...e,swing:game.receiver.swing}:e);
     e.time=now;lastEvent=e;
+    if(game===offline){
+      recap.record(e);
+      if(!lessonDone&&game.format==='single'&&e.type==='hit'&&e.side===1)
+        lessonStep=Math.max(lessonStep,e.rally===1?1:2);
+    }
+    if(e.type==='hit'&&(e.side===1||game.duo)&&touch.matches&&!director.lowMotion){
+      try{window.navigator?.vibrate?.(12)}catch{}
+    }
     if(e.type==='hit'){
       const smash=e.kind==='smash'&&e.p.y>1.7;
       if((game.duo||e.side===1)&&e.rally>1){
@@ -5390,7 +5463,8 @@ class Highlight {
   }
   function resize(){
     width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);
-    const mobile=matchMedia('(pointer:coarse)').matches;
+    const mobile=touch.matches;
+    director.desktop=!mobile&&width>=960&&height>=540;
     const scale=Math.min(mobile?1.75:2,devicePixelRatio,Math.sqrt((mobile?1250000:2900000)/(width*height)));
     fx.width=Math.round(width*scale);fx.height=Math.round(height*scale);
     ratio=light?.76:1;sampleTime=sampleFrames=0;fitCourt();
@@ -5539,9 +5613,12 @@ class Highlight {
         return '<span style="--tone:'+Club.cards[id][3]+'">'+Club.cards[id][0]+'<b>'+record.rounds+'회 · '+record.won+'회 득점</b></span>';
       }).join('');
     }
-    if(end)stats.innerHTML='<span><b>'+game.best+'</b>최장 랠리</span><span><b>'+game.fastest+'</b>최고 km/h</span><span><b>'+game.tricks+'</b>'+(game.duo?'샷 전환':'페인트 성공')+'</span>';
+    show($('#retryStage'),end&&game.tour&&game.scores[0]>game.scores[1]);
+    show($('#recap'),end);
+    if(end)text($('#recap'),(game.duo?'1P 기준 · ':'')+recap.summary());
+    if(end)stats.innerHTML='<span><b>'+game.rounds+'</b>랠리 수</span><span><b>'+game.best+'</b>최장 랠리</span><span><b>'+game.fastest+'</b>최고 km/h</span><span><b>'+game.tricks+'</b>'+(game.duo?'샷 전환':'페인트 성공')+'</span>';
     text($('#secondary'),guide||mix||end?'경기 설정':'플레이 방법');
-    text($('#resume'),game.phase==='over'?(end?'다시 경기':'결과로'):game.phase==='ready'?'코트로':'계속하기');
+    text($('#resume'),game.phase==='over'?(end?'다시 하기':'결과로'):game.phase==='ready'?'코트로':'계속하기');
     if(practice&&!guide&&!mix){
       text($('#dialogTitle'),'리턴 연습 일시정지');text($('#resume'),'연습 계속');
     }
@@ -5624,7 +5701,7 @@ class Highlight {
     }else if(game.tour){
       game.rivalKit=null;chooseVenue(homeVenue);
     }
-    game.reset(format,stage);replay.clear();lastEvent=null;gradeUntil=freeze=budget=0;
+    recap=new Recap();game.reset(format,stage);replay.clear();lastEvent=null;gradeUntil=freeze=budget=0;
     updateFormat();needsRedraw=true;
   }
   function closeClub(next=clubFrom){
@@ -5793,6 +5870,7 @@ class Highlight {
   $('#pauseFeed').onclick=()=>panel('pause');
   $('#sound').onclick=sound;$('#pause').onclick=()=>panel('pause');$('#help').onclick=()=>panel('help');
   $('#resume').onclick=resume;
+  $('#retryStage').onclick=()=>{audio.start();resetMatch('tour',game.stage);panel('')};
   $('#secondary').onclick=()=>panel(mode==='help'||mode==='mix'||mode==='over'?'pause':'help');
   $('#mix').onclick=()=>{audio.start();panel('mix')};
   $('#master').onchange=sound;
@@ -5837,7 +5915,7 @@ class Highlight {
     Shape.targets(renderer,light,!!Kit.indoor);scene.people.light=light;
     resize();needsRedraw=true;save({light});
   };
-  $('#still').onchange=e=>{director.lowMotion=e.target.checked;save({still:director.lowMotion})};
+  $('#still').onchange=e=>{still=e.target.checked;applyMotion();save({still})};
   serve.onclick=()=>{
     if(practice){
       if(game.phase==='point'){tryFeed();return}
@@ -6232,11 +6310,32 @@ class Highlight {
       hold:game.hold,pending:game.pending,plan:game.plan,ok:game.canHit(kind)};
     return guideSample.ok;
   }
+  // The lesson runs alongside the first singles game. Menus stop its clock.
+  let lessonTime=0,lessonDone=saved.lesson===true,lessonStep=0;
+  function finishLesson(){
+    lessonDone=true;show($('#lesson'),false);save({lesson:true});
+  }
+  $('#skipLesson').onclick=finishLesson;
+  function lesson(dt){
+    if(lessonDone)return;
+    const visible=game===offline&&game.format==='single'&&!mode&&!document.hidden;
+    show($('#lesson'),visible);
+    if(!visible)return;
+    lessonTime+=dt;
+    if(lessonTime>=30){finishLesson();return}
+    const step=Math.max(lessonStep,Math.floor(lessonTime/10));
+    const tips=touch.matches?
+      ['좌우로 코스를 고르고 서브를 눌러요','패드로 원에 가서 클리어를 누른 뒤 노란 고리에 맞춰 놓아요','높은 공 아래에서 스매시를 눌렀다 놓아요']:
+      ['← → 로 코스를 고르고 Space로 서브해요','방향키로 원에 가서 Z를 누른 뒤 노란 고리에 맞춰 놓아요','높은 공 아래에서 C를 눌렀다 놓아요'];
+    text($('#lessonTitle'),(step+1)+'/3  첫 '+['서브','리시브','스매시'][step]);
+    text($('#lessonTip'),tips[step]);
+  }
   function frame(ms){
     try{
       if(storageUntil&&ms>storageUntil){storageUntil=0;show($('#storageNote'),false)}
       const dt=previous?Math.min((ms-previous)/1000,.18):1/60;previous=ms;
       if(lost){requestAnimationFrame(frame);return}
+      lesson(dt);
       if(!mode){
         if(game.phase==='play'||game.phase==='ready')tune(dt);
         now+=dt;
@@ -6274,7 +6373,8 @@ class Highlight {
         const {o,poses}=Visual.fill(scene,game,cam,now,selectedShot(),canHit);
         const [x,y]=cam.project(o);
         const overlap=game.phase==='play'&&Math.abs(x-.5)*width<145&&y*height<151;
-        score.style.opacity=overlap?'.27':'1';
+        score.style.opacity=overlap&&!director.desktop?'.27':'1';
+        if(!lessonDone)$('#lesson').style.visibility=game.phase==='play'&&(1-x)*width<Math.min(width*.64,310)&&y*height<230?'hidden':'';
         $('#zoneBoard').style.opacity=$('#matchInfo').style.opacity=overlap?'0':'1';
         renderer.render(scene,cam,now,Shape.point(game.you),Shape.point(game.ai),o);
         Visual.overlay(ctx,width,height,game,cam,now,lastEvent,director.lowMotion,poses,canHit,assisted());
@@ -6288,7 +6388,7 @@ class Highlight {
     audio.onFailure=showSound;audio.enabled=saved.enabled!==false;showSound();audio.preload();
     game.guide=$('#guide').checked=saved.guide!==false;
     game.autoBase=$('#autoBase').checked=saved.autoBase!==false;
-    director.lowMotion=$('#still').checked=typeof saved.still==='boolean'?saved.still:reduced;
+    applyMotion();
     difficulty(option(saved.level,game.level));chooseVenue(venue);updateFormat();
     renderer=new Glass.Renderer(canvas,light);scene=Coast.create(renderer,venue);scene.people.light=light;
     window.addEventListener('resize',()=>needsRedraw=true);
