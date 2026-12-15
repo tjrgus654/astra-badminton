@@ -379,9 +379,9 @@ article button,#clubDialog button{touch-action:pan-y}
   #wardrobe{flex-direction:column;gap:7px;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
   #turntable{min-height:125px}
   #turntable span{display:none}
-  #wardrobe article{width:min(404px,100%);max-height:52dvh;padding:16px 21px}
+  #wardrobe article{width:min(404px,100%);max-height:60dvh;padding:16px 21px}
   #wardrobe .eyebrow{display:none}#wardrobe h1{font-size:21px;margin:0 0 9px}
-  #swatches section{padding:7px 0}#swatches button{width:clamp(25px,8vw,34px)}
+  #swatches section{padding:5px 0}#swatches button{width:clamp(25px,8vw,34px)}
   #wardrobe .actions{margin-top:6px}#wardrobe .actions button{height:40px}
   #clubMenu{padding:11px}
   #clubDialog{padding:10px 4px}
@@ -606,6 +606,71 @@ article button,#clubDialog button{touch-action:pan-y}
   #hud.duo .center{top:-68px;left:auto;right:19%}
 }
 
+/* Two featured courts above the four familiar match buttons. */
+#specialModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#specialModes button{min-width:0;justify-content:flex-start;padding:14px 16px;gap:11px}
+#zoneEntry{display:flex;text-align:left;margin:0 0 14px;background:linear-gradient(115deg,#2d2f5d,#45376a 64%,#353657);border:1px solid #c1afff99;border-radius:17px;touch-action:pan-y}
+#zoneEntry:is(:hover,.selected){filter:brightness(1.16);border-color:#d2c8ff}
+#zoneEntry svg{width:31px;height:31px;color:#dccaff}
+#zoneEntry strong{font-size:19px;white-space:nowrap}
+#zoneEntry span{font-size:14px;color:#e3def8;word-break:keep-all}
+#zoneWins{margin-left:auto;white-space:nowrap;font-size:14px;color:#dccaff}
+#specialModes svg{flex-shrink:0}
+#specialModes span{line-height:1.45;font-size:13px}
+#zoneBoard{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#0e1b32e6;border-radius:12px;font-size:12px;gap:12px;padding:6px 11px;white-space:nowrap}
+#zoneBoard b{display:flex;align-items:center;gap:5px;font:700 11px Arial,sans-serif}
+#zoneBoard .ours{color:var(--mint)}
+#zoneBoard .theirs{color:#ffb092}
+#zoneBoard i{display:grid;grid-template-columns:repeat(2,8px);gap:2px}
+#zoneBoard em{height:7px;background:#53647b;border-radius:1px}
+#zoneBoard .claimed{background:currentColor;box-shadow:0 0 5px currentColor}
+#reserveOption small{display:block;color:#b2c9dd;font-size:11px;margin-top:2px}
+#reserveShot{flex-shrink:0}
+#storageNote{position:absolute;bottom:5%;z-index:15;left:50%;transform:translateX(-50%);padding:11px 18px;font-size:13px;line-height:1.4;border-radius:16px;color:var(--gold);background:#12233b;pointer-events:none;word-break:keep-all;text-align:center;width:max-content;max-width:90%}
+@media(max-width:850px),(max-height:520px){
+ #specialModes button{gap:10px;padding:10px 14px;margin-bottom:10px}
+ #specialModes strong{font-size:16px}
+ #specialModes svg{width:24px;height:24px}
+ #specialModes span{display:none}
+ #specialModes b{font-size:12px}
+}
+@media(max-width:580px){
+ #specialModes{gap:8px}
+ #specialModes button{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;padding:10px 6px 10px 11px}
+ #specialModes b{grid-column:2;margin-left:0;font-size:11px}
+ #specialModes strong{font-size:14px;letter-spacing:-.5px}
+ #specialModes svg{grid-row:1/3;width:19px;height:19px}
+ #tourEntry:after{display:none}
+ #zoneBoard{top:calc(100% + 5px);font-size:11px;gap:9px;padding:5px 10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #zoneBoard{top:50%;left:calc(50% - 113px);transform:translate(-100%,-50%);gap:5px;flex-direction:column;padding:4px 8px}
+ #zoneBoard span{display:none}
+ #zoneBoard b{font-size:10px}
+ #zoneBoard i{grid-template-columns:repeat(2,6px);gap:1px}
+ #zoneBoard em{height:5px}
+}
+@media(max-height:520px) and (min-width:921px){
+ #zoneBoard{left:calc(50% - 143px)}
+}
+@media(max-height:520px) and (max-width:610px) and (orientation:landscape){
+ #zoneBoard{left:calc(40% - 79px)}
+ header:has(#zoneBoard:not([hidden])) .brand{visibility:hidden}
+}
+@media(max-width:660px) and (orientation:portrait){
+ #tourTip{top:calc(max(14px,env(safe-area-inset-top),3.7vh) + 138px);bottom:auto}
+}
+@media(max-height:520px){
+ #matchInfo.deuce{display:block;top:calc(100% + 2px);padding:3px 8px;font-size:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #matchInfo.deuce{top:calc(100% + 7px);left:auto;right:0;transform:none}
+}
+@media(max-height:760px),(max-width:600px){
+ #modal article,#wardrobe article{scroll-padding-bottom:64px}
+ #modal .actions,#wardrobe .actions{position:sticky;bottom:0;background:#101f35;box-shadow:0 -6px 12px 6px #101f35,0 6px 0 6px #101f35;z-index:2}
+}
+
 :root{--mint:#afe9df;--gold:#f8cb64;--glass:#0a151fda;--ink:#111c24}
 .brand{font-size:25px;letter-spacing:-.6px}
 .brand small{letter-spacing:1.45px;font-size:8px}
@@ -635,6 +700,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <span class="mark"></span>
         <div class="team right"><b id="them">0</b><span id="farName">RIN</span><i></i></div>
       </div>
+      <div id="zoneBoard" hidden aria-live="polite"></div>
       <div id="matchInfo">단식 &nbsp;·&nbsp; 7점 경기</div>
       <nav>
         <button id="sound" class="round" title="소리 (M)" aria-label="소리 끄기">
@@ -762,7 +828,10 @@ article button,#clubDialog button{touch-action:pan-y}
       <div id="clubKicker" class="eyebrow"></div>
       <h1 id="clubTitle"></h1>
       <p id="clubIntro"></p>
+      <div id="specialModes">
       <button id="tourEntry" hidden><svg viewBox="0 0 24 24"><path d="M6 3h12v7a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 16v5m-5 0h10"/></svg><strong>라이벌 투어</strong><span>네 코트에서 만나는 네 명의 라이벌</span><b id="tourRank"></b></button>
+      <button id="zoneEntry" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM15 17l2 2 5-6"/></svg><strong>코트 점령전</strong><span>세 구역을 공략하면 보너스 1점</span><b id="zoneWins"></b></button>
+      </div>
       <div id="tiles"></div>
       <div id="clubFoot"></div>
       <button id="changeMode" hidden>다른 모드 선택</button>
@@ -797,21 +866,24 @@ article button,#clubDialog button{touch-action:pan-y}
         <p class="touchOnly">가로로 놓고 왼쪽 1P, 오른쪽 2P가 각자 패드로 이동하고 샷을 누르세요.</p>
         <p class="keyOnly"><strong>아래 1P</strong>　WASD 이동 · F 클리어 · G 드롭 · H 스매시</p>
         <p class="keyOnly"><strong>위 2P</strong>　방향키 이동 · J 클리어 · K 드롭 · L 스매시</p>
+        <p>높은 공 아래 멈춰 스매시를 준비하고 상대 쪽으로 곧장 밀면 몸쪽을 겨냥합니다.</p>
         <p>드롭으로 짧은 서브, 클리어로 긴 서브를 넣습니다. 원으로 이동한 뒤 고리가 노랗게 변하면 샷을 누르거나 준비한 키를 놓으세요.</p>
       </div>
       <div id="guideText" hidden>
         <p class="touchOnly"><strong>두 엄지로 플레이</strong> &nbsp; 왼쪽 패드로 원까지 이동하고 오른쪽 엄지로 샷을 누르세요. 짧은 서브는 드롭 버튼입니다.</p>
         <p class="keyOnly"><strong>원으로 이동</strong> &nbsp; 방향키로 이동하고 Z·X·C로 칩니다. WASD와 J·K·L도 쓸 수 있습니다. 긴 서브는 스페이스, 짧은 서브는 X 또는 K입니다.</p>
-        <p><strong>타점 잡기</strong> &nbsp; 셔틀 주위의 고리가 노랗게 변할 때 샷을 톡 누르세요. 상대가 치기 전부터 눌러 두고 그때 놓아도 됩니다.</p>
+        <p><strong>샷 예약</strong> &nbsp; 혼자 할 때 일시정지에서 켤 수 있어요. 샷을 한 번 누르고 원으로 이동해 방향을 정하세요. 스윙 직전까지 다른 샷을 눌러 바꾸거나 같은 샷을 다시 눌러 취소하세요. 닿지 않는 공은 칠 수 없어요.</p>
+        <p><strong>직접 타격</strong> &nbsp; 셔틀 주위의 고리가 노랗게 변할 때 샷을 톡 누르세요. 상대가 치기 전부터 눌러 두고 그때 놓아도 됩니다.</p>
         <div class="list keyOnly"><span><b>Z / J</b> 깊은 클리어</span><span><b>X / K</b> 짧은 드롭</span><span><b>C / L</b> 스매시</span></div>
         <p class="touchOnly"><strong>방향과 속임수</strong> &nbsp; 왼쪽 패드로 코스를 정하세요. 클리어를 길게 누르고 상대가 물러서면 드롭으로 미끄러뜨려 놓으세요.</p>
         <p class="keyOnly"><strong>방향과 속임수</strong> &nbsp; 샷 키를 길게 누르면 상대 코트에 목표가 뜹니다. 칠 때 좌우로 코스를 정하세요. 클리어를 준비하고 상대가 물러서면 Z를 누른 채 X를 누르세요. J와 K로도 됩니다.</p>
         <p><strong>스매시 수비</strong> &nbsp; 상대가 달려오면 허리 위에서 스매시로 빈 옆선을 향해 낮고 빠르게 받아치세요. 뒤에 남았다면 드롭으로 네트 앞에 짧게 막으세요.</p>
         <p><strong>점프 스매시</strong> &nbsp; 높은 셔틀 뒤로 먼저 들어가 스매시를 누르고, 떠오르면서 노란 고리에 맞춰 놓으세요. 낮은 공은 드라이브나 리프트로 받아냅니다.</p>
         <p><strong>서브와 리시브</strong> &nbsp; 서브 전에 좌우로 중앙선이나 바깥쪽을 조준하세요. 방향을 놓으면 몸쪽입니다. 민트색 원은 긴 서브, 노란 원은 짧은 서브입니다. 받을 때는 앞뒤로 움직여 기다릴 수 있습니다.</p>
+        <p><strong>몸쪽 스매시</strong> &nbsp; 높은 공 아래 먼저 멈춰 스매시를 준비하세요. 좌우로 꺾지 않고 정면으로 밀면 상대 라켓 쪽 허리를 겨냥합니다.</p>
         <p><strong>라인 공략</strong> &nbsp; 샷을 준비하고 좌우로 끝까지 밀면 주황색 목표가 뜹니다. 자세가 흔들리면 아웃될 수도 있습니다.</p>
         <p><strong>길이 조절</strong> &nbsp; 원 안에서 샷을 길게 누르세요. 위로 밀면 더 깊게, 아래로 당기면 더 짧게 보냅니다. 클리어는 앞으로 밀면 낮고 빠르게, 당기면 높이 떠오릅니다.</p>
-        <p><strong>리턴 연습</strong> &nbsp; 단식과 투어에서는 다시 보기를 열고 마지막에 받은 공을 여러 번 쳐 볼 수 있습니다. 점수는 그대로입니다.</p>
+        <p><strong>리턴 연습</strong> &nbsp; 단식, 투어, 점령전에서는 다시 보기를 열고 마지막에 받은 공을 여러 번 쳐 볼 수 있습니다. 점수는 그대로입니다.</p>
         <p class="muted" id="ruleText"></p>
       </div>
       <div id="options">
@@ -822,6 +894,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <div id="levelHint"></div>
         <label id="venueOption">코트 배경<select id="sceneChoice"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option><option value="3">설산 체육관</option></select></label>
         <label>타점 가이드와 이동 보정<input type="checkbox" id="guide" checked></label>
+        <label id="reserveOption"><span>샷 예약 <small>한 번 누르고 타점까지 이동하면 자동 타격</small></span><input type="checkbox" id="reserveShot"></label>
         <label>친 뒤 중앙 복귀<input type="checkbox" id="autoBase" checked></label>
         <label>저사양 모드<input type="checkbox" id="lite"></label>
         <label>카메라 움직임 줄이기<input type="checkbox" id="still"></label>
@@ -840,6 +913,7 @@ article button,#clubDialog button{touch-action:pan-y}
     </article>
   </section>
   <div id="error" hidden></div>
+  <div id="storageNote" hidden role="status">저장할 수 없어 이번 창에서만 유지됩니다.</div>
 </main>
 <script>const ASTRA_RELAY = "wss://tjrgus-dreamsys.tail8e25a5.ts.net:8443/play";
 // Right-handed world, column-major transforms. Mesh streams contain complete
@@ -1101,7 +1175,7 @@ const Footwork=(()=>{
     const push=clamp(target-ahead,-h*5,h*8)*ease((p.speed-.75)/1.9);
     step.to.x+=ux*push;step.to.z+=uz*push;
   }
-  function takeoff(p,m,power,time){
+  function takeoff(p,m,power,time,local){
     // The feet change places mid-air. The non-racket leg absorbs the first
     // landing, followed by a shorter contact on the racket side.
     const up=clamp(time,.088,.237),d=up*2;
@@ -1110,9 +1184,13 @@ const Footwork=(()=>{
     m.flight={t:0,up,height,driftX,driftZ};
     for(const f of m.feet){
       const lead=f.k===1;
-      const to=stance(p,f.k,-.43,.239,-.095);
+      // Widen the base under lateral momentum. Turn the second foot
+      // towards the recovery lane and bring it down sooner on a retreat.
+      const turn=local?clamp(driftX*p.side*.16+p.x*p.side*.036,-.21,.21):0;
+      const brake=local?clamp(driftZ*p.side,-1,1):0;
+      const to=stance(p,f.k,-.43+turn,.239+Math.abs(turn)*.19,-.095+.035*brake);
       to.x+=driftX*d;to.z+=driftZ*d;
-      start(f,to,d+(lead?.044:0),height+(lead?.01:.069),'jump');
+      start(f,to,d+(lead?.044-.011*brake:0),height+(lead?.01:.069),'jump');
     }
     m.landing=0;m.delay=d+.036;
   }
@@ -1180,7 +1258,8 @@ const Footwork=(()=>{
     blend('drive',sprint*gait*(runIn?1:lateral?.36:.48),15);
     blend('rise',gait*(Math.min(lf.lift,rf.lift)>.004?.036:
       .017*(1-sprint)-.022*Math.sin(Math.PI*clamp(Math.min(lf.age,rf.age)/.145))),32);
-    blend('sway',m.support*(.029-.019*pace),18);
+    const walk=local?(1-sprint)*(1-m.extend):0;
+    blend('sway',m.support*(.029-.019*pace+.034*walk),18+7*walk);
     const stride=-m.swingLeg;
     const reaching=low*(.38+m.backhand*.55);
     const show=(sw?.showing||p.prep)==='drop'?-.09:.04;
@@ -1197,7 +1276,11 @@ const Footwork=(()=>{
     const overhead=!service&&attack&&high>.7&&range<.98&&eta>0;
     const opponent=s===1?g.ai:g.you;
     const theirTime=opponent.swing?.time;
-    const splitSoon=theirTime!==undefined&&theirTime>=-.083&&theirTime<0;
+    // Receive on grounded feet. Launch the split on the service contact,
+    // while a normal rally split still anticipates the opponent's swing.
+    const serveReturn=local&&['serve','short'].includes(opponent.swing?.kind);
+    const splitSoon=serveReturn?attack&&theirTime===0:
+      theirTime!==undefined&&theirTime>=-.083&&theirTime<0;
     if(local){
       const lead=power?.226:.141;
       const load=overhead&&(power||p.prep)&&!m.flight&&!m.landing&&eta>lead;
@@ -1210,7 +1293,7 @@ const Footwork=(()=>{
     }
     if(!m.flight&&!m.split&&m.landing<=0){
       if(overhead&&((power&&eta<=.226)||(sw&&eta<=.114)||(p.prep&&eta<=.141))){
-        takeoff(p,m,power,eta);
+        takeoff(p,m,power,eta,local);
         if(local){
           m.flight.release=initialSpring;
           if(power){
@@ -1223,7 +1306,7 @@ const Footwork=(()=>{
         for(const f of m.feet){
           const to=stance(p,f.k,.055,.334,.046);
           to.x+=p.vx*.096;to.z+=p.vz*.096;
-          start(f,to,.146,.027,'split');
+          start(f,to,.146,.027,'split',serveReturn?2*h:0);
         }
       }
     }
@@ -1437,6 +1520,12 @@ const Posture=(()=>{
     const reach=sw?ease(1+tau/(sw.wind||.1))*(1-ease(tau/.19)):0;
     const follow=sw?ease(tau/.128)*(1-ease((tau-.16)/.265)):0;
     const power=sw?.kind==='smash'||p.prep==='smash';
+    // During a jump the trunk starts uncoiling before the wrist fires.
+    // Transfer the weight over the pelvis across the ascent instead of
+    // driving the entire spine with the last eleven ticks of the swing.
+    const jump=!game.network&&M.flight?high*ease(M.flight.height/.16):0;
+    const open=jump*ease((M.air-.12)/.41)*(1-ease((M.air-.56)/.37));
+    const stretch=reach+(1-reach)*open;
     const lefty=sw?.hand??M.backhand;
     const anticipate=M.coil,backhand=lefty*(1-high);
     const dir=unit([M.dx,0,M.dz]);
@@ -1449,7 +1538,8 @@ const Posture=(()=>{
       .077*step-.105*M.load-.166*M.extend-.074*M.low;
     // Carry the pelvis forward over the plant and let the chest rotate
     // independently. Surface contact is solved at the sole, not the ankle.
-    let center=mad(mad([p.x,y,p.z],hipR,M.sway),dir,.198*M.extend+.054*reach);
+    let center=mad(mad([p.x,y,p.z],hipR,M.sway),dir,.198*M.extend+.054*stretch);
+    if(open)center[2]+=s*.047*open;
     const feet=M.feet.map(f=>{
       const out=right(f.yaw),heel=back(f.yaw);
       const trailing=(f.x-p.x)*p.vx+(f.z-p.z)*p.vz;
@@ -1472,13 +1562,13 @@ const Posture=(()=>{
     }
     const waist=frame(center,belt,belly,hipB);
     const forward=mul(back(yaw),-1);
-    const arch=high*(ease((M.hop+.018)/.17)*.13+.065*M.load)*(1-reach)*(1-follow);
-    let spine=unit(add([M.vx*.026,1,M.vz*.026],mul(forward,.215+.091*step+.28*follow-.42*high*anticipate-arch)));
+    const arch=high*(ease((M.hop+.018)/.17)*.13+.065*M.load)*(1-stretch)*(1-follow);
+    let spine=unit(add([M.vx*.026,1,M.vz*.026],mul(forward,.215+.091*step+.28*follow-.42*high*anticipate*(1-open)-arch)));
     spine=unit(mad(spine,dir,.58*M.extend+.31*M.low));
-    spine=unit(mad(spine,right(yaw),high*(anticipate*.14-.24*reach-.21*follow)-.055*M.support));
+    spine=unit(mad(spine,right(yaw),high*(anticipate*.14*(1-open)-.24*stretch-.21*follow)-.055*M.support));
     // A final reach bends the trunk toward the cork before the scapula
     // extends. The pelvis and both leg lengths remain constrained.
-    const rise=.448+.069*high*reach;
+    const rise=.448+.069*high*stretch;
     if(target&&reach){
       const joint=mad(mad(center,spine,rise),unit(cross(spine,back(yaw))),.204);
       const gap=sub(target,joint);
@@ -1504,7 +1594,7 @@ const Posture=(()=>{
     }
     const R=unit(cross(spine,back(yaw))),B=cross(R,spine);
     const chest=frame(center,R,spine,B);
-    let shoulder=chest(.204,.448+.069*high*reach,0);
+    let shoulder=chest(.204,.448+.069*high*stretch,0);
     if(target&&reach){
       // Scapular protraction at the limit of a reaching stroke.
       const extra=.545-shaft(game);
@@ -1551,6 +1641,16 @@ const Rally = (() => {
     b.vx-=x*m; b.vy-=y*m+h*gravity; b.vz-=z*m;
     return b;
   }
+  // One tape profile for the real flight and the release guide. Return
+  // the intersection x separately so a net cord ripples where it was hit.
+  function crossing(prev,b){
+    if(prev.z*b.z>0||prev.z===b.z)return null;
+    const a=prev.z/(prev.z-b.z),x=mix(prev.x,b.x,a);
+    return {x,margin:mix(prev.y,b.y,a)-netHeight(x)-cork};
+  }
+  function deflect(b,margin){
+    b.y+=.021-margin;b.vz*=.58;b.vx*=.72;b.vy=Math.max(.24,b.vy*.55);
+  }
   // Shoot in the vertical plane of the target. With range s as independent
   // variable, slope' = -g/vh² and (1/vh²)' = 2k sqrt(1+slope²)/vh².
   function solve(p,to,kind,quality=1,power=1) {
@@ -1583,7 +1683,7 @@ const Rally = (() => {
     const drop=kind==='drop'||kind==='short';
     const max=drop||clear?Infinity:(32+47*quality)*power;
     const tape=netHeight(p.x+(to.x-p.x)*net/range)+cork+
-      (drop?.09+.14*(1-quality):clear?.46:to.drive?.044+.13*(1-quality):.085+.21*(1-quality));
+      (drop?(to.clearance??.09)+.14*(1-quality):clear?.46:to.drive?.044+.13*(1-quality):.085+.21*(1-quality));
     let u=clear?(kind==='serve'?1.23:(to.slope??.75)+.085*(1-quality)):0;
     let vh=speed(u);
     if(!clear || crossing<tape) {
@@ -1685,7 +1785,7 @@ const Rally = (() => {
     }
     return best;
   }
-  function move(p,x,z,speed,accel,h,minZ=.43,maxZ=7.04){
+  function move(p,x,z,speed,accel,h,minZ=.43,maxZ=7.04,brake=false){
     const want=Math.min(1,Math.hypot(x,z)), [ux,uz]=norm(x,z);
     let ax=ux*speed*want-p.vx,az=uz*speed*want-p.vz;
     const k=Math.min(1,h*accel/(Math.hypot(ax,az)||1));
@@ -1703,6 +1803,14 @@ const Rally = (() => {
       const room=Math.max(0,p.z*p.side-1.07);
       const safe=Math.sqrt(2*24*room);
       if(-p.vz*p.side>safe)p.vz=p.side*Math.min(-safe,p.vz*p.side+33*h);
+    }
+    if(brake&&!flight){
+      // Stop over the remaining distance, accounting for the current
+      // fixed step. Keep the tangential component along the sideline.
+      const limit=(v,room)=>Math.sign(v)*Math.min(Math.abs(v),
+        Math.sqrt(Math.max(0,54*room)+(27*h)**2)-27*h);
+      p.vx=limit(p.vx,3.18-Math.sign(p.vx)*p.x);
+      p.vz=limit(p.vz,p.vz*p.side>0?maxZ-p.z*p.side:p.z*p.side-minZ);
     }
     p.x=clamp(p.x+p.vx*h,-3.18,3.18);
     p.z=p.side*clamp(p.z*p.side+p.vz*p.side*h,minZ,maxZ);
@@ -1731,6 +1839,7 @@ const Rally = (() => {
     get duo(){return this.format==='duo'}
     get tour(){return this.format==='tour'}
     get rival(){return this.tour?['rally','net','guard','read'][this.stage]:'rin'}
+    get zones(){return this.format==='zones'}
     get arcade(){return this.format==='arcade'}
     get receiver(){return this.duo&&this.last===1?this.ai:this.you}
     get direction(){return this.duo&&this.last===1?this.second:this.input}
@@ -1745,6 +1854,7 @@ const Rally = (() => {
       if(format==='arcade'){
         this.reserve=this.kept=this.featured=null;this.skipped=[];this.cardStats={};
       }
+      if(this.zones)this.claims=[0,0];else delete this.claims;
       if(format==='single')this.winners={clear:0,drop:0,smash:0};
       else delete this.winners;
       this.second={x:0,z:0};this.cards=[];this.rounds=0;this.spent=false;this.offers=null;
@@ -1769,7 +1879,7 @@ const Rally = (() => {
       other.x=-1.12*this.court;other.z=-3.66*s;
       Steps.init(r,true);Steps.init(other,false);
       this.skirt={x:0,y:1,z:0,wx:0,wy:0,wz:0,spin:0,rate:0};
-      this.decision=null;this.graze=0;delete this.lineCall;
+      this.decision=null;this.graze=0;delete this.lineCall;delete this.grazeX;
     }
     setMove(x,z,side=1){
       // On a touchscreen the two thumbs often lift in the same frame.
@@ -1804,6 +1914,20 @@ const Rally = (() => {
       if(this.hold&&this.hold!==kind){this.release(kind,side);return}
       this.lastAim=null;this.hold=kind;this.receiver.prep=kind;this.held=0;
       if(!this.network&&kind==='smash')this.loadOverhead();
+    }
+    // A local, opt-in timing assist. Selection can change until the
+    // wind-up starts. Keep the first tell and the opponent's read of it.
+    reserveShot(kind){
+      if(this.duo||this.network||this.last!==-1||this.phase!=='play')return;
+      if(!this.hold){this.press(kind);return}
+      if(this.hold===kind)return;
+      this.hold=this.receiver.prep=kind;
+      if(kind==='smash')this.loadOverhead();
+    }
+    playReservation(){
+      if(!this.hold||this.network||this.duo||!this.plan)return;
+      if(this.plan.t-this.age>this.windup()+dt*.5)return;
+      if(this.canHit())this.release(this.hold);
     }
     loadOverhead(){
       const p=this.receiver,t=this.plan;
@@ -1848,13 +1972,22 @@ const Rally = (() => {
       if(!this.network){
         const tip=p.swing.point;
         const to=this.target(kind,axis.x,tip,.85,axis.z);
+        if(to.body)this.pending.body=to;
         const v=solve(tip,to,kind,.85);
         p.swing.exit=[v.vx,v.vy,v.vz];
       }
     }
     future(t) {
       const b={...this.ball};
-      for(let i=0;i<Math.ceil(t/dt-1e-8);i++)fly(b);
+      for(let i=0;i<Math.ceil(t/dt-1e-8);i++){
+        const prev=!this.network&&b.z*(b.z+b.vz*dt)<=0?{x:b.x,y:b.y,z:b.z}:null;
+        fly(b);
+        const hit=prev&&crossing(prev,b);
+        if(hit&&hit.margin<.018){
+          if(hit.margin<-.016)return {x:b.x,y:b.y,z:b.z,blocked:true};
+          deflect(b,hit.margin);
+        }
+      }
       return {x:b.x,y:b.y,z:b.z};
     }
     movePlayer(incoming,h,p=this.you){
@@ -1869,15 +2002,27 @@ const Rally = (() => {
         const base={x:b.x*.055,z:p.side*3.43};
         if(dist(p,base)<.24)move(p,0,0,0,24,h);
         else toward(p,base,3.79,18,h);
-      }else move(p,x,z,p.brake?2.4:dash?7.23:5.85,(!x&&!z)?34:dash?36:25,h);
+      }else move(p,x,z,p.brake?2.4:dash?7.23:5.85,(!x&&!z)?34:dash?36:25,h,.43,7.04,!this.network);
     }
     // The ring promises that releasing NOW can reach the cork. Run just
     // the player's next 11 or 22 ticks, with the same drift and foot plants
     // as a real stroke. Never consume RNG, predict an AI read or assist a hit.
-    canHit(kind=this.hold||'clear'){
+    canHit(kind=this.hold||'clear',cue=false){
       if(this.phase!=='play'||(!this.duo&&this.last!==-1)||this.pending||this.cool>0)return false;
-      const wind=this.windup(),goal=this.future(wind),active=this.receiver;
+      const wind=this.windup(),active=this.receiver,b=this.ball;
+      // Drag cannot accelerate an approaching cork horizontally.
+      if(b.z*active.side<0&&(b.z+b.vz*wind)*active.side<.075)return false;
+      const goal=this.future(wind);
+      if(goal.blocked)return false;
       if(goal.y<.21||goal.y>2.93||goal.z*active.side<.075||dist(active,goal)>2.28)return false;
+      if(!this.network){
+        // A necessary bound from fitness(), even with a full dash.
+        const high=kind==='smash';
+        if(!high&&goal.y>2.68)return false;
+        const radius=(1.38-.71*clamp((goal.y-1.45)/1.17))*1.045;
+        const room=wind*Math.max(7.23,active.speed);
+        if(Math.hypot(active.x-goal.x,active.z-goal.z-.30*active.side)>radius+room)return false;
+      }
       const m=active.body;
       const body={...m,flight:m.flight&&{...m.flight},
         feet:m.feet.map(f=>({...f,step:f.step&&{...f.step,to:{...f.step.to}}}))};
@@ -1888,7 +2033,17 @@ const Rally = (() => {
       for(let left=Math.round(wind/dt);left>0;left--){
         g.clock+=dt;g.age+=dt;
         this.movePlayer.call(g,true,dt,p);
+        const before=(!this.network||cue)&&g.ball.z*(g.ball.z+dt*g.ball.vz)<=0?{...g.ball}:null;
         fly(g.ball);
+        const hit=before&&crossing(before,g.ball);
+        if(hit&&hit.margin<.018){
+          // The published relay predicts straight through the tape. Wait
+          // for its authoritative deflection before lighting that cue.
+          if(this.network||hit.margin<-.016)return false;
+          deflect(g.ball,hit.margin);
+          g.plan=intercept(predict(g.ball).path,p,false,this.level);
+          if(g.plan)g.plan.t+=g.age;
+        }
         if(left>1)Steps.update(p,g,dt);
       }
       return fitness(p,goal,kind==='smash')>=-.045&&Rig.reachable(g,p,goal,kind);
@@ -1900,7 +2055,14 @@ const Rally = (() => {
     }
     serveTarget(short,lane){
       const width=lane>0?(short?2.07:2.23):lane<0?.24:short?(this.network?.46:1.03):1.31;
-      return {x:-this.court*width,z:-this.server*(short?2.33:6.09)};
+      const to={x:-this.court*width,z:-this.server*(short?2.33:6.09)};
+      if(short&&!this.network&&lane){
+        // The straight serve skims the tape. Send the wide diagonal
+        // fractionally higher and longer to clear the outside of the net.
+        to.clearance=lane<0?.053:.124;
+        to.z-=this.server*(lane<0?-.135:.15);
+      }
+      return to;
     }
     servePoint(){
       const a=this.server===1?this.you:this.ai;
@@ -1931,7 +2093,7 @@ const Rally = (() => {
         this.leaveOut=side===1&&!this.duo&&this.level>0&&
           gapToLine(this.flight.land,false)<-(this.level===2?.055:.14);
         this.attack=kind==='smash'&&from.y>1.7&&!to.drive;
-        this.lastKind=kind;
+        this.lastKind=kind==='smash'&&!this.attack?(from.y<1.1?'lift':'drive'):kind;
       }
       this.plan=intercept(this.flight.path,receiver,side===1&&!this.duo,this.level);
       a.swing={kind,time:0,point:{x:from.x,y:from.y,z:from.z},q,
@@ -1944,6 +2106,10 @@ const Rally = (() => {
         this.react+=(wrongWay?.044:0)+.027*this.rng();
       }
       this.pressure=clamp((speed-105)/120)*.2+(kind==='smash'?.155:kind==='drop'?.065:0);
+      if(to.body&&side===1&&!this.duo){
+        const at=from.x+(to.x-from.x)*(receiver.z-from.z)/(to.z-from.z);
+        this.pressure+=.095*q*clamp(1-Math.abs(at-receiver.x)/.55);
+      }
       if(side===1&&!this.duo&&this.runLength>1&&kind==='smash'){
         // Set the racket earlier against a recognisable series of drives.
         this.react-=Math.min(2,this.runLength-1)*.023;
@@ -1973,6 +2139,7 @@ const Rally = (() => {
       if(side===1||this.duo&&!this.network)this.fastest=Math.max(speed,this.fastest);
       this.emit({type:'hit',side,kind,q,speed,trick,p:{...from},rally:this.rally,
         ...(!this.network&&to.drive?{drive:true}:{}),
+        ...(to.body?{body:true}:{}),
         jump:a.body.hop>.14&&kind==='smash'&&from.y>2.14});
     }
     // Use the existing smash button to take a hard incoming shuttle
@@ -1980,7 +2147,7 @@ const Rally = (() => {
     canDrive(b){
       return this.attack&&b.y>=.79&&b.y<1.84&&Math.abs(b.z)>1.52;
     }
-    target(kind,aim,b,q=1,depth=this.direction.z){
+    target(kind,aim,b,q=1,depth=this.direction.z,allowBody=true){
       const p=this.receiver,s=p.side,other=s===1?this.ai:this.you;
       const lane=Math.abs(aim)>.22?Math.sign(aim):(this.read?.dir||(other.x>.1?-1:1));
       // A square overhead at the top of a loaded jump can drive
@@ -2003,13 +2170,21 @@ const Rally = (() => {
         // Commit the stick to a sideline. A hurried stroke has much less
         // margin for error than a planted one, even on the same bearing.
         if(Math.abs(aim)>.82)to.x=lane*2.455;
+        if(allowBody&&kind==='smash'&&b.y>1.92&&Math.abs(aim)<.22&&depth*s<-.82&&
+            this.plan&&dist(p,this.plan)<.72&&p.speed<2.6){
+          // Aim through the receiver's racket hip, taking a snapshot at
+          // release. A sidestep after that can open up a clean block.
+          to.body=true;to.z=-s*clamp(Math.abs(other.z)+1.94,4.82,6.32);
+          const fraction=clamp((other.z-b.z)/(to.z-b.z),.4,1);
+          to.x=clamp(b.x+(other.x-s*.13-b.x)/fraction,-2.32,2.32);
+        }
         if(kind==='clear'&&Math.abs(depth)>.42&&this.plan&&dist(p,this.plan)<.81)
           to.slope=depth*s<0?.57:1.07;
       }
       return to;
     }
     strike(){
-      const {kind,aim,depth}=this.pending;
+      const {kind,aim,depth,body}=this.pending;
       const b=this.ball,p=this.receiver;
       this.pending=null;p.prep=null;
       const f=fitness(p,b,kind==='smash');
@@ -2028,7 +2203,7 @@ const Rally = (() => {
         const extension=clamp((height-2.13)/.22);
         q=clamp(q+.23*extension*(1-clamp(delta/.11)),0,.73+.27*extension);
       }
-      const to=this.target(kind,aim,b,q,depth);
+      const to=body||this.target(kind,aim,b,q,depth,false);
       const line=!this.network&&Math.abs(to.x)>2.4;
       const scatter=(1-q)*(1-q);
       const trick=(this.read?.lock||this.read?.counter)&&
@@ -2078,6 +2253,13 @@ const Rally = (() => {
     rivalShot(b,r){
       if(this.rally===1&&this.service==='short'&&this.level>0)return this.receiveShort(r);
       if(b.y<.78)return 'clear';
+      if(this.zones&&this.level>0&&r<.63){
+        // Prefer the missing depth, unless the opponent is already
+        // covering it. Leave an occasional repeat to wrong-foot them.
+        const mask=this.claims[1];
+        if(mask===3&&this.you.z<4.65)return 'clear';
+        if(mask===12&&this.you.z>2.55)return 'drop';
+      }
       if(this.tour){
         if(this.rival==='net')return this.you.z<2.55?'clear':r<.66?'drop':b.y>1.9?'smash':'clear';
         if(this.rival==='guard')return r<.58?'clear':r<.85?'drop':'smash';
@@ -2128,7 +2310,11 @@ const Rally = (() => {
       const projected=this.you.x+(this.level===2?.23*this.you.vx:0);
       const wide=projected>.28?-1:projected<-.28?1:this.rng()>.5?1:-1;
       const q=clamp(.28+f*.84);
-      const lane=this.rng()<[.55,.77,.835][this.level]?wide:-wide;
+      let lane=this.rng()<[.55,.77,.835][this.level]?wide:-wide;
+      if(this.zones&&this.level>0&&f>.4&&Math.abs(projected)<1.1){
+        const pair=(this.claims[1]>>(kind==='drop'?0:2))&3;
+        if((pair===1||pair===2)&&this.rng()<.7)lane=pair===1?1:-1;
+      }
       const x=lane*(this.opening()?.72:this.level===0?.53+this.rng()*.88:.85+this.rng()*.98+.16*Math.min(1,this.level));
       if(kind==='smash'&&this.canDrive(b)){
         this.launch(-1,b,{x:wide*(1.72+.43*q),z:5.58+.52*q,drive:true},kind,q,false);
@@ -2160,13 +2346,28 @@ const Rally = (() => {
       }
       if(this.format==='single'&&winner===1&&this.last===1&&this.rally>1&&this.lastKind in this.winners&&reason==='인')
         this.winners[this.lastKind]++;
-      this.scores[winner===1?0:1]+=amount;
+      const side=winner===1?0:1;
+      if(this.zones&&this.rally>1&&this.last===winner&&reason==='인'){
+        // Screen left/right and near/far from the net. Service winners,
+        // errors and hitting the same area twice never advance the set.
+        const bit=1<<((this.ball.x>=0?1:0)+(Math.abs(this.ball.z)>=3.35?2:0));
+        const before=this.claims[side];
+        const pairBefore=before&(before-1);
+        if(!(pairBefore&(pairBefore-1))&&!(before&bit)){
+          const next=before|bit,pair=next&(next-1);
+          const third=!!(pair&(pair-1));
+          this.claims[side]=next;
+          reason=third?'점령 완성  +2':(this.ball.x<0?'왼쪽 ':'오른쪽 ')+(bit<4?'앞':'뒤')+' 점령';
+          if(third)amount=2;
+        }
+      }
+      this.scores[side]+=amount;
       if(amount)this.server=winner;
       this.phase='point';this.wait=0;
       this.hold=null;this.pending=null;this.you.prep=null;this.ai.prep=null;
       this.end={winner,reason};
       const [a,b]=this.scores;
-      this.done=this.arcade||this.tour?Math.max(a,b)>=5:Math.max(a,b)>=7&&(Math.abs(a-b)>=2||Math.max(a,b)>=11);
+      this.done=this.zones?Math.max(a,b)>=7:this.arcade||this.tour?Math.max(a,b)>=5:Math.max(a,b)>=7&&(Math.abs(a-b)>=2||Math.max(a,b)>=11);
       this.emit({type:'point',winner,reason,amount,rally:this.rally,done:this.done,p:{...this.ball}});
     }
     step(h=dt) {
@@ -2183,7 +2384,7 @@ const Rally = (() => {
       if(!this.network&&(this.phase==='ready'||this.phase==='service')&&(this.duo||this.server===-1)){
         const receiver=this.server===1?c:p;
         const input=receiver===p?this.input:this.second;
-        move(receiver,0,this.phase==='ready'?input.z:0,2.32,20,h,2.5,4.66);
+        move(receiver,0,this.phase==='ready'?input.z:0,2.32,20,h,2.5,4.66,true);
       }
       if(this.phase==='ready'||this.phase==='over')return;
       if(this.phase==='service'){
@@ -2266,16 +2467,17 @@ const Rally = (() => {
       }
       const prev={...b};
       fly(b,h);feathers(this,h);
-      if(prev.z*b.z<=0&&prev.z!==b.z){
-        const a=prev.z/(prev.z-b.z),y=mix(prev.y,b.y,a);
-        const margin=y-netHeight(mix(prev.x,b.x,a))-cork;
+      const crossingPoint=crossing(prev,b);
+      if(crossingPoint){
+        const {margin,x}=crossingPoint;
+        if(margin<.018&&!this.network)this.grazeX=x;
         if(margin<-.016){
           b.z=this.last*.035;b.vz*=-.09;b.vx*=.12;b.vy=-1;
           this.graze=.21;this.finish(-this.last,'네트');return;
         }else if(margin<.018){
           // A tape clip can carry over. Replan from the deflected velocity.
           this.graze=.21;
-          b.y+=.021-margin;b.vz*=.58;b.vx*=.72;b.vy=Math.max(.24,b.vy*.55);
+          deflect(b,margin);
           this.skirt.wx+=this.last*28;
           this.flight=predict(b);
           if(!this.network)this.leaveOut=false;
@@ -2741,7 +2943,7 @@ const Friend=(()=>{
         flush(false);
         const g=pred.sample(performance.now());
         match.project(g,pred.frame.game);
-        return g.last===-side&&g.canHit(preview||g.hold||'clear');
+        return g.last===-side&&g.canHit(preview||g.hold||'clear',true);
       }
     };
   }
@@ -2764,8 +2966,10 @@ const Club=(()=>{
   function deal(g,random=Math.random){
     if(!g.needsCard)return [];
     if(!g.offers){
-      const first=g.kept||g.featured;
-      const pool=Object.keys(cards).filter(k=>!g.cards.includes(k)&&k!==first&&!g.skipped.includes(k));
+      // At match point the two-point card cannot affect the outcome.
+      const eligible=k=>k!=='chain'||g.scores[0]<4;
+      const first=eligible(g.kept||g.featured)?g.kept||g.featured:null;
+      const pool=Object.keys(cards).filter(k=>eligible(k)&&!g.cards.includes(k)&&k!==first&&!g.skipped.includes(k));
       g.offers=first?[first]:[];
       while(g.offers.length<3)g.offers.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
     }
@@ -3004,7 +3208,7 @@ const Glass=(()=>{
   layout(location=2)in vec3 tint;
   layout(location=3)in float kind;
   uniform mat4 vp;
-  uniform float flex,cheer,time;
+  uniform float flex,netX,cheer,time;
   uniform int pass;
   out vec3 P,N,C;
   flat out int M;
@@ -3026,7 +3230,8 @@ const Glass=(()=>{
     }
     if(flex>0. && abs(q.z)<.001 && abs(q.x)<3.03 && q.y>.74 && q.y<1.56){
       float x=q.x/3.05;
-      q.z+=sin((.21-flex)*96.+abs(x)*5.)*flex*(1.-x*x)*.52;
+      float d=abs(q.x-netX);
+      q.z+=sin((.21-flex)*96.-d*4.)*flex*(1.-x*x)*.62/(1.+.68*d*d);
     }
     if(pass==1)q.y=-q.y;
     gl_Position=pass==2?vec4((q.xz+q.y*vec2(.83,.44))/vec2(6.8,9.5),-q.y*.24,1.):vp*vec4(q,1.);
@@ -3271,7 +3476,7 @@ const Glass=(()=>{
       if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
       gl.useProgram(pr);
       this.u={};
-      for(const name of ['vp','eye','time','pass','lite','online','venue','cheer','flex','shoeA','shoeB','shoeC','shoeD','size','shadows','mirror','atlas','hall','hallDepth','nearP','farP','ball'])
+      for(const name of ['vp','eye','time','pass','lite','online','venue','cheer','flex','netX','shoeA','shoeB','shoeC','shoeD','size','shadows','mirror','atlas','hall','hallDepth','nearP','farP','ball'])
         this.u[name]=gl.getUniformLocation(pr,name);
       gl.uniform1i(this.u.shadows,0);gl.uniform1i(this.u.mirror,1);
       // Use a complete, separate sampler binding while writing to each
@@ -3340,7 +3545,7 @@ const Glass=(()=>{
       }
       this.upload(people,true);this.upload(fx,true);
       gl.uniformMatrix4fv(u.vp,false,cam.matrix);gl.uniform3fv(u.eye,cam.eye);
-      gl.uniform1f(u.flex,scene.netHit||0);
+      gl.uniform1f(u.flex,scene.netHit||0);gl.uniform1f(u.netX,scene.world.netX||0);
       gl.uniform1i(u.venue,world.venue||0);gl.uniform1i(u.lite,this.light?1:0);gl.uniform1i(u.online,world.online?1:0);
       gl.uniform1f(u.cheer,world.cheer||0);
       if(scene.shoes)for(let i=0;i<4;i++)gl.uniform3fv(u['shoe'+'ABCD'[i]],scene.shoes[i]);
@@ -3421,8 +3626,8 @@ const Venues=(()=>{
         box(0,.054,.23,2*width,.098,.044,black);
         for(let i=0;i<=n;i++){
           const x=span*i-width;
-          box(x,4.68,.18,.212,9.36,.32,day?0x70695f:steel);
-          box(x,4.68,.35,.235,9.36,.05,black);
+          box(x,7.42,.18,.212,14.84,.32,day?0x70695f:steel);
+          box(x,7.42,.35,.235,14.84,.05,black);
           if(end&&i>0&&i<n&&i!==n/2&&day){
             box(x,2.87,.45,.105,.39,.23,black);
             box(x,2.862,.59,.129,.216,.044,0xffe2b0,1);
@@ -3433,6 +3638,7 @@ const Venues=(()=>{
           }
         }
         if(end){
+          box(0,8.8,.32,width*2,.14,.31,steel);
           const y=id===3?1.88:day?3.22:2.17;
           box(0,y,.439,5.34,1.38,.09,black);
           print(0,y-.64,.489,5.22,1.28,[0,768,1024,256]);
@@ -3645,6 +3851,11 @@ const Kit=(()=>{
     const {foot,out,sole,up}=f;
     const at=frame(foot,out,up,sole);
     const last=(x,y,z)=>at(x*(1-.14*Math.sin(24*z)),y,z);
+    // Seal the outsole against its actual shaped perimeter. Alternating
+    // rubber panels remain visible on a scissor kick in the close camera.
+    const edge=a=>last(.047*Math.sin(a),-.092,-.044+.124*Math.cos(a));
+    const mid=last(0,-.092,-.044);
+    for(let i=0;i<16;i++)m.tri(mid,edge((i+1)*TAU/16),edge(i*TAU/16),i%4<2?0x986132:0xb67b40,shoe);
     shape(m,last,[[-.092,.047,.124,0,-.044,.65],[-.088,.062,.144,0,-.047],
       [-.076,.066,.149,0,-.047],[-.055,.064,.147,0,-.047]],0xb67b40,shoe,16);
     shape(m,last,[[-.08,.065,.143,0,-.046,.92],[-.061,.067,.151,0,-.047],
@@ -3740,16 +3951,20 @@ const Kit=(()=>{
     }
     // Prioritise the head that fills more of the lens, including
     // reverse replay angles and the locker-room portrait.
-    const detail=m.light||(m.eye?len(sub(head,m.eye))*Math.tan(m.lens*.5)>4.45:!me);
-    const rows=detail?8:13;
-    surface(m,detail?25:46,rows,(v,i)=>({p:scalp(v,i/(rows-1)),
+    const range=m.eye?len(sub(head,m.eye))*Math.tan(m.lens*.5):me?3:6;
+    const detail=m.light?0:clamp((5.5-range)/2.1);
+    const rows=m.light?8:11;
+    surface(m,m.light?25:36,rows,(v,i)=>({p:scalp(v,i/(rows-1)),
       c:mul(color(dark),.81+.2*Math.sin(v*13+i*.47))}),hair);
     // Fine overlapping, swept locks share the curved scalp normal.
-    for(let j=0;j<(detail?29:124);j++){
-      const v=j*2.39996,t=.04+(j%19)*.034,h=.108+.077*Math.sin(j*17),w=.045+.024*Math.sin(j);
-      const a=scalp(v-w,t,.013),d=scalp(v+w,t,.013),u=v+.093;
-      const b=scalp(u-w*.74,t+h,.059),c=scalp(u+w*.74,t+h,.059);
-      const tip=scalp(u+.116,t+h+.077,.05);
+    // Grow extra locks out of the same scalp as the lens approaches.
+    // A camera move no longer replaces all the hair in a single frame.
+    for(let j=0;j<29+Math.ceil(95*detail);j++){
+      const amount=j<29?1:clamp((29+95*detail-j)/9);
+      const v=j*2.39996,t=.04+(j%19)*.034,h=.108+.077*Math.sin(j*17),w=(.045+.024*Math.sin(j))*amount;
+      const a=scalp(v-w,t,.013*amount),d=scalp(v+w,t,.013*amount),u=v+.093;
+      const b=scalp(u-w*.74,t+h,.059*amount),c=scalp(u+w*.74,t+h,.059*amount);
+      const tip=scalp(u+.116,t+h+.077,.05*amount);
       const n=unit(sub(c,head)),tone=p.outfit?.hair?dark:j%3?0x261e1b:0x33241d;
       m.quad(a,b,c,d,tone,hair,n);m.tri(b,tip,c,tone,hair,n);
     }
@@ -3919,7 +4134,9 @@ const Athlete=(()=>{
       hand=lerp(hand,handSpace(.245-.103*lead,.344+.10*lead,-.19+.372*lead),lag);
       shaftDir=unit(lerp(shaftDir,[(.38-.71*lead)*s,-.41+.51*lead,.82*s],lag));
     }
-    let pronation=.22;
+    // Start forearm rotation as the elbow leads, before release.
+    const loaded=(1-2*backhand)*(soft?-.33:-1.18);
+    let pronation=mix(.22,loaded,lag);
     let faceNormal=front;
     if(sw){
       // A point on the string bed and the shoulder constrain a wrist
@@ -3984,7 +4201,8 @@ const Athlete=(()=>{
       // A slice shows the same preparation but brushes across the cork.
       // Align the strings progressively with the exit path in the follow-through.
       const roll=before?-ease(before/.87):ease(after/.51);
-      pronation=mix((1-2*backhand)*(roll*(soft?.62:1.18)+(soft?.29:0)),.22,recover);
+      const rollAngle=(1-2*backhand)*(roll*(soft?.62:1.18)+(soft?.29:0));
+      pronation=mix(mix(rollAngle,pronation,entry),.22,recover);
       if(exitVector){
         const square=ease(1-before)*reach;
         faceNormal=unit(lerp(front,heading,square*.89));
@@ -4032,7 +4250,17 @@ const Athlete=(()=>{
     }
     leftHand=mad(other,aim(other,leftHand),Math.min(.635,len(sub(leftHand,other))));
     armChain(-1,other,leftHand,mad(mul(R,-.67),Y,-.93),pinch);
+    // A cross with the outgoing path has no orientation when the
+    // racket points straight back during loading. Use the transverse
+    // axis of the hand for overheads and square it towards the exit.
+    const transverse=reject(mul(side,-1),shaftDir);
     let across=cross(shaftDir,faceNormal);
+    const overhead=high*(sw?1-ease((tau-.23)/.2):anticipate);
+    if(overhead>0){
+      const square=ease((shaftDir[1]-.42)/.45);
+      const plane=lerp(transverse,across,square);
+      across=lerp(across,plane,overhead);
+    }
     if(len(across)<.02)across=cross(shaftDir,Y);
     across=unit(add(mul(unit(across),Math.cos(pronation)),mul(unit(cross(shaftDir,across)),Math.sin(pronation))));
     const tip=racket(m,grip,shaftDir,across,p.outfit?.bat?.[2]??ink,p.outfit?.bat?.[1]??(me?0xcaff54:0xff9949),shaft);
@@ -4135,15 +4363,46 @@ const Visual=(()=>{
       for(let i=9;i<people.count*10;i+=10)people.data[i]+=100+fade*.75;
     }
     const poses=[front,Athlete.draw(people,g,g.ai)];
-    scene.shoes=poses.flatMap(p=>p.feet.map(f=>f.foot));scene.netHit=g.graze||0;
+    scene.shoes=poses.flatMap(p=>p.feet.map(f=>f.foot));scene.netHit=g.graze||0;scene.world.netX=g.grazeX||0;
     const b=g.ball, o=point(b||g.servePoint());
     if(!b){
       const release=(g.duo||g.format==="online"||g.server===1?.23:.67)-g.wait;
       o[1]+=.088*(g.phase==='ready'?1:1-clamp(1-release/.134)**2);
     }
     shuttle(m,o,g,cam,t);
+    // The magnified cork and tilted feathers share a visual ground
+    // plane. Translate only the shuttle mesh, never the line call.
+    if(b&&o[1]<.35&&(g.phase==='point'||g.phase==='over')){
+      let low=0;
+      for(let i=1;i<m.count*10;i+=10)low=Math.min(low,m.data[i]);
+      if(low<0){
+        for(let i=1;i<m.count*10;i+=10)m.data[i]-=low;
+        o[1]-=low;
+      }
+    }
     if(scene.world.venue===2)Venues.scoreboard(m,g.scores);
     m.reflected=m.count; // Do not mirror HUD targets or landing markers.
+    if(g.zones){
+      // Broken corner marks distinguish the targets from regulation lines.
+      for(const side of [-1,1]){
+        const mask=g.claims[side===-1?0:1],tone=side===-1?mint:0xffa591;
+        for(let i=0;i<4;i++){
+          const x=i%2?1.295:-1.295,z=side*(i<2?1.675:5.025);
+          const claimed=mask&(1<<i),ink=claimed?tone:0x97bdb6;
+          for(const dx of [-1,1])for(const dz of [-1,1]){
+            const a=[x+dx*1.12,.012,z+dz*1.44],w=claimed?.024:.012;
+            m.rod(a,mad(a,X,-dx*.27),w,w,ink,1,4);
+            m.rod(a,mad(a,Z,-dz*.31),w,w,ink,1,4);
+          }
+          if(claimed){
+            const mid=[x,.023,z];
+            m.arc(mid,X,Z,.22,.036,0,TAU,tone,1,20);
+            m.rod([x-.10,.023,z],[x-.026,.023,z+.07],.021,.021,tone,1,5);
+            m.rod([x-.026,.023,z+.07],[x+.10,.023,z-.075],.021,.021,tone,1,5);
+          }
+        }
+      }
+    }
     const plan=g.plan;
     if(g.phase==='play'&&g.guide&&(g.duo||g.last===-1)&&plan) {
       const remain=plan.t-g.age;
@@ -4159,7 +4418,7 @@ const Visual=(()=>{
       if(g.hold&&g.held>.09){
         const stick=g.aim(),aim=g.target(preview||g.hold,stick.x,plan.b,1,stick.z);
         const marker=[aim.x,.018,aim.z];
-        const ink=Math.abs(aim.x)>2.4?0xffae75:g.read?.lock?gold:mint;
+        const ink=aim.body?0xffbaf4:Math.abs(aim.x)>2.4?0xffae75:g.read?.lock?gold:mint;
         for(let j=0;j<4;j++){
           const u=TAU*j/4-.41;
           m.arc(marker,X,Z,.32,.055,u,u+.82,ink,1,8);
@@ -4211,7 +4470,7 @@ const Visual=(()=>{
   // The blade traces the two tips of the moving string bed. History
   // stays in world space even as the camera follows a high clear.
   const strokes=[[],[]];
-  function overlay(c,w,h,g,cam,now,event,still,poses,ok) {
+  function overlay(c,w,h,g,cam,now,event,still,poses,ok,assisted=false) {
     c.clearRect(0,0,w,h);
     const project=q=>{const [x,y]=cam.project(q);return [x*w,y*h]};
     const ring=(x,y,r,color,thick,a=0,b=TAU)=>{
@@ -4293,7 +4552,7 @@ const Visual=(()=>{
       glow(x,y,ok?23:16,'rgba(255,221,91,.51)');
       ring(x,y,4.6,'rgba(33,29,47,.78)',2.1);
       ring(x,y,3.8,'#fffbd1',1.8);
-      if(g.guide&&(g.duo||g.last===-1)&&g.plan){
+      if(!assisted&&g.guide&&(g.duo||g.last===-1)&&g.plan){
         const remaining=g.plan.t-g.age;
         const radius=(13+clamp((remaining-.055)/.62)*21)*clamp(Math.min(w,h)/580,.77,1);
         const style=ok?'#ffed67':dist(g.receiver,g.plan)<.75?'#99ffe5':'#fff7ce';
@@ -4565,7 +4824,7 @@ class Music {
 class Sound {
   constructor(){
     this.enabled=true;this.venue=0;this.intensity=0;
-    this.notes=new Set();this.contacts=new WeakMap();this.swishes=new WeakSet();
+    this.notes=new Set();this.effects=new Set();this.contacts=new WeakMap();this.swishes=new WeakSet();
     this.channels={music:true,crowd:true};
     this.levels={music:.49,effects:.93,crowd:.73};
     this.rng=Timbre.random(183);this.music=new Music(this);
@@ -4745,10 +5004,20 @@ class Sound {
     }else v.connect(this.buses[bus]);
     if(bus==='music'){
       src.volume=v.gain;this.notes.add(src);src.onended=()=>this.notes.delete(src);
+    }else if(!loop){
+      src.volume=v.gain;this.effects.add(src);src.onended=()=>this.effects.delete(src);
     }
     src.start(at);
     if(duration)src.stop(src.stopAt+.01);
     return v;
+  }
+  clearEffects(){
+    // Cut only one-shots on a drill reset. Leave the bed and music running.
+    for(const src of this.effects){
+      const t=this.ctx.currentTime;
+      this.fade(src.volume,0,.006);src.stop(t+.026);
+    }
+    this.effects.clear();
   }
   effect(key,volume,pan=0,rate=1,delay=0){
     if(this.levels.effects)this.source(key,'effects',volume,pan,rate,this.ctx.currentTime+delay);
@@ -4761,8 +5030,8 @@ class Sound {
   }
   play(e){
     if(!this.enabled||!this.ctx||this.failed||this.hidden)return;
-    if(e.type==='step'){this.foot(e.p);return}
-    const x=e.p?.x*.21||0;
+    if(e.type==='step'){this.foot(e.p,e.pan);return}
+    const x=e.pan??(e.p?.x*.21||0);
     if(e.type==='hit'){
       const hard=e.kind==='smash'&&e.p.y>1.7;
       const k=hard?3:e.kind==='drop'||e.kind==='short'?0:e.kind==='serve'?1:2;
@@ -4771,7 +5040,7 @@ class Sound {
       if(this.levels.effects){this.duckUntil=this.ctx.currentTime+.083;this.mix()}
       if(e.trick||e.jump||e.rally>=7&&e.rally%4===3)this.crowd(false,e.trick?.36:.22,.078);
     }else if(e.type==='miss'){
-      this.effect('swing',.29,x,.71);
+      if(!this.swishes.has(e.swing))this.effect('swing',.29,x,.71);
     }else if(e.type==='point'){
       if(e.amount===0){
         this.effect('bell',.13,0,1.5);this.effect('bell',.11,0,1.5,.125);return;
@@ -4785,10 +5054,10 @@ class Sound {
       cadence.forEach((pitch,i)=>this.effect('bell',.138,-.19+i*.12,pitch,.16+.118*i));
     }
   }
-  foot(p){
+  foot(p,position){
     const m=p.body;
     if(!m.stepId||m.impact<.24)return;
-    const k=m.impact*(p.side===1?1:.55),pan=p.x*.22+.052*m.stamp;
+    const k=m.impact*(p.side===1?1:.55),pan=position??(p.x*.22+.052*m.stamp);
     this.effect('shoe',.288*k,pan,.87+this.rng()*.25);
     if(m.impact>.8||p.speed>4&&this.rng()<.33)this.effect('squeak',.076*k,pan,.71+this.rng()*.38,.017);
   }
@@ -4805,7 +5074,7 @@ class Sound {
     }
     if(this.channels.music&&this.levels.music)this.music.update();
     if(mode)return;
-    if(g.graze>0&&!(this.tape>0))this.effect('hit0',.36,0,.62);
+    if(g.graze>0&&!(this.tape>0))this.effect('hit0',.36,(g.grazeX||0)*.24,.62);
     this.tape=g.graze;
     for(const p of [g.you,g.ai]){
       const swing=p.swing,m=p.body,x=p.x*.22,gain=p.side===1?1:.55;
@@ -4833,7 +5102,7 @@ class Highlight {
     const body={...p.body,flight:p.body.flight&&{...p.body.flight},feet:p.body.feet.map(f=>({...f,step:!!f.step}))};
     return {...p,body,swing:p.swing?{...p.swing,point:{...p.swing.point}}:null};
   }
-  record(g){
+  record(g,venue){
     if(!['service','play','point'].includes(g.phase))return;
     if(this.rally!==g.you){this.clear();this.rally=g.you}
     if(this.finished)return;
@@ -4842,11 +5111,12 @@ class Highlight {
     this.subsample=0;this.count=g.rally;
     const frame={clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,
       you:this.actor(g.you),ai:this.actor(g.ai),ball:g.ball&&{...g.ball},skirt:{...g.skirt},rally:g.rally,
-      graze:g.graze,veil:g.veil,history:[],guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
+      graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
     // Keep a short rolling lead-in and pin the selected impact independently.
     // Long, floating clears can outlast the previous rolling buffer.
     while(this.lead.length&&this.lead[0].clock<g.clock-.67)this.lead.shift();
     if(hit){
+      this.venue=venue;
       const p=g.last===1?g.you:g.ai;
       if(g.last===-1&&!g.duo&&!g.arcade){
         // Only the latest incoming stroke. Rebuild the sampled flight on
@@ -4912,7 +5182,7 @@ class Highlight {
     this.seek((this.frames[idx].clock-this.frames[this.first].clock)/this.duration);
     this.index=idx;
   }
-  view(dt,aspect){
+  view(dt,aspect,still=false){
     const {frames,focus}=this;
     if(this.playing){
       this.cursor=Math.min(1,this.cursor+dt*.35/this.duration);
@@ -4923,21 +5193,23 @@ class Highlight {
     while(this.index>this.first&&frames[this.index].clock>when+1e-6)this.index--;
     const frame=frames[this.index];
     const actor=f=>focus.side===1?f.you:f.ai;
-    const p=actor(frame),dir=focus.side;
+    const anchor=still?frames.find(f=>f.hit===focus):frame;
+    const p=actor(anchor),dir=focus.side;
     const t=frame.clock-focus.clock;
+    const glide=still?0:t;
     const small=Rally.clamp((1.18-aspect)*1.6);
     // Stay on the side of the actual contact for the entire stroke.
     // A lateral view reveals the wrist and the two landings. Taper the
     // angle by the sideline to keep the lens inside the perimeter trees.
     const radius=4.35+small*1.16;
     const side=focus.cameraSide;
-    const lateral=side*Math.min(5.53-p.x*side,radius*Math.sin(.94-.18*t));
+    const lateral=side*Math.min(5.53-p.x*side,radius*Math.sin(.94-.18*glide));
     const depth=dir*Math.sqrt(radius*radius-lateral*lateral);
-    const follow=.16*Rally.clamp(1-Math.abs(t)*2.2);
-    const shuttle=frame.ball||frame.servePoint();
+    const follow=.16*Rally.clamp(1-Math.abs(glide)*2.2);
+    const shuttle=anchor.ball||anchor.servePoint();
     const x=Rally.mix(p.x,shuttle.x,follow);
     const z=Rally.mix(p.z,shuttle.z,follow);
-    const eye=[p.x+lateral,1.87+.12*t,p.z+depth];
+    const eye=[p.x+lateral,1.87+.12*glide,p.z+depth];
     const cam=Shape.camera(eye,[x,1.31,z-dir*.154],.845+small*.234,aspect);
     return {frame,cam,t};
   }
@@ -4977,13 +5249,15 @@ class Highlight {
   const show=(el,yes)=>{if(el.hidden===!!yes)el.hidden=!yes};
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   director.lowMotion=$('#still').checked=reduced;
+  let reservation=$('#reserveShot').checked=saved.reservation===true;
+  const assisted=()=>reservation&&!game.duo&&!game.network;
   let mode='',canHit=false,now=0,lastEvent,gradeUntil=0,freeze=0,needsRedraw=false;
   const labels={clear:'클리어',smash:'스매시',drop:'드롭',short:'쇼트 서브',serve:'롱 서브'};
   const replay=new Highlight(),film=$('#film'),timeline=$('#timeline');
   let practice=null,waitingFeed=false;
   function tryFeed(){
     if(!replay.feed||friend.active||(!practice&&mode!=='replay'))return;
-    clearInput();replay.playing=false;
+    clearInput();audio.clearEffects();replay.playing=false;
     practice??={reason:$('#result small').textContent,winner:$('#result strong').textContent};
     game=replay.practice(event,offline);
     audio.syncFeet(game);waitingFeed=true;mode='';previous=budget=gradeUntil=freeze=0;needsRedraw=true;
@@ -4994,7 +5268,7 @@ class Highlight {
   }
   function endPractice(){
     if(!practice)return;
-    clearInput();game=offline;
+    clearInput();audio.clearEffects();game=offline;audio.syncFeet(game);
     text($('#result small'),practice.reason);text($('#result strong'),practice.winner);
     practice=null;waitingFeed=false;previous=budget=gradeUntil=freeze=0;
     $('#hud').classList.toggle('drilling',false);show($('#practiceBar'),false);
@@ -5006,6 +5280,7 @@ class Highlight {
     if(practice){tryFeed();return}
     if(friend.active||!replay.finished||mode==='replay'||game.phase==='service')return;
     clearInput();mode='replay';
+    if(replay.venue!==undefined)chooseVenue(replay.venue);
     show($('#tryFeed'),!!replay.feed);
     show($('#changeShot'),!!replay.receive&&replay.primary.hit!==replay.receive.hit);
     selectShot(false);
@@ -5021,20 +5296,22 @@ class Highlight {
   }
   $('#changeShot').onclick=()=>selectShot(replay.focus===replay.primary.hit);
   function leaveFilm(){
+    if(!game.tour)chooseVenue(homeVenue);
     drawnFrame=null;show(film,false);panel(game.phase==='over'?'over':'');
     needsRedraw=true;lastEvent=null;
   }
   let drawnFrame;
   function renderFilm(dt){
     const prior=replay.index,playing=replay.playing;
-    const {frame:g,cam,t}=replay.view(dt,width/height);
+    const {frame:g,cam,t}=replay.view(dt,width/height,director.lowMotion);
+    const pan=p=>cam.project(Shape.point(p))[0]*2-1;
     if(playing&&replay.index>prior){
       for(let i=prior+1;i<=replay.index;i++){
         const f=replay.frames[i];
-        if(f.hit)playSound({type:'hit',kind:f.hit.kind,p:f.ball,q:f[f.hit.side===1?'you':'ai'].swing.q,side:f.hit.side});
+        if(f.hit)playSound({type:'hit',kind:f.hit.kind,p:f.ball,pan:pan(f.ball),q:f[f.hit.side===1?'you':'ai'].swing.q,side:f.hit.side});
         for(const k of ['you','ai']){
           const p=f[k];
-          if(p.body.stepId!==replay.frames[i-1][k].body.stepId)playSound({type:'step',p});
+          if(p.body.stepId!==replay.frames[i-1][k].body.stepId)playSound({type:'step',p,pan:pan(p)});
         }
       }
     }
@@ -5057,12 +5334,12 @@ class Highlight {
     try{audio.play(e)}catch(err){audio.unavailable(err);showSound()}
   }
   function event(e){
-    playSound(e);
+    playSound(e.type==='miss'?{...e,swing:game.receiver.swing}:e);
     e.time=now;lastEvent=e;
     if(e.type==='hit'){
       const smash=e.kind==='smash'&&e.p.y>1.7;
       if((game.duo||e.side===1)&&e.rally>1){
-        const name=e.drive?'역습 드라이브':e.jump?'점프 스매시':e.kind==='smash'&&!smash?(e.p.y<1.1?'리프트':'드라이브'):labels[e.kind];
+        const name=e.body?'몸쪽 스매시':e.drive?'역습 드라이브':e.jump?'점프 스매시':e.kind==='smash'&&!smash?(e.p.y<1.1?'리프트':'드라이브'):labels[e.kind];
         text($('#grade strong'),e.trick?'페인트 성공':e.q>.79?'완벽한 타점':e.q>.5?'좋은 타점':'수비 성공');
         const skill=game.proc&&Club.cards[game.proc.split(' ')[0]]?.[0];
         text($('#grade span'),(game.duo?(e.side===1?'1P  ·  ':'2P  ·  '):skill?skill+'  ·  ':'')+name+'  ·  '+e.speed+' km/h');
@@ -5097,8 +5374,9 @@ class Highlight {
   // changes resolution if a high-DPI phone cannot sustain the current load.
   let ratio=1,sampleTime=0,sampleFrames=0;
   function fitCourt(){
-    canvas.width=Math.max(1,Math.round(fx.width*ratio));
-    canvas.height=Math.max(1,Math.round(fx.height*ratio));
+    const w=Math.max(1,Math.round(fx.width*ratio)),h=Math.max(1,Math.round(fx.height*ratio));
+    if(canvas.width===w&&canvas.height===h)return;
+    canvas.width=w;canvas.height=h;needsRedraw=true;
   }
   function tune(dt){
     if(!light&&!matchMedia('(pointer:coarse)').matches)return;
@@ -5123,14 +5401,16 @@ class Highlight {
     text($('#error'),'게임을 열 수 없습니다. '+(e.message||e));
     console.error(e);
   }
-  let arrowLayout=true;
-  function keyboardLayout(arrows){
-    if(arrows===arrowLayout)return;
-    arrowLayout=arrows;
+  let arrowLayout=true,leftShots=true;
+  function keyboardLayout(code,shot){
+    const arrows=shot?arrowLayout:code.startsWith('Arrow');
+    const left=shot?['KeyZ','KeyX','KeyC'].includes(code):arrows!==arrowLayout?arrows:leftShots;
+    if(arrows===arrowLayout&&left===leftShots)return;
+    arrowLayout=arrows;leftShots=left;
     $('#controls').classList.toggle('arrows',arrows);
     keys.forEach((key,i)=>text(key,(arrows?'↑←↓→':'WASD')[i]));
-    for(let i=0;i<3;i++)text($('#cap'+'ZXC'[i]),(arrows?'ZXC':'JKL')[i]);
-    text($('#alternate'),arrows?'WASD + JKL':'방향키 + ZXC');
+    for(let i=0;i<3;i++)text($('#cap'+'ZXC'[i]),(left?'ZXC':'JKL')[i]);
+    text($('#alternate'),(arrows?'WASD':'방향키')+' + '+(left?'JKL':'ZXC'));
   }
   function inputs(){
     const directions=movement.map((group,i)=>{
@@ -5153,7 +5433,7 @@ class Highlight {
     joy.x=joy.z=0;joy.pointer=null;$('#pad i').style.transform='';
   }
   function clearInput(){
-    held.clear();clearPad();pair.forEach(p=>p.clear());inputs();
+    detached.clear();held.clear();clearPad();pair.forEach(p=>p.clear());inputs();
     cancelStroke();
   }
   const volumes=['music','effects','crowd'];
@@ -5167,13 +5447,15 @@ class Highlight {
       if(Number.isSafeInteger(n))records[k]=Math.max(records[k],n);
     }
   }
+  let storageUntil=0;
   function save(change={},win){
     const data=load();
     progress(data);
     if(win)records[win]++;
     for(const field of ['levels','channels'])if(change[field])
       change[field]={...data[field],...change[field]};
-    try{localStorage.setItem(saveKey,JSON.stringify({...data,...change,tour:tourProgress,wins:records}))}catch{}
+    try{localStorage.setItem(saveKey,JSON.stringify({...data,...change,tour:tourProgress,wins:records}));show($('#storageNote'),false)}
+    catch{show($('#storageNote'),true);storageUntil=performance.now()+3400}
   }
   window.addEventListener('storage',e=>{
     if(e.key!==saveKey)return;
@@ -5223,13 +5505,29 @@ class Highlight {
   function panel(next){
     if(next!=='mix')audio.previewPending=false;
     if(friend.active){friend.pause(next==='help');return}
-    mode=next;clearInput();show(dialog,mode);show($('#hud'),!mode);
+    // A pause keeps actual key ownership. Releases underneath a dialog
+    // disarm that key without committing a swing or moving the clock.
+    if(next==='over'||game.phase==='over')clearInput();
+    else if(next){
+      clearPad();
+      pair.forEach((p,i)=>{
+        if(p.shot!==null){
+          const side=i?-1:1;queued.delete(side);
+          if(game.duo&&side===-game.last&&game.hold)game.hold=game.receiver.prep=null;
+        }
+        p.clear();
+      });
+      inputs();
+      if(shotFinger!==null&&!assisted())cancelStroke();
+      shotFinger=null;preview=null;
+    }
+    mode=next;show(dialog,mode);show($('#hud'),!mode);
     if(!mode){document.activeElement?.blur();return}
-    show($('#switchFormat'),!practice);
+    show($('#switchFormat'),!practice);show($('#reserveOption'),!game.duo);
     show($('#difficulty'),!practice&&!game.tour&&!game.duo);
     show($('#venueOption'),!practice&&!game.tour);
     const guide=mode==='help',end=mode==='over',mix=mode==='mix';
-    text($('#caption'),mix?'ASTRA  /  SOUND':end?'ASTRA  /  MATCH RESULT':guide?'ASTRA  /  HOW TO PLAY':'ASTRA  /  '+({duo:'LOCAL DUEL',arcade:'AUGMENT',tour:'TOUR'}[game.format]||'SINGLES'));
+    text($('#caption'),mix?'ASTRA  /  SOUND':end?'ASTRA  /  MATCH RESULT':guide?'ASTRA  /  HOW TO PLAY':'ASTRA  /  '+({duo:'LOCAL DUEL',arcade:'AUGMENT',tour:'TOUR',zones:'COURT CONTROL'}[game.format]||'SINGLES'));
     text($('#dialogTitle'),mix?'음량 설정':end?(game.duo?(game.scores[0]>game.scores[1]?'1P 승리  ':'2P 승리  '):game.scores[0]>game.scores[1]?'승리  ':'패배  ')+game.scores.join(' – '):guide?'플레이 방법':game.phase==='over'?'경기 설정':'일시정지');
     show($('#resultLinks'),end);show($('#lastShot'),end&&replay.finished);show(stats,end);show($('#guideText'),guide&&!game.duo);show($('#duoGuide'),guide&&game.duo);show($('#options'),!end&&!guide&&!mix);show($('#mixer'),mix);
     offer=end&&game.format==='single'?challenge():null;
@@ -5293,12 +5591,12 @@ class Highlight {
   };
   const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
   let look=Club.look(saved.outfit),draft,model,turn=0,drag=null,clubFrom='',buffKey='';
-  const records={single:0,arcade:0};
+  const records={single:0,arcade:0,zones:0};
   for(const k in records)if(Number.isSafeInteger(saved.wins?.[k])&&saved.wins[k]>0)records[k]=saved.wins[k];
   game.equip(Club.style(look));
   function updateFormat(){
     const duo=game.duo;
-    text($('#formatLabel'),game.tour?'투어 '+(game.stage+1)+'/4':game.format==='single'?'경기 모드':formats[game.format][0]);
+    text($('#formatLabel'),game.tour?'투어 '+(game.stage+1)+'/4':game.zones?'코트 점령전':game.format==='single'?'경기 모드':formats[game.format][0]);
     text($('#nearName'),duo?'1P':friend.active?'나':'YOU');text($('#farName'),duo?'2P':friend.active?'친구':game.tour?stageName():'RIN');
     $('#hud').classList.toggle('duo',duo);
     $('#hud').classList.toggle('online',friend.active);
@@ -5306,13 +5604,17 @@ class Highlight {
     $('#hud').classList.toggle('tour',game.tour);
     show($('#levelPick'),!duo&&!game.tour);show($('#difficulty'),!duo&&!game.tour);
     show($('#courtPick'),!game.tour);show($('#venueOption'),!game.tour);
+    if(game.zones){
+      $('#tourTip').style.setProperty?.('--tone','#d4caff');
+      $('#tourTip').innerHTML='<strong>7점 선취</strong>상대 코트 세 구역에 직접 득점하면 한 번만 +1점. 서브는 제외됩니다.';
+    }
     if(game.tour){
       const [name,role,hint,,tone]=Tour.stops[game.stage];
       $('#tourTip').style.setProperty?.('--tone',tone);
       $('#tourTip').innerHTML='<strong>'+name+'　·　'+role+'</strong>'+hint;
     }
     text($('#optTitle'),game.tour?'투어  ·  '+stageName():duo?'둘이서 · 로컬 2인':'상대 난이도');
-    text($('#ruleText'),game.tour?'각 코트는 5점 선취입니다. 승리하면 다음 코트가 열립니다.':game.arcade?'5점 선취. 두 랠리마다 한 장씩, 최대 세 장을 선택합니다.':'단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다.');
+    text($('#ruleText'),game.zones?'7점 선취. 상대 코트 네 구역 중 서로 다른 세 곳에 직접 득점하면 한 번만 추가 1점! 서브와 상대 실수는 점령에서 제외됩니다.':game.tour?'각 코트는 5점 선취입니다. 승리하면 다음 코트가 열립니다.':game.arcade?'5점 선취. 두 랠리마다 한 장씩, 최대 세 장을 선택합니다.':'단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다.');
     difficulty(game.level);buffKey='';
   }
   function resetMatch(format,stage){
@@ -5340,7 +5642,9 @@ class Highlight {
     if(!['formats','draft','collection','tour'].includes(mode))clubFrom=mode;
     mode=which;clearInput();show(dialog,false);show($('#hud'),false);show($('#clubMenu'),true);
     const menu=which==='formats',choosing=which==='draft';
-    show($('#tourEntry'),menu);
+    show($('#tourEntry'),menu);show($('#zoneEntry'),menu);
+    text($('#zoneWins'),records.zones?records.zones+'승':'7점 선취');
+    $('#zoneEntry').classList.toggle('selected',game.zones);
     const unlocked=tourProgress[game.level],level=['입문','표준','도전'][game.level];
     text($('#tourRank'),level+'　'+(unlocked===4?'우승':unlocked+' / 4'));
     const point=game.phase!=='over'&&(game.rounds>0||game.phase!=='ready');
@@ -5371,6 +5675,8 @@ class Highlight {
         '<button class="reserve" data-reserve="'+id+'" aria-pressed="'+held+'" aria-label="'+Club.cards[id][0]+' 보류">'+
         (held?'✓ 보류 중':'＋ 보류')+'</button></div>';
     }).join('');
+    if(choosing&&game.kept==='chain'&&!keys.includes('chain'))
+      text($('#clubIntro'),'한 점만 더 따면 승리! 보류한 삼색 랠리 대신 다른 증강이 나왔습니다.');
     const summary=game.cards.map(k=>Club.cards[k][0]+(k==='appeal'&&game.spent?' (사용함)':'')).join(' · ');
     text($('#clubFoot'),menu?'누적 승리　 단식 '+records.single+'승　 증강전 '+records.arcade+'승':
       (summary?summary+'　':'')+'YOU  '+score+'  RIN');
@@ -5407,6 +5713,7 @@ class Highlight {
     if(item)selectTile(item.dataset.item);
   };
   $('#formats').onclick=$('#endModes').onclick=$('#switchFormat').onclick=$('#changeMode').onclick=()=>club('formats');
+  $('#zoneEntry').onclick=()=>selectTile('zones');
   $('#tourEntry').onclick=()=>club('tour');
   $('#clubClose').onclick=()=>mode==='tour'?club('formats'):closeClub();
   $('#buffs').onclick=()=>club('collection');
@@ -5463,6 +5770,7 @@ class Highlight {
     renderer.render(scene,cam,now,Shape.point(model.you),Shape.point(model.ai),o);
     ctx.clearRect(0,0,width,height);needsRedraw=false;
   }
+  let localPoint;
   const friend=Friend.lobby({
     $,text,show,sound:()=>audio.start(),outfit:()=>look,hit:event,
     menu(){
@@ -5470,10 +5778,14 @@ class Highlight {
     },
     back(){mode='formats';club('formats')},
     enter(view){
+      if(game===offline)localPoint=[$('#result small').textContent,$('#result strong').textContent];
       game=view;game.guide=offline.guide;mode='';gradeUntil=freeze=budget=0;lastEvent=null;
       previous=0;needsRedraw=true;updateFormat();show($('#hud'),true);hud();
     },
     leave(){
+      if(localPoint){
+        text($('#result small'),localPoint[0]);text($('#result strong'),localPoint[1]);localPoint=null;
+      }
       game=offline;mode='net';gradeUntil=freeze=budget=0;lastEvent=null;
       previous=0;needsRedraw=true;updateFormat();
     }
@@ -5515,6 +5827,10 @@ class Highlight {
     homeVenue=+e.target.value;chooseVenue(homeVenue);audio.start();save({venue:homeVenue});e.target.blur();
   };
   $('#guide').onchange=e=>{game.guide=offline.guide=e.target.checked;save({guide:game.guide})};
+  $('#reserveShot').onchange=e=>{
+    reservation=e.target.checked;save({reservation});
+    if(!reservation)cancelStroke();
+  };
   $('#autoBase').onchange=e=>{game.autoBase=offline.autoBase=e.target.checked;save({autoBase:game.autoBase})};
   $('#lite').onchange=e=>{
     light=e.target.checked;
@@ -5524,13 +5840,13 @@ class Highlight {
   $('#still').onchange=e=>{director.lowMotion=e.target.checked;save({still:director.lowMotion})};
   serve.onclick=()=>{
     if(practice){
-      if(game.phase==='point')tryFeed();
+      if(game.phase==='point'){tryFeed();return}
       waitingFeed=false;
     }else if(!mode&&game.phase==='ready')press('clear',game.server);
   };
   // Only the first finger is guaranteed a click. Commit a second
   // touch just like a shot, while the other thumb still owns the pad.
-  for(const button of [serve,$('#pause'),$('#pauseFeed'),$('#help'),$('#sound')]){
+  for(const button of [serve,$('#pause'),$('#pauseFeed'),$('#retryFeed'),$('#endPractice'),$('#help'),$('#sound')]){
     let handled=null;
     button.onpointerdown=e=>{
       handled=null;
@@ -5544,14 +5860,16 @@ class Highlight {
   }
   const duelKeys={KeyF:'clear',KeyG:'drop',KeyH:'smash',KeyJ:'clear',KeyK:'drop',KeyL:'smash'};
   const sideOf=k=>game.duo&&['KeyJ','KeyK','KeyL'].includes(k)?-1:1;
-  const queued=new Map();
+  const queued=new Map(),detached=new Set();
   function armReturn(){
     if(game.phase==='point'||game.phase==='over'){queued.clear();return}
     if(game.phase!=='play')return;
     const side=-game.last,kind=queued.get(side);
     if(!kind||game.pending||game.cool>0)return;
     queued.delete(side);
-    if(friend.active)friend.stroke('down',kind);else game.press(kind,side);
+    if(friend.active)friend.stroke('down',kind);
+    else if(assisted())game.reserveShot(kind);
+    else game.press(kind,side);
   }
   function press(kind,side=1){
     if(mode)return;
@@ -5563,7 +5881,7 @@ class Highlight {
     // preparation. Remember it only while that key or finger is still down.
     const receiving=(game.phase==='service'||game.phase==='ready')&&game.server===-side;
     if(receiving||game.phase==='play'&&game.last===side){
-      queued.set(side,kind);
+      if(assisted()&&queued.get(side)===kind)queued.delete(side);else queued.set(side,kind);
       // In singles the same key starts the CPU's serve.
       if(game.phase!=='ready'||game.duo||friend.active)return;
     }
@@ -5574,11 +5892,31 @@ class Highlight {
       return;
     }
     if(game.needsCard){club('draft');return}
-    audio.start();game.press(kind,game.duo?side:1);
+    audio.start();
+    if(assisted()&&game.phase==='play'){
+      if(game.hold===kind)cancelStroke();
+      else game.reserveShot(kind);
+    }
+    else game.press(kind,game.duo?side:1);
   }
   function release(kind,side=1,slide=false){
-    if(mode)return;
-    if(queued.get(side)===kind||slide&&queued.has(side)){queued.delete(side);return}
+    if(assisted()){
+      if(slide&&queued.has(side))queued.set(side,kind);
+      else if(slide&&game.hold)game.reserveShot(kind);
+      return;
+    }
+    if(queued.get(side)===kind||slide&&queued.has(side)){
+      const map=game.duo?duelKeys:keymap;
+      const prior=[...held].reverse().find(k=>map[k]&&sideOf(k)===side);
+      if(prior)queued.set(side,map[prior]);else queued.delete(side);
+      return;
+    }
+    if(mode){
+      if(!friend.active&&game.hold===kind&&side===-game.last){
+        game.hold=game.receiver.prep=game.read=null;
+      }
+      return;
+    }
     if(friend.active){friend.stroke('up',kind);return}
     if(game.hold&&(slide||game.hold===kind))game.release(kind,side);
   }
@@ -5636,12 +5974,12 @@ class Highlight {
     if(game.duo&&k==='Space'&&game.phase==='ready'){e.preventDefault();if(!e.repeat)serve.onclick();return}
     if(!(k in map||movement.some(group=>group.includes(k))))return;
     e.preventDefault();if(e.repeat||held.has(k))return;
-    if(!game.duo&&k!=='Space')keyboardLayout(k.startsWith('Arrow')||['KeyZ','KeyX','KeyC'].includes(k));
-    held.add(k);inputs();
-    if(map[k]&&(game.hold!==map[k]||game.duo&&sideOf(k)===game.last))press(map[k],sideOf(k));
+    if(!game.duo&&k!=='Space')keyboardLayout(k,map[k]);
+    detached.delete(k);held.add(k);inputs();
+    if(map[k]&&(assisted()||game.hold!==map[k]||game.duo&&sideOf(k)===game.last))press(map[k],sideOf(k));
   });
   window.addEventListener('keyup',e=>{
-    if(!held.delete(e.code))return;
+    if(!held.delete(e.code)&&!detached.delete(e.code))return;
     inputs();
     const map=game.duo?duelKeys:keymap,kind=map[e.code],side=sideOf(e.code);
     if(kind&&![...held].some(k=>map[k]===kind&&sideOf(k)===side))release(kind,side);
@@ -5768,7 +6106,14 @@ class Highlight {
     return game.duo?pair[game.last===1?1:0].preview:preview;
   }
   function blur(){
-    clearInput();
+    // Focus loss may swallow keyup. Never leave a direction stuck.
+    if(!friend.active&&['service','play'].includes(game.phase)){
+      // Keep only the release of a prepared keyboard stroke. A fresh
+      // press can reclaim the key even if focus swallowed the keyup.
+      const map=game.duo?duelKeys:keymap;
+      for(const code of held)if(map[code])detached.add(code);
+      held.clear();clearPad();inputs();
+    }else clearInput();
     if(practice&&!mode){panel('pause');return}
     if(mode==='replay')replay.playing=false;
     if(friend.active){if(document.hidden)friend.pause();return}
@@ -5789,6 +6134,25 @@ class Highlight {
       if(!looping){looping=true;requestAnimationFrame(frame)}
     }catch(e){error(e)}
   });
+  let lastZones='';
+  function zoneBoard(){
+    const board=$('#zoneBoard');
+    show(board,game.zones&&!practice);
+    show($('#matchInfo'),!game.zones||practice);
+    if(!game.zones||practice)return;
+    const key=game.claims.join('/')+game.phase+game.rally;
+    if(lastZones===key)return;
+    lastZones=key;
+    const map=(mask,us)=>{
+      const order=us?[4,8,1,2]:[1,2,4,8];
+      const count=order.filter(bit=>mask&bit).length;
+      return '<b class="'+(us?'ours':'theirs')+'">'+(us?'YOU':'RIN')+
+        '<i>'+order.map(bit=>'<em class="'+(mask&bit?'claimed':'')+'"></em>').join('')+
+        '</i>'+(count>=3?'✓':count+'/3')+'</b>';
+    };
+    const hint=game.phase==='ready'?'세 구역 득점 시 +1':game.phase==='play'?game.rally+'구 랠리':'7점 선취';
+    board.innerHTML=map(game.claims[0],true)+'<span>'+hint+'</span>'+map(game.claims[1],false);
+  }
   function hud(){
     if(!friend.active&&game.phase==='over'&&!mode)panel('over');
     if(game.needsCard&&!game.offers&&!mode)club('draft');
@@ -5798,15 +6162,17 @@ class Highlight {
     $('#hud').classList.toggle('farServe',ready&&game.duo&&game.server===-1);
     text($('#us'),String(game.scores[0]));text($('#them'),String(game.scores[1]));
     score.classList.toggle('cpu',game.server===-1);
-    const label=playing?game.rally+'구 랠리':game.tour?'투어 '+(game.stage+1)+'/4  ·  5점 선취':game.arcade?'증강전  ·  5점 선취':
+    const label=playing?game.rally+'구 랠리':game.zones?'점령전  ·  7점 선취':game.tour?'투어 '+(game.stage+1)+'/4  ·  5점 선취':game.arcade?'증강전  ·  5점 선취':
       Math.min(...game.scores)>=6?'듀스  ·  11점 상한':
       (friend.active?'온라인':game.duo?'둘이서':'단식')+'  ·  7점 경기';
+    zoneBoard();
+    $('#matchInfo').classList.toggle('deuce',!game.arcade&&!game.tour&&!game.zones&&Math.min(...game.scores)>=6&&!playing);
     text($('#matchInfo'),friend.active&&friend.latency?label+'  ·  '+friend.latency+' ms':label);
     show($('#replay'),!practice&&!friend.active&&replay.finished&&(ready||game.phase==='point'));
     show(result,game.phase==='point');show(grade,now<gradeUntil&&playing);
     const waiting=friend.active&&game.server===-1;
     serve.disabled=waiting;
-    show($('#tourTip'),ready&&game.tour&&!game.rounds);
+    show($('#tourTip'),ready&&(game.tour||game.zones)&&!game.rounds);
     show($('#setup'),ready&&!friend.active);show(serve,ready);text($('#serve span'),waiting?'친구 서브 대기':game.needsCard?'증강 선택':game.duo?(game.server===1?'1P 서브':'2P 서브'):game.server===1?'서브':'리시브 준비');
     if(practice){
       show(serve,waitingFeed||game.phase==='point'&&game.wait>.36);
@@ -5845,13 +6211,30 @@ class Highlight {
         const drive=game.canDrive(game.ball)&&(selectedShot()||game.hold)==='smash';
         hint=drive?'역습 드라이브 · 지금 놓기!':game.hold?'지금 놓기!':'지금 타격!';
       }
+      if(assisted())hint=!game.hold?'샷을 눌러 예약':labels[game.hold]+' 예약  ·  '+(d>.73?'원으로 이동':game.read?.lock?'다른 샷으로 속이기':'방향 선택');
+      if(game.hold==='smash'&&game.held>.13&&!game.network&&
+         game.target('smash',stick.x,game.plan.b,1,stick.z).body)
+        hint=canHit?'몸쪽 스매시 · 지금 놓기!':'몸쪽 스매시 조준';
       if(game.duo)hint=(game.last===1?'2P  ·  ':'1P  ·  ')+hint;
       text(cue,hint);
     }
   }
   let previous=0,budget=0,looping=false,lastIdle=-Infinity;
+  // Fast displays sometimes paint the same simulation tick twice.
+  // Reuse only an identical local input and stance, never network frames.
+  let guideSample;
+  function readyCue(){
+    if(!game.guide||assisted()||game.phase!=='play'||!game.duo&&game.last===1)return false;
+    const kind=selectedShot()||game.hold||'clear',a=guideSample;
+    if(a&&a.player===game.receiver&&a.clock===game.clock&&a.move===game.direction&&
+       a.kind===kind&&a.hold===game.hold&&a.pending===game.pending&&a.plan===game.plan)return a.ok;
+    guideSample={player:game.receiver,clock:game.clock,move:game.direction,kind,
+      hold:game.hold,pending:game.pending,plan:game.plan,ok:game.canHit(kind)};
+    return guideSample.ok;
+  }
   function frame(ms){
     try{
+      if(storageUntil&&ms>storageUntil){storageUntil=0;show($('#storageNote'),false)}
       const dt=previous?Math.min((ms-previous)/1000,.18):1/60;previous=ms;
       if(lost){requestAnimationFrame(frame);return}
       if(!mode){
@@ -5864,10 +6247,14 @@ class Highlight {
           while(budget>=Rally.dt/game.rate()){
             if(waitingFeed||practice&&game.phase==='point'&&game.wait>.8){budget=0;break}
             budget-=Rally.dt/game.rate();game.step();armReturn();
-            if(!practice)replay.record(game);
-            if(freeze>0){budget=0;break}
+            if(assisted()&&game.hold)game.playReservation();
+            if(!practice)replay.record(game,venue);
+            if(freeze>0){
+              const stop=Math.min(freeze,budget);
+              budget-=stop;freeze-=stop;
+            }
           }
-          canHit=game.guide&&game.canHit(selectedShot()||game.hold||'clear');
+          canHit=readyCue();
         }
         hud();
       }
@@ -5888,9 +6275,9 @@ class Highlight {
         const [x,y]=cam.project(o);
         const overlap=game.phase==='play'&&Math.abs(x-.5)*width<145&&y*height<151;
         score.style.opacity=overlap?'.27':'1';
-        $('#matchInfo').style.opacity=overlap?'0':'1';
+        $('#zoneBoard').style.opacity=$('#matchInfo').style.opacity=overlap?'0':'1';
         renderer.render(scene,cam,now,Shape.point(game.you),Shape.point(game.ai),o);
-        Visual.overlay(ctx,width,height,game,cam,now,lastEvent,director.lowMotion,poses,canHit);
+        Visual.overlay(ctx,width,height,game,cam,now,lastEvent,director.lowMotion,poses,canHit,assisted());
         needsRedraw=false;
       }
       requestAnimationFrame(frame);
