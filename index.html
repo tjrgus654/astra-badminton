@@ -582,7 +582,6 @@ article button,#clubDialog button{touch-action:pan-y}
   #tiles:has(.tile[data-item=online]) .tile small{display:none}
 }
 #online .netRules{font-size:12px;margin:-10px 0 16px;color:var(--mint)}
-#online #netHelp{padding:12px;border-radius:16px;background:#06172b88;color:#d3fff6}
 #online article{overflow-y:auto}
 #roomAugment,#roomDraft button{width:100%;border-radius:13px;padding:12px;margin-top:7px;background:#a78fff20;border:1px solid #c4baff50;color:#e1dbff}
 #roomDraft button{display:block;font-size:13px;text-align:left;line-height:1.5;word-break:keep-all}
@@ -1161,6 +1160,299 @@ article button,#clubDialog button{touch-action:pan-y}
   #netPanel:has(#roomNav:not([hidden])) #roomClose{top:17px}
   #roomNav button{min-height:33px}
 }
+/* Public rooms and the optional party rule */
+#online #roomPin{max-width:186px;height:39px;font-weight:600}
+#roomPin::placeholder,#joinPin::placeholder{color:#a9c1da;font-size:13px}
+#online #lockOption{border:0;margin-top:0}
+#online #teamOption{text-align:left;min-height:50px;height:auto;padding-block:5px}
+#teamOption small,#teamOptionLocal small{display:block;margin-top:4px;color:#b2c9dd;font-size:11px}
+#teamOption input{flex-shrink:0}
+.labTag,.pinTag{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;
+  font:800 11px/1.35 system-ui;color:var(--gold);background:#ffc65720;vertical-align:middle}
+#roomRuleNote{color:var(--gold);font-size:12px;margin-top:5px}
+#roomRuleNote:empty{display:none}
+#roomUnlock{display:flex;align-items:center;gap:9px}
+#roomUnlock button{height:46px;padding:0 18px;border-radius:14px}
+#pauseQuota{position:absolute;top:calc(100% + 6px);right:0;color:var(--mint);font-size:11px;
+  background:var(--glass);padding:5px 10px;border-radius:18px;font-variant-numeric:tabular-nums}
+#pauseQuota.cooling{color:#ffdf89}
+#hud #courtActions:has(#netPrefs:not([hidden])){display:flex;flex-direction:column;gap:6px}
+#courtActions #netPrefs,#courtActions #bookmark{padding:7px 12px;font-size:13px;min-height:35px;border:1px solid #99ffed5c}
+#courtActions #bookmark[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.longRally,.star{color:var(--gold)}
+#matchFriends button small{display:block;margin-top:3px;font-size:11px;color:var(--mint)}
+@media(max-width:425px) and (min-height:521px){
+  #liveChat,#chatBubble{top:max(calc(env(safe-area-inset-top) + 93px),12vh)}
+}
+#roomSettings{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#bbcee2;font-size:12px;text-align:left}
+#roomSettings #matchPrefs{flex:none}
+#personal{position:absolute;inset:0;z-index:25;background:#03122899;backdrop-filter:blur(8px);display:grid;place-items:center;padding:10px}
+#personal article{width:min(390px,100%);background:linear-gradient(151deg,#18334f,#0d1e35);padding:20px 22px;
+  max-height:calc(100dvh - max(15px,env(safe-area-inset-top)) - max(15px,env(safe-area-inset-bottom)));text-align:left}
+#netHelp{padding:10px 12px;border-radius:12px;background:#06172b88;color:#d3fff6}
+#netHelp summary{cursor:pointer;font-size:13px;font-weight:700}
+#personal #netHelp p{margin:8px 0 0;color:#d7e5f7}
+#personal .seaBar{position:sticky;top:-2px;z-index:2;background:#17304a;border-radius:8px;padding:4px}
+#personal h2{margin:0;font-size:23px;letter-spacing:-.6px}
+#personal p{margin:6px 0 15px;color:#b7d1e4;font-size:12px;line-height:1.6;word-break:keep-all}
+#personal label{font-size:14px;height:46px}
+#personal select{font-size:14px}
+#personal #exitOnline,#personal #prefsDone{min-height:36px;padding:8px 15px;border-radius:12px;background:#8bfce51c;color:var(--mint);font-size:14px}
+#personal #exitOnline{margin-top:8px;color:#ffb599;background:#ff997018;width:100%}
+#personal input[type=range],#matchRange{appearance:auto;accent-color:var(--mint);background:transparent;width:50%;padding:0;touch-action:none}
+#personal input[type=range]:before,#matchRange:before{display:none}
+#personal input:disabled{opacity:.6}
+
+/* Per-point score history and local match library */
+#netPanel:has(#matchAlbum:not([hidden])){width:min(458px,100%);padding:20px 21px 14px}
+#netPanel:has(#matchAlbum:not([hidden])) h1{font-size:25px;margin:6px 0}
+#netPanel:has(#matchAlbum:not([hidden])) #roomHint{margin-bottom:6px}
+#roomMatch:has(#matchAlbum:not([hidden])) p,#netPanel:has(#matchAlbum:not([hidden])) #roomChat{display:none}
+#roomMatch:has(#matchAlbum:not([hidden])) #roomScore{margin:9px auto;font-size:29px}
+#matchAlbum{text-align:left;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+#matchLines{margin-top:8px;max-height:min(29dvh,232px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;background:#081932aa;border-radius:14px}
+.rallyLine{width:100%;display:grid;grid-template-columns:22px 60px 1fr auto;align-items:center;gap:5px;padding:8px 12px;
+  color:#bdcfe4;min-height:40px;text-align:left;font-size:13px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rallyLine:first-child{border:0}
+.rallyLine .rallyFacts{min-width:0;line-height:1.42;white-space:normal;word-break:keep-all}
+.rallyLine .rallyFacts small{display:block;font-size:11px;color:#9cc1d8;letter-spacing:.1px}
+.rallyLine strong{color:#ffae93}
+.rallyLine.won strong{color:var(--mint)}
+.rallyLine[aria-pressed=true]{background:#ffdc6221}
+.rallyLine .star{font-size:17px;line-height:1}
+#netPanel #saveStatus,#netPanel #savedNotice{color:#bbcee2;margin:7px 0 0;font-size:12px;line-height:1.5;word-break:keep-all}
+#savedList{display:grid;gap:9px;margin-block:11px}
+#online #savedPanel .savedMatch{width:100%;padding:14px 15px;background:#09182db8;border-radius:16px;border:1px solid var(--line);box-shadow:none;text-align:left}
+.savedMatch strong{font-size:16px;white-space:pre-wrap;color:#eff8ff}
+.savedMatch small{display:block;color:var(--soft);font-size:12px;line-height:1.7}
+.savedMatch .seaBar{gap:4px;flex-wrap:wrap}
+.filmActions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.filmActions .caution{margin-left:auto}
+#netPanel .filmActions .watchAll{background:var(--mint);color:#0f2736}
+#netPanel .filmActions .watchBest{background:#ffd86b18;border-color:#ffde6852;color:var(--gold)}
+
+/* Film controls leave the court centre clear on narrow screens. */
+#matchViewer{position:absolute;inset:0;z-index:16;pointer-events:none}
+#filmHeader,#filmTools{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:7px;pointer-events:auto}
+#filmHeader{left:max(var(--side),env(safe-area-inset-left));right:max(var(--side),env(safe-area-inset-right));top:max(env(safe-area-inset-top),14px)}
+#filmHeader strong,#filmHeader button{padding:10px 16px;border-radius:22px;background:#08172cde;font-size:14px;color:#eaf9ff}
+#filmHeader strong{font-variant-numeric:tabular-nums;white-space:pre}
+#filmHeader button{min-height:40px;color:var(--mint)}
+#filmTools{bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:min(720px,calc(100% - 26px));display:grid;grid-template-columns:minmax(0,1fr) auto 36px 70px 36px;
+  border-radius:19px;padding:10px;background:#0b1b32ed;border:1px solid #e9fcff2c;box-shadow:0 6px 20px #0002}
+#filmTools select,#filmTools button{height:36px;background:#203955;padding:6px 10px;font-size:14px;border-radius:10px;font-variant-numeric:tabular-nums}
+#matchPoint{min-width:0;width:100%;text-overflow:ellipsis}
+#filmTools #filmPlay{background:var(--mint);color:var(--ink);white-space:nowrap;font-size:13px}
+#filmTools #filmNext,#filmTools #filmPrev{font:600 23px/1 system-ui}
+#filmTools button:disabled{opacity:.4}
+#matchRange{width:100%;height:20px;grid-column:1/-1}
+@media(max-width:530px){
+  #roomNav button{padding-inline:1px}
+  #netPanel #roomNav #tabInvite{flex:1.3}
+  #netPanel #roomNav #tabPlayer{flex:.72}
+  #hud #courtActions:has(#netPrefs:not([hidden])){gap:5px;flex-direction:row;flex-wrap:wrap;max-width:calc(100vw - 24px)}
+  #courtActions #netPrefs,#courtActions #bookmark{padding:5px 10px;min-height:33px;font-size:12px}
+  #pauseQuota{font-size:10px;padding:4px 7px}
+  #filmTools{grid-template-columns:minmax(0,1fr) auto 32px 56px 32px;gap:4px;padding:7px;width:calc(100% - 16px)}
+  #filmTools select,#filmTools button{font-size:12px;padding:4px}
+  #filmHeader strong{font-size:13px}
+}
+@media(max-width:380px){
+  #filmTools{grid-template-columns:minmax(0,1fr) auto 32px 54px 32px}
+  #filmTools #matchPoint{grid-column:1/-1}
+  #filmTools #matchSpeed{grid-column:1/3}
+  #online #roomPin{max-width:155px}
+  #online #savedPanel .savedMatch{padding:11px}
+}
+@media(max-height:520px){
+  #hud #courtActions:has(#netPrefs:not([hidden])){flex-direction:row;gap:4px;top:max(55px,calc(env(safe-area-inset-top) + 50px));margin-top:0;left:calc(max(var(--side),env(safe-area-inset-left)) + 65px)}
+  #courtActions #netPrefs,#courtActions #bookmark{font-size:11px;min-height:31px;padding:5px 9px}
+  #filmTools{grid-template-columns:minmax(125px,210px) auto 32px 58px 32px minmax(58px,1fr);gap:5px;padding:6px;bottom:max(5px,env(safe-area-inset-bottom))}
+  #filmTools select,#filmTools button{height:31px;font-size:12px;padding:4px}
+  #matchRange{grid-column:auto}
+  #filmHeader{top:max(7px,env(safe-area-inset-top))}
+  #filmHeader strong,#filmHeader button{font-size:12px;min-height:32px;padding:7px 12px}
+}
+#filmBadge{font-size:12px;line-height:1.4;font-weight:800;white-space:nowrap;color:var(--gold);background:#091b30e6;padding:7px 12px;border-radius:18px;margin-right:auto}
+.watchChoices{display:flex;gap:6px;margin-top:7px}
+#netPanel .watchChoices .fineButton{flex:1;min-height:35px;background:#a4e9ff12;color:#c5e9f7;padding:6px 3px;font-size:13px}
+#netPanel .watchChoices #watchHighlights{background:#ffde681f;color:var(--gold);border-color:#ffde6845}
+#roomMatch:has(#matchAlbum:not([hidden])) #matchFriends{display:flex;gap:4px}
+#roomMatch:has(#matchAlbum:not([hidden])) #matchFriends button{margin:3px 0;padding:7px 4px;min-width:0;font-size:11px;line-height:1.4}
+#roomMatch:has(#matchAlbum:not([hidden])) .actions{position:sticky;bottom:0;z-index:1;background:#101f35;padding-block:6px;margin-top:6px}
+@media(max-width:420px){
+  #filmHeader{justify-content:space-between;align-items:flex-start}
+  #filmBadge{position:absolute;left:0;top:43px}
+}
+@media(min-width:540px) and (max-height:520px){
+  #online #netPanel:has(#matchAlbum:not([hidden])){
+    width:min(830px,100%);padding:12px 17px;max-height:calc(100dvh - 24px)!important;
+    display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.1fr);column-gap:18px;
+    grid-template-rows:auto auto auto auto auto 1fr auto;
+  }
+  #netPanel:has(#matchAlbum:not([hidden])) :is(.eyebrow,#roomNotice,#roomHint:empty){display:none}
+  #online #netPanel:has(#matchAlbum:not([hidden])) h1{font-size:20px;margin:0}
+  #online #netPanel:has(#matchAlbum:not([hidden])) #roomHint{font-size:12px;margin:3px 0;line-height:1.28}
+  #roomMatch:has(#matchAlbum:not([hidden])){display:contents}
+  #netPanel:has(#matchAlbum:not([hidden])) > :is(h1,#roomHint),#roomMatch:has(#matchAlbum:not([hidden])) > :not(#matchAlbum){grid-column:1}
+  #roomMatch:has(#matchAlbum:not([hidden])) #roomScore{font-size:19px;padding:6px 0;margin:4px 0;width:100%}
+  #roomMatch:has(#matchAlbum:not([hidden])) #roomRecap{padding:7px;font-size:11px;line-height:1.35;margin:4px 0}
+  #roomMatch:has(#matchAlbum:not([hidden])) .actions{position:static;background:none;padding:0}
+  #roomMatch:has(#matchAlbum:not([hidden])) .actions button{min-height:36px;height:36px;font-size:13px}
+  #roomMatch #matchAlbum{grid-column:2;grid-row:1/8;border-top:none;margin-top:0;padding:0;min-width:0;align-self:stretch;display:flex;flex-direction:column}
+  #matchAlbum .fineButton{min-height:32px;padding:6px 10px;font-size:12px}
+  #matchAlbum #matchLines{max-height:none;min-height:0;flex:1 0 120px}
+  #matchLines .rallyLine{padding:5px 6px;min-height:33px;grid-template-columns:16px 48px 1fr auto;font-size:12px}
+}
+
+.roomTools{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}
+#netPanel .roomTools .fineButton{min-height:34px;padding:6px 12px}
+#openTeamLab small{margin-left:7px;color:#a1c1d6;font-size:11px}
+#teamLab{position:absolute;inset:0;z-index:15;display:flex;align-items:center;flex-direction:column;
+  justify-content:space-between;padding:max(13px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  pointer-events:none;background:linear-gradient(#08142d3b,transparent 24%,transparent 75%,#0213304c)}
+#labTop,#labPanel{width:min(480px,100%);pointer-events:auto}
+#labTop,#labNav,#labOptions,.labActions{display:flex;gap:7px;align-items:center}
+#labTop{justify-content:space-between}
+#labNav,#labClose,#labBrief,#labPad{border-radius:18px;background:#0d2039f2;border:1px solid #b5e3ff38;box-shadow:0 5px 16px #071a3033}
+#labNav{gap:3px;padding:4px;flex:1}
+#teamLab button{border-radius:13px;padding:7px 13px;min-height:38px;white-space:nowrap;font-size:14px;touch-action:none}
+#labNav button,#labOptions button{flex:1;min-width:0;color:#c1d6e5}
+#teamLab button[aria-pressed=true]{color:var(--ink);background:var(--mint)}
+#teamLab #labClose{color:var(--mint);min-height:45px}
+#labFlash{position:absolute;top:max(calc(env(safe-area-inset-top) + 71px),12vh);border-radius:24px;padding:8px 16px;
+  background:#101f38eb;color:var(--gold);font-size:14px}
+#labBrief,#labPad{padding:15px 17px}
+#labBrief strong{letter-spacing:-.3px;font-size:18px;color:var(--mint)}
+#labCount{font-size:11px;color:#bcd1e7;white-space:nowrap}
+#labBrief p{margin:7px 0 12px;font-weight:600;color:#dcecf8;line-height:1.5;font-size:14px;word-break:keep-all;min-height:3em}
+#labOptions{margin-bottom:9px}
+#teamLab #labOptions button{background:#ffffff0d;font-size:12px;min-height:35px;padding:7px}
+#teamLab #labOptions button[aria-pressed=true]{background:#6ddbd929;color:var(--mint);box-shadow:inset 0 0 0 1px #65f8d94f}
+#labOptions button:before{content:'○';margin-right:5px}
+#labOptions button[aria-pressed=true]:before{content:'✓'}
+#teamLab .labActions button{min-height:44px;flex:1;color:var(--mint);background:#83efdd19;font-size:14px;padding:7px 10px}
+#teamLab #labStart{height:44px;color:var(--ink);background:var(--gold)}
+#labHint{display:block;text-align:center;margin-bottom:9px;font-size:14px;font-weight:820}
+#labPad{max-width:345px;margin:auto}
+#teamLab #labPad button{height:58px;font-size:17px;border:1px solid #7cfad970}
+#teamLab #labPad #labClear.armed{color:white;background:#37567f}
+#teamLab #labPad #labClear.fire{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+@media(max-width:355px){
+  #teamLab button{font-size:12px;padding:5px 8px}
+  #teamLab .labActions button{font-size:12px}
+  #labBrief,#labPad{padding:12px}
+  #labBrief p{font-size:13px}
+  #labCount{font-size:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #teamLab{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  #labTop{width:100%}
+  #labNav{flex:0 1 265px}
+  #teamLab #labClose,#teamLab #labNav button{min-height:31px;font-size:12px;padding:6px 10px}
+  #labPanel{width:min(708px,100%)}
+  #labBrief{padding:8px 13px;display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,.92fr);grid-template-rows:auto 1fr;column-gap:14px;align-items:center}
+  #labBrief strong{font-size:14px}
+  #labBrief p{grid-row:2;grid-column:1;margin:3px 0 0;min-height:0;font-size:12px}
+  #labOptions{margin:0;grid-column:2}
+  #teamLab #labOptions button{min-height:27px;font-size:11px;padding:5px 8px}
+  #labBrief .labActions{grid-column:2;margin-top:5px}
+  #teamLab #labStart,#teamLab .labActions button{height:33px;min-height:33px;font-size:12px;padding:5px 8px}
+  #teamLab #labPad{display:flex;align-items:center;gap:16px;max-width:420px;padding:6px 10px}
+  #labHint{margin-bottom:0;font-size:12px;flex:1}
+  #labPad .labActions{flex:1.65}
+  #teamLab #labPad button{height:38px;font-size:13px}
+  #labFlash{top:12px;left:52%;font-size:12px;padding:6px 11px}
+}
+/* First rally, hands-on examples and the illustrated release notes. */
+#lesson #seeIntro,#guideText #seeHelpIntro,#teamLab #seeTeamExample{
+  background:#80ffde17;color:var(--mint);font-size:12px;font-weight:800;min-height:33px;
+  padding:5px 10px;border-radius:11px;border:1px solid #7affdb41;gap:6px
+}
+#lesson #seeIntro{margin-top:7px;width:100%}
+#seeIntro svg{width:12px;height:12px;fill:currentColor;stroke:none}
+#seeIntro small{color:#bed9ee;font-size:11px;font-weight:600}
+#guideText #seeHelpIntro{font-size:15px;width:100%;min-height:42px}
+#hud.teaching #serve{box-shadow:0 0 0 3px #352516a8,0 0 0 5px #ffeda67d,0 6px 17px #0e133c7d}
+#hud.holdCue .shots [data-kind=clear]{box-shadow:0 0 0 2px var(--mint),0 0 18px #7affdb75;border-radius:15px}
+#hud.releaseCue .shots [data-kind=clear]{box-shadow:0 0 0 3px var(--gold),0 0 24px #ffdc4ab3;color:var(--gold)}
+#netPanel #patchMotion{margin:12px 0 5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#netPanel #patchMotion button{flex-direction:column;gap:0;overflow:hidden;border-radius:13px;min-height:80px;
+  background:linear-gradient(150deg,#1b636c,#123a4d);border:1px solid #a9fbeb47;padding:0;min-width:0}
+#patchMotion button svg{display:block;width:100%;height:60px;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#patchMotion .lines{stroke:#b3f8ff59}
+#patchMotion .flight{stroke:#ffe589;stroke-width:2.4}
+#patchMotion circle{stroke:#0c203d;stroke-width:2.3}
+#patchMotion .mine{fill:var(--mint)}
+#patchMotion .partner{fill:#82bfff}
+#patchMotion .bird{fill:#fff5bf;stroke-width:1.1}
+#patchMotion span{color:#d7fffa;font-size:12px;font-weight:800;background:#0f2535db;line-height:30px;width:100%}
+#patchMotion span:before{content:'▶';color:var(--mint);font-size:10px;margin-right:5px}
+#showcase{position:absolute;inset:0;z-index:18;pointer-events:none;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;background:linear-gradient(#0a193336,transparent 20%,transparent 72%,#06132caa);
+  padding:max(13px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#showHead,#showActions,#showInstruction{display:flex;align-items:center;gap:9px}
+#showHead,#showControls{width:min(448px,100%)}
+#showHead{justify-content:space-between}
+#showcase button,#showHead strong{display:inline-flex;align-items:center;justify-content:center;border-radius:14px;
+  min-height:41px;padding:8px 16px;font-size:14px;font-weight:820;color:var(--mint);background:#0c1e37f2;border:1px solid #bfe9ff3d}
+#showHead strong{color:white}
+#showHead i{width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:9px;box-shadow:0 0 9px #6dffeebe}
+#showControls{background:#0a1b32f5;border:1px solid #c4edff47;box-shadow:0 8px 36px #0615314a;padding:13px;border-radius:21px}
+#showInstruction{gap:12px;min-height:65px;margin:0 4px 13px}
+#showAim,#showKey{display:grid;position:relative;place-items:center;border-radius:50%;font-weight:820;flex-shrink:0}
+#showAim{height:46px;width:46px;border:1px solid #b5fcff69;color:var(--mint);background:#2d4d65;font-size:24px}
+#showKey{width:60px;height:60px;border:2px solid #acd5f888;background:#284261;color:white;margin-left:auto;font-size:14px}
+#showHand{position:absolute;width:28px;height:33px;right:2px;bottom:-8px;fill:#fff;stroke:#112a45;stroke-width:1.8;opacity:0;transition:transform .16s}
+#showInstruction small,#showInstruction strong{display:block;text-align:left}
+#showStep{color:#9fcedf;font-size:12px;font-weight:700}
+#showHint{font-size:17px;letter-spacing:-.04em;margin-top:3px;line-height:1.36;word-break:keep-all}
+#showcase[data-state=hold] #showKey{border-color:var(--mint);box-shadow:0 0 0 5px #7affdb44}
+#showcase[data-state=hold] #showHand,#showcase[data-state=release] #showHand{opacity:1}
+#showcase[data-state=hold] #showKeyName{transform:translateY(-7px)}
+#showcase[data-state=release] #showHand{transform:translate(11px,-34px)}
+#showcase[data-state=release] #showKey{background:var(--gold);color:#0c2138;border-color:#fffbea;box-shadow:0 0 0 6px #ffe86840}
+#showcase[data-state=release] #showHint{color:var(--gold)}
+#showcase[data-state=success] #showHint{color:var(--mint)}
+#showcase[data-state=warning] #showAim{color:#ffab91;background:#4c3550}
+#showActions button{flex:1;min-height:43px;background:#a3dfff1a}
+#showActions #showPractice{background:var(--gold);color:#122339;flex:1.45}
+@media(pointer:coarse),(max-width:660px){
+  #hud.holdCue .shots [data-kind=clear]{border-radius:50%}
+}
+@media(max-width:355px){
+  #lesson #seeIntro{min-height:29px;padding:5px;font-size:11px}
+  #showAim{width:35px;height:35px}
+  #showHint{font-size:15px}
+  #showInstruction{gap:8px}
+  #showActions button{font-size:13px;padding:6px}
+  #netPanel #patchMotion{gap:4px}
+  #patchMotion button svg{height:46px}
+  #patchMotion span{font-size:11px}
+}
+@media(max-height:520px){
+  #lesson #seeIntro{margin-top:4px;font-size:11px;min-height:27px;padding:4px 6px}
+  #showcase{padding-block:max(6px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom))}
+  #showHead,#showControls{width:min(630px,100%)}
+  #showControls{display:flex;align-items:center;gap:16px;padding:7px 11px;border-radius:17px}
+  #showInstruction{flex:1;margin:0;min-height:46px;gap:9px}
+  #showAim{height:35px;width:35px;font-size:19px}
+  #showKey{width:47px;height:47px;font-size:12px}
+  #showHand{width:21px;height:26px;bottom:-6px}
+  #showcase[data-state=release] #showHand{transform:translate(8px,-26px)}
+  #showcase #showHint{font-size:14px}
+  #showcase #showStep{font-size:10px}
+  #showcase button,#showHead strong{font-size:12px;min-height:34px;padding:7px 10px}
+  #showActions{gap:6px}
+  #showActions button{white-space:nowrap;flex:none}
+  #showActions #showPractice{flex:none}
+  #teamLab #seeTeamExample{min-height:26px;padding:3px 9px}
+  #labBrief #labCount{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #showHand{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1189,6 +1481,7 @@ article button,#clubDialog button{touch-action:pan-y}
           <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/><path id="mute" d="m16 9 6 6m0-6-6 6"/></svg>
         </button>
         <button id="help" class="round" title="플레이 방법 (H)" aria-label="플레이 방법">?</button>
+        <span id="pauseQuota" hidden></span>
         <button id="pause" class="round" title="일시정지 (Esc)" aria-label="일시정지 및 설정">
           <svg viewBox="0 0 24 24"><path d="M8.5 6v12m7-12v12" stroke-width="3.8"/></svg>
         </button>
@@ -1197,6 +1490,7 @@ article button,#clubDialog button{touch-action:pan-y}
     <aside id="lesson" hidden>
       <strong id="lessonTitle"></strong><button id="skipLesson">건너뛰기</button>
       <div id="lessonTip" aria-live="polite"></div>
+      <button id="seeIntro" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>첫 랠리 시범 <small>10초</small></button>
     </aside>
     <div id="practiceBar" hidden>
       <b><span id="feedTitle">리턴 연습</span><small id="feedCount">타격 0/0</small></b>
@@ -1228,6 +1522,8 @@ article button,#clubDialog button{touch-action:pan-y}
     </div>
     <div id="tourTip" hidden></div>
     <div id="courtActions">
+      <button id="netPrefs" hidden aria-label="온라인 내 설정">내 설정</button>
+      <button id="bookmark" hidden aria-label="직전 랠리를 명장면으로 표시"></button>
       <button id="quickOnline" hidden aria-label="친구와 한 판 · 게임방">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.3"/><path d="M2 20v-2a6 6 0 0 1 12 0v2M15 5a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 5 6"/></svg>
         친구 · 게임방
@@ -1284,6 +1580,28 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
     </footer>
   </div>
+  <section id="showcase" aria-label="조작 시범" hidden>
+    <div id="showHead">
+      <strong><i aria-hidden="true"></i><span id="showTopic"></span></strong>
+      <button id="showClose">닫기</button>
+    </div>
+    <div id="showControls">
+      <div id="showInstruction">
+        <span id="showAim" aria-hidden="true"></span>
+        <div><small id="showStep"></small><strong id="showHint" aria-live="polite"></strong></div>
+        <div id="showKey" aria-hidden="true">
+          <span id="showKeyName"></span>
+          <svg id="showHand" viewBox="0 0 34 38">
+            <path d="M11 22V5a3 3 0 016 0v11-4a3 3 0 016 0v4-2a3 3 0 015.5 1v4q4-2 4 3v4l-3 8H15L3 23c-3-3 1-7 4-5z"/>
+          </svg>
+        </div>
+      </div>
+      <div id="showActions">
+        <button id="showPause">잠시 정지</button>
+        <button id="showPractice" class="primary">직접 해보기</button>
+      </div>
+    </div>
+  </section>
   <section id="film" hidden>
     <div class="filmHead"><b>REPLAY</b><span>0.35×</span></div>
     <button id="changeShot" hidden></button>
@@ -1306,12 +1624,17 @@ article button,#clubDialog button{touch-action:pan-y}
         <button id="tabInvite">친구 초대</button>
         <button id="tabList">게임방</button>
         <button id="tabLog">패치로그</button>
+        <button id="tabSaved">보관함</button>
         <button id="tabPlayer">계정</button>
       </div>
       <button id="roomRefresh" class="primary" hidden>새로고침</button>
       <div id="clubPages">
       <div id="roomForm">
-        <p class="netRules">모든 선수는 타점 보정과 자동 중앙 복귀를 사용합니다.</p>
+        <p class="netRules">모든 선수는 타점 보정과 자동 중앙 복귀를 사용합니다. 복식에서 담당이 놓치면 뒷사람이 받을 수 있어요. 미리 누르고 있다가 ‘내가 커버!’가 뜨면 타이밍을 맞춰 놓으세요.</p>
+        <div class="roomTools">
+          <button id="openTeamLab" class="fineButton">복식 체험 <small>혼자 연습</small></button>
+          <button id="lobbyPrefs" class="fineButton">내 설정</button>
+        </div>
         <details id="contacts">
           <summary id="contactTitle">친구 · 최근 상대</summary>
           <label>내 닉네임<input id="nickname" autocomplete="off" maxlength="12" placeholder="닉네임"></label>
@@ -1330,7 +1653,9 @@ article button,#clubDialog button{touch-action:pan-y}
           <option value="0">입문</option><option value="1" selected>표준</option><option value="2">도전</option>
         </select></label>
         <small id="teamHint" hidden>입장 순서로 1·3번과 2·4번이 한 팀입니다.</small>
+        <label class="roomOption" id="teamOption" hidden><span>팀 충돌 <em class="labTag">실험</em><small>서로 밀리고 팀 스매시에 맞으면 잠깐 그로기</small></span><input id="teamPlay" type="checkbox" aria-label="팀 충돌 실험"></label>
         <label class="roomOption" id="publicSetting"><span>게임방 목록에 공개<small id="visibilityHint">초대 링크나 코드로만 입장</small></span><input id="publicRoom" type="checkbox" aria-label="게임방 목록에 공개"></label>
+        <label class="roomOption" id="lockOption" hidden>방 비밀번호<input id="roomPin" type="password" autocomplete="off" inputmode="numeric" placeholder="선택 · 숫자 4~8자리" maxlength="8" aria-label="공개방 비밀번호"></label>
         <button id="roomCreate" class="primary">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="makeLabel">방 만들기</span>
         </button>
@@ -1341,6 +1666,12 @@ article button,#clubDialog button{touch-action:pan-y}
           <button id="roomJoin">입장하기</button>
         </form>
       </div>
+      <section id="savedPanel" class="socialBody" hidden>
+        <div class="seaBar"><strong>내 경기</strong><span class="finePrint" id="savedCount"></span></div>
+        <div id="savedList"></div>
+        <p id="savedNotice" role="status"></p>
+        <p class="finePrint">이 브라우저에만 저장됩니다. 사이트 데이터를 지우면 사라져요. 채팅과 계정 정보는 저장하지 않아요.</p>
+      </section>
       <section id="roomListPanel" class="socialBody" hidden>
         <div class="seaBar">
           <b id="listCount">모집 중인 방</b>
@@ -1380,6 +1711,31 @@ article button,#clubDialog button{touch-action:pan-y}
           <div><small id="releaseDate"></small><b id="releaseTitle"></b></div>
           <select id="releaseChoice" aria-label="패치 버전"></select>
         </div>
+        <section id="patchMotion" hidden aria-label="복식 시범과 연습">
+          <button id="watchCover" aria-label="뒷사람 커버 시범 보기">
+            <svg viewBox="0 0 108 66" aria-hidden="true">
+              <path class="lines" d="M7 64V3h94v61M7 21h94M54 21v43"/>
+              <path class="flight" d="M25 0Q49 23 61 50l-7-4m7 4l1-8"/>
+              <circle class="partner" cx="30" cy="25" r="7"/><circle class="mine" cx="72" cy="51" r="8"/>
+              <circle class="bird" cx="54" cy="36" r="3"/>
+            </svg><span>커버</span>
+          </button>
+          <button id="watchBump" aria-label="팀 충돌 피하기 시범 보기">
+            <svg viewBox="0 0 108 66" aria-hidden="true">
+              <path class="lines" d="M7 64V3h94v61M7 21h94M54 21v43"/>
+              <path class="flight" d="M25 44V13l-6 7m6-7l6 7M81 43H49l6-6m-6 6l6 6"/>
+              <circle class="partner" cx="81" cy="43" r="7"/><circle class="mine" cx="25" cy="44" r="8"/>
+            </svg><span>충돌</span>
+          </button>
+          <button id="watchSmash" aria-label="팀 스매시 피하기 시범 보기">
+            <svg viewBox="0 0 108 66" aria-hidden="true">
+              <path class="lines" d="M7 64V3h94v61M7 21h94M54 21v43"/>
+              <path class="flight" d="M39 50V0M43 50V31M62 19h25l-7-6m7 6l-7 6"/>
+              <circle class="partner" cx="41" cy="52" r="7"/><circle class="mine" cx="41" cy="18" r="8"/>
+              <circle class="bird" cx="39" cy="32" r="3"/>
+            </svg><span>팀 스매시</span>
+          </button>
+        </section>
         <div class="socialStatus" role="status" id="reactionStatus"></div>
         <div id="changeItems"></div>
         <form id="feedbackForm" method="post">
@@ -1391,8 +1747,13 @@ article button,#clubDialog button{touch-action:pan-y}
         </form>
       </section>
       </div>
+      <form id="roomUnlock" hidden autocomplete="off">
+        <input id="joinPin" type="password" inputmode="numeric" maxlength="8" required autocomplete="off" aria-label="입장 비밀번호" placeholder="숫자 4~8자리" enterkeyhint="go">
+        <button class="primary">입장하기</button>
+      </form>
       <div id="roomInvite" hidden>
         <div id="waitingCount"></div>
+        <div id="roomRuleNote"></div>
         <button id="roomCode" aria-label="방 코드 복사"></button>
         <div class="actions">
           <button id="roomCopy" class="primary">초대 링크 복사</button>
@@ -1401,12 +1762,21 @@ article button,#clubDialog button{touch-action:pan-y}
         <input id="roomURL" aria-label="초대 링크" readonly hidden>
       </div>
       <div id="roomMatch" hidden>
-        <label class="roomOption">화면 전환<input type="checkbox" id="roomSwitch" checked></label>
+        <label class="roomOption" id="roomCamera">화면 전환<input type="checkbox" id="roomSwitch" checked></label>
         <div id="roomScore"></div>
+        <div id="roomSettings"><span id="pauseStatus"></span><button id="matchPrefs" class="fineButton">내 설정</button></div>
         <div id="roomDraft" hidden></div>
         <div id="matchFriends" hidden><button id="addFriend" hidden>친구 추가</button></div>
         <div id="roomRecap" class="recap" hidden></div>
-        <p id="netHelp" hidden>샷을 누르고 목표를 정한 뒤 노란 고리에서 놓으세요. 짧은 서브는 드롭입니다. 모든 선수는 타점 보정과 자동 중앙 복귀를 사용합니다.</p>
+        <section id="matchAlbum" hidden>
+          <div class="seaBar"><b>랠리별 기록</b><button class="fineButton" id="saveGame">경기 전체 저장</button></div>
+          <div class="watchChoices">
+            <button id="watchGame" class="fineButton">전체 다시보기</button>
+            <button id="watchHighlights" class="fineButton" hidden>★ 명장면</button>
+          </div>
+          <div id="matchLines" aria-label="랠리별 점수와 타구 수"></div>
+          <div id="saveStatus" role="status"></div>
+        </section>
         <p id="roomGuide" class="keyOnly">방향키와 Z · X · C 또는 WASD와 J · K · L<br>클리어 · 드롭 · 스매시 순으로 칩니다.</p>
         <p class="touchOnly">왼손으로 이동하고 오른손으로 샷을 준비하세요.<br>노란 고리에 맞춰 버튼을 놓으세요.</p>
         <div class="actions">
@@ -1418,6 +1788,75 @@ article button,#clubDialog button{touch-action:pan-y}
       <div id="roomNotice" role="status"></div>
       <button id="roomBack">경기 모드로</button>
     </article>
+  </section>
+  <section id="teamLab" hidden aria-label="혼자 하는 복식 체험">
+    <div id="labTop">
+      <div id="labNav" role="group" aria-label="연습 장면">
+        <button id="pickCover" aria-pressed="true">커버</button>
+        <button id="pickBump" aria-pressed="false">충돌</button>
+        <button id="pickSmash" aria-pressed="false">팀 스매시</button>
+      </div>
+      <button id="labClose">나가기</button>
+    </div>
+    <div id="labFlash" hidden></div>
+    <div id="labPanel">
+      <div id="labBrief">
+        <div class="seaBar"><strong id="labTitle"></strong><button id="seeTeamExample">▶ 시범</button></div>
+        <small id="labCount"></small>
+        <p id="labGoal" role="status"></p>
+        <div id="labOptions">
+          <button id="labSlow" aria-pressed="false">0.65배속</button>
+          <button id="labLag" aria-pressed="false">입력 지연 140ms</button>
+        </div>
+        <div class="labActions">
+          <button id="labFeedback" hidden>의견 남기기</button>
+          <button id="labStart" class="primary">시작</button>
+          <button id="labNext" hidden>다음</button>
+        </div>
+      </div>
+      <div id="labPad" hidden>
+        <span id="labHint"></span>
+        <div class="labActions">
+          <button id="labMinus"></button>
+          <button id="labPlus"></button>
+          <button id="labClear">클리어</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="personal" hidden role="dialog" aria-modal="true" aria-labelledby="prefsTitle">
+    <article id="prefsBody">
+      <div class="seaBar"><h2 id="prefsTitle">내 설정</h2><button id="prefsDone" class="fineButton">닫기</button></div>
+      <p id="prefsNote">내 화면과 소리만 바뀝니다. 경기는 계속 진행돼요.</p>
+      <details id="netHelp"><summary>온라인 플레이 방법</summary>
+        <p>드롭은 짧은 서브, 클리어는 긴 서브예요. 샷을 누른 채 코스를 정하고 노란 고리에 맞춰 놓으세요. 타점 보정과 자동 중앙 복귀는 모두에게 적용돼요.</p>
+        <p>복식에서는 지정된 선수만 서브를 받아요. 랠리 중 뒷사람은 샷을 미리 누르고 있다가 커버 신호가 오면 타점에 맞춰 놓으세요.</p>
+        <p>일시정지는 랠리 사이에 한 사람당 두 번까지 가능해요. 재개하면 30초 뒤에 다시 쓸 수 있어요.</p>
+      </details>
+      <label>코트 배경<select id="prefsVenue"></select></label>
+      <label>타점 안내 표시<input id="prefsGuide" type="checkbox"></label>
+      <label>화면 전환<input id="prefsCamera" type="checkbox"></label>
+      <label>카메라 움직임 줄이기<input id="prefsStill" type="checkbox"></label>
+      <label>저사양 모드<input id="prefsLite" type="checkbox"></label>
+      <label>전체 소리<input id="prefsMaster" type="checkbox"></label>
+      <label>배경음악 켜기<input id="prefsMusicOn" type="checkbox"></label>
+      <label>음악 음량<input id="prefsMusic" type="range" min="0" max="100"></label>
+      <label>타구와 발소리<input id="prefsEffects" type="range" min="0" max="100"></label>
+      <label>관중 환호 켜기<input id="prefsCrowdOn" type="checkbox"></label>
+      <label>환호 음량<input id="prefsCrowd" type="range" min="0" max="100"></label>
+      <button id="exitOnline" class="fineButton caution">방 나가기</button>
+    </article>
+  </section>
+  <section id="matchViewer" hidden aria-label="저장한 경기 다시보기">
+    <div id="filmHeader"><strong id="filmLive"></strong><span id="filmBadge" hidden></span><button id="leaveMatchFilm">닫기</button></div>
+    <div id="filmTools">
+      <select id="matchPoint" aria-label="랠리 이동"></select>
+      <select id="matchSpeed" aria-label="재생 속도"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="1.5">1.5배</option><option value="2">2배</option></select>
+      <button id="filmPrev" aria-label="이전 랠리">‹</button>
+      <button id="filmPlay">정지</button>
+      <button id="filmNext" aria-label="다음 랠리">›</button>
+      <input id="matchRange" type="range" min="0" max="1000" value="0" aria-label="선택 랠리 재생 위치">
+    </div>
   </section>
   <button id="liveChat" hidden>채팅</button>
   <aside id="chatPanel" aria-label="방 채팅" hidden>
@@ -1500,6 +1939,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <p>드롭으로 짧은 서브, 클리어로 긴 서브를 넣습니다. 원으로 이동한 뒤 고리가 노랗게 변하면 샷을 누르거나 준비한 키를 놓으세요.</p>
       </div>
       <div id="guideText" hidden>
+        <button id="seeHelpIntro">▶ 첫 랠리 시범 보기 · 10초</button>
         <p class="touchOnly"><strong>두 엄지로 플레이</strong> &nbsp; 왼쪽 패드로 원까지 이동하고 오른쪽 엄지로 샷을 누르세요. 짧은 서브는 드롭 버튼입니다.</p>
         <p class="keyOnly"><strong>원으로 이동</strong> &nbsp; 방향키로 이동하고 Z·X·C로 칩니다. WASD와 J·K·L도 쓸 수 있습니다. 긴 서브는 스페이스, 짧은 서브는 X 또는 K입니다.</p>
         <p><strong>샷 예약</strong> &nbsp; 혼자 할 때 일시정지에서 켤 수 있어요. 샷을 한 번 누르고 원으로 이동해 방향을 정하세요. 스윙 직전까지 다른 샷을 눌러 바꾸거나 같은 샷을 다시 눌러 취소하세요. 닿지 않는 공은 칠 수 없어요.</p>
@@ -1527,6 +1967,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <div id="levelHint"></div>
         <label id="venueOption">코트 배경<select id="sceneChoice"><option value="0">노을 해변</option><option value="1">달빛 옥상</option><option value="2">그랜드 아레나</option><option value="3">오로라 호수</option></select></label>
         <label>타점 설명과 시간·이동 보정<input type="checkbox" id="guide" checked></label>
+        <label id="teamOptionLocal" hidden><span>팀 충돌 <small>실험 · 밀림과 그로기</small></span><input type="checkbox" id="teamLocal"></label>
         <label id="moveOption"><span>자동 이동 <small>단식 전용 · 코스 선택과 타격은 직접</small></span><input type="checkbox" id="autoMove"></label>
         <label id="reserveOption"><span>샷 예약 <small>직접 이동하면 예약한 샷을 자동 타격</small></span><input type="checkbox" id="reserveShot"></label>
         <label>화면 전환<input type="checkbox" id="viewSwitch" checked></label>
@@ -1683,6 +2124,19 @@ const Shape=(()=>{
     }
     return {matrix,eye,project,fov};
   }
+  // Keep the perspective, mesh pass and 2-D effects in the same rectangle.
+  // Used by match playback to leave room under the baseline for scrubbing.
+  function frameInset(cam,top,bottom){
+    const k=1-top-bottom,matrix=cam.matrix.slice();
+    for(let i=0;i<16;i+=4){
+      matrix[i]*=k;
+      matrix[i+1]=matrix[i+1]*k+matrix[i+3]*(bottom-top);
+    }
+    return {...cam,matrix,project(p){
+      const [x,y,w]=cam.project(p);
+      return [.5+(x-.5)*k,top+y*k,w];
+    }};
+  }
   // Shadow and reflection passes are independent of the HUD pixel ratio.
   function targets(renderer,light,indoor){
     if(renderer.shadow&&renderer.light===light)return;
@@ -1697,7 +2151,7 @@ const Shape=(()=>{
     renderer.reflection=light?null:renderer.target(640,400,true);
     renderer.light=light;
   }
-  return {targets,Mesh,add,sub,mul,mad,lerp,dot,cross,len,unit,X,Y,Z,TAU,point,color,frame,axes,circle,camera};
+  return {frameInset,targets,Mesh,add,sub,mul,mad,lerp,dot,cross,len,unit,X,Y,Z,TAU,point,color,frame,axes,circle,camera};
 })();
 if(typeof module!=='undefined')module.exports=Shape;
 
@@ -1717,12 +2171,12 @@ const Footwork=(()=>{
     return {...offset(p,k*spread,k*stagger,angle),yaw:angle+k*.28};
   }
   function init(p,server){
-    const yaw=server?.51:.05;
+    const yaw=server?-.14:.05;
     p.body={
-      feet:[-1,1].map(k=>({k,...stance(p,k,yaw,.268,server?.175:.063),
+      feet:[-1,1].map(k=>({k,...stance(p,k,yaw,.268,server?-.092:.063),
         lift:0,pitch:0,step:null,planted:true,age:.5})),
-      side:p.side,support:0,swingLeg:0,rise:0,drive:0,sway:0,hip:yaw,torso:server?.93:.12,look:0,lookUp:server?-.19:0,
-      vx:0,vz:0,load:0,coil:0,low:0,extend:0,dx:0,dz:-p.side,backhand:0,
+      side:p.side,support:0,swingLeg:0,rise:0,drive:0,sway:0,hip:yaw,torso:server?-.16:.12,look:0,lookUp:server?-.19:0,
+      vx:0,vz:0,load:0,coil:0,low:0,extend:0,dx:0,dz:-p.side,backhand:server?1:0,
       bounce:0,down:0,air:0,hop:0,landing:0,split:0,flight:null,
       next:1,delay:0,braceId:-1,stepId:0,stamp:0,impact:0,phase:'ready'
     };
@@ -1884,7 +2338,7 @@ const Footwork=(()=>{
     if(target&&range>.045&&tau<.01){
       blend('dx',dx/range,25);blend('dz',dz/range,25);
     }
-    const backhand=1-ease((dx*s+.40)/.48);
+    const backhand=service?1:1-ease((dx*s+.40)/.48);
     if(tau<.001)blend('backhand',backhand,30);
     const low=(1-high)*approach;
     const lunge=clamp((range-.38)*1.15+.46*clamp(1.52-y));
@@ -1920,8 +2374,8 @@ const Footwork=(()=>{
     const hipTurn=high*approach*ease((eta+.042)/.215);
     const serveRelease=service?1-ease((tau+.12)/.24):0;
     blend('hip',.05+m.look*.36+sideOn+.16*stride+.63*hipTurn-.55*reaching
-      -.56*uncoil*(high+(1-high)*(.40-.68*m.backhand))+.46*serveRelease+.24*p.stumble,23);
-    blend('torso',.12+m.look*.66+sideOn-.15*stride+turn-swingTurn+.81*serveRelease+.34*p.stumble,32);
+      -.56*uncoil*(high+(1-high)*(.40-.68*m.backhand))-.19*serveRelease+.24*p.stumble,23);
+    blend('torso',.12+m.look*.66+sideOn-.15*stride+turn-swingTurn-.28*serveRelease+.34*p.stumble,32);
     m.delay-=h;
     m.landing=Math.max(0,m.landing-h);m.split=Math.max(0,m.split-h);
     const overhead=!service&&attack&&high>.7&&range<.98&&eta>0;
@@ -2341,7 +2795,7 @@ const Rally = (() => {
     const drop=kind==='drop'||kind==='short';
     const max=drop||clear?Infinity:(32+47*quality)*power;
     const tape=netHeight(p.x+(to.x-p.x)*net/range)+cork+
-      (drop?(to.clearance??.09)+.14*(1-quality):clear?.46:to.drive?.044+.13*(1-quality):.085+.21*(1-quality));
+      (drop?(to.clearance??.09)+.14*(1-quality):clear?.46:(to.drive||to.flat)?.044+.13*(1-quality):.085+.21*(1-quality));
     let u=clear?(kind==='serve'?1.23:(to.slope??.75)+.085*(1-quality)):0;
     let vh=speed(u);
     if(!clear || crossing<tape) {
@@ -2543,6 +2997,9 @@ const Rally = (() => {
       this.level=1; this.guide=true; this.autoBase=true;
       this.reset();
     }
+    // Auto movement covers every approach immediately. The singles rival
+    // responds with placement and recovery, never by changing player reach.
+    get autoRival(){return this.format==='single'&&this.autoMove&&!this.network}
     get duo(){return this.format==='duo'}
     get shared(){return this.duo||this.doubles}
     get roster(){return this.doubles?[this.you,this.ai,this.mate,this.rivalMate]:[this.you,this.ai]}
@@ -2576,6 +3033,7 @@ const Rally = (() => {
       }else for(const key of ['humans','right','mate','rivalMate','owner','serviceSlot','hitter','athleteInput'])delete this[key];
       this.augmented=false;this.draft=null;this.rivalCards=[];this.rivalSpent=false;
       this.laneRun=this.priorLean=0;
+      if(!this.shared){this.pattern=null;this.scoutLean=0}
       if(this.arcade){
         this.reserve=this.kept=this.featured=null;this.skipped=[];this.cardStats={};
       }
@@ -2587,6 +3045,8 @@ const Rally = (() => {
       this.ready();
     }
     ready(){
+      if(this.doubles){this.covered=this.teamShot=false;this.coverCheck=this.teamHits=this.covers=0}
+      if(!this.shared){this.settled=0;this.attackLine=false}
       this.reviewers=0;this.reservedShot=false;this.lastAim=null;
       if(this.arcade)this.activeCards=[];
       this.attack=false;this.rivalCombo=0;
@@ -2648,7 +3108,7 @@ const Rally = (() => {
     press(kind='clear',side=1) {
       if(this.needsCard||this.draft)return;
       if(this.doubles){
-        if(side!==(this.phase==='ready'?this.serviceSlot:this.owner))return;
+        if(side!==(this.phase==='ready'?this.serviceSlot:this.owner)||this.athlete(side).dazed>0)return;
         side=Math.sign(side);
       }
       if(this.shared&&side!==(this.phase==='ready'?this.server:-this.last))return;
@@ -2713,7 +3173,11 @@ const Rally = (() => {
       }
       this.plan=best;
     }
-    windup(){return (this.hold&&this.held>.13?11:22)*dt}
+    windup(cover=this.doubles&&this.covered){
+      // A late hand-off uses a compact take-back. Contact still requires
+      // a real release, the right height, reach and an unblocked shuttle.
+      return (this.hold&&this.held>.13?11:cover?14:22)*dt;
+    }
     aim(){
       const stick=this.direction;
       return this.hold&&!stick.x&&!stick.z&&this.lastAim&&this.clock-this.lastAim.t<.085?this.lastAim:stick;
@@ -2789,6 +3253,7 @@ const Rally = (() => {
     canHit(kind=this.hold||'clear',cue=false){
       if(this.phase!=='play'||(!this.shared&&this.last!==-1)||this.pending||this.cool>0)return false;
       const wind=this.windup(),active=this.receiver,b=this.ball;
+      if(active.dazed>0)return false;
       // Drag cannot accelerate an approaching cork horizontally.
       if(b.z*active.side<0&&(b.z+b.vz*wind)*active.side<.075)return false;
       const goal=this.future(wind);
@@ -2842,7 +3307,8 @@ const Rally = (() => {
     }
     servePoint(){
       const a=this.serving;
-      return {x:a.x+.51*a.side,y:1.10,z:a.z-.53*a.side};
+      // Contact just across the body, with the racket hand in front.
+      return {x:a.x-.14*a.side,y:1.10,z:a.z-.61*a.side};
     }
     serve(){
       const s=this.server;
@@ -2877,12 +3343,13 @@ const Rally = (() => {
     }
     launch(side,from,to,kind,q,trick){
       const a=this.doubles?(this.rally?this.receiver:this.serving):side===1?this.you:this.ai, receiver=side===1?this.ai:this.you;
-      const hand=a.body.backhand;
+      const hand=kind==='serve'||kind==='short'?1:a.body.backhand;
       const result=this.shape(side,from,to,kind);
       const {defence,shot,spin,cross}=result;
       to=result.to;
       if(defence==='body'&&side===-1&&!this.shared)this.chance=true;
-      const vel=solve(from,to,shot,q,side===1||this.shared?1:[.48,.69,.798][this.level]);
+      const power=this.autoRival?[.66,.88,1][this.level]:[.48,.69,.798][this.level];
+      const vel=solve(from,to,shot,q,side===1||this.shared?1:power);
       if(q<.37&&shot!=='clear'&&!defence)vel.vy-=(.37-q)*1.83;
       const speed=Math.round(3.6*Math.hypot(vel.vx,vel.vy,vel.vz));
 
@@ -2894,6 +3361,14 @@ const Rally = (() => {
       this.history=[{...this.ball,t:0}];this.cool=side===1&&!this.shared?.19:0;
       this.origin={...this.ball};this.originAge=0;
       this.flight=predict(this.origin);
+      if(this.autoRival&&this.level&&side===1&&this.rally>1){
+        this.scout(shot);
+        // Count time to spare on high lifts. Change pace only when the
+        // defender reached two of them early, never after a late scramble.
+        if(shot==='clear'&&this.plan)this.settled=this.plan.slack>0.04?this.settled+1:0;
+        const settled=this.level===2&&this.rally>18&&this.settled>1&&shot==='clear';
+        this.attackLine=settled&&this.rng()<.54;
+      }
       this.attack=shot==='smash'&&(from.y>1.7||!!to.drive);
       if(!this.network){
         this.leaveOut=side===1&&!this.shared&&this.level>0&&
@@ -2923,6 +3398,11 @@ const Rally = (() => {
         // Set the racket earlier against a recognisable series of drives.
         this.react-=Math.min(2,this.runLength-1)*.023;
         this.pressure*=.82;
+      }
+      if(this.autoRival&&side===1&&this.level&&this.rally>1){
+        const repeat=clamp((this.runLength-1)*.5);
+        this.react=Math.max(.066,this.react-(this.level===2?.068:.054)-repeat*.043);
+        this.pressure*=this.level===2?.68:.81;
       }
       if(trick){this.tricks++;this.ai.stumble=.36}
       if(!this.shared&&side===1&&this.rally>1){
@@ -3051,9 +3531,11 @@ const Rally = (() => {
       if(!this.shared&&early>.067&&f>.48)this.react+=Math.min(.094,early*.69);
     }
     // Signed slots identify partners independently of the team score.
-    // Lock responsibility for one flight, including any tape deflection.
+    // The diagonal receiver alone returns the serve. Later flights allow cover.
     assignPair(hitter,shot){
-      this.hitter=hitter.slot;
+      if(this.covered)this.covers++;
+      this.hitter=hitter.slot;this.covered=false;this.coverCheck=0;
+      this.teamShot=!!(this.teamPlay&&shot==='smash'&&this.ball.y>1.74&&this.ball.vy<0);
       const players=this.roster;
       let best=Infinity;
       this.plan=null;
@@ -3062,7 +3544,8 @@ const Rally = (() => {
         const t=intercept(this.flight.path,p,p.bot,this.level);
         if(!t)continue;
         const backhand=(t.b.x-p.x)*p.side<-.12;
-        const cost=dist(p,t.b)+(backhand?.36:0)+Math.max(0,-t.slack)*3;
+        const delay=Math.max(0,(p.dazed||0)-t.t+.11);
+        const cost=dist(p,t.b)+(backhand?.36:0)+Math.max(0,-t.slack)*3+delay*9;
         if(cost<best){best=cost;this.owner=p.slot;this.plan=t}
       }
       if(!this.plan&&this.receiver.side===this.last)this.owner=-this.last;
@@ -3075,9 +3558,72 @@ const Rally = (() => {
           {x:left?-1.48:1.48,z:p.side*3.76};
       }
     }
+    // Give the nominated receiver the first swing. After a miss or a
+    // pass, the teammate can play the remaining flight exactly once.
+    coverPair(){
+      if(this.rally<2||this.covered||this.pending||this.phase!=='play')return;
+      const p=this.receiver,s=p.side,b=this.ball,mate=this.athlete(3*s-p.slot);
+      if(!b||b.z*s<.075||b.vz*s<=0||mate.dazed>0||this.age<(this.coverCheck||0))return;
+      const passed=(b.z-p.z)*s>.12&&(mate.z-p.z)*s>.14;
+      const missed=this.cool>0||p.dazed>0;
+      if(!missed&&(!passed||b.y<2.69&&fitness(p,b,true)>.18))return;
+      this.coverCheck=this.age+.025;
+      const offset=this.flight.offset||0,earliest=this.age+this.windup(true)-dt;
+      let plan=null,best=Infinity;
+      for(const sample of this.flight.path){
+        const at=sample.t+offset;
+        if(at<earliest||sample.y>2.62||sample.y<.23||sample.z*s<.075)continue;
+        const left=at-this.age,d=dist(mate,sample);
+        if(d>1.44+left*runSpeed||(sample.z-mate.z)*s>left*runSpeed+.62)continue;
+        const pos=station(sample,mate),slack=left-dist(mate,pos)/runSpeed;
+        const rank=Math.max(0,-slack)*2+d*.14+Math.abs(sample.y-1.52)*.08;
+        if(rank<best){plan={...pos,b:sample,t:at,slack};best=rank}
+      }
+      if(!plan)return;
+      p.prep=null;this.hold=this.lastAim=this.decision=null;
+      this.held=this.cool=this.react=0;this.owner=mate.slot;this.plan=plan;
+      this.covered=true;
+    }
+    // The optional party rule uses the same deterministic, fixed-step
+    // positions on the relay, both predictions and the saved match.
+    separateTeam(a,b,h){
+      const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+      if(d>=.55)return;
+      const x=d>1e-6?dx/d:a.side,z=d>1e-6?dz/d:0;
+      const approach=Math.max(0,(a.vx-b.vx)*x+(a.vz-b.vz)*z);
+      const push=Math.min((.55-d)*.5,h*1.9);
+      for(const p of [a,b]){
+        const dir=p===a?-1:1;
+        p.x=clamp(p.x+dir*x*push,-3.18,3.18);
+        p.z=p.side*clamp((p.z+dir*z*push)*p.side,.43,7.04);
+        const bounce=dir*approach*.56;
+        p.vx+=x*bounce;p.vz+=z*bounce;p.speed=Math.hypot(p.vx,p.vz);
+        if(approach>1.65&&!p.bump){p.bump=.32;p.stumble=Math.max(p.stumble,.19)}
+      }
+    }
+    teamContact(prev){
+      if(!this.teamShot)return;
+      const b=this.ball,s=this.last;
+      const mate=this.athlete(3*s-this.hitter);
+      const dx=b.x-prev.x,dz=b.z-prev.z;
+      // A swept segment catches fast smashes between fixed ticks.
+      const t=clamp(((mate.x-prev.x)*dx+(mate.z-prev.z)*dz)/(dx*dx+dz*dz||1));
+      const y=mix(prev.y,b.y,t)-mate.body.hop;
+      if(b.z*s<=0)this.teamShot=false;
+      if(y<.36||y>1.84||Math.hypot(prev.x+t*dx-mate.x,prev.z+t*dz-mate.z)>(y>1.59?.19:.29))return;
+      this.teamShot=false;mate.dazed=.78;mate.stumble=.78;
+      mate.vx*=.18;mate.vz*=.18;
+      this.teamHits=(this.teamHits||0)+1;
+    }
     movePairs(h){
+      this.coverPair();
       const t=this.plan;
       for(const p of this.roster){
+        if(p.bump)p.bump=Math.max(0,p.bump-h);
+        if(p.dazed>0){
+          p.dazed=Math.max(0,p.dazed-h);
+          move(p,0,0,0,32,h);continue;
+        }
         const taking=p===this.receiver;
         if(!p.bot&&(taking||p.stick.x||p.stick.z||!this.autoBase)){
           this.movePlayer(taking,h,p);continue;
@@ -3092,7 +3638,9 @@ const Rally = (() => {
         if(!t||this.age<this.react)move(p,0,0,0,19,h);
         else{
           const dash=this.age<.52&&this.has('dash',p.side);
-          toward(p,t,pairSpeed[this.level]*(dash?1.15:1),pairAccel[this.level],h,!!this.hold);
+          // Very long exchanges slowly cost the robots their first step.
+          const pace=1-.14*clamp((this.rally-18)/24);
+          toward(p,t,pairSpeed[this.level]*pace*(dash?1.15:1),pairAccel[this.level]*pace,h,!!this.hold);
         }
         if(!t||this.decision?.committed)continue;
         const left=t.t-this.age;
@@ -3113,6 +3661,26 @@ const Rally = (() => {
           this.setMove(0,0,p.slot);
         }
       }
+      if(this.teamPlay){
+        this.separateTeam(this.you,this.mate,h);
+        this.separateTeam(this.ai,this.rivalMate,h);
+      }
+    }
+    scout(shot){
+      // Only completed launches inform the next recovery. A player switching
+      // away from the two wide corners immediately breaks the pattern.
+      const lane=Math.abs(this.flight.land.x)>1.42?Math.sign(this.flight.land.x):0;
+      const depth=shot==='drop'?-1:shot==='clear'?1:0;
+      const last=this.pattern;
+      const repeat=lane&&last?.lane&&depth&&depth===-last.depth;
+      const runs=repeat?Math.min(4,last.runs+1):0;
+      this.pattern={lane,depth,runs};
+      const late=clamp((this.rally-14)/14);
+      const chance=this.level===2?.18+.098*runs+late*.25:.08+.046*runs+late*.15;
+      this.scoutLean=runs&&this.rng()<chance?clamp((runs+1)/3):0;
+    }
+    tightReply(b){
+      return this.autoRival&&this.level&&(this.scoutLean||this.attackLine)&&this.rally>1&&b.y>1.73&&Math.abs(b.x)>0.68;
     }
     opening(){
       return this.level!==2&&this.rally===1&&this.scores[0]+this.scores[1]<2;
@@ -3150,6 +3718,23 @@ const Rally = (() => {
       if(this.opening()&&(this.level===0||r>.21))return 'clear';
       // Choose from the visible position and momentum, before winding up.
       // The opponent never reads the user's next input.
+      if(this.tightReply(b))return 'drop';
+      if(this.autoRival&&this.rally>1){
+        const deep=this.you.z+this.you.vz*.17;
+        const repeat=this.runLength>=2;
+        if(repeat&&this.lastAttack==='clear'&&this.level&&r<(this.rally>14?.84:.38)){
+          return deep<2.93?'clear':'drop';
+        }
+        if(this.level===0){
+          if(this.rally>5&&b.y>1.9&&r<.52)return 'smash';
+        }else{
+          if(b.y>1.94&&this.runLength>=2&&r<.57)return 'smash';
+          if(deep>4.32&&r<.68)return 'drop';
+          if(deep<2.52&&r<.73)return 'clear';
+          if(b.y>1.82&&r<(this.level===2?.56:.38)+(repeat?.19:0))return 'smash';
+          return r<.78?'drop':'clear';
+        }
+      }
       if(this.level===0){
         if(this.rally>3&&b.y>2.11&&r<.072)return 'smash';
         return r<.33?'drop':'clear';
@@ -3179,7 +3764,7 @@ const Rally = (() => {
       const braced=this.attack&&this.level>0&&f>.39&&this.ai.speed<3.85;
       const stretched=!braced&&(f<.40&&this.ai.speed>3.45||f<.28||this.ai.body.extend>.62)&&
         !this.opening()&&(this.runLength<2||f<.24);
-      if(stretched){
+      if(stretched&&(!this.autoRival||!this.level||f<.31||this.runLength===1&&this.rng()<.37)){
         // A defender reaching from a corner lifts the cork into midcourt.
         // Recovery is visible in the hips, then in the high, short return.
         const x=clamp(b.x*.45+(this.rng()-.5)*.83,-1.38,1.38);
@@ -3190,19 +3775,40 @@ const Rally = (() => {
       const kind=f>.27&&b.y>.78?
         this.decision?.kind||this.rivalShot(b,this.rng()):'clear';
       const projected=this.you.x+(this.level===2?.23*this.you.vx:0);
-      const wide=projected>.28?-1:projected<-.28?1:this.rng()>.5?1:-1;
+      const predictable=this.autoRival&&this.level&&Math.abs(this.you.x)<.24&&
+        this.lastAttack==='clear'&&this.runLength>1;
+      const wide=predictable?Math.sign(b.x)||1:projected>.28?-1:projected<-.28?1:this.rng()>.5?1:-1;
       const q=clamp(.28+f*.84);
       let lane=this.rng()<[.55,.77,.835][this.level]?wide:-wide;
       if(this.zones&&this.level>0&&f>.4&&Math.abs(projected)<1.1){
         const pair=(this.claims[1]>>(kind==='drop'?0:2))&3;
         if((pair===1||pair===2)&&this.rng()<.7)lane=pair===1?1:-1;
       }
-      const x=lane*(this.opening()?.72:this.level===0?.53+this.rng()*.88:.85+this.rng()*.98+.16*Math.min(1,this.level));
+      const contest=this.autoRival&&!this.opening()&&(this.level>0||this.rally>6);
+      if(kind==='drop'&&this.tightReply(b)&&f>.36){
+        const short={x:Math.sign(b.x)*(2.38+.09*this.rng()),z:.65+.057*this.rng(),
+          clearance:this.attackLine?.033:.052};
+        this.launch(-1,b,short,kind,clamp(q+.15),false);return;
+      }
+      if(contest&&kind==='smash'&&b.y>1.74&&f>.34){
+        const x=(this.rng()<(this.level===2?.94:.88)?wide:-wide)*(2.23+.25*this.rng());
+        this.launch(-1,b,{x,z:4.38+this.rng()*1.46,flat:true},kind,clamp(q+.16),false);return;
+      }
+      const span=this.level===2?2.15:1.88;
+      const width=contest?span+this.rng()*(2.43-span):
+        this.opening()?.72:this.level===0?.53+this.rng()*.88:.85+this.rng()*.98+.16;
+      const x=lane*width;
       if(kind==='smash'&&this.canDrive(b)){
         this.launch(-1,b,{x:wide*(1.72+.43*q),z:5.58+.52*q,drive:true},kind,q,false);
         return;
       }
-      const z=kind==='clear'?(f<.34?4.12:5.32)+this.rng()*.93:kind==='drop'?1.16+this.rng()*.76:3.2+this.rng()*1.64;
+      const z=kind==='clear'?(f<.34?4.12:5.32)+this.rng()*.93:kind==='drop'?(contest?.79:1.16)+this.rng()*.76:3.2+this.rng()*1.64;
+      if(contest&&this.level&&kind==='drop'&&this.lastAttack==='clear'&&this.runLength>=2){
+        this.launch(-1,b,{x:wide*2.38,z:.95,clearance:.061},kind,clamp(q+.14),false);return;
+      }
+      if(contest&&f>.28&&kind==='clear'&&this.you.z<3.93){
+        this.launch(-1,b,{x,z:6.28,slope:this.level===2?.12:.20},kind,q,false);return;
+      }
       const error=Math.max(0,.45-f)*[2.1,1.45,.9][this.level];
       this.launch(-1,b,{x:x+(this.rng()-.5)*error*2,z:z+(this.rng()-.5)*error*2},kind,q,false);
     }
@@ -3284,14 +3890,18 @@ const Rally = (() => {
           const a=this.serving;
           a.charge=clamp(this.wait/delay);
           if(delay-this.wait<.13){
-            a.swing??={point:this.servePoint(),wind:.13,kind:this.service};
+            a.swing??={point:this.servePoint(),wind:.13,kind:this.service,hand:1};
             a.swing.time=this.wait-delay;
           }
         }
         return;
       }
       if(this.phase==='point'){
-        for(const a of this.roster)move(a,0,0,0,24,h);
+        for(const a of this.roster){
+          if(a.dazed)a.dazed=Math.max(0,a.dazed-h);
+          if(a.bump)a.bump=Math.max(0,a.bump-h);
+          move(a,0,0,0,24,h);
+        }
         if(this.ball.y>cork){
           fly(this.ball,h);feathers(this,h);this.ball.y=Math.max(this.ball.y,cork);
         }else{
@@ -3334,6 +3944,7 @@ const Rally = (() => {
       if(!this.shared)this.moveRival(c,p,t,h,incoming,lean);
       const prev={...b};
       fly(b,h);feathers(this,h);
+      if(this.doubles&&this.teamPlay)this.teamContact(prev);
       const crossingPoint=crossing(prev,b);
       if(crossingPoint){
         const {margin,x}=crossingPoint;
@@ -3381,7 +3992,7 @@ const Rally = (() => {
         if((this.pending.left-=h)<1e-9)this.strike();
       }else if(!this.shared&&!incoming&&!this.leaveOut&&!this.decision?.miss&&t&&this.age>=t.t-.115){
         const f=fitness(c,b);
-        const threshold=[.21,.167,.105][this.level]+this.pressure*[.76,.61,.46][this.level]
+        const threshold=(this.autoRival?[.21,.125,.067][this.level]:[.21,.167,.105][this.level])+this.pressure*[.76,.61,.46][this.level]
           -(this.rival==='guard'?.052:0);
         if(!c.swing?.attempt){
           // Commit once to an intercept. A stretched defender can take
@@ -3409,10 +4020,18 @@ const Rally = (() => {
     moveRival(c,p,t,h,incoming,lean){
       if(incoming){
         const commit=this.read?.lock||this.read?.counter;
+        const bias=this.autoRival&&this.level&&this.rally>=2?this.scoutLean:0;
         const base=commit?{x:this.read.dir*1.12,z:-this.read.depth}:
           {x:p.x*.125+lean,z:this.rival==='net'?-2.64:this.rival==='guard'?-3.98:-3.57};
+        if(bias&&!commit){
+          base.x-=this.pattern.lane*.79*bias;
+          base.z+=this.pattern.depth*1.04*bias;
+        }
         if(!commit&&dist(c,base)<.21)move(c,0,0,0,21,h);
-        else toward(c,base,c.stumble>.2?1.91:commit?3.15:3.32,c.brake?9:18,h);
+        else{
+          const speed=this.autoRival?[3.32,4.32,5.22][this.level]:3.32;
+          toward(c,base,c.stumble>.2?1.91:commit?3.15:speed,c.brake?9:this.autoRival&&this.level?23:18,h);
+        }
       }else if(this.leaveOut||this.decision?.miss){
         move(c,0,0,0,18,h);
       }else if(t) {
@@ -3422,9 +4041,11 @@ const Rally = (() => {
           else move(c,0,0,0,16,h);
         }else{
           this.read=null;
-          const pace=this.rival==='guard'?1.073:this.rival==='net'&&t.z>-2.6?1.11:1;
+          const pace=this.autoRival?[1,1.09,1.085][this.level]:this.rival==='guard'?1.073:this.rival==='net'&&t.z>-2.6?1.11:1;
           const dash=this.age<.52&&this.has('dash',-1);
-          toward(c,t,botSpeed[this.level]*pace*(dash?1.13:1),botAccel[this.level]*(dash?1.24:1),h,!!c.prep);
+          const chase=this.autoRival&&this.level;
+          const brake=!!c.prep&&(!chase||dist(c,t)<.51);
+          toward(c,t,botSpeed[this.level]*pace*(dash?1.13:1),botAccel[this.level]*(dash?1.24:chase?1.17:1),h,brake);
         }
         if(this.age>t.t-.34){
           if(!this.decision)this.decision={kind:this.rivalShot(t.b,this.rng())};
@@ -3457,7 +4078,7 @@ if(typeof module!=='undefined')module.exports=Rally;
 const Netplay=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
-  const version=9, tickMs=5, leadLimit=48;
+  const version=10, tickMs=5, leadLimit=48;
   const strokes=['clear','drop','smash'];
   const codePattern=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
   function clean(value,max=40){
@@ -3471,13 +4092,13 @@ const Netplay=(()=>{
   function layout(m){
     const humans=m.mode==='team'?[1,2]:m.mode==='pairs'?[1,-1]:
       m.mode==='three'?[1,-1,2]:m.mode==='four'?[1,-1,2,-2]:null;
-    return {humans,level:[0,1,2].includes(m.level)?m.level:1};
+    return {humans,level:[0,1,2].includes(m.level)?m.level:1,...(humans&&m.teamPlay===true?{teamPlay:true}:{})};
   }
-  function create(seed,server=1,emit,{humans,level=1}={}){
+  function create(seed,server=1,emit,{humans,level=1,teamPlay=false}={}){
     const g=new R.Match(emit);
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
-    g.reset(humans?'doubles':'duo');if(humans){g.humans=humans;g.level=level}g.server=server;g.ready();g.seed=seed;
+    g.reset(humans?'doubles':'duo');if(humans){g.humans=humans;g.level=level;g.teamPlay=teamPlay===true}g.server=server;g.ready();g.seed=seed;
     g.rng=()=>((g.seed=Math.imul(g.seed,1664525)+1013904223>>>0)/4294967296);
     return g;
   }
@@ -3613,7 +4234,7 @@ const Netplay=(()=>{
       if(g.phase!==confirmed.phase&&['point','over','ready'].includes(g.phase))
         g=restore(confirmed);
       const s=this.seat,flip=s===-1;
-      for(const k of ['clock','wait','age','rally','phase','held','cool','service','graze','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers'])
+      for(const k of ['clock','wait','age','rally','phase','held','cool','service','graze','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers'])
         this[k]=g[k];
       this.doubles=g.doubles;
       this.grazeX=g.grazeX==null?undefined:s*g.grazeX;
@@ -3627,7 +4248,8 @@ const Netplay=(()=>{
         for(const [i,p] of this.roster.entries()){
           const slot=slots[i],v=player(g.athlete(slot),flip);
           const sw=p.swing;
-          Object.assign(p,v,{slot:local(slot),stick:flip?turn(v.stick):v.stick,
+          // Early snapshots can predate a collision. Do not carry the effect back through a seek.
+          Object.assign(p,v,{slot:local(slot),bump:v.bump||0,dazed:v.dazed||0,stick:flip?turn(v.stick):v.stick,
             outfit:this.looks[g.humans.indexOf(slot)],label:this.names?.[g.humans.indexOf(slot)]});
           if(v.swing)p.swing=sw&&sw.time<0&&v.swing.time<0?Object.assign(sw,v.swing):{...v.swing};
         }
@@ -3667,6 +4289,88 @@ const Netplay=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=Netplay;
 
+// A service snapshot and the inputs that actually reached the simulation.
+// The tape never needs a WebSocket, profile, message, room code or password.
+const MatchFilm=(()=>{
+  'use strict';
+  const Net=typeof Netplay==='undefined'?require('./netplay.js'):Netplay;
+  const ops=['move','down','up','cancel'];
+  const copy=data=>JSON.parse(JSON.stringify(data));
+  class Recorder{
+    constructor(){
+      this.points=[];this.lines=[];this.current=null;this.inputCount=0;this.full=false;
+    }
+    input(tick,a){
+      const p=this.current;
+      if(!p||this.full)return;
+      // Bound memory even in unusually long games. Never publish a partial tape.
+      if(++this.inputCount>60000){this.full=true;this.points=[];p.actions=[];return}
+      const row=[tick-p.begin,a.side,ops.indexOf(a.op)];
+      if(a.op==='move')row.push(a.x,a.z);
+      else if(a.kind)row.push(Net.strokes.indexOf(a.kind));
+      p.actions.push(row);
+    }
+    contact(e){
+      if(!this.current||e.type!=='hit')return;
+      this.current.fastest=Math.max(this.current.fastest||0,Math.round(e.speed)||0);
+    }
+    observe(g,tick){
+      if(!this.current&&g.phase==='service'){
+        // Every point starts independently, after any card draw or pause.
+        this.current={begin:tick,state:copy(Net.pack(g)),actions:[]};
+      }
+      if(!this.current||g.phase!=='point')return;
+      const {begin,state,actions,fastest=0}=this.current;
+      this.current=null;
+      const line={score:[...g.scores],winner:g.end.winner,rally:g.rally,reason:g.end.reason,
+        hits:g.teamHits||0,covers:g.covers||0,fastest,ticks:tick-begin};
+      this.lines.push(line);
+      if(!this.full)this.points.push({state,actions,line});
+    }
+    export(){
+      return this.full||!this.points.length?null:{v:Net.version,points:this.points};
+    }
+  }
+  class Player{
+    constructor(tape){
+      if(tape?.v!==Net.version||!Array.isArray(tape.points)||!tape.points.length)throw Error('version');
+      this.points=tape.points;this.select(0);
+    }
+    select(index){
+      const p=this.points[index];
+      if(!p?.state||p.state.phase!=='service'||!Number.isSafeInteger(p.line?.ticks)||p.line.ticks<1)throw Error('point');
+      this.index=index;this.duration=p.line.ticks;
+      this.marks=[{tick:0,cursor:0,state:p.state}];
+      this.restore(this.marks[0]);
+    }
+    restore(mark){
+      this.tick=mark.tick;this.cursor=mark.cursor;this.g=Net.restore(mark.state);
+    }
+    seek(value,emit){
+      const target=Math.max(0,Math.min(this.duration,Math.round(value)));
+      const {actions}=this.points[this.index];
+      if(target<this.tick)this.restore(this.marks.findLast(m=>m.tick<=target));
+      const previous=this.g.emit;
+      if(emit)this.g.emit=emit;
+      while(this.tick<target){
+        this.tick++;
+        while(this.cursor<actions.length&&actions[this.cursor][0]<=this.tick){
+          const [,side,op,x,z]=actions[this.cursor++];
+          Net.apply(this.g,{op:ops[op],side,kind:Net.strokes[x],x,z});
+        }
+        this.g.step();
+        // Short-lived checkpoints only for the selected rally.
+        if(this.tick%500===0&&this.marks.at(-1).tick<this.tick&&this.marks.length<128)
+          this.marks.push({tick:this.tick,cursor:this.cursor,state:copy(Net.pack(this.g))});
+      }
+      this.g.emit=previous;
+      return this.g;
+    }
+  }
+  return {Recorder,Player};
+})();
+if(typeof module!=='undefined')module.exports=MatchFilm;
+
 // Only observed contacts count. Never write presentation data into a match snapshot.
 class Recap {
   constructor(){
@@ -3692,6 +4396,17 @@ class Recap {
 // Stable topic ids are shared by the two courts, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'10.0',date:'2026.12.17',title:'뒤는 내가 받을게!',items:[
+    ['100-cover','복식 커버','서브는 지정된 선수가 받아요. 그다음부터는 앞사람을 지난 공을 뒷사람이 이어칠 수 있어요. 샷을 미리 누르고 있다가 타점에 맞춰 놓으세요.'],
+    ['100-intro','첫 랠리 시범','첫 화면이나 도움말에서 시범을 눌러 보세요. 손을 뗄 때 잠깐 멈춰요. 위의 코트 그림을 누르면 복식도 보고 따라 할 수 있어요.'],
+    ['100-serve','백핸드 서브','셔틀을 몸 앞에 두고 백핸드로 넣어요. 드롭은 짧은 서브, 클리어는 긴 서브예요.'],
+    ['100-auto','자동 이동과 난이도','단식 자동 이동은 그대로예요. 입문에서는 샷을 익히고, 표준과 도전에서는 같은 샷을 읽는 린을 상대로 코스를 섞어 보세요.'],
+    ['100-lock','공개방 잠금','방을 만들 때 숫자 4~8자리를 정하면 초대 링크로 오는 친구도 비밀번호를 입력해야 해요.'],
+    ['100-prefs','온라인 내 설정','서브 전에 배경, 화면, 타점 안내와 소리를 조절하세요. 내 설정과 도움말은 일시정지 횟수를 쓰지 않아요.'],
+    ['100-pause','일시정지 횟수','한 경기에서 한 사람당 두 번, 랠리 사이에만 멈출 수 있어요. 재개 후 같은 선수는 30초를 기다려야 해요.'],
+    ['100-film','명장면과 경기 보관함','☆로 랠리를 찜하면 경기가 끝날 때 한 판 전체가 이 브라우저에 저장돼요. 보관함에서 한 판 전체나 찜한 장면만 이어 보세요.'],
+    ['100-team','팀 충돌 실험','복식에서 선택하면 동료끼리 밀리고 팀 스매시에 맞으면 0.78초간 그로기에 빠져요. 친구·게임방 → 복식 체험에서 혼자 연습해 보세요.']
+  ]},
   {version:'9.1',date:'2026.12.16',title:'빈 곳을 노리는 한 수',items:[
     ['91-drop','드롭 추천','클리어를 연달아 쳐 린을 뒤로 밀면 한 경기 한 번, 드롭을 추천해요.'],
     ['91-serve','서브 시점 전환','서브를 준비할 때부터 화면이 서서히 움직여요. 타격 순간에도 셔틀을 따라가기 쉬워졌어요.'],
@@ -3731,14 +4446,14 @@ const CommunityUI=(()=>{
     if(label!=null)el.textContent=label;
     return el;
   };
-  function mount({$,show,text,endpoint,join,accountChanged}){
+  function mount({$,show,text,endpoint,join,library,accountChanged}){
     let player=null,token='',tab='',epoch=0,timer,busy=false,loading=false;
     let registration=false,manage='',afterLogin='',release=0,topic='general';
     let board=null;
     const drafts=new Map(),rows=new Map();
-    const passwordFields=['memberPass','memberConfirm','currentPass','newPass','newConfirm'];
-    const nav={invite:$('#tabInvite'),list:$('#tabList'),log:$('#tabLog'),player:$('#tabPlayer')};
-    const panels={invite:$('#roomForm'),list:$('#roomListPanel'),log:$('#logPanel'),player:$('#playerPanel')};
+    const passwordFields=['memberPass','memberConfirm','currentPass','newPass','newConfirm','roomPin','joinPin'];
+    const nav={invite:$('#tabInvite'),list:$('#tabList'),log:$('#tabLog'),saved:$('#tabSaved'),player:$('#tabPlayer')};
+    const panels={invite:$('#roomForm'),list:$('#roomListPanel'),log:$('#logPanel'),saved:$('#savedPanel'),player:$('#playerPanel')};
     const notice=(el,str)=>text($('#'+el),str);
     const feedback=$('#noteText');
     const noteTopic=$('#noteTopic');
@@ -3808,11 +4523,13 @@ const CommunityUI=(()=>{
     }
     function visibility(listed){
       $('#publicRoom').checked=listed;
-      notice('visibilityHint',listed?'누구나 게임방에서 입장 가능':'초대 링크나 코드로만 입장');
+      show($('#lockOption'),listed);
+      if(!listed)$('#roomPin').value='';
+      notice('visibilityHint',listed?'목록에 표시 · 비밀번호 선택 가능':'초대 링크나 코드로만 입장');
       notice('makeLabel',listed?'공개방 만들기':'방 만들기');
       notice('roomAugment',listed?'공개 증강전 방 만들기 · 팀당 3장':'증강전 방 만들기 · 팀당 3장');
       notice('roomTitle',listed?'공개 게임방 만들기':'온라인 대전');
-      notice('roomHint',listed?'게임방에 공개하면 처음 만난 선수도 입장할 수 있어요.':'친구를 초대하거나 코드로 입장하세요.');
+      notice('roomHint',listed?'비밀번호를 정하면 코드와 초대 링크로 입장할 때도 확인해요.':'친구를 초대하거나 코드로 입장하세요.');
       $('#publicSetting').classList.toggle('isPublic',listed);
     }
     $('#publicRoom').onchange=e=>visibility(e.target.checked);
@@ -3823,16 +4540,18 @@ const CommunityUI=(()=>{
       for(const id of Object.keys(panels)){
         show(panels[id],id===tab);pressed(nav[id],id===tab);
       }
-      $('#netPanel').classList.toggle('wideClub',tab==='log'||tab==='list');
+      $('#netPanel').classList.toggle('wideClub',tab==='log'||tab==='list'||tab==='saved');
       $('#netPanel').scrollTop=$('#clubPages').scrollTop=0;
       const copy={
         list:['게임방','모집 중인 방에 바로 입장하세요. 정원이 차면 경기가 시작돼요.'],
+        saved:['경기 보관함','한 판을 처음부터 보거나 명장면으로 건너뛰세요.'],
         log:['패치로그','기능별로 반응을 남기고 의견을 전해 주세요.'],
         player:[player?'내 계정':'선수 계정',player?'현재 탭에서 로그인 중이에요.':'게스트로도 모든 경기를 즐길 수 있어요.']
       }[tab];
       if(copy){notice('roomTitle',copy[0]);notice('roomHint',copy[1])}
       notice('roomNotice',tab==='invite'?note:'');
       if(tab==='invite')visibility(listed);
+      if(tab==='saved')library();
       if(tab==='list'){
         $('#publicList').replaceChildren();notice('listCount','모집 중인 방');
         loadRooms();
@@ -3883,11 +4602,12 @@ const CommunityUI=(()=>{
         const venue=room.venue==='indoor'?'실내':'해변';
         const bot=['pairs','three','team'].includes(room.mode)?' · 로봇 '+['입문','표준','도전'][room.level]:'';
         const rules=room.augmented?'증강전':'일반전';
-        details.append(title,node('small','',venue+' · '+rules+bot));
+        if(room.locked)title.append(node('em','pinTag','잠금'));
+        details.append(title,node('small','',venue+' · '+rules+bot+(room.teamPlay?' · 팀 충돌':'')));
         const number=node('b','courtNumber',String(i+1).padStart(2,'0'));
         const button=node('button','fineButton','입장');
         button.setAttribute('aria-label',(i+1)+'번 '+title.textContent+' '+rules+' 입장');
-        button.onclick=()=>{if(tab==='list')join(room.code,room.augmented)};
+        button.onclick=()=>{if(tab==='list')join(room.code,room.augmented,room.locked)};
         row.append(number,details,node('b','occupancy',room.size+' / '+room.count),button);
         list.append(row);
       });
@@ -3984,6 +4704,7 @@ const CommunityUI=(()=>{
     function paintUpdate(){
       version.value=String(release);
       const r=Updates[release];
+      show($('#patchMotion'),r.version==='10.0');
       notice('releaseTitle',r.title);notice('releaseDate',r.date);
       const list=$('#changeItems');list.replaceChildren();rows.clear();
       noteTopic.replaceChildren();
@@ -4062,7 +4783,12 @@ const CommunityUI=(()=>{
       drafts.set(topic,feedback.value);change('note',{topic,note});
     };
     $('#eraseNote').onclick=()=>change('note',{topic,note:''});
-    return {open,hide,get player(){return player},get token(){return token||undefined},
+    function feedbackFor(id){
+      release=0;topic=id;open('log');
+      $('#noteTopic').focus({preventScroll:true});
+      $('#feedbackForm').scrollIntoView?.({block:'nearest'});
+    }
+    return {open,hide,feedbackFor,get player(){return player},get token(){return token||undefined},
       get busy(){return busy},expire(){account(null)}};
   }
   return {mount};
@@ -4073,6 +4799,9 @@ const Friend=(()=>{
   'use strict';
   const notices={
     version:'게임과 서버 버전이 달라요. 새로고침해 주세요.',
+    inviteOnly:'이 서버에서는 비밀번호 없는 초대 전용 방만 열 수 있어요.',
+    pinInvalid:'방 비밀번호는 숫자 4~8자리로 정해 주세요.',
+    pinWait:'입장 시도가 많아요. 1분 뒤 다시 시도해 주세요.',
     full:'빈자리가 없습니다.',missing:'방을 찾지 못했습니다. 코드를 다시 확인하세요.',
     away:'친구가 다시 접속 중입니다. 잠시 뒤에 입장하세요.',
     invalid:'연결을 유지할 수 없습니다. 다시 입장하세요.',expired:'재접속 시간이 지났습니다. 새 방을 만들어 주세요.',
@@ -4092,28 +4821,42 @@ const Friend=(()=>{
     const id=String(value).trim().split(/#room=/i).pop().replace(/[\s-]/g,'').toUpperCase();
     return Netplay.codePattern.test(id)?id:'';
   }
-  function lobby({$,text,show,menu,back,enter,leave,sound,hit,outfit}){
+  function lobby({$,text,show,menu,back,enter,leave,sound,hit,outfit,album,closePrefs}){
     const dialog=$('#online'),field=$('#roomInput'),notice=$('#roomNotice'),resume=$('#roomResume');
     let ws,timer,pulse,code='',ticket='',side,match,pred,screen='',link='',lastMessage,probe,latency=null;
-    let recap,augmented=false,count=2,listed=false;
+    let recap,augmented=false,count=2,listed=false,joinId='',locked=false,teamPlay=false;
+    let pauses=2,nextPause=0;
+    const pin=$('#roomPin'),joinPin=$('#joinPin');
+    const validPin=value=>/^[0-9]{4,8}$/.test(value);
+    function quota(info){
+      if(!info)return;
+      pauses=info.left;nextPause=performance.now()+info.wait;
+    }
+    function allowance(){
+      const wait=Math.max(0,Math.ceil((nextPause-performance.now())/1000));
+      return {left:pauses,wait,caption:!pauses?'정지 0/2':wait?'대기 '+wait+'초':'정지 '+pauses+'/2'};
+    }
     const roomMode=$('#roomMode');
     roomMode.onchange=()=>{
       show($('#botOption'),['pairs','team','three'].includes(roomMode.value));
       show($('#teamHint'),['three','four'].includes(roomMode.value));
+      show($('#teamOption'),roomMode.value!=='single');
+      if(roomMode.value==='single')$('#teamPlay').checked=false;
     };
     const draft=$('#roomDraft');
     draft.onclick=e=>{
       const id=e.target.closest('[data-pick]')?.dataset.pick;
       if(id&&pred&&screen==='match')send({op:'pick',id,epoch:pred.frame.epoch});
     };
-    let series=[0,0],counted=false,help=false;
+    let series=[0,0],counted=false;
     let failedAt=0,attempt=0,move,previousMove='',lastMove=0,paused=false,oldState;
     const send=m=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))};
     const key='shuttlebeat.social.1',previousKey='astra.social.1',nick=$('#nickname'),add=$('#addFriend');
     const panel=$('#chatPanel'),inputBox=$('#chatInput'),bubble=$('#chatBubble');
     let me,opponent,inviting='',friends=[],recent=[],muted=false,bubbleTimer;
     const hub=CommunityUI.mount({$,show,text,endpoint,
-      join(id,draft){augmented=draft;connect('join',id)},
+      library:()=>album.library(),
+      join(id,draft,required){augmented=draft;if(required)unlock(id);else connect('join',id)},
       accountChanged(forgotten){
         if(forgotten)try{localStorage.removeItem(key+'.'+forgotten)}catch{}
         me=null;friends=[];recent=[];muted=false;
@@ -4201,7 +4944,13 @@ const Friend=(()=>{
         const role=slots.length>2||teammate?(teammate?'파트너':'상대 '+Math.abs(slot))+' · ':'';
         function label(){
           button.disabled=friends.some(p=>p.id===peer.id);
-          text(button,role+peer.name+(button.disabled?' · 이미 친구입니다':' · 친구 추가'));
+          const label=role+peer.name;
+          if(slots.length>2){
+            button.textContent=label;
+            const status=document.createElement('small');
+            status.textContent=button.disabled?'이미 친구예요':'+ 친구 추가';
+            button.append(status);
+          }else text(button,label+(button.disabled?' · 이미 친구입니다':' · 친구 추가'));
         }
         button.onclick=()=>{
           if(button.disabled)return;
@@ -4250,6 +4999,8 @@ const Friend=(()=>{
     const refresh=$('#roomRefresh'),reloadKey='shuttlebeat.reload.'+Netplay.version;
     refresh.onclick=()=>location.reload();
     function display(page,title,hint,note=''){
+      closePrefs();
+      if(!$('#matchViewer').hidden)album.close();
       hub.hide();
       $('#netPanel').classList.toggle('wideClub',false);
       $('#netPanel').scrollTop=0;
@@ -4259,6 +5010,7 @@ const Friend=(()=>{
       screen=page;menu();show(dialog,true);
       text($('#roomTitle'),title);text($('#roomHint'),hint);text(notice,note);
       show($('#roomForm'),page==='form');show($('#roomInvite'),page==='invite');
+      show($('#roomUnlock'),page==='unlock');
       show($('#roomMatch'),page==='match');show($('#roomURL'),false);
       show($('#roomClose'),page!=='match');show($('#roomBack'),page!=='match');
       text($('#roomBack'),page==='form'?(fromCourt?'코트로':'경기 모드로'):match?'방 나가기':'취소');
@@ -4275,9 +5027,10 @@ const Friend=(()=>{
       if(prior)prior.close();
     }
     function clear(){
+      if(!$('#matchViewer').hidden)album.close();
       opponent=null;closeChat();show($('#liveChat'),false);show(bubble,false);
       clearTimeout(bubbleTimer);inputBox.value='';
-      series=[0,0];counted=help=false;stop();latency=null;failedAt=attempt=0;ticket=code='';move=null;previousMove='';
+      series=[0,0];counted=false;stop();latency=null;failedAt=attempt=0;ticket=code='';move=null;previousMove='';
       if(match){match=pred=null;leave()}
     }
     function exit(){
@@ -4289,7 +5042,18 @@ const Friend=(()=>{
       if(screen==='form'||match){exit();return}
       send({op:'leave'});clear();form();
     }
+    function unlock(id,error=false){
+      stop();joinId=id;
+      display('unlock','잠긴 게임방','방장이 정한 숫자 4~8자리를 입력하세요.',error?'비밀번호가 맞지 않아요. 다시 입력해 주세요.':'');
+      joinPin.focus();
+    }
+    $('#roomUnlock').onsubmit=e=>{
+      e.preventDefault();
+      if(!validPin(joinPin.value)){text(notice,notices.pinInvalid);joinPin.focus();return}
+      connect('join',joinId,joinPin.value);
+    };
     function fail(reason){
+      if((reason==='locked'||reason==='pinWrong')&&joinId&&!ticket){unlock(joinId,reason==='pinWrong');return}
       if(reason==='accountExpired')hub.expire();
       clear();form(notices[reason]||notices.failed);
       if(reason==='version'){
@@ -4310,6 +5074,7 @@ const Friend=(()=>{
         (listed?'게임방 목록에 공개됐어요. ':'초대 링크나 아래 코드를 보내세요. ')+count+'명이 모이면 코트가 열립니다.');
       text($('#waitingCount'),'입장 '+size+' / '+count+'명');
       if(inviting)text($('#roomHint'),inviting+'님에게 공유하거나 링크 또는 코드를 복사해 보내세요.');
+      text($('#roomRuleNote'),[locked?'비밀번호 잠금':'',teamPlay?'팀 충돌 실험':''].filter(Boolean).join(' · '));
       text($('#roomCode'),code);
       link='';
       if(/^https?:$/.test(location.protocol)){
@@ -4341,11 +5106,14 @@ const Friend=(()=>{
     }
     function stateOverlay(){
       const m=oldState,i=pred.frame.game.humans?.indexOf(side)??(side===1?0:1);
-      show($('#netHelp'),help&&m.paused[i]&&pred.frame.game.phase!=='over');
       const over=pred.frame.game.phase==='over';
       const hasPeers=$('#matchFriends').children.length>0;
       show($('#matchFriends'),over&&hasPeers);show(add,over&&hasPeers);
       show($('#roomRecap'),over);
+      show($('#roomSettings'),!over);
+      show($('#roomCamera'),!over);
+      text($('#pauseStatus'),'정지 '+pauses+'/2회 남음 · 재개 후 30초 대기');
+      album.results(over);
       if(over)text($('#roomRecap'),match.rounds+'랠리 · 최장 '+match.best+'구\n'+recap.summary());
       if(!over)counted=false;
       else if(!counted){
@@ -4359,7 +5127,7 @@ const Friend=(()=>{
           '이 방 전적 '+series[0]+'승 '+series[1]+'패'+(m.again.some((yes,j)=>yes&&j!==i)?' · 친구가 재경기를 신청했습니다.':''),
           m.again[i]?'친구 응답 대기':'다시 하기',m.again[i]);
       }else if(m.paused.some(Boolean)){
-        prompt(m.paused[i]?(help?'플레이 방법':'일시정지'):'친구가 잠시 멈췄어요','모두 준비되면 이어서 진행합니다.',
+        prompt(m.paused[i]?'일시정지':'친구가 잠시 멈췄어요','모두 준비되면 이어서 진행합니다.',
           m.paused[i]?'계속하기':'친구 준비 중',!m.paused[i]);
       }else if(m.frame.game.draft){
         const done=Math.abs(side)===2||m.picked[i];
@@ -4374,9 +5142,9 @@ const Friend=(()=>{
         }).join('');
       }else{
         if(screen==='live'&&Netplay.inRally(m.frame.game))return;
-        closeChat();show($('#liveChat'),true);screen='live';help=false;show(dialog,false);enter(match);
+        closeChat();show($('#liveChat'),true);screen='live';show(dialog,false);enter(match);
         if(match.phase==='point'&&m.frame.point)hit(Netplay.event(m.frame.point,side),true);
-        if(document.hidden)pause();
+        // Only an explicit request uses one of this seat's pauses.
       }
     }
     function restoreStats(frame){
@@ -4388,6 +5156,10 @@ const Friend=(()=>{
     function receive(m){
       lastMessage=performance.now();
       if(m.type==='error'){fail(m.reason);return}
+      if(m.type==='pauseLimit'){
+        quota(m);flash(m.left?'정지까지 '+allowance().wait+'초 남았어요.':'이번 경기의 정지를 모두 사용했어요.');return;
+      }
+      if(m.type==='recording'&&match){album.receive(m.tape,side,oldState.looks);return}
       if(m.type==='chatLimited'){
         if(!inputBox.value)inputBox.value=m.text;
         flash('전송하지 못했어요. 1초 뒤 다시 보내세요.');
@@ -4401,7 +5173,7 @@ const Friend=(()=>{
         code=m.code;ticket=m.resume;side=m.side;count=m.count||2;attempt=failedAt=0;
         // A live reconnect keeps the court epoch. Drop unacknowledged
         // local actions and restart numbering from the next server frame.
-        listed=m.listed===true;
+        listed=m.listed===true;locked=!!m.locked;teamPlay=!!m.teamPlay;
         if(!match)wait(m.size||1);
         else pred=new Netplay.Prediction(side);
         probe=performance.now();send({op:'ping'});
@@ -4412,7 +5184,9 @@ const Friend=(()=>{
         oldState=m;
         const humans=m.frame.game.humans;
         if(!match)matchFriends(m.profiles,humans||[1,-1]);
-        if(!match||(counted&&m.frame.game.rounds===0))recap=new Recap();
+        if(!match||(counted&&m.frame.game.rounds===0)){recap=new Recap();album.reset()}
+        quota(m.allowance?.[humans?.indexOf(side)??(side===1?0:1)]);
+        album.sync(m.frame.lines,side);
         if(!match){
           pred=new Netplay.Prediction(side);
           if(latency!==null)pred.rtt=Math.min(500,latency);
@@ -4432,7 +5206,7 @@ const Friend=(()=>{
         stateOverlay();
       }else if(m.type==='frame'&&pred){
         pred.sync(m,lastMessage);match.project(pred.g,m.game);
-        restoreStats(m);
+        restoreStats(m);album.sync(m.lines,side);
         for(const e of m.events){
           if(e.type==='miss'&&e.side!==Math.sign(side))continue;
           if(e.type==='hit'&&!pred.impact(e,m.game.rounds-Number(m.game.phase==='point')))continue;
@@ -4451,9 +5225,15 @@ const Friend=(()=>{
       display('retry','다시 연결하는 중','잠시만 기다려 주세요. 같은 방으로 돌아갑니다.');
       timer=setTimeout(()=>connect('resume'),Math.min(3000,400*2**attempt++));
     }
-    function connect(op,id){
-      stop();
-      if(op==='create')listed=!inviting&&$('#publicRoom').checked===true;
+    function connect(op,id,password){
+      stop();joinId=op==='join'?id:'';
+      if(op==='create'){
+        listed=!inviting&&$('#publicRoom').checked===true;
+        if(listed&&pin.value){
+          if(!validPin(pin.value)){text(notice,notices.pinInvalid);pin.focus();return}
+          password=pin.value;
+        }
+      }
       const url=endpoint();
       if(!url){form('서버 주소가 아직 설정되지 않았습니다.');return}
       if(!ticket){
@@ -4466,8 +5246,10 @@ const Friend=(()=>{
       socket.onopen=()=>{
         if(socket!==ws)return;
         send({v:Netplay.version,op,mode:roomMode.value,level:Number($('#botLevel').value),
-          listed:op==='create'&&listed,venue:SHUTTLEBEAT_EDITION,token:ticket?undefined:hub.token,
+          listed:op==='create'&&listed,pin:password,teamPlay:op==='create'&&roomMode.value!=='single'&&$('#teamPlay').checked===true,
+          venue:SHUTTLEBEAT_EDITION,token:ticket?undefined:hub.token,
           augmented:op==='create'&&augmented,code:ticket?code:id,resume:ticket,look:outfit(),profile:me});
+        password=undefined;
       };
       socket.onmessage=e=>{
         if(socket!==ws)return;
@@ -4491,7 +5273,15 @@ const Friend=(()=>{
       if(key!==previousMove){input('move',move);previousMove=key;lastMove=t}
       move=null;
     }
-    function pause(guide=false){if(screen==='live'&&!Netplay.inRally(match)&&!Netplay.inRally(pred.frame.game)){help=guide;flush(true);send({op:'pause'})}}
+    function pause(){
+      if(screen!=='live'||Netplay.inRally(match)||Netplay.inRally(pred.frame.game))return;
+      const {left,wait}=allowance();
+      if(!left||wait){
+        flash(!left?'이번 경기의 정지를 모두 사용했어요. 내 설정은 계속 쓸 수 있어요.':'다음 일시정지까지 '+wait+'초 남았어요.');
+        return;
+      }
+      flush(true);send({op:'pause'});
+    }
     $('#roomClose').onclick=$('#roomBack').onclick=close;
     $('#roomExit').onclick=exit;
     $('#roomCreate').onclick=()=>{augmented=false;connect('create')};
@@ -4516,7 +5306,7 @@ const Friend=(()=>{
       get reviewing(){return !!(pred?.frame?.game.reviewers & (1<<pred.index))},
       get latency(){return latency},
       get live(){return screen==='live'},
-      pause,escape(){if(!panel.hidden){closeChat();return}if(screen!=='match')close();else if(!resume.disabled&&pred.frame.game.phase!=='over')resume.onclick()},
+      pause,allowance,exit,flash,feedback:hub.feedbackFor,escape(){if(!panel.hidden){closeChat();return}if(screen!=='match')close();else if(!resume.disabled&&pred.frame.game.phase!=='over')resume.onclick()},
       steer(x,z){move={x:Math.round(x*100)/100,z:Math.round(z*100)/100};flush(!x&&!z)},
       stroke(op,kind){flush(true);input(op,{kind})},
       frame(preview){
@@ -5580,7 +6370,7 @@ const Kit=(()=>{
       m.rod(knot,end,.066,.027,hair,0,9);
       m.rod(lerp(knot,end,.15),lerp(knot,end,.26),.067,.067,band,6,8);
     }
-    function arm(side,start,elbow,end){
+    function arm(side,start,elbow,end,shaft,pinch,thumbGrip){
       m.rod(start,elbow,.074,.048,skin,0,9);
       m.oval(elbow,[.051,.055,.05],skin,0,7);
       m.rod(elbow,lerp(elbow,end,.36),.049,.053,warm,0,9);
@@ -5590,6 +6380,7 @@ const Kit=(()=>{
       m.rod(lerp(start,elbow,.47),lerp(start,elbow,.56),.082,.081,trim,0,9);
       m.rod(lerp(elbow,end,.68),lerp(elbow,end,.849),.049,.044,side===1?band:ink,6,8);
       m.oval(end,[.046,.056,.05],warm,0,8);
+      if(thumbGrip)m.rod(mad(end,Y,.025),mad(mad(end,shaft,.073),Y,.019),.017,.012,skin,0,6);
     }
     return {head,ink,arm};
   }
@@ -5664,8 +6455,10 @@ const Athlete=(()=>{
     let hand=lerp(ready,drawBack,anticipate);
     let shaftDir=unit(lerp(neutral,prepDir,anticipate));
     if(serve){
-      hand=handSpace(.37,-.405,.119);
-      shaftDir=unit([.46*s,-.43,.56*s]);
+      // Backhand serve. Keep the grip in front of the racket shoulder,
+      // the thumb along the handle and the head just below the free hand.
+      hand=handSpace(.087,-.077,.273);
+      shaftDir=unit([-.84*s,-.506,.14*s]);
     }else if(lag>0){
       const lead=ease((.165-(plan.t-game.age))/.113);
       // Lead with the elbow. This forward motion is shared by all three
@@ -5701,7 +6494,7 @@ const Athlete=(()=>{
           u=add(mul(tangent,min),mul(v,Math.sqrt(1-min*min)));
         }
       }
-      const hitDir=service?unit([-.48*s,-.38,-.81*s]):unit(add(mul(axis,alpha),mul(u,beta)));
+      const hitDir=service?unit([-.811*s,-.476,-.34*s]):unit(add(mul(axis,alpha),mul(u,beta)));
       const strikeHand=mad(target,hitDir,-shaft);
       const wind=sw.wind||.088;
       const before=clamp(-tau/wind);
@@ -5714,7 +6507,7 @@ const Athlete=(()=>{
       const exitVector=sw.velocity||sw.exit;
       const heading=exitVector?unit(exitVector):front;
       const pace=exitVector?clamp((len(exitVector)-12)/43):.55;
-      const powerArc=(soft?.65:power?1.17:1)*(1-.41*block)*(1-.56*nearTape)*(.88+.19*pace);
+      const powerArc=service?(soft?.31:.59):(soft?.65:power?1.17:1)*(1-.41*block)*(1-.56*nearTape)*(.88+.19*pace);
       // The angular velocity peaks AT impact. Keep the racket head
       // moving through the shuttle; do not ease to a stop at the cork.
       // A longer preparation starts the wrist later and still accelerates
@@ -5723,14 +6516,14 @@ const Athlete=(()=>{
       const cut=before>0?-Math.sin(loading*Math.PI*.5):Math.sin((1-(1-after)**2.5)*Math.PI*.5);
       const through=lerp(add(front,mul(Y,.74)),add(front,mul(Y,power?-.86:-.18)),high);
       const steer=exitVector?lerp(through,heading,soft?.31:.56):through;
-      const tangent=unit(reject(mad(steer,side,(2*backhand-1)*.26),hitDir));
+      const tangent=unit(reject(service?mad(front,Y,soft?.19:.61):mad(steer,side,(2*backhand-1)*.26),hitDir));
       const angle=cut*powerArc*(.92+high*.91);
       const sweep=add(mul(hitDir,Math.cos(angle)),mul(tangent,Math.sin(angle)));
       const cutAcross=soft?.17:power?.405:.32;
       const lowEnd=handSpace((.22-.1*block)*(-1+2*lefty),.123-.215*block,.49);
       const highEnd=handSpace(-cutAcross,soft?.062:power?-.253:-.138,.37);
-      const wrapped=lerp(lerp(lowEnd,highEnd,high),handSpace(.19-.33*lefty,.062,.263),nearTape);
-      const wrappedDir=unit(lerp([s*(1.53*lefty-.72),.68-.54*block,-s*.58],
+      const wrapped=service?handSpace(.13,soft?-.061:.018,soft?.42:.52):lerp(lerp(lowEnd,highEnd,high),handSpace(.19-.33*lefty,.062,.263),nearTape);
+      const wrappedDir=service?unit([-.61*s,soft?-.27:.36,-.74*s]):unit(lerp([s*(1.53*lefty-.72),.68-.54*block,-s*.58],
         [-.72*s,soft?-.13:power?-.79:-.52,-(soft?.60:.29)*s],high));
       const entry=ease((before-.135)/.865);
       const exit=ease((after-.12)/.88);
@@ -5742,6 +6535,7 @@ const Athlete=(()=>{
       const roll=before?-ease(before/.87):ease(after/.51);
       const rollAngle=(1-2*backhand)*(roll*(soft?.62:1.18)+(soft?.29:0));
       pronation=mix(mix(rollAngle,pronation,entry),.22,recover);
+      if(service)pronation=mix(.09+.14*cut,.22,recover);
       if(exitVector){
         const square=ease(1-before)*reach;
         faceNormal=unit(lerp(front,heading,square*.89));
@@ -5761,10 +6555,10 @@ const Athlete=(()=>{
     }
     function armChain(side,start,end,pole,pinch){
       const elbow=hinge(start,end,.314,.325,pole);
-      arm(side,start,elbow,end,shaftDir,pinch);
+      arm(side,start,elbow,end,shaftDir,pinch,side===1&&(serve||service)&&tau<.25);
       return elbow;
     }
-    const rightPole=add(mul(R,.71-.45*backhand+.36*high),add(mul(B,.46+.27*anticipate),mul(Y,-.94+high*anticipate*.88)));
+    const rightPole=serve||service?add(mul(R,.92),mul(Y,-.58)):add(mul(R,.71-.45*backhand+.36*high),add(mul(B,.46+.27*anticipate),mul(Y,-.94+high*anticipate*.88)));
     const elbow=armChain(1,shoulder,grip,rightPole);
     const other=chest(-.204,.447,0);
     let leftHand=chest(-.362-.02*step,.259+.175*pump,-.215-.381*pump);
@@ -5960,7 +6754,7 @@ const Visual=(()=>{
       }
     }
     const plan=g.plan;
-    if(g.phase==='play'&&!g.replaying&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&plan) {
+    if(g.phase==='play'&&!g.replaying&&(!g.network||g.guide)&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&plan) {
       const remain=plan.t-g.age;
       const inPlace=dist(plan,g.receiver)<.68;
       const c=ready?gold:inPlace?mint:0xfff6aa;
@@ -6059,19 +6853,50 @@ const Visual=(()=>{
     if(g.doubles){
       c.save();c.textAlign='center';c.font='bold 12px system-ui';
       const active=g.phase==='play'?g.receiver:g.phase==='ready'||g.phase==='service'?g.serving:null;
+      const occupied=[];
+      if(b&&g.phase==='play'){
+        const [x,y]=project(point(b));
+        occupied.push({x,y:y+4,width:25});
+      }
+      // Preserve ownership colours without stacking teammates' labels on
+      // top of one another or covering a fast shuttle at shoulder height.
       for(const p of g.roster){
-        const [x,y]=project([p.x,2.13+p.body.hop,p.z]);
-        const name=p===g.you?'나':p.bot?(p===g.mate?'로봇 파트너':p===g.ai?'로봇 1':'로봇 2'):p.label||'선수';
-        const width=Math.min(112,(c.measureText(name)?.width??name.length*12)+14);
+        if(g.replaying&&!p.bump&&!p.dazed)continue;
+        const [px,py]=project([p.x,2.13+p.body.hop,p.z]);
+        const name=p.dazed>0?'★ 그로기':p.bump>0?'앗!':p===g.you?'나':p.bot?(p===g.mate?'로봇 파트너':p===g.ai?'로봇 1':'로봇 2'):p.label||'선수';
+        const width=Math.min(110,(c.measureText(name)?.width??name.length*12)+14);
+        const inset=width*.5+4;
+        let x=clamp(px,inset,w-inset),y=clamp(py,24,h-12);
+        for(let i=0;i<5;i++){
+          const other=occupied.find(q=>Math.abs(q.x-x)<(width+q.width)/2+3&&Math.abs(q.y-y)<23);
+          if(!other)break;
+          const side=px>=other.x?1:-1;
+          const dx=other.x+side*((other.width+width)/2+4);
+          if(i===0&&dx>=inset&&dx<=w-inset&&Math.abs(dx-px)<66)x=dx;
+          else y=other.y>=51?other.y-24:other.y+24;
+        }
+        occupied.push({x,y,width});
+        if(Math.hypot(x-px,y-py)>10){
+          c.beginPath();c.moveTo(x,y+4);c.lineTo(px,py+6);
+          c.strokeStyle='#e4fbffb5';c.lineWidth=1;c.stroke();
+        }
         c.fillStyle='#08182cdd';c.fillRect(x-width/2,y-14,width,20);
-        c.fillStyle=p===active?'#ffdf62':p.side===1?'#7affdb':'#ffb8ab';
+        c.fillStyle=p.dazed>0?'#ff997b':p===active?'#ffdf62':p.side===1?'#7affdb':'#ffb8ab';
         c.fillText(name,x,y,width-8);
+        if(p.dazed>0){
+          c.fillStyle='#ffdf62';c.font='bold 14px system-ui';
+          for(let j=0;j<3;j++){
+            const a=j*TAU/3+(still?0:p.dazed*9);
+            c.fillText('★',x+Math.cos(a)*17,y-19+Math.sin(a)*4);
+          }
+          c.font='bold 12px system-ui';
+        }
       }
       c.restore();
     }
     for(let i=0;i<poses.length;i++){
       const sw=(g.doubles?g.roster[i]:i?g.ai:g.you).swing,trail=strokes[i];
-      if(still||!sw||sw.time>.24||g.phase!=='play'){trail.length=0;continue}
+      if(still||g.replaying||!sw||sw.time>.24||g.phase!=='play'){trail.length=0;continue}
       const {tip,grip}=poses[i];
       const a=lerp(grip,tip,.619/Posture.shaft(g)),b=lerp(grip,tip,.361/Posture.shaft(g));
       trail.push({a,b,t:now});
@@ -6089,7 +6914,7 @@ const Visual=(()=>{
     }
     if(g.phase==='play'){
       const [x,y]=project(point(b));
-      if(g.plan&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)){
+      if(!g.replaying&&(!g.network||g.guide)&&g.plan&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)){
         const p=g.receiver,contact=p.swing?.time<0?p.swing.point:g.age>=g.plan.t?b:g.plan.b;
         const hand=g.attack&&contact.y<1.84?Rally.grip(p,contact):p.body.backhand>.5?'back':'fore';
         const [cx,cy]=project([p.x,.04,p.z]);
@@ -6132,7 +6957,7 @@ const Visual=(()=>{
       glow(x,y,ok?23:16,'rgba(255,221,91,.51)');
       ring(x,y,4.6,'rgba(33,29,47,.78)',2.1);
       ring(x,y,3.8,'#fffbd1',1.8);
-      if((!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&g.plan){
+      if(!g.replaying&&(!g.network||g.guide)&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&g.plan){
         const remaining=g.plan.t-g.age;
         const radius=(13+clamp((remaining-.055)/.62)*21)*clamp(Math.min(w,h)/580,.77,1);
         const style=ok?'#ffed67':dist(g.receiver,g.plan)<.75?'#99ffe5':'#fff7ce';
@@ -7023,6 +7848,630 @@ const ReturnCoach=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=ReturnCoach;
 
+// Store completed matches on this device. Keep the index separate so opening
+// the library never reads the full input history of every saved game.
+const MatchAlbum=(()=>{
+  'use strict';
+  function transact(write,op){
+    return new Promise((resolve,reject)=>{
+      const open=indexedDB.open('shuttlebeat.matches',1);
+      open.onupgradeneeded=()=>{
+        for(const name of ['index','films'])open.result.createObjectStore(name,{keyPath:'id'});
+      };
+      open.onerror=open.onblocked=()=>reject(Error('storage'));
+      open.onsuccess=()=>{
+        const db=open.result;
+        try{
+          const tx=db.transaction(['index','films'],write?'readwrite':'readonly');
+          const result=op(tx.objectStore('index'),tx.objectStore('films'));
+          tx.oncomplete=()=>resolve(result?.result);
+          tx.onabort=()=>reject(Error('write'));
+        }catch(err){reject(err)}
+        finally{db.close()}
+      };
+    });
+  }
+  const score=(line,side)=>(side<0?[...line.score].reverse():line.score).join(' – ');
+  const node=(tag,cls,label)=>{
+    const el=document.createElement(tag);el.className=cls;
+    if(label!=null)el.textContent=label;
+    return el;
+  };
+  function action(label,fn,extra=''){
+    const button=node('button','fineButton '+extra,label);
+    button.onclick=fn;return button;
+  }
+  function mount({$,text,show,start,stop,paint,getVenue,notify,sound}){
+    const bookmark=$('#bookmark'),saveGame=$('#saveGame'),status=$('#saveStatus');
+    const saved=$('#savedList'),notice=$('#savedNotice'),table=$('#matchLines');
+    let marks,lines,side,current,last,tooLong,revision=0;
+    function reset(){
+      marks=new Set();lines=[];current=null;tooLong=false;
+      show($('#matchAlbum'),false);text(status,'');
+      table.replaceChildren();show(bookmark,false);
+    }
+    function sync(data,slot){
+      if(!data||lines.length===data.length)return;
+      lines=data;side=slot;
+      label();
+    }
+    function label(){
+      const i=lines.length-1,marked=marks.has(i);
+      bookmark.setAttribute('aria-pressed',String(marked));
+      if(i<0)return;
+      const n=lines[i].rally;
+      text(bookmark,(marked?'★ ':'☆ ')+n+'구 '+(marked?'찜 완료':'찜'));
+      bookmark.title=marked?'명장면 해제':'명장면으로 찜하면 경기 종료 시 한 판 전체가 저장돼요.';
+      bookmark.setAttribute('aria-label',n+'구 랠리 '+bookmark.title);
+      bookmark.classList.toggle('longRally',n>=10);
+    }
+    function hud(available){
+      show(bookmark,available&&lines.length>0);
+    }
+    function toggle(i){
+      if(!lines[i])return;
+      if(marks.has(i))marks.delete(i);else marks.add(i);
+      label();
+      if(current){
+        current.meta.marks=[...marks].sort((a,b)=>a-b);
+        if(current.stored||current.saving||marks.size)persist(current);
+      }
+      if(!$('#matchAlbum').hidden)drawLines();
+    }
+    bookmark.onclick=()=>{
+      const i=lines.length-1;toggle(i);
+      notify(marks.has(i)?'★ 찜했어요. 경기 종료 시 한 판 전체를 저장해요.':marks.size?'명장면 표시를 해제했어요.':'이번 경기의 자동 저장을 해제했어요.');
+    };
+    function receive(tape,slot,looks){
+      if(!tape?.points?.length){tooLong=true;saveLabel();return}
+      // Rejoining a finished game must not create a second copy.
+      if(current)return;
+      const data=tape.points.map(p=>p.line);
+      sync(data,slot);
+      const state=tape.points[0].state;
+      const longest=data.reduce((a,b,i)=>b.rally>data[a].rally?i:a,0);
+      const date=Date.now(),id=String(date)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+      const meta={id,date,mode:(state.doubles?'복식':'단식')+(state.augmented?' 증강전':'')+(state.teamPlay?' · 팀 충돌':''),
+        score:score(data.at(-1),slot),fastest:Math.max(...data.map(l=>l.fastest||0)),marks:[...marks].sort((a,b)=>a-b),length:data.length,longest,best:data[longest].rally};
+      const film={id,side:slot,tape,looks:looks.map(o=>Club.look(o)),venue:getVenue()};
+      current=last={meta,film,stored:false};
+      saveLabel();
+      if(marks.size)persist(current);
+    }
+    function saveLabel(){
+      show($('#watchGame'),!!current);
+      show($('#watchHighlights'),!!current&&marks.size>0);
+      text($('#watchHighlights'),'★ 명장면 '+marks.size);
+      saveGame.disabled=!current||!!(current.stored&&!current.error||current.saving);
+      text(saveGame,current?.saving?'저장 중…':current?.error?'저장 재시도':current?.stored?'저장 완료':'경기 전체 저장');
+      text(status,tooLong?'조작 기록이 너무 길어 이 경기를 저장할 수 없어요.':
+        current?.error?'저장 공간과 브라우저 권한을 확인하고 다시 시도하세요.':
+        current?.stored?'보관함에 저장했어요. 별을 눌러 명장면을 고르세요.':
+        !current?'경기 기록을 받는 중…':'별을 누르면 명장면과 이번 경기 전체가 저장돼요.');
+    }
+    async function persist(item){
+      if(!item)return;
+      if(item.saving){item.again=true;return}
+      item.saving=true;item.error=false;
+      if(item===current)saveLabel();
+      try{
+        do{
+          item.again=false;
+          await transact(true,(index,films)=>{
+            if(!item.stored)films.put(item.film);
+            return index.put(item.meta);
+          });
+          item.stored=true;
+        }while(item.again);
+      }catch{item.error=true}
+      item.saving=false;
+      if(item===current)saveLabel();
+      if(!$('#savedPanel').hidden)library();
+    }
+    saveGame.onclick=()=>persist(current);
+    $('#watchGame').onclick=()=>{
+      if(current)openFilm(current.film,current.meta,0);
+    };
+    $('#watchHighlights').onclick=()=>{
+      if(current&&marks.size)openFilm(current.film,current.meta,current.meta.marks[0],true);
+    };
+    function facts(line){
+      return [line.covers&&'커버 '+line.covers,line.hits&&'그로기 '+line.hits,
+        line.fastest&&line.fastest+' km/h'].filter(Boolean).join(' · ');
+    }
+    function drawLines(){
+      const old=table.scrollTop;table.replaceChildren();
+      lines.forEach((line,i)=>{
+        const marked=marks.has(i),won=line.winner===Math.sign(side);
+        const row=node('button','rallyLine'+(won?' won':''));
+        const cause=line.reason==='인'?(won?'득점':'실점'):line.reason;
+        const detail=node('span','rallyFacts',cause),data=facts(line);
+        if(data)detail.append(node('small','',data));
+        row.append(node('span','star',marked?'★':'☆'),node('strong','',score(line,side)),
+          detail,node('b',line.rally>=10?'longRally':'',line.rally+'구'));
+        row.setAttribute('aria-pressed',String(marked));
+        row.setAttribute('aria-label',(i+1)+'번째 랠리 '+line.rally+'구 '+cause+' '+data+' '+(marked?'찜 해제':'명장면 저장'));
+        row.onclick=()=>toggle(i);table.append(row);
+      });
+      table.scrollTop=old;
+    }
+    function results(over){
+      show($('#matchAlbum'),over);
+      if(over){drawLines();saveLabel()}
+    }
+    async function library(){
+      const version=++revision;
+      let index=[];
+      text(notice,'');
+      try{index=await transact(false,list=>list.getAll())}
+      catch{text(notice,'이 브라우저에서는 저장 공간을 열 수 없어요.')}
+      if(version!==revision)return;
+      saved.replaceChildren();
+      text($('#savedCount'),index.length+'경기 저장됨');
+      if(last&&!last.stored&&!index.some(m=>m.id===last.meta.id))index.push(last.meta);
+      if(!index.length){
+        const empty=node('div','emptyCourt');
+        empty.append(node('div','courtDrawing'),node('strong','','첫 명장면을 남겨 보세요'),
+          node('small','','온라인에서 한 점이 끝나면 ☆ 찜을 누르세요. 경기를 마치면 한 판 전체가 저장됩니다.'));
+        saved.append(empty);return;
+      }
+      for(const meta of index.sort((a,b)=>b.date-a.date)){
+        const local=last?.meta.id===meta.id&&!last.stored;
+        const row=node('article','savedMatch'),top=node('div','seaBar'),bar=node('div','filmActions');
+        const title=node('strong','',meta.mode+'   '+meta.score);
+        const date=new Date(meta.date).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+        top.append(title,node('small','',local?'이 탭에만 있음':date));
+        const details=meta.length+'랠리 · 최장 '+meta.best+'구'+(meta.fastest?' · '+meta.fastest+' km/h':'')+(meta.marks.length?' · ★ '+meta.marks.length+'개':'');
+        const play=async (i,highlights=false)=>{
+          try{
+            const data=local?last.film:await transact(false,(_,films)=>films.get(meta.id));
+            if(version!==revision||$('#savedPanel').hidden||$('#online').hidden)return;
+            openFilm(data,meta,i,highlights);
+          }catch{text(notice,'이 경기를 열 수 없어요. 기록 버전을 확인해 주세요.')}
+        };
+        bar.append(action('전체 보기',()=>play(0),'watchAll'),
+          action(meta.marks.length?'★ 명장면':'최장 랠리',()=>play(meta.marks[0]??meta.longest,!!meta.marks.length),'watchBest'));
+        if(local)bar.append(action('저장',()=>persist(last)));
+        else{
+          const erase=action('삭제',async()=>{
+            if(!erase.armed){
+              erase.armed=true;text(erase,'삭제 확인');
+              setTimeout(()=>{erase.armed=false;text(erase,'삭제')},3600);return;
+            }
+            try{
+              await transact(true,(items,films)=>{items.delete(meta.id);return films.delete(meta.id)});
+              if(last?.meta.id===meta.id)last=null;
+              library();
+            }catch{text(notice,'기록을 지우지 못했어요.')}
+          },'caution');
+          bar.append(erase);
+        }
+        row.append(top,node('small','',details),bar);saved.append(row);
+      }
+    }
+
+    const point=$('#matchPoint'),range=$('#matchRange'),playButton=$('#filmPlay');
+    let player,view,camera,running=false,cursor=0,lastHit,order,position,starsOnly;
+    const lastInList=()=>position===order.length-1;
+    function badge(label=''){
+      text($('#filmBadge'),label);show($('#filmBadge'),!!label);
+    }
+    function play(on){
+      running=on;text(playButton,on?'정지':cursor>=player.duration&&lastInList()?'처음부터':'재생');
+    }
+    function select(i){
+      const next=order.indexOf(i);
+      if(next<0)return;
+      position=next;player.select(i);point.value=String(i);cursor=0;lastHit=null;badge();
+      camera.pan=.25;camera.height=0;
+      $('#filmPrev').disabled=position===0;$('#filmNext').disabled=lastInList();
+      range.value='0';play(running);
+    }
+    function openFilm(data,meta,index,highlights=false){
+      const film=new MatchFilm.Player(data.tape);
+      // Keep the original rally numbers and starting scores through every jump.
+      const all=film.points.map((_,i)=>i);
+      const marked=all.filter(i=>meta.marks.includes(i));
+      starsOnly=highlights&&marked.length>0;
+      order=starsOnly?marked:all;
+      if(!order.includes(index))index=order[0];
+      const looks=data.looks.map(o=>Club.style(Club.look(o))),humans=film.g.humans;
+      for(const o of looks)for(const [k,,choices] of Club.wardrobe)o[k]??=choices[0];
+      view=new Netplay.View(data.side,!humans&&data.side<0?looks.reverse():looks);
+      view.humans=humans;view.guide=false;view.replaying=true;
+      view.names=humans?.map((s,i)=>s===data.side?'나':'선수 '+(i+1));
+      player=film;
+      point.replaceChildren();
+      order.forEach(i=>{
+        const {line}=player.points[i],dataLine=facts(line);
+        const option=node('option','',(meta.marks.includes(i)?'★ ':'')+(i+1)+'번째 · '+line.rally+'구 · '+score(line,data.side)+(dataLine?' · '+dataLine:''));
+        option.value=String(i);point.append(option);
+      });
+      camera=new Visual.Director();camera.zoom=1;
+      $('#matchSpeed').value='1';select(index);play(true);
+      start(data.venue);show($('#matchViewer'),true);
+      document.activeElement?.blur();
+    }
+    function close(){
+      show($('#matchViewer'),false);
+      player=view=camera=null;running=false;stop();
+    }
+    $('#leaveMatchFilm').onclick=close;
+    point.onchange=()=>select(Number(point.value));
+    $('#filmPrev').onclick=()=>select(order[position-1]);
+    $('#filmNext').onclick=()=>select(order[position+1]);
+    playButton.onclick=()=>{
+      if(!running&&cursor>=player.duration&&lastInList())select(order[0]);
+      play(!running);
+    };
+    range.oninput=()=>{cursor=Number(range.value)*player.duration/1000;lastHit=null;badge();play(false)};
+    function render(dt){
+      try{
+        if(running){
+          cursor+=dt*1000*Number($('#matchSpeed').value)/Netplay.tickMs;
+          if(cursor>=player.duration+850/Netplay.tickMs){
+            if(lastInList())play(false);else select(order[position+1]);
+          }
+        }
+        const g=player.seek(cursor,running?e=>{
+          if(e.type!=='hit')return;
+          lastHit=Netplay.event(e,view.seat);
+          sound(lastHit);
+        }:null);
+        view.project(g,g);
+        if(view.phase==='point')badge(view.end.winner===1?'득점':'실점');
+        else if(lastHit){
+          const kind=lastHit.drive?'드라이브':({serve:'긴 서브',short:'짧은 서브',drop:'드롭',smash:'스매시',clear:'클리어'})[lastHit.kind];
+          badge((kind||'타구')+'  '+Math.round(lastHit.speed)+' km/h');
+        }else badge();
+        const prefix=starsOnly?'★ '+(position+1)+'/'+order.length:'다시보기';
+        text($('#filmLive'),prefix+'   '+view.scores.join(' – ')+'  ·  '+view.rally+'구');
+        range.value=String(Math.round(player.tick/player.duration*1000));
+        paint(view,camera,running?dt:0);
+      }catch(err){
+        close();text(notice,'경기 기록을 재생하지 못했어요.');console.warn('경기 재생 중단',err.name);
+      }
+    }
+    return {library,reset,sync,receive,results,hud,render,close,toggle:()=>playButton.onclick(),freeze:()=>{if(player)play(false)}};
+  }
+  return {mount};
+})();
+
+// Short, local drills use the same fixed steps, reach checks and collision
+// volumes as the relay. No live room, account, score or recording is opened.
+const TeamLab=(()=>{
+  'use strict';
+  const Net=typeof Netplay==='undefined'?require('./netplay.js'):Netplay;
+  const Steps=typeof Footwork==='undefined'?require('./footwork.js'):Footwork;
+  const lessons={
+    cover:['뒷사람 커버','파트너가 놓칠 공이에요. 클리어를 누른 채 기다렸다가 노란 고리에서 놓으세요.','길게 누르기'],
+    bump:['충돌 피하기','파트너가 오른쪽에서 달려와요. 앞이나 뒤로 비켜 길을 내주세요.','앞뒤로 이동'],
+    smash:['팀 스매시 피하기','뒤에서 파트너가 직선 스매시를 준비해요. 몸에 맞기 전에 옆으로 비키세요.','좌우로 이동']
+  };
+  class Drill{
+    constructor(kind,delay=0,sound=()=>{}){
+      this.kind=kind;this.delay=delay;this.tick=0;this.queue=[];this.held=false;
+      this.g=Net.create(24680,1,e=>{if(this.tick&&e.type==='hit')sound(e)},Net.layout({mode:'four',teamPlay:true}));
+      const g=this.g;
+      g.phase='play';g.rally=2;g.autoBase=false;g.guide=kind==='cover';
+      const place=(p,x,z,label)=>{
+        Object.assign(p,{x,z,label});Steps.init(p,false);
+      };
+      place(g.ai,.32,-3.82,'상대');place(g.rivalMate,-1.86,-5.45,'상대');
+      if(kind==='bump'){
+        place(g.you,-1.37,3.38,'나');place(g.mate,2.49,3.38,'파트너');
+        g.owner=1;
+        g.launch(1,{x:-1.07,y:2.25,z:3.1},{x:-.7,z:-6.25},'clear',1,false);
+        g.setMove(-1,0,2);
+      }else{
+        const cover=kind==='cover';
+        place(g.you,cover?-.29:0,cover?4.95:.77,'나');
+        place(g.mate,cover?.29:-.28,cover?3.94:6.04,'파트너');
+        g.owner=-1;
+        g.launch(-1,{x:0,y:2.23,z:-3.59},{x:0,z:cover?4.5:6.23},'clear',1,false);
+        if(cover)g.setMove(0,-1,2);
+      }
+    }
+    input(key,on=true){
+      if(this.done)return;
+      let tick=this.tick+Math.round(this.delay/Net.tickMs);
+      // Let a short touch take one step while a hold keeps moving.
+      if(this.kind!=='cover'){
+        if(on)this.stride=tick;
+        else tick=Math.max(tick,(this.stride||0)+55);
+        if(on&&this.queue.at(-1)?.on===false&&this.queue.at(-1).tick>tick)this.queue.pop();
+      }
+      this.queue.push({key,on,tick});
+    }
+    step(){
+      if(this.done)return;
+      const g=this.g,cover=this.kind==='cover',smash=this.kind==='smash';
+      while(this.queue.length&&this.queue[0].tick<=this.tick){
+        const {key,on}=this.queue.shift();
+        if(cover){
+          this.held=on;
+          if(!on&&g.myTurn)g.release('clear');
+        }else{
+          const axis=on?(key==='left'||key==='up'?-1:1):0;
+          g.setMove(smash?axis:0,smash?0:axis);
+        }
+      }
+      if(cover){
+        if(this.held&&g.myTurn&&!g.hold&&!g.pending&&g.last===-1)g.press('clear');
+        if(g.mate.z<=1.63)g.setMove(0,0,2);
+      }else if(smash&&g.last===-1&&g.owner===2&&g.plan&&!g.pending){
+        const left=g.plan.t-g.age;
+        if(left<.32&&!g.hold)g.press('smash',2);
+        if(g.hold&&left<=g.windup()){
+          g.release('smash',2);
+          // Script a straight smash, then let the regular racket and
+          // swept contact tests decide whether it reaches the teammate.
+          if(g.pending)g.pending.body={x:0,z:-4.7};
+        }
+      }
+      g.step();this.tick++;
+      if(g.you.bump>0)this.bump=true;
+      if(g.you.dazed>0)this.stun=true;
+      if(g.covers)this.cover=true;
+      if(!this.finishAt){
+        if(cover&&(this.cover||g.phase==='point'))this.finishAt=this.tick+90;
+        if(smash&&(this.stun||g.last===1&&g.ball.z<0||g.phase==='point'))this.finishAt=this.tick+112;
+        if(this.kind==='bump'&&(this.bump||this.tick>=225))this.finishAt=this.tick+84;
+      }
+      if(this.tick>=this.finishAt||this.tick>960){
+        this.done=true;
+        this.win=cover?!!this.cover:smash?g.hitter===2&&!this.stun:!this.bump;
+      }
+    }
+  }
+  function mount({$,show,text,start,stop,paint,sound}){
+    const names=Object.keys(lessons),picks=[$('#pickCover'),$('#pickBump'),$('#pickSmash')];
+    const counts=names.map(()=>[0,0]),keys=['KeyZ','KeyJ','Space'];
+    const flash=$('#labFlash'),minus=$('#labMinus'),plus=$('#labPlus'),clear=$('#labClear');
+    let choice=0,drill,running=false,clock=0,slow=false,delay=0,held='',camera;
+    const kind=()=>names[choice];
+    const cover=()=>kind()==='cover';
+    const direction=sign=>kind()==='bump'?(sign<0?'up':'down'):(sign<0?'left':'right');
+    function options(){
+      $('#labLag').setAttribute('aria-pressed',String(!!delay));
+      $('#labSlow').setAttribute('aria-pressed',String(slow));
+    }
+    function ready(i,completed=false){
+      running=false;held='';choice=i;
+      const [title,goal]=lessons[kind()],score=counts[i];
+      show($('#labPad'),false);show($('#labBrief'),true);show(flash,false);
+      show($('#labNext'),completed);show($('#labFeedback'),completed);
+      for(let j=0;j<picks.length;j++)picks[j].setAttribute('aria-pressed',String(j===i));
+      text($('#labCount'),score[1]?score[1]+'회 중 '+score[0]+'회 성공':'혼자 연습 · 기록 미저장');
+      if(!completed){
+        drill=new Drill(kind(),delay,sound);
+        text($('#labTitle'),title);text($('#labGoal'),goal);
+      }else{
+        const review=cover()?(drill.win?'앞사람을 넘은 공을 살렸어요.':'노란 고리가 보이면 바로 놓아 보세요.'):
+          kind()==='bump'?(drill.win?'서로 부딪히지 않고 길을 열었어요.':'부딪히면 두 선수가 살짝 밀려요. 조금 더 일찍 비켜 보세요.'):
+          drill.win?'스매시 길을 열었어요. 머리 위로 지나가는 공도 안전해요.':'몸에 맞아 0.78초 동안 그로기! 다음에는 옆으로 비켜 보세요.';
+        text($('#labTitle'),title+(drill.win?' 성공':' 재도전'));text($('#labGoal'),review);
+      }
+      text($('#labStart'),completed?'다시 해보기':'시작');
+      options();
+    }
+    function launch(){
+      if(running)return;
+      drill=new Drill(kind(),delay,sound);held='';clock=0;running=true;
+      show($('#labPad'),true);show($('#labBrief'),false);show(flash,false);
+      show(minus,!cover());show(plus,!cover());show(clear,cover());
+      text(minus,kind()==='bump'?'↑ 앞으로':'← 왼쪽');text(plus,kind()==='bump'?'↓ 뒤로':'오른쪽 →');
+      text($('#labHint'),lessons[kind()][2]);
+      clear.classList.toggle('armed',false);clear.classList.toggle('fire',false);
+      document.activeElement?.blur();
+    }
+    function close(feedback=false){
+      running=false;drill=camera=null;show($('#teamLab'),false);
+      stop(feedback?(cover()?'100-cover':'100-team'):null);
+    }
+    function press(key){
+      if(!running||held||drill.finishAt)return;
+      drill.input(key);held=key;
+      clear.classList.toggle('armed',cover());
+    }
+    function release(key){
+      if(!running||!held||held!==key)return;
+      drill.input(key,false);held='';clear.classList.toggle('armed',false);
+    }
+    function key(e){
+      const down=e.type==='keydown',k=e.code;
+      if(k==='Escape'&&down){e.preventDefault();close();return}
+      if(!running){
+        if(down&&!e.repeat&&k==='Space'&&e.target?.tagName!=='BUTTON'){e.preventDefault();launch()}
+        return;
+      }
+      const negative=['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(k);
+      const positive=['ArrowDown','KeyS','ArrowRight','KeyD'].includes(k);
+      if(cover()?!keys.includes(k):!negative&&!positive)return;
+      e.preventDefault();if(e.repeat)return;
+      const id=cover()?'clear':direction(negative?-1:1);
+      if(down)press(id);else release(id);
+    }
+    for(const button of [minus,plus,clear]){
+      const id=()=>button===clear?'clear':direction(button===minus?-1:1);
+      button.onpointerdown=e=>{
+        if(e.button>0||held)return;
+        e.preventDefault();button.setPointerCapture(e.pointerId);press(id());
+      };
+      button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>release(id());
+    }
+    function render(dt){
+      if(running){
+        clock+=dt*1000*(slow?.65:1);
+        while(clock>=Net.tickMs&&!drill.done){drill.step();clock-=Net.tickMs}
+        const g=drill.g,can=cover()&&g.myTurn&&g.last===-1&&g.canHit('clear');
+        let cue=lessons[kind()][2],message='';
+        if(cover()){
+          cue=drill.cover?'커버 성공!':can?'지금 놓기!':held?'누른 채 기다려요':'클리어 길게 누르기';
+          clear.classList.toggle('fire',!!can);
+          if(g.covered&&g.phase==='play')message='내가 커버!';
+        }else if(drill.stun)message='★  그로기';
+        else if(drill.bump)message='앗!  충돌';
+        else if(drill.finishAt)message='피했어요!';
+        else if(kind()==='smash'&&g.hold)message='스매시!';
+        text(flash,message);show(flash,!!message);text($('#labHint'),cue);
+        if(drill.done){
+          const score=counts[choice];score[1]++;if(drill.win)score[0]++;
+          ready(choice,true);
+        }
+      }
+      paint(drill.g,camera,dt,running&&cover()&&drill.g.canHit('clear'));
+    }
+    picks.forEach((p,i)=>p.onclick=()=>ready(i));
+    $('#labLag').onclick=()=>{delay=delay?0:140;options()};
+    $('#labSlow').onclick=()=>{slow=!slow;options()};
+    $('#labNext').onclick=()=>ready((choice+1)%names.length);
+    $('#labFeedback').onclick=()=>close(true);
+    $('#labStart').onclick=launch;
+    $('#labClose').onclick=()=>close();
+    function open(name){
+      start();camera=new Visual.Director();camera.zoom=1;
+      show($('#teamLab'),true);ready(name?names.indexOf(name):choice);
+    }
+    $('#openTeamLab').onclick=()=>open();
+    return {open,kind,render,key,blur(){if(running)ready(choice)}};
+  }
+  return {Drill,lessons,mount};
+})();
+if(typeof module!=='undefined')module.exports=TeamLab;
+
+// The examples are actual local matches and drills. They own their inputs,
+// clock and random stream, so watching never advances the player's rally.
+const Showcase=(()=>{
+  'use strict';
+  const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
+  const Lab=typeof TeamLab==='undefined'?require('./team-lab.js'):TeamLab;
+  const titles={solo:'첫 랠리',cover:'뒷사람 커버',bump:'충돌 피하기',smash:'팀 스매시 피하기'};
+  class Example{
+    constructor(kind,sound=()=>{}){
+      this.kind=kind;this.sound=sound;this.again=false;this.done=false;
+      this.reset();
+    }
+    reset(){
+      this.time=0;this.budget=0;this.stopFor=.72;this.step=0;
+      this.held=false;this.released=false;this.ring=false;this.contact=0;
+      if(this.kind==='solo'){
+        const g=this.g=new R.Match(e=>{if(e.type==='hit')this.sound(e)},()=>.82);
+        g.level=1;g.autoMove=true;g.guide=true;g.setMove(-1,0);
+        this.cue('aim','←','왼쪽으로 조준','서브');
+      }else{
+        this.drill=new Lab.Drill(this.kind,0,this.sound);this.g=this.drill.g;
+        if(this.kind==='cover')this.cue('aim','↓','뒤에서 준비','클리어');
+        else if(this.again)this.cue('aim',this.kind==='bump'?'↑':'→','이번엔 비켜요','이동');
+        else this.cue('warning','!','가만히 있으면…','정지');
+      }
+    }
+    cue(state,arrow,hint,key){
+      this.state=state;this.arrow=arrow;this.hint=hint;this.key=key;
+    }
+    // Stop on the exact release frame so the player sees the timing ring.
+    release(key){
+      this.released=this.ring=true;this.stopFor=.55;
+      this.cue('release','↑','노란 고리에서 놓기',key);
+    }
+    solo(){
+      const g=this.g;
+      if(g.phase==='ready'){
+        this.cue('hold','←','서브 누르기','서브');g.press('clear');
+      }
+      if(g.phase==='play'&&g.last===-1&&g.plan){
+        const first=g.rally===2,kind=first?'clear':'smash',label=first?'클리어':'스매시';
+        this.step=first?1:2;
+        if(!g.hold&&!g.pending&&!this.released){
+          g.setMove(first?1:-1,0);g.press(kind);
+          this.cue('hold',first?'→':'←',label+' 길게 누르기',label);
+        }
+        if(g.hold&&g.plan.t-g.age<=g.windup()+.035&&g.canHit(kind)){
+          if(!this.released){this.release(label);return}
+          g.release(kind);this.ring=false;
+        }
+      }else if(g.last===1){
+        this.released=false;g.setMove(0,0);
+        if(g.rally===1)this.cue('wait','↗','선수는 자동 이동','서브');
+        else if(g.rally===3)this.cue('wait','↗','클리어로 깊게','클리어');
+        else if(g.rally>=5){
+          this.cue('success','↘','빈 곳으로 스매시!','스매시');
+          if(++this.contact>100)this.done=true;
+        }
+      }
+      g.step();
+      if(g.phase==='point'||g.clock>13)this.done=true;
+    }
+    team(){
+      const d=this.drill,g=this.g,cover=this.kind==='cover',bump=this.kind==='bump';
+      if(cover){
+        if(d.tick===36){d.input('clear');this.cue('hold','↓','누르고 기다리기','클리어')}
+        if(g.covered&&g.myTurn&&!this.released){
+          this.step=1;this.cue('hold','↓','내가 커버!','클리어');
+          if(g.canHit('clear')){this.release('클리어');return}
+        }else if(this.ring){d.input('clear',false);this.ring=false}
+      }else if(this.again&&d.tick===36){
+        const key=bump?'up':'right';
+        d.input(key);d.input(key,false);this.step=1;
+        this.cue('hold',bump?'↑':'→',bump?'앞으로 한 걸음':'오른쪽으로 한 걸음','이동');
+      }
+      d.step();
+      if(d.bump||d.stun){
+        this.step=1;
+        this.cue('warning','!',bump?'앗! 부딪혔어요':'0.78초 그로기',bump?'충돌':'피격');
+      }else if(d.cover||d.finishAt&&this.again){
+        this.step=2;this.cue('success','✓',cover?'파트너의 공을 살렸어요':'안전하게 피했어요!',cover?'커버':'회피');
+      }
+      if(d.done){
+        if(cover||this.again)this.done=true;
+        else{this.again=true;this.reset();this.step=1}
+      }
+    }
+    advance(dt){
+      if(this.done||dt<=0)return;
+      this.time+=dt;
+      if(this.stopFor>0){
+        this.stopFor=Math.max(0,this.stopFor-dt);return;
+      }
+      const solo=this.kind==='solo',unit=solo?R.dt:NetplayTick;
+      const pace=solo?(this.g.last===-1?.71:1.16):.52;
+      this.budget+=dt*pace;
+      while(this.budget>=unit&&!this.stopFor&&!this.done){
+        this.budget-=unit;
+        if(solo)this.solo();else this.team();
+      }
+    }
+  }
+  const NetplayTick=(typeof Netplay==='undefined'?require('./netplay.js'):Netplay).tickMs/1000;
+
+  // A floor projection: the animated arrows indicate direction, not ball height.
+  function aim(ctx,w,h,g,cam,seconds,still){
+    const from=g.servePoint(),lane=g.serveLane(),target=g.serveTarget(false,lane);
+    const screen=(x,z)=>{const [u,v]=cam.project([x,.045,z]);return [u*w,v*h]};
+    const [x0,y0]=screen(from.x,from.z),[x,y]=screen(target.x,target.z);
+    const r=R.clamp(Math.min(w,h)*.032,9,16),gap=Math.hypot(x-x0,y-y0);
+    if(gap<r*3)return;
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y0-y,x0-x));
+    ctx.lineCap='round';ctx.lineJoin='round';
+    const t=still?.35:(seconds*.72)%1;
+    // Keep the court and the receiver visible through the landing marker.
+    ctx.beginPath();ctx.ellipse(0,0,r*.61,r,0,0,Math.PI*2);
+    ctx.strokeStyle='#122c46bb';ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle='#8dfff1';ctx.lineWidth=1.9;ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fillStyle='#fff7b0';ctx.fill();
+    for(let j=0;j<3;j++){
+      const d=(t+j/3)%1;
+      const a=r+6+(gap-r-13)*(1-d);
+      ctx.globalAlpha=.4+.6*Math.sin(d*Math.PI);
+      ctx.beginPath();ctx.moveTo(a+4,-4);ctx.lineTo(a,0);ctx.lineTo(a+4,4);
+      ctx.strokeStyle='#0d2939aa';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#aaffec';ctx.lineWidth=2.2;ctx.stroke();
+    }
+    ctx.restore();
+  }
+  return {Example,aim,titles};
+})();
+if(typeof module!=='undefined')module.exports=Showcase;
+
 (()=>{
   'use strict';
   const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
@@ -7334,7 +8783,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     if(Math.abs(old-ratio)>.001)fitCourt();
   }
   function resize(){
-    width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);
+    width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);filmHeight=0;
     const mobile=touch.matches;
     director.desktop=!mobile&&width>=960&&height>=540;
     const scale=Math.min(mobile?1.75:2,devicePixelRatio,Math.sqrt((mobile?1250000:2900000)/(width*height)));
@@ -7421,7 +8870,12 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     game.level=i;
     $('#selectLevel').value=String(i);
     levels.forEach((b,k)=>{b.classList.toggle('chosen',i===k);b.setAttribute('aria-pressed',String(i===k))});
-    text($('#levelHint'),game.tour?Tour.stops[game.stage][2]:game.doubles?'로봇 세 명의 반응 속도와 이동, 샷 선택이 바뀝니다.':game.duo?formats.duo[1]:['린이 중앙 쪽으로 길게 보냅니다. 스윙할 여유가 많습니다.','린이 드롭과 강타를 섞습니다. 가이드를 켜면 타점 부근에서 느려집니다.','린이 내 이동 방향을 읽고 빈 곳을 노립니다. 가이드의 감속 효과가 작습니다.'][i]);
+    const autoHints=[
+      '자동 이동 · 린이 중앙으로 길게 보내요. 샷 선택과 타이밍부터 익혀 보세요.',
+      '자동 이동 · 린이 같은 샷을 읽어요. 공격과 드롭을 섞어 보세요.',
+      '자동 이동 · 린이 빈 곳을 노려요. 상대가 먼저 움직일 때 코스를 바꿔 보세요.'
+    ];
+    text($('#levelHint'),game.autoRival?autoHints[i]:game.tour?Tour.stops[game.stage][2]:game.doubles?'로봇 세 명의 반응 속도와 이동, 샷 선택이 바뀝니다.':game.duo?formats.duo[1]:['린이 중앙 쪽으로 길게 보냅니다. 스윙할 여유가 많습니다.','린이 드롭과 강타를 섞습니다. 가이드를 켜면 타점 부근에서 느려집니다.','린이 내 이동 방향을 읽고 빈 곳을 노립니다. 가이드의 감속 효과가 작습니다.'][i]);
   }
   // A single optional follow-up. Leave the explicit rematch action
   // and the user's saved difficulty alone until a choice is made.
@@ -7457,7 +8911,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
   function panel(next){
     if(next&&locked()){explainLock();return}
     if(next!=='mix')audio.previewPending=false;
-    if(friend.active){friend.pause(next==='help');return}
+    if(friend.active){if(next==='help')preferences(true);else friend.pause();return}
     // A pause keeps actual key ownership. Releases underneath a dialog
     // disarm that key without committing a swing or moving the clock.
     if(next==='over'||game.phase==='over')clearInput();
@@ -7478,6 +8932,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     if(!mode){document.activeElement?.blur();return}
     show($('#switchFormat'),!practice);show($('#reserveOption'),!game.duo&&!game.doubles);
     show($('#moveOption'),game.format==='single');
+    show($('#teamOptionLocal'),game.doubles&&!practice);
     show($('#difficulty'),!practice&&!game.tour&&!game.duo);
     show($('#venueOption'),!practice&&!game.tour);
     const guide=mode==='help',end=mode==='over',mix=mode==='mix';
@@ -7576,7 +9031,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
       $('#tourTip').innerHTML='<strong>'+name+'　·　'+role+'</strong>'+hint;
     }
     text($('#optTitle'),game.tour?'투어  ·  '+stageName():duo?'둘이서 · 로컬 2인':'상대 난이도');
-    text($('#ruleText'),game.doubles?(game.arcade?'5점':'7점')+' 경기. 바깥 옆선까지 유효하며 서브는 대각선 안쪽 뒷줄까지입니다. 노란 이름표가 담당 선수입니다.':game.zones?'7점 선취. 상대 코트 네 구역 중 서로 다른 세 곳에 직접 득점하면 한 번만 추가 1점! 서브와 상대 실수는 점령에서 제외됩니다.':game.tour?'각 코트는 5점 선취입니다. 승리하면 다음 코트가 열립니다.':game.arcade?'5점 선취. 두 랠리마다 한 장씩, 최대 세 장을 선택합니다.':'단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다.');
+    text($('#ruleText'),game.doubles?(game.arcade?'5점':'7점')+' 경기. 바깥 옆선까지 유효하며 서브는 대각선 안쪽 뒷줄까지입니다. 노란 이름표가 담당 선수입니다. 첫 리시브 뒤부터는 파트너를 지나친 공을 커버할 수 있어요.':game.zones?'7점 선취. 상대 코트 네 구역 중 서로 다른 세 곳에 직접 득점하면 한 번만 추가 1점! 서브와 상대 실수는 점령에서 제외됩니다.':game.tour?'각 코트는 5점 선취입니다. 승리하면 다음 코트가 열립니다.':game.arcade?'5점 선취. 두 랠리마다 한 장씩, 최대 세 장을 선택합니다.':'단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다.');
     difficulty(game.level);buffKey='';
   }
   function resetMatch(format,stage){
@@ -7741,7 +9196,190 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     ctx.clearRect(0,0,width,height);needsRedraw=false;
   }
   let localPoint;
+  const personal=$('#personal'),exitOnline=$('#exitOnline');
+  let netGuide=saved.netGuide!==false,confirmExit=false;
+  const prefControls=[
+    ['Camera','viewSwitch'],['Still','still'],['Lite','lite'],['Master','master'],
+    ['Venue','sceneChoice'],['MusicOn','musicOn'],['CrowdOn','crowdOn'],
+    ['Music','music'],['Crowd','crowd'],['Effects','effects']
+  ];
+  // These controls only update the renderer, audio or local coaching text.
+  // No rule, movement, timing or difficulty values are sent to the relay.
+  $('#prefsVenue').innerHTML=$('#sceneChoice').innerHTML;
+  for(const [name,id] of prefControls){
+    const dest=$('#prefs'+name),source=$('#'+id);
+    if(volumes.includes(id))dest.oninput=()=>{source.value=dest.value;source.oninput()};
+    else dest.onchange=()=>{
+      if(id==='sceneChoice')source.value=dest.value;
+      else source.checked=dest.checked;
+      source.onchange({target:source});
+      if(id==='master')dest.checked=source.checked;
+      if(id==='musicOn'||id==='crowdOn')$('#prefs'+name.slice(0,-2)).disabled=!source.checked;
+    };
+  }
+  $('#prefsGuide').onchange=e=>{
+    netGuide=e.target.checked;if(friend.active)game.guide=netGuide;save({netGuide});
+  };
+  function closePrefs(){
+    if(personal.hidden)return;
+    show(personal,false);$('#online').inert=$('#hud').inert=false;
+    document.activeElement?.blur();
+  }
+  function preferences(guide=false){
+    if(mode!=='net'&&!friend.active||locked())return;
+    clearInput();confirmExit=false;
+    for(const [name,id] of prefControls){
+      const dest=$('#prefs'+name),source=$('#'+id);
+      if(id==='sceneChoice'||volumes.includes(id))dest.value=source.value;
+      else dest.checked=source.checked;
+      dest.disabled=source.disabled;
+    }
+    $('#prefsGuide').checked=netGuide;
+    $('#netHelp').open=guide;
+    $('#prefsBody').scrollTop=0;
+    text($('#prefsNote'),friend.live?'일시정지를 쓰지 않아요. 서브가 시작되면 자동으로 닫힙니다.':'이 기기의 화면과 소리만 바뀝니다.');
+    text(exitOnline,'방 나가기');show(exitOnline,friend.active);
+    show(personal,true);$('#online').inert=$('#hud').inert=true;
+    $('#prefsDone').focus({preventScroll:true});
+  }
+  $('#prefsDone').onclick=closePrefs;
+  $('#netPrefs').onclick=$('#matchPrefs').onclick=$('#lobbyPrefs').onclick=()=>preferences();
+  exitOnline.onclick=()=>{
+    if(!confirmExit){confirmExit=true;text(exitOnline,'경기를 끝내고 나갈까요?');return}
+    closePrefs();friend.exit();
+  };
+  let beforeFilm,filmHeight;
+  const album=MatchAlbum.mount({
+    $,text,show,getVenue:()=>venue,notify:msg=>friend.flash(msg),sound:playSound,
+    start(court){
+      beforeFilm=venue;mode='archive';clearInput();filmHeight=0;audio.start();
+      if([0,1,2,3].includes(court))chooseVenue(court);
+      show($('#online'),false);show($('#hud'),false);
+    },
+    stop(){
+      mode='net';chooseVenue(beforeFilm);show($('#online'),true);needsRedraw=true;
+      $(friend.active?'#watchGame':'#tabSaved').focus({preventScroll:true});
+    },
+    paint(view,camDirector,dt){
+      camDirector.lowMotion=director.lowMotion;camDirector.transitions=director.transitions;
+      camDirector.desktop=director.desktop;
+      if(!filmHeight)filmHeight=height-$('#filmTools').getBoundingClientRect().top;
+      const bottom=Rally.clamp(filmHeight/height-.037,0,.32);
+      const cam=Shape.frameInset(camDirector.view(view,width/height,dt),.014,bottom);
+      const {o,poses}=Visual.fill(scene,view,cam,view.clock);
+      renderer.render(scene,cam,view.clock,Shape.point(view.you),Shape.point(view.ai),o);
+      Visual.overlay(ctx,width,height,view,cam,view.clock,null,director.lowMotion||light,poses,false);
+    }
+  });
+  let labSpace;
+  const lab=TeamLab.mount({
+    $,show,text,sound:playSound,
+    start(){
+      clearInput();mode='lab';labSpace=null;
+      $('#roomPin').value='';audio.start();show($('#online'),false);
+    },
+    stop(topic){
+      mode='net';show($('#online'),true);needsRedraw=true;
+      if(topic)friend.feedback(topic);
+      else $('#openTeamLab').focus({preventScroll:true});
+    },
+    paint(g,camDirector,dt,ok){
+      camDirector.lowMotion=director.lowMotion;camDirector.transitions=director.transitions;
+      const pad=$('#labPanel'),thin=$('#labBrief').hidden;
+      if(!labSpace||thin!==labSpace.thin||width!==labSpace.width||height!==labSpace.height){
+        const same=labSpace&&labSpace.width===width&&labSpace.height===height;
+        const bottom=Rally.clamp(.95-pad.getBoundingClientRect().top/height,.075,.42);
+        const home=thin&&same?labSpace.home:bottom;
+        labSpace={width,height,thin,top:$('#labTop').getBoundingClientRect().bottom/height,
+          home,bottom,current:same?labSpace.current:bottom};
+      }
+      // Changing between the instructions and the pad must not jump the court.
+      const stationary=camDirector.lowMotion||!camDirector.transitions;
+      const ease=1-Math.exp(-Math.min(dt,.04)*9);
+      if(stationary)labSpace.current=labSpace.home;
+      else labSpace.current+=(labSpace.bottom-labSpace.current)*ease;
+      const k=labSpace.current;
+      const cam=Shape.frameInset(camDirector.view(g,width/height,dt),Math.min(.17,labSpace.top),k);
+      const {o,poses}=Visual.fill(scene,g,cam,g.clock,null,ok);
+      renderer.render(scene,cam,g.clock,Shape.point(g.you),Shape.point(g.ai),o);
+      Visual.overlay(ctx,width,height,g,cam,g.clock,null,director.lowMotion||light,poses,ok);
+    }
+  });
+  const showcase=$('#showcase');
+  let example;
+  function rewindExample(){
+    const ex=example;
+    ex.run=new Showcase.Example(ex.kind,playSound);
+    ex.camera=new Visual.Director();ex.camera.zoom=ex.kind==='solo'?0:1;
+    ex.paused=false;ex.frame=null;ex.label='';
+    text($('#showPause'),'잠시 정지');
+  }
+  function seeExample(kind){
+    if(friend.active||example||locked()||!['','help','lab','net'].includes(mode))return;
+    if(!mode&&!firstServe())return;
+    const origin=mode;
+    const panel=origin==='help'?dialog:origin==='net'?$('#online'):origin==='lab'?$('#teamLab'):$('#hud');
+    const warm=kind==='solo'&&!practice&&game===offline&&game.format==='single'&&!game.rounds&&game.phase==='ready';
+    clearInput();audio.start();audio.clearEffects();
+    example={kind,origin,panel,warm,source:document.activeElement};
+    mode='showcase';previous=0;show(panel,false);show(showcase,true);
+    text($('#showTopic'),Showcase.titles[kind]+' 시범');
+    text($('#showPractice'),kind==='solo'?(warm?'5구 몸풀기':'코트로'):'직접 해보기');
+    rewindExample();
+    $('#showPause').focus({preventScroll:true});
+  }
+  function endExample(start=false){
+    if(!example)return;
+    const {kind,origin,panel:under,warm,source}=example;
+    example=null;mode=origin;previous=0;needsRedraw=true;audio.clearEffects();
+    show(showcase,false);show(under,true);
+    if(start&&kind!=='solo'){lab.open(kind);return}
+    if(start&&warm){tryFeed(null,new ReturnCoach.Warmup());return}
+    if(start&&origin==='help'){resume();return}
+    source?.focus?.({preventScroll:true});
+  }
+  function pauseExample(){
+    if(!example)return;
+    if(example.run.done){rewindExample();return}
+    example.paused=!example.paused;
+    text($('#showPause'),example.paused?'계속 보기':'잠시 정지');
+  }
+  function drawExample(dt){
+    const ex=example,m=ex.run,cam=ex.camera;
+    const go=!ex.paused&&!m.done&&!document.hidden;
+    if(go)m.advance(Math.min(dt,.09));
+    const g=m.g,solo=ex.kind==='solo';
+    cam.lowMotion=director.lowMotion;cam.transitions=director.transitions;
+    if(m.done)text($('#showPause'),'다시 보기');
+    if(ex.label!==m.hint||ex.state!==m.state){
+      showcase.dataset.state=ex.state=m.state;ex.label=m.hint;
+      const pcKey={'서브':'Space','클리어':leftShots?'Z':'J','스매시':leftShots?'C':'L'};
+      text($('#showHint'),m.hint);text($('#showKeyName'),touch.matches?m.key:pcKey[m.key]||m.key);
+      text($('#showAim'),m.arrow);
+      const phase=solo?['백핸드 서브','리시브','공격']:['준비','타이밍','성공'];
+      text($('#showStep'),(m.step+1)+' / 3   '+phase[m.step]);
+    }
+    if(!ex.frame||ex.frame.w!==width||ex.frame.h!==height){
+      ex.frame={w:width,h:height,top:$('#showHead').getBoundingClientRect().bottom/height,
+        bottom:1-$('#showControls').getBoundingClientRect().top/height};
+    }
+    const top=Rally.clamp(ex.frame.top-.023,.025,.16),bottom=Rally.clamp(ex.frame.bottom-.035,.085,.35);
+    const camera=Shape.frameInset(cam.view(g,width/height,go?dt:0),top,bottom);
+    const {o,poses}=Visual.fill(scene,g,camera,g.clock,g.hold,m.ring);
+    renderer.render(scene,camera,g.clock,Shape.point(g.you),Shape.point(g.ai),o);
+    Visual.overlay(ctx,width,height,g,camera,g.clock,null,director.lowMotion||light,poses,m.ring);
+    if(solo&&g.phase==='ready')Showcase.aim(ctx,width,height,g,camera,m.time,director.lowMotion||light);
+  }
+  $('#seeIntro').onclick=$('#seeHelpIntro').onclick=()=>seeExample('solo');
+  $('#seeTeamExample').onclick=()=>seeExample(lab.kind());
+  $('#watchCover').onclick=()=>seeExample('cover');
+  $('#watchBump').onclick=()=>seeExample('bump');
+  $('#watchSmash').onclick=()=>seeExample('smash');
+  $('#showClose').onclick=()=>endExample();
+  $('#showPause').onclick=pauseExample;
+  $('#showPractice').onclick=()=>endExample(true);
   const friend=Friend.lobby({
+    album,closePrefs,
     $,text,show,sound:()=>audio.start(),outfit:()=>look,hit:event,
     menu(){
       mode='net';clearInput();needsRedraw=true;show($('#clubMenu'),false);show(dialog,false);show($('#hud'),false);
@@ -7752,7 +9390,8 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     },
     enter(view){
       if(game===offline)localPoint=[$('#result small').textContent,$('#result strong').textContent];
-      game=view;game.guide=offline.guide;mode='';gradeUntil=freeze=budget=0;lastEvent=null;
+      if(mode==='archive')album.close();
+      closePrefs();game=view;game.guide=netGuide;mode='';gradeUntil=freeze=budget=0;lastEvent=null;
       previous=0;needsRedraw=true;updateFormat();show($('#hud'),true);hud();
     },
     leave(){
@@ -7809,8 +9448,14 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     game.autoMove=offline.autoMove=$('#autoMove').checked=autoMove;
     reservation=$('#reserveShot').checked=reserve&&!autoMove;
     save({autoMove,reservation});
+    difficulty(game.level);
     if(!mode)hud();
   }
+  $('#teamLocal').checked=offline.teamPlay=saved.teamPlay===true;
+  $('#teamLocal').onchange=e=>{
+    if(friend.active||!offline.doubles)return;
+    offline.teamPlay=e.target.checked;save({teamPlay:offline.teamPlay});
+  };
   $('#autoMove').onchange=e=>assistance(e.target.checked,reservation);
   $('#reserveShot').onchange=e=>assistance(offline.autoMove&&!e.target.checked,e.target.checked);
   $('#moveToggle').onclick=()=>{
@@ -7847,7 +9492,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
   };
   // Only the first finger is guaranteed a click. Commit a second
   // touch just like a shot, while the other thumb still owns the pad.
-  for(const button of [serve,$('#quickOnline'),$('#quickLog'),$('#warmup'),$('#replay'),$('#practiceNow'),$('#moveToggle'),$('#pause'),$('#pauseFeed'),$('#feedSlow'),$('#retryFeed'),$('#endPractice'),$('#help'),$('#sound')]){
+  for(const button of [serve,$('#netPrefs'),$('#bookmark'),$('#quickOnline'),$('#quickLog'),$('#warmup'),$('#replay'),$('#practiceNow'),$('#moveToggle'),$('#pause'),$('#pauseFeed'),$('#feedSlow'),$('#retryFeed'),$('#endPractice'),$('#help'),$('#sound')]){
     let handled=null;
     button.onpointerdown=e=>{
       handled=null;
@@ -7865,11 +9510,17 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
   function partnerTurn(){
     return game.doubles&&game.phase==='play'&&game.last===-1&&!game.myTurn;
   }
+  const waitingCover=()=>partnerTurn()&&game.rally>=2&&!game.covered&&game.you.z>game.mate.z+.14&&!(game.you.dazed>0);
+  let covering=0;
   function armReturn(){
+    if(covering&&(game.phase!=='play'||game.last!==-1||covering!==game.rally)){
+      queued.delete(1);shotFinger=preview=null;covering=0;
+    }
     if(partnerTurn()){
-      queued.delete(1);shotFinger=null;preview=null;
+      if(!covering){queued.delete(1);shotFinger=null;preview=null}
       return;
     }
+    covering=0;
     if(game.phase==='point'||game.phase==='over'){queued.clear();return}
     if(game.phase!=='play')return;
     const side=-game.last,kind=queued.get(side);
@@ -7894,7 +9545,8 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
       // In singles the same key starts the CPU's serve.
       if(game.phase!=='ready'||game.duo||game.doubles||friend.active)return;
     }
-    if(!game.myTurn)return;
+    if(waitingCover()){queued.set(1,kind);covering=game.rally;return}
+    if(!game.myTurn||game.you.dazed>0)return;
     if(friend.active){
       audio.start();
       if(game.phase==='ready'?game.server===1:game.phase==='play'&&game.last===-1)
@@ -7910,7 +9562,10 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     else game.press(kind,game.duo?side:1);
   }
   function release(kind,side=1,slide=false){
-    if(partnerTurn())return;
+    if(partnerTurn()){
+      if(covering&&(slide||queued.get(1)===kind)){covering=0;queued.delete(1)}
+      return;
+    }
     if(assisted()){
       if(slide&&queued.has(side))queued.set(side,kind);
       else if(slide&&game.hold)game.reserveShot(kind);
@@ -7940,6 +9595,21 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
   window.addEventListener('keydown',e=>{
     if(lost||e.metaKey||e.altKey||e.ctrlKey)return;
     const k=e.code;
+    if(mode==='showcase'){
+      if(k==='Escape'){e.preventDefault();endExample()}
+      else if(k==='Space'&&e.target?.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();pauseExample()}
+      return;
+    }
+    if(mode==='lab'){lab.key(e);return}
+    if(!personal.hidden){
+      if(k==='Escape'){e.preventDefault();closePrefs()}
+      return;
+    }
+    if(mode==='archive'){
+      if(k==='Escape'){e.preventDefault();album.close()}
+      else if(k==='Space'&&!e.repeat&&e.target?.tagName!=='SELECT'&&e.target?.tagName!=='BUTTON'){e.preventDefault();album.toggle()}
+      return;
+    }
     if(!$('#chatPanel').hidden&&(k==='Escape'||e.target===$('#chatInput'))){
       if(k==='Escape'){e.preventDefault();friend.escape()}
       return;
@@ -7994,6 +9664,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     if(map[k]&&(!game.myTurn||assisted()||game.hold!==map[k]||game.duo&&sideOf(k)===game.last))press(map[k],sideOf(k));
   });
   window.addEventListener('keyup',e=>{
+    if(mode==='lab'){lab.key(e);return}
     if(!held.delete(e.code)&&!detached.delete(e.code))return;
     inputs();
     const map=game.duo?duelKeys:keymap,kind=map[e.code],side=sideOf(e.code);
@@ -8003,7 +9674,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
   // lifting the thumb or losing the opponent's original read.
   let shotFinger=null,preview=null;
   function cancelStroke(){
-    queued.clear();
+    covering=0;queued.clear();
     shotFinger=null;preview=null;
     if(friend.active){if(friend.live)friend.stroke('cancel');return}
     if(game.myTurn&&game.hold){game.hold=null;game.receiver.prep=null;game.read=null}
@@ -8019,7 +9690,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
   }
   for(const b of buttons){
     b.onpointerdown=e=>{
-      if(mode||e.button>0||partnerTurn())return;
+      if(mode||e.button>0||partnerTurn()&&!waitingCover())return;
       e.preventDefault();
       if(shotFinger!==null){
         if(game.hold&&game.hold!==b.dataset.kind)press(b.dataset.kind);
@@ -8131,7 +9802,10 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     }else clearInput();
     if(practice&&!mode){panel('pause');return}
     if(mode==='replay')replay.playing=false;
-    if(friend.active){if(document.hidden)friend.pause();return}
+    if(mode==='archive')album.freeze();
+    if(example&&!example.paused&&!example.run.done)pauseExample();
+    if(mode==='lab')lab.blur();
+    if(friend.active)return;
     if(!mode&&document.hidden&&!locked()&&game.phase!=='over')panel('pause');
   }
   window.addEventListener('blur',blur);
@@ -8151,7 +9825,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     // Unlike a normal blur, the player cannot see or release a prepared
     // shot. Drop input and keep the pause controls inert until restored.
     e.preventDefault();lost=true;$('#arena').inert=true;
-    blur();if(friend.active&&!document.hidden)friend.pause();
+    blur();
     text($('#error'),'그래픽 연결을 복구 중입니다.');show($('#error'),true);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
@@ -8231,6 +9905,15 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     show($('#quickOnline'),firstServe());
     show($('#quickLog'),firstServe());
     show($('#warmup'),firstServe());
+    const between=friend.active&&(ready||point)&&!review.requested;
+    show($('#netPrefs'),between);show($('#pauseQuota'),friend.active&&!blocked);
+    album.hud(between);
+    if(friend.active){
+      if(blocked)closePrefs();
+      const info=friend.allowance();
+      text($('#pauseQuota'),info.caption);
+      $('#pauseQuota').classList.toggle('cooling',!info.left||!!info.wait);
+    }
     show($('#practiceNow'),canPracticeNow());
     if(friend.active)review.sync(game,friend.epoch);
     text($('#reviewLabel'),friend.active&&review.requested?'넘기기':'다시 보기');
@@ -8285,11 +9968,15 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     const suggest=!!(showCue&&game===offline&&solo&&dropCue.show(game,canHit));
     buttons[1].classList.toggle('recommended',suggest);
     cue.classList.toggle('recommendDrop',suggest);
-    show(cue,showCue||partnerTurn());
-    if(partnerTurn()){
-      text(cue,game.receiver.bot?'로봇이 받아요':'파트너가 받아요');
+    const stunned=game.doubles&&playing&&game.you.dazed>0;
+    show(cue,showCue||partnerTurn()||stunned);
+    if(stunned)text(cue,'★ 그로기  ·  '+game.you.dazed.toFixed(1)+'초');
+    else if(partnerTurn()){
+      const other=game.receiver.bot?'로봇':'파트너';
+      text(cue,covering?'커버 대기 · 누른 채 기다려요':game.covered?other+'가 커버해요':
+        waitingCover()&&game.guide?other+' 차례 · 길게 눌러 커버 준비':other+'가 받아요');
     }
-    if(showCue){
+    if(showCue&&!stunned){
       const d=Rally.dist(game.receiver,game.plan);
       let hint=d>.73?'원으로 이동':game.hold?'노란 고리에 맞춰 놓기':'노란 고리에 맞춰 치기';
       if(game.read?.lock&&game.hold)hint=shotFinger!==null?'밀어서 샷 바꾸기':'다른 샷 키로 속이기';
@@ -8324,6 +10011,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
       }
       if(game.duo)hint=(game.last===1?'2P  ·  ':'1P  ·  ')+hint;
       if(suggest)hint='린이 뒤에 있어요 · 드롭 추천';
+      if(game.doubles&&game.covered)hint='내가 커버!  ·  '+hint;
       text(cue,hint);
     }
   }
@@ -8343,13 +10031,22 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
   // The first two tips follow play. Only the final tip has a time limit.
   let smashTipTime=0,lessonDone=saved.lesson===true,lessonStep=0;
   function finishLesson(){
-    lessonDone=true;show($('#lesson'),false);save({lesson:true});
+    lessonDone=true;show($('#lesson'),false);lessonFocus(false,false,false);save({lesson:true});
   }
   $('#skipLesson').onclick=finishLesson;
+  function lessonFocus(serveReady,hold,fire){
+    const style=$('#hud').classList;
+    style.toggle('teaching',serveReady);
+    style.toggle('holdCue',hold);style.toggle('releaseCue',fire);
+    show($('#seeIntro'),serveReady);
+  }
   function lesson(dt){
     if(lessonDone)return;
     const visible=game===offline&&game.format==='single'&&game.phase!=='point'&&!mode&&!document.hidden;
     show($('#lesson'),visible);
+    const receiving=visible&&lessonStep===1&&game.phase==='play'&&game.last===-1&&!game.pending&&
+      (!game.hold||game.hold==='clear')&&!assisted();
+    lessonFocus(visible&&firstServe(),receiving,receiving&&canHit);
     if(!visible)return;
     const step=lessonStep;
     if(step===2&&$('#lesson').style.visibility!=='hidden'){
@@ -8360,7 +10057,7 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
     const clear=touch.matches?'클리어':leftShots?'Z 키':'J 키';
     const smash=touch.matches?'스매시':leftShots?'C 키':'L 키';
     let tip;
-    if(!step)tip=touch.matches?'좌우로 코스를 고르고 서브를 눌러요':
+    if(!step)tip=touch.matches?'좌우로 조준하고 서브를 눌러요':
       (arrowLayout?'← →':'A · D')+'로 코스를 고르고 Space로 서브해요';
     else if(step===1&&autoRunning())tip=move+'로 코스 선택. 노란 고리에 맞춰 '+clear+'로 쳐요';
     else if(step===1)tip=assisted()?
@@ -8403,6 +10100,12 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
       try{audio.update(game,mode||(waitingFeed?'waiting':''))}catch(err){audio.unavailable(err);showSound()}
       if(mode==='locker'){
         if(needsRedraw)fitting();
+      }else if(mode==='showcase'){
+        drawExample(dt);
+      }else if(mode==='lab'){
+        lab.render(dt);
+      }else if(mode==='archive'){
+        album.render(dt);
       }else if(mode==='replay'){
         renderFilm(dt);
       }else if(!mode||needsRedraw){
@@ -8437,6 +10140,8 @@ if(typeof module!=='undefined')module.exports=ReturnCoach;
         $('#zoneBoard').style.opacity=$('#matchInfo').style.opacity=overlap?'0':'1';
         renderer.render(scene,cam,now,Shape.point(game.you),Shape.point(game.ai),o);
         Visual.overlay(ctx,width,height,game,cam,now,lastEvent,director.lowMotion||light,poses,canHit);
+        if(!lessonDone&&firstServe()&&game.server===1)
+          Showcase.aim(ctx,width,height,game,cam,now,director.lowMotion||light);
         needsRedraw=false;
       }
       requestAnimationFrame(frame);
