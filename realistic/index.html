@@ -567,8 +567,9 @@ article button,#clubDialog button{touch-action:pan-y}
 #contacts small{display:block;color:#bdd3ed;line-height:1.55}
 #contacts h3{margin:16px 0 6px;font-size:14px}
 #contacts span{flex:1;overflow-wrap:anywhere}
-#contacts button,#roomChat,#liveChat,#chatPanel button,#addFriend{background:#83efdd19;border-radius:12px;padding:9px 12px;font-size:13px;color:var(--mint);min-height:36px}
-#contacts div div,#roomChat,#addFriend{margin:6px 0}
+#contacts button,#roomChat,#liveChat,#chatPanel button,#matchFriends button{background:#83efdd19;border-radius:12px;padding:9px 12px;font-size:13px;color:var(--mint);min-height:36px}
+#contacts div div,#roomChat,#matchFriends button{margin:6px 0}
+#matchFriends button{display:block;width:100%;overflow-wrap:anywhere}
 #liveChat,#chatPanel,#chatBubble{position:absolute;top:max(calc(env(safe-area-inset-top) + 68px),12vh);left:max(var(--side),env(safe-area-inset-left));background:#0d2039f7;box-shadow:0 5px 22px #0003;z-index:14}
 #chatPanel{padding:10px;border-radius:17px;width:min(310px,90vw);max-height:52dvh;overflow:auto;touch-action:pan-y;border:1px solid #badffc44}
 #chatPanel button{touch-action:pan-y}
@@ -894,7 +895,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <label class="roomOption">화면 전환<input type="checkbox" id="roomSwitch" checked></label>
         <div id="roomScore"></div>
         <div id="roomDraft" hidden></div>
-        <button id="addFriend" hidden>친구 추가</button>
+        <div id="matchFriends" hidden><button id="addFriend" hidden>친구 추가</button></div>
         <div id="roomRecap" class="recap" hidden></div>
         <p id="netHelp" hidden>샷을 누르고 목표를 정한 뒤 노란 고리에서 놓으세요. 짧은 서브는 드롭입니다. 모든 선수는 타점 보정과 자동 중앙 복귀를 사용합니다.</p>
         <p id="roomGuide" class="keyOnly">방향키와 Z · X · C 또는 WASD와 J · K · L<br>클리어 · 드롭 · 스매시 순으로 칩니다.</p>
@@ -977,7 +978,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <p class="touchOnly"><strong>방향과 속임수</strong> &nbsp; 왼쪽 패드로 코스를 정하세요. 클리어를 길게 누르고 상대가 물러서면 드롭으로 미끄러뜨려 놓으세요.</p>
         <p class="keyOnly"><strong>방향과 속임수</strong> &nbsp; 샷 키를 길게 누르면 상대 코트에 목표가 뜹니다. 칠 때 좌우로 코스를 정하세요. 클리어를 준비하고 상대가 물러서면 Z를 누른 채 X를 누르세요. J와 K로도 됩니다.</p>
         <p><strong>스매시 수비</strong> &nbsp; 상대가 달려오면 허리 위에서 스매시로 빈 옆선을 향해 낮고 빠르게 받아치세요. 뒤에 남았다면 드롭으로 네트 앞에 짧게 막으세요.</p>
-        <p><strong>점프 스매시</strong> &nbsp; 높은 셔틀 뒤로 먼저 들어가 스매시를 누르고, 떠오르면서 노란 고리에 맞춰 놓으세요. 낮은 공은 드라이브나 리프트로 받아냅니다.</p>
+        <p><strong>점프 스매시</strong> &nbsp; 높은 공 뒤에서 타점 약 0.3초 전 방향을 끝까지 밀며 스매시를 누르면 바로 뜹니다. 공중에서 코스를 바꿔 노란 고리에 맞춰 놓으세요. 착지 후 잠시 발이 느려집니다.</p>
         <p><strong>서브와 리시브</strong> &nbsp; 서브 전에 좌우로 중앙선이나 바깥쪽을 조준하세요. 방향을 놓으면 몸쪽입니다. 민트색 원은 긴 서브, 노란 원은 짧은 서브입니다. 받을 때는 앞뒤로 움직여 기다릴 수 있습니다.</p>
         <p><strong>몸쪽 스매시</strong> &nbsp; 높은 공 아래 먼저 멈춰 스매시를 준비하세요. 좌우로 꺾지 않고 정면으로 밀면 상대 라켓 쪽 허리를 겨냥합니다.</p>
         <p><strong>라인 공략</strong> &nbsp; 샷을 준비하고 좌우로 끝까지 밀면 주황색 목표가 뜹니다. 자세가 흔들리면 아웃될 수도 있습니다.</p>
@@ -1276,12 +1277,13 @@ const Footwork=(()=>{
     const push=clamp(target-ahead,-h*5,h*8)*ease((p.speed-.75)/1.9);
     step.to.x+=ux*push;step.to.z+=uz*push;
   }
-  function takeoff(p,m,power,time,local){
+  function takeoff(p,m,power,time,local,aim){
     // The feet change places mid-air. The non-racket leg absorbs the first
     // landing, followed by a shorter contact on the racket side.
     const up=clamp(time,.088,.237),d=up*2;
     const height=4.905*up*up;
-    const driftX=clamp(p.vx*.38,-1.05,1.05),driftZ=clamp(p.vz*.38,-1.05,1.05)-p.side*(power?.48:.28);
+    const driftX=aim?aim.x:clamp(p.vx*.38,-1.05,1.05);
+    const driftZ=aim?aim.z:clamp(p.vz*.38,-1.05,1.05)-p.side*(power?.48:.28);
     m.flight={t:0,up,height,driftX,driftZ};
     for(const f of m.feet){
       const lead=f.k===1;
@@ -1294,6 +1296,19 @@ const Footwork=(()=>{
       start(f,to,d+(lead?.044-.011*brake:0),height+(lead?.01:.069),'jump');
     }
     m.landing=0;m.delay=d+.036;
+  }
+  // Snapshot the push direction once. Later stick changes aim the racket only.
+  function jumpSmash(p,g,stick){
+    const m=p.body,t=g.plan;
+    if(!t||t.b.y<2.14||m.flight||m.split||m.landing||p.recovery||distance(p,t)>.81)return;
+    const left=t.t-g.age;
+    if(left<.16||left>.39)return;
+    const length=Math.hypot(stick.x,stick.z);
+    if(length<.75)return;
+    const speed=1.12/length;
+    takeoff(p,m,true,.237,!g.network,{x:stick.x*speed,z:stick.z*speed});
+    m.flight.directed=true;
+    m.flight.release=m.spring||0;
   }
   function update(p,g,h){
     const m=p.body,s=p.side,sw=p.swing;
@@ -1393,6 +1408,11 @@ const Footwork=(()=>{
       m.pushOff=drive;
       m.spring=drive*.062-dip*.067;
     }
+    // Robots commit to the same trajectory when one stride off station.
+    if(attack&&plan&&power&&!sw&&(p.bot||(!g.shared&&s===-1))&&remain<=.245){
+      const gap=distance(p,plan);
+      if(gap>.21)jumpSmash(p,g,{x:(plan.x-p.x)/gap,z:(plan.z-p.z)/gap});
+    }
     if(!m.flight&&!m.split&&m.landing<=0){
       if(overhead&&((power&&eta<=.226)||(sw&&eta<=.114)||(p.prep&&eta<=.141))){
         takeoff(p,m,power,eta,local);
@@ -1423,8 +1443,9 @@ const Footwork=(()=>{
       }
       if(a.t>=2*a.up){
         m.flight=null;m.hop=0;m.air=0;
-        if(local)m.landing=m.landTime=.133+.076*m.recoil;
-        else m.landing=.195;
+        if(a.directed)m.landing=m.landTime=.29;
+        else if(local)m.landing=m.landTime=.133+.076*m.recoil;
+        else {m.landing=.195;delete m.landTime}
       }
     }
     const landing=Math.sin(m.landing/(m.landTime||.195)*Math.PI);
@@ -1591,7 +1612,7 @@ const Footwork=(()=>{
       }
     }
   }
-  return {init,update};
+  return {init,update,jumpSmash};
 })();
 if(typeof module!=='undefined')module.exports=Footwork;
 
@@ -2099,7 +2120,7 @@ const Rally = (() => {
       if(this.phase!=='play'||(!this.shared&&this.last===1)||this.pending||this.cool>0)return;
       if(this.hold&&this.hold!==kind){this.release(kind,this.doubles?this.owner:side);return}
       this.lastAim=null;this.hold=kind;this.receiver.prep=kind;this.held=0;
-      if(!this.network&&kind==='smash')this.loadOverhead();
+      if(kind==='smash')this.prepareSmash();
     }
     // A local, opt-in timing assist. Selection can change until the
     // wind-up starts. Keep the first tell and the opponent's read of it.
@@ -2108,7 +2129,11 @@ const Rally = (() => {
       if(!this.hold){this.press(kind);return}
       if(this.hold===kind)return;
       this.hold=this.receiver.prep=kind;
-      if(kind==='smash')this.loadOverhead();
+      if(kind==='smash')this.prepareSmash();
+    }
+    prepareSmash(){
+      if(!this.network)this.loadOverhead();
+      if(!this.receiver.bot)Steps.jumpSmash(this.receiver,this,this.direction);
     }
     playReservation(){
       if(!this.hold||this.network||this.shared||!this.plan)return;
@@ -2867,7 +2892,7 @@ if(typeof module!=='undefined')module.exports=Rally;
 const Netplay=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
-  const version=6, tickMs=5, leadLimit=48;
+  const version=8, tickMs=5, leadLimit=48;
   const strokes=['clear','drop','smash'];
   const codePattern=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
   function clean(value,max=40){
@@ -3190,7 +3215,7 @@ const Friend=(()=>{
       }
     }
     function contacts(){
-      text($('#contactTitle'),me.name+' · 친구 '+friends.length+' · 최근 상대');
+      text($('#contactTitle'),me.name+' · 친구 '+friends.length+' · 최근 선수');
       list($('#friends'),friends,true);list($('#recent'),recent,false);
     }
     nick.onchange=()=>{
@@ -3198,16 +3223,33 @@ const Friend=(()=>{
       if(!save())text(notice,'이 기기에 저장하지 못했습니다.');
       contacts();
     };
-    function addLabel(){
-      add.disabled=friends.some(p=>p.id===opponent.id);
-      text(add,opponent.name+(add.disabled?' · 이미 친구입니다':' · 친구 추가'));
+    function matchFriends(profiles,slots){
+      const box=$('#matchFriends'),seen=new Set([me.id]);
+      box.replaceChildren();opponent=null;
+      for(const [i,slot] of slots.entries()){
+        const peer=Netplay.profile(profiles?.[i]);
+        if(slot===side||!peer||seen.has(peer.id))continue;
+        seen.add(peer.id);
+        const teammate=Math.sign(slot)===Math.sign(side);
+        if(!teammate)opponent??=peer;
+        recent=[peer,...recent.filter(p=>p.id!==peer.id)].slice(0,10);
+        friends=friends.map(p=>p.id===peer.id?peer:p);
+        const button=seen.size===2?add:document.createElement('button');
+        const role=slots.length>2||teammate?(teammate?'파트너':'상대 '+Math.abs(slot))+' · ':'';
+        function label(){
+          button.disabled=friends.some(p=>p.id===peer.id);
+          text(button,role+peer.name+(button.disabled?' · 이미 친구입니다':' · 친구 추가'));
+        }
+        button.onclick=()=>{
+          if(button.disabled)return;
+          friends.unshift(peer);
+          if(save())label();
+          else{friends.shift();text(notice,'이 기기에 저장하지 못했습니다.')}
+        };
+        label();box.append(button);
+      }
+      if(seen.size>1)save();
     }
-    add.onclick=()=>{
-      if(!opponent||add.disabled)return;
-      friends.unshift(opponent);
-      if(save())addLabel();
-      else{friends.shift();text(notice,'이 기기에 저장하지 못했습니다.')}
-    };
     function closeChat(){
       show(panel,false);inputBox.blur();
     }
@@ -3223,7 +3265,10 @@ const Friend=(()=>{
     function say(value){
       const message=Netplay.clean(value);
       if(!message)return;
-      send({op:'chat',text:message});inputBox.value='';closeChat();
+      if(ws?.readyState!==1){flash('연결을 확인해 주세요.');return}
+      send({op:'chat',text:message});
+      if(value===inputBox.value)inputBox.value='';
+      closeChat();
     }
     $('#quickChat').onclick=e=>{if(e.target.tagName==='BUTTON')say(e.target.textContent)};
     $('#chatForm').onsubmit=e=>{e.preventDefault();say(inputBox.value)};
@@ -3232,8 +3277,10 @@ const Friend=(()=>{
     };
     function chat(m){
       if(m.side!==side&&muted)return;
-      text(bubble,(m.side===side?'나':match?.names?.[match?.humans?.indexOf(m.side)]||opponent?.name||'상대')+' · '+m.text);
-      show(bubble,true);clearTimeout(bubbleTimer);
+      flash((m.side===side?'나':match?.names?.[match?.humans?.indexOf(m.side)]||opponent?.name||'상대')+' · '+m.text);
+    }
+    function flash(message){
+      text(bubble,message);show(bubble,true);clearTimeout(bubbleTimer);
       bubbleTimer=setTimeout(()=>show(bubble,false),2400);
     }
     function display(page,title,hint,note=''){
@@ -3308,8 +3355,8 @@ const Friend=(()=>{
       const m=oldState,i=pred.frame.game.humans?.indexOf(side)??(side===1?0:1);
       show($('#netHelp'),help&&m.paused[i]&&pred.frame.game.phase!=='over');
       const over=pred.frame.game.phase==='over';
-      show(add,over&&!!opponent);
-      if(over&&opponent)addLabel();
+      const hasPeers=$('#matchFriends').children.length>0;
+      show($('#matchFriends'),over&&hasPeers);show(add,over&&hasPeers);
       show($('#roomRecap'),over);
       if(over)text($('#roomRecap'),match.rounds+'랠리 · 최장 '+match.best+'구\n'+recap.summary());
       if(!over)counted=false;
@@ -3353,6 +3400,11 @@ const Friend=(()=>{
     function receive(m){
       lastMessage=performance.now();
       if(m.type==='error'){fail(m.reason);return}
+      if(m.type==='chatLimited'){
+        if(!inputBox.value)inputBox.value=m.text;
+        flash('전송하지 못했어요. 1초 뒤 다시 보내세요.');
+        return;
+      }
       if(m.type==='chat'){chat(m);return}
       if(m.type==='seat'){
         code=m.code;ticket=m.resume;side=m.side;count=m.count||2;attempt=failedAt=0;
@@ -3367,21 +3419,7 @@ const Friend=(()=>{
       }else if(m.type==='state'){
         oldState=m;
         const humans=m.frame.game.humans;
-        if(humans&&!match){
-          const peers=(m.profiles||[]).map(Netplay.profile).filter(p=>p&&p.id!==me.id);
-          opponent=peers[0];
-          for(const peer of peers){
-            recent=[peer,...recent.filter(p=>p.id!==peer.id)].slice(0,10);
-            friends=friends.map(p=>p.id===peer.id?peer:p);
-          }
-          save();
-        }else if(!humans&&!opponent){
-          opponent=Netplay.profile(m.profiles?.[side===1?1:0]);
-          if(opponent&&opponent.id!==me.id){
-            recent=[opponent,...recent.filter(p=>p.id!==opponent.id)].slice(0,10);
-            friends=friends.map(p=>p.id===opponent.id?opponent:p);save();
-          }else opponent=null;
-        }
+        if(!match)matchFriends(m.profiles,humans||[1,-1]);
         if(!match||(counted&&m.frame.game.rounds===0))recap=new Recap();
         if(!match){
           pred=new Netplay.Prediction(side);
@@ -5897,7 +5935,7 @@ class Highlight {
   let drawnFrame;
   function renderFilm(dt){
     const prior=replay.index,playing=replay.playing;
-    const {frame:g,cam,t}=replay.view(dt,width/height,director.lowMotion);
+    const {frame:g,cam,t}=replay.view(dt,width/height,director.lowMotion||!director.transitions);
     const pan=p=>cam.project(Shape.point(p))[0]*2-1;
     if(playing&&replay.index>prior){
       for(let i=prior+1;i<=replay.index;i++){
@@ -6493,7 +6531,14 @@ class Highlight {
   const duelKeys={KeyF:'clear',KeyG:'drop',KeyH:'smash',KeyJ:'clear',KeyK:'drop',KeyL:'smash'};
   const sideOf=k=>game.duo&&['KeyJ','KeyK','KeyL'].includes(k)?-1:1;
   const queued=new Map(),detached=new Set();
+  function partnerTurn(){
+    return game.doubles&&game.phase==='play'&&game.last===-1&&!game.myTurn;
+  }
   function armReturn(){
+    if(partnerTurn()){
+      queued.delete(1);shotFinger=null;preview=null;
+      return;
+    }
     if(game.phase==='point'||game.phase==='over'){queued.clear();return}
     if(game.phase!=='play')return;
     const side=-game.last,kind=queued.get(side);
@@ -6533,6 +6578,7 @@ class Highlight {
     else game.press(kind,game.duo?side:1);
   }
   function release(kind,side=1,slide=false){
+    if(partnerTurn())return;
     if(assisted()){
       if(slide&&queued.has(side))queued.set(side,kind);
       else if(slide&&game.hold)game.reserveShot(kind);
@@ -6641,7 +6687,7 @@ class Highlight {
   }
   for(const b of buttons){
     b.onpointerdown=e=>{
-      if(mode||e.button>0)return;
+      if(mode||e.button>0||partnerTurn())return;
       e.preventDefault();
       if(shotFinger!==null){
         if(game.hold&&game.hold!==b.dataset.kind)press(b.dataset.kind);
@@ -6850,7 +6896,11 @@ class Highlight {
     }
     buttons.forEach(b=>b.classList.toggle('active',(preview||game.myTurn&&game.hold||queued.get(1))===b.dataset.kind||game.myTurn&&game.pending?.kind===b.dataset.kind));
     const showCue=!waitingFeed&&inc&&game.plan&&game.guide&&!game.pending&&game.cool<=0;
-    show(cue,showCue);
+    show(cue,showCue||partnerTurn());
+    if(partnerTurn()){
+      cue.classList.toggle('fire',false);
+      text(cue,game.receiver.bot?'로봇이 받아요':'파트너가 받아요');
+    }
     if(showCue){
       const d=Rally.dist(game.receiver,game.plan);
       cue.classList.toggle('fire',canHit);
