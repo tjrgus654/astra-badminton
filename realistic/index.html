@@ -684,7 +684,8 @@ article button,#clubDialog button{touch-action:pan-y}
 #zoneBoard .claimed{background:currentColor;box-shadow:0 0 5px currentColor}
 #reserveOption small{display:block;color:#b2c9dd;font-size:11px;margin-top:2px}
 #reserveShot{flex-shrink:0}
-#storageNote{position:absolute;bottom:5%;z-index:15;left:50%;transform:translateX(-50%);padding:11px 18px;font-size:13px;line-height:1.4;border-radius:16px;color:var(--gold);background:#12233b;pointer-events:none;word-break:keep-all;text-align:center;width:max-content;max-width:90%}
+#pause:disabled,#help:disabled,#buffs:disabled{opacity:.45;cursor:default}
+#pauseNote,#storageNote{position:absolute;bottom:5%;z-index:15;left:50%;transform:translateX(-50%);padding:11px 18px;font-size:13px;line-height:1.4;border-radius:16px;color:var(--gold);background:#12233b;pointer-events:none;word-break:keep-all;text-align:center;width:max-content;max-width:90%}
 @media(max-width:850px),(max-height:520px){
  #specialModes button{gap:10px;padding:10px 14px;margin-bottom:10px}
  #specialModes strong{font-size:16px}
@@ -1012,6 +1013,7 @@ article button,#clubDialog button{touch-action:pan-y}
     </article>
   </section>
   <div id="error" hidden></div>
+  <div id="pauseNote" hidden role="status">랠리 중에는 멈출 수 없어요</div>
   <div id="storageNote" hidden role="status">저장할 수 없어 이번 창에서만 유지됩니다.</div>
 </main>
 <script>const ASTRA_RELAY = "wss://43-201-142-241.sslip.io/play";
@@ -2865,7 +2867,7 @@ if(typeof module!=='undefined')module.exports=Rally;
 const Netplay=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
-  const version=5, tickMs=5, leadLimit=48;
+  const version=6, tickMs=5, leadLimit=48;
   const strokes=['clear','drop','smash'];
   const codePattern=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
   function clean(value,max=40){
@@ -2905,6 +2907,7 @@ const Netplay=(()=>{
     if(op==='up')g.release(kind,side);
     if(op==='cancel'&&g.hold&&side===(g.doubles?g.owner:-g.last)){g.hold=null;g.receiver.prep=null}
   }
+  const inRally=g=>g.phase==='service'||g.phase==='play';
   function neutral(g){
     g.setMove(0,0);g.setMove(0,0,-1);
     if(g.doubles){g.setMove(0,0,2);g.setMove(0,0,-2)}
@@ -3069,7 +3072,7 @@ const Netplay=(()=>{
       return this;
     }
   }
-  return {clean,profile,layout,create,augment,pick,apply,neutral,pack,restore,Prediction,View,event,order,version,codePattern,tickMs,leadLimit,strokes};
+  return {inRally,clean,profile,layout,create,augment,pick,apply,neutral,pack,restore,Prediction,View,event,order,version,codePattern,tickMs,leadLimit,strokes};
 })();
 if(typeof module!=='undefined')module.exports=Netplay;
 
@@ -3314,7 +3317,7 @@ const Friend=(()=>{
         counted=true;series[match.scores[0]>match.scores[1]?0:1]++;
       }
       show(draft,false);show(resume,true);
-      if(m.offline.some(Boolean)){
+      if(m.offline.some(Boolean)&&!Netplay.inRally(pred.frame.game)){
         prompt('친구와 연결이 끊겼어요','경기를 멈췄습니다. 30초 동안 친구의 자리를 유지합니다.','재접속 대기',true);
       }else if(pred.frame.game.phase==='over'){
         prompt(match.scores[0]>match.scores[1]?'승리':'패배',
@@ -3335,6 +3338,7 @@ const Friend=(()=>{
           return '<button data-pick="'+id+'" style="--tone:'+tone+'"><b>'+title+'</b>'+(hints[id]||desc)+'</button>';
         }).join('');
       }else{
+        if(screen==='live'&&Netplay.inRally(m.frame.game))return;
         closeChat();show($('#liveChat'),true);screen='live';help=false;show(dialog,false);enter(match);
         if(match.phase==='point'&&m.frame.point)hit(Netplay.event(m.frame.point,side),true);
         if(document.hidden)pause();
@@ -3352,7 +3356,10 @@ const Friend=(()=>{
       if(m.type==='chat'){chat(m);return}
       if(m.type==='seat'){
         code=m.code;ticket=m.resume;side=m.side;count=m.count||2;attempt=failedAt=0;
+        // A live reconnect keeps the court epoch. Drop unacknowledged
+        // local actions and restart numbering from the next server frame.
         if(!match)wait();
+        else pred=new Netplay.Prediction(side);
         probe=performance.now();send({op:'ping'});
       }else if(m.type==='pong'){
         latency=Math.max(1,Math.round(lastMessage-probe));
@@ -3388,7 +3395,7 @@ const Friend=(()=>{
           match.humans=humans;
           if(humans)match.names=humans.map((slot,i)=>Netplay.profile(m.profiles?.[i])?.name||'선수 '+(i+1));
         }
-        paused=m.offline.some(Boolean)||m.paused.some(Boolean);
+        paused=(!Netplay.inRally(m.frame.game)&&m.offline.some(Boolean))||m.paused.some(Boolean);
         move=null;previousMove='';
         pred.sync(m.frame,lastMessage);match.project(pred.g,m.frame.game);
         restoreStats(m.frame);
@@ -3451,7 +3458,7 @@ const Friend=(()=>{
       if(key!==previousMove){input('move',move);previousMove=key;lastMove=t}
       move=null;
     }
-    function pause(guide=false){if(screen==='live'){help=guide;flush(true);send({op:'pause'})}}
+    function pause(guide=false){if(screen==='live'&&!Netplay.inRally(match)&&!Netplay.inRally(pred.frame.game)){help=guide;flush(true);send({op:'pause'})}}
     $('#roomClose').onclick=$('#roomBack').onclick=close;
     $('#roomExit').onclick=exit;
     $('#roomCreate').onclick=()=>{augmented=false;connect('create')};
@@ -5865,7 +5872,7 @@ class Highlight {
   $('#endPractice').onclick=endPractice;
   function watch(){
     if(practice){tryFeed();return}
-    if(friend.active||!replay.finished||mode==='replay'||game.phase==='service')return;
+    if(friend.active||!replay.finished||mode==='replay'||locked())return;
     clearInput();mode='replay';
     if(replay.venue!==undefined)chooseVenue(replay.venue);
     show($('#tryFeed'),!!replay.feed);
@@ -6101,7 +6108,14 @@ class Highlight {
     if(card)game.featured=card;
     audio.start();panel('');hud();
   };
+  const locked=()=>!practice&&Netplay.inRally(game);
+  let noticeUntil=0;
+  function explainLock(){
+    if(!locked())return;
+    show($('#pauseNote'),true);noticeUntil=performance.now()+1300;
+  }
   function panel(next){
+    if(next&&locked()){explainLock();return}
     if(next!=='mix')audio.previewPending=false;
     if(friend.active){friend.pause(next==='help');return}
     // A pause keeps actual key ownership. Releases underneath a dialog
@@ -6243,6 +6257,7 @@ class Highlight {
       icon(svg)+'<small>'+(kept?'보류한 카드':tag)+'</small><strong>'+title+'</strong><span>'+desc+'</span></'+name+'>';
   }
   function club(which){
+    if(locked()){explainLock();return}
     if(!['formats','draft','collection','tour'].includes(mode))clubFrom=mode;
     mode=which;clearInput();show(dialog,false);show($('#hud'),false);show($('#clubMenu'),true);
     const menu=which==='formats',choosing=which==='draft';
@@ -6327,7 +6342,6 @@ class Highlight {
     if(buffKey===status)return;
     buffKey=status;
     show($('#buffs'),(game.arcade||game.augmented)&&game.cards.length);
-    $('#buffs').disabled=friend.active;
     const rivals=game.rivalCards.map(k=>Club.cards[k][0]+(k==='appeal'&&game.rivalSpent?' ✓':'')).join(' · ');
     const opponent=game.doubles?'상대':friend.active?'친구':'린';
     $('#buffs').innerHTML=game.cards.map(k=>{
@@ -6347,6 +6361,7 @@ class Highlight {
     needsRedraw=true;
   }
   $('#locker').onclick=()=>{
+    if(locked())return;
     clearInput();clubFrom='';mode='locker';draft={...look};turn=.37;
     model=new Rally.Match();model.server=-1;model.ready();
     show($('#hud'),false);show($('#wardrobe'),true);swatches();
@@ -6729,7 +6744,7 @@ class Highlight {
   }
   function blur(){
     // Focus loss may swallow keyup. Never leave a direction stuck.
-    if(!friend.active&&['service','play'].includes(game.phase)){
+    if(!friend.active&&Netplay.inRally(game)){
       // Keep only the release of a prepared keyboard stroke. A fresh
       // press can reclaim the key even if focus swallowed the keyup.
       const map=game.duo?duelKeys:keymap;
@@ -6739,10 +6754,20 @@ class Highlight {
     if(practice&&!mode){panel('pause');return}
     if(mode==='replay')replay.playing=false;
     if(friend.active){if(document.hidden)friend.pause();return}
-    if(!mode&&['service','play'].includes(game.phase))panel('pause');
+    if(!mode&&document.hidden&&!locked()&&game.phase!=='over')panel('pause');
   }
   window.addEventListener('blur',blur);
-  document.addEventListener('visibilitychange',()=>{audio.visibility(document.hidden);if(document.hidden)blur()});
+  document.addEventListener('visibilitychange',()=>{
+    audio.visibility(document.hidden);
+    if(document.hidden)blur();
+    else if(!mode&&!friend.active&&locked()&&previous){
+      // RAF can be suspended in a background tab. Resolve elapsed play
+      // before new input, stopping at the score even after a long absence.
+      const ms=performance.now();
+      advanceLocal(Math.max(0,ms-previous)/1000);
+      previous=ms;hud();
+    }
+  });
   window.addEventListener('resize',resize);
   let lost=false;
   canvas.addEventListener('webglcontextlost',e=>{
@@ -6775,10 +6800,20 @@ class Highlight {
     const hint=game.phase==='ready'?'세 구역 득점 시 +1':game.phase==='play'?game.rally+'구 랠리':'7점 선취';
     board.innerHTML=map(game.claims[0],true)+'<span>'+hint+'</span>'+map(game.claims[1],false);
   }
+  const pauseButton=$('#pause'),helpButton=$('#help');
+  for(const button of [pauseButton,helpButton,$('#buffs')])button.addEventListener('pointerdown',explainLock);
   function hud(){
     if(!friend.active&&game.phase==='over'&&!mode)panel('over');
     if(game.needsCard&&!game.offers&&!mode)club('draft');
     buffs();
+    const blocked=locked();
+    if(pauseButton.disabled!==blocked){
+      pauseButton.disabled=helpButton.disabled=blocked;
+      pauseButton.title=blocked?'랠리 중에는 멈출 수 없어요':'일시정지 (Esc)';
+      helpButton.title=blocked?pauseButton.title:'플레이 방법 (H)';
+    }
+    $('#buffs').disabled=friend.active||blocked;
+    if(!blocked)show($('#pauseNote'),false);
     const playing=game.phase==='play',ready=game.phase==='ready',inc=playing&&game.myTurn&&(game.duo||game.last===-1);
     $('#hud').classList.toggle('waiting',ready);
     $('#hud').classList.toggle('farServe',ready&&game.duo&&game.server===-1);
@@ -6879,10 +6914,23 @@ class Highlight {
     text($('#lessonTitle'),(step+1)+'/3  첫 '+['서브','리시브','스매시'][step]);
     text($('#lessonTip'),tips[step]);
   }
+  function advanceLocal(elapsed){
+    const live=locked();
+    budget+=Math.min(elapsed,30);
+    while(budget>=Rally.dt/game.rate()){
+      if(waitingFeed||practice&&game.phase==='point'&&game.wait>.8){budget=0;break}
+      budget-=Rally.dt/game.rate();game.step();armReturn();
+      if(assisted()&&game.hold)game.playReservation();
+      if(!practice)replay.record(game,venue);
+      if(live&&!locked()&&elapsed>.18){budget=0;break}
+    }
+  }
   function frame(ms){
     try{
       if(storageUntil&&ms>storageUntil){storageUntil=0;show($('#storageNote'),false)}
-      const dt=previous?Math.min((ms-previous)/1000,.18):1/60;previous=ms;
+      if(noticeUntil&&ms>noticeUntil){noticeUntil=0;show($('#pauseNote'),false)}
+      const elapsed=previous?Math.max(0,ms-previous)/1000:1/60;
+      const dt=Math.min(elapsed,.18);previous=ms;
       if(lost){requestAnimationFrame(frame);return}
       lesson(dt);
       if(!mode){
@@ -6890,13 +6938,7 @@ class Highlight {
         now+=dt;
         if(friend.active){canHit=friend.frame(preview);armReturn()}
         else{
-          budget+=dt;
-          while(budget>=Rally.dt/game.rate()){
-            if(waitingFeed||practice&&game.phase==='point'&&game.wait>.8){budget=0;break}
-            budget-=Rally.dt/game.rate();game.step();armReturn();
-            if(assisted()&&game.hold)game.playReservation();
-            if(!practice)replay.record(game,venue);
-          }
+          advanceLocal(locked()?elapsed:dt);
           canHit=readyCue();
         }
         hud();
@@ -6943,7 +6985,7 @@ class Highlight {
     renderer=new Glass.Renderer(canvas,light);scene=Coast.create(renderer,venue);scene.people.light=light;
     window.addEventListener('resize',()=>needsRedraw=true);
     function invitation(){
-      if(mode||practice||!window.location?.hash?.startsWith('#room=')||friend.active)return;
+      if(mode||practice||locked()||!window.location?.hash?.startsWith('#room=')||friend.active)return;
       const invite=Friend.parse(window.location.hash);
       if(invite){clubFrom='';friend.open(invite)}
     }
