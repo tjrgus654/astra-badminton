@@ -4407,7 +4407,7 @@ class Recap {
 const Updates=[
   {version:'10.0',date:'2026.12.17',title:'뒤는 내가 받을게!',items:[
     ['100-cover','복식 커버','서브는 지정된 선수가 받아요. 그다음부터는 앞사람을 지난 공을 뒷사람이 이어칠 수 있어요. 샷을 미리 누르고 있다가 타점에 맞춰 놓으세요.'],
-    ['100-intro','첫 랠리 시범','첫 화면이나 도움말에서 시범을 눌러 보세요. 손을 뗄 때 잠깐 멈춰요. 위의 코트 그림을 누르면 복식도 보고 따라 할 수 있어요.'],
+    ['100-intro','첫 랠리 시범','첫 화면이나 도움말에서 시범을 보세요. 놓을 때 잠시 멈춰요. 시범 직후에는 자동 이동으로 5구를 연습하고 원래 설정으로 돌아와요.'],
     ['100-serve','백핸드 서브','셔틀을 몸 앞에 두고 백핸드로 넣어요. 드롭은 짧은 서브, 클리어는 긴 서브예요.'],
     ['100-auto','자동 이동과 난이도','단식 자동 이동은 그대로예요. 입문에서는 샷을 익히고, 표준과 도전에서는 같은 샷을 읽는 린을 상대로 코스를 섞어 보세요.'],
     ['100-lock','공개방 잠금','방을 만들 때 숫자 4~8자리를 정하면 초대 링크로 오는 친구도 비밀번호를 입력해야 해요.'],
@@ -8589,7 +8589,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     (game.phase==='point'||game.phase==='ready');
   const canPracticeNow=()=>betweenPoints()&&replay.finished&&replay.missedReturn;
   const firstServe=()=>betweenPoints()&&!game.rounds&&game.phase==='ready';
-  function tryFeed(point,series=null,start=false){
+  function tryFeed(point,series=null,start=false,followingDemo=false){
     if(friend.active||(!practice&&!point&&!series&&mode!=='replay'&&!canPracticeNow()))return;
     const feed=series?series.feed(Rally.Match):practice?.feed??point?.feed??replay.feed;
     if(!feed)return;
@@ -8597,9 +8597,14 @@ if(typeof module!=='undefined')module.exports=Showcase;
     if(court!==undefined&&venue!==court)chooseVenue(court);
     clearInput();audio.clearEffects();replay.playing=false;
     practice??={reason:$('#result small').textContent,winner:$('#result strong').textContent,
-      venue:court,slow:false,hits:0,attempts:0};
+      venue:court,slow:false,hits:0,attempts:0,followingDemo};
     practice.feed=feed;practice.series=series;practice.counted=false;
     game=replay.practice(event,offline,feed);
+    // Repeat the example's movement for this set, without rewriting preferences.
+    if(practice.followingDemo){
+      game.autoMove=$('#autoMove').checked=true;
+      $('#reserveShot').checked=false;
+    }
     practice.book=new ReturnCoach.Book();
     practice.book.record(game,{type:'hit',side:-1,kind:game.ai.swing.kind,p:game.ball,
       rally:game.rally,speed:Math.round(Math.hypot(game.ball.vx,game.ball.vy,game.ball.vz)*3.6)});
@@ -8612,6 +8617,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   function endPractice(){
     if(!practice)return;
     clearInput();audio.clearEffects();game=offline;audio.syncFeet(game);
+    $('#autoMove').checked=offline.autoMove;$('#reserveShot').checked=reservation;
     text($('#result small'),practice.reason);text($('#result strong'),practice.winner);
     practice=null;waitingFeed=false;previous=budget=gradeUntil=freeze=0;
     $('#hud').classList.toggle('drilling',false);show($('#practiceBar'),false);
@@ -9377,7 +9383,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     example={kind,origin,panel,warm,source:document.activeElement};
     mode='showcase';previous=0;show(panel,false);show(showcase,true);
     text($('#showTopic'),Showcase.titles[kind]+' 시범');
-    text($('#showPractice'),kind==='solo'?(warm?'5구 몸풀기':'코트로'):'직접 해보기');
+    text($('#showPractice'),kind==='solo'?(warm?'자동 이동으로 5구':'코트로'):'직접 해보기');
     rewindExample();
     $('#showPause').focus({preventScroll:true});
   }
@@ -9387,7 +9393,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     example=null;mode=origin;previous=0;needsRedraw=true;audio.clearEffects();
     show(showcase,false);show(under,true);
     if(start&&kind!=='solo'){lab.open(kind);return}
-    if(start&&warm){tryFeed(null,new ReturnCoach.Warmup());return}
+    if(start&&warm){tryFeed(null,new ReturnCoach.Warmup(),false,true);return}
     if(start&&origin==='help'){resume();return}
     source?.focus?.({preventScroll:true});
   }
@@ -9498,6 +9504,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   function assistance(autoMove,reserve){
     if(friend.active)return;
     cancelStroke();guideSample=null;
+    if(practice)practice.followingDemo=false;
     game.autoMove=offline.autoMove=$('#autoMove').checked=autoMove;
     reservation=$('#reserveShot').checked=reserve&&!autoMove;
     save({autoMove,reservation});
