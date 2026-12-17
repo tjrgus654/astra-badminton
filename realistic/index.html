@@ -2392,6 +2392,8 @@ article button,#clubDialog button{touch-action:pan-y}
               <path stroke="#b3f8ff69" fill="none" d="M7 64V3h94v61M7 21h94M54 21v43"/>
               <path stroke="#ffe589" fill="none" stroke-width="2.4" d="M25 0Q49 23 61 50l-7-4m7 4l1-8"/>
               <circle fill="#82bfff" cx="30" cy="25" r="7"/><circle fill="#76f8df" cx="72" cy="51" r="8"/>
+              <path stroke="#76f8df" stroke-width="2.5" d="M60 59Q72 66 84 59"/>
+              <path fill="#ffdf62" stroke="none" d="M23 6h14l-7 9Z"/>
               <circle fill="#fff5bf" cx="54" cy="36" r="3"/>
             </svg><span>복식 커버</span>
           </button>
@@ -5411,6 +5413,12 @@ class Recap {
 // Stable topic ids are shared by the two courts, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.3',date:'2026.12.18',title:'스윙은 부드럽게, 복식은 한눈에',items:[
+    ['113-swing','타격 뒤 준비 자세','스매시·클리어·드롭을 친 뒤 팔이 먼저 돌아오고 라켓이 원을 그리며 따라와요. 반대팔도 몸이 돌아가는 방향에 맞춰 균형을 잡아요.'],
+    ['113-team','민트색은 나 · 노란 ▼는 담당','위의 복식 커버를 눌러 보세요. 내 발밑에 민트색 선이 생기고, 먼저 받을 선수의 이름표에 노란색과 ▼ 표시가 붙어요.'],
+    ['113-view','PC 복식 코트를 더 가까이','표준 시점에서 두 팀이 더 크게 보여요. 높은 클리어가 오면 뒷줄은 고정하고 셔틀이 올라갈 자리를 미리 열어 둬요.'],
+    ['113-memory','단식과 복식 시점 따로 저장','서브 전에 오른쪽 시점 버튼으로 바꾸세요. 단식은 근접, 복식은 전술처럼 따로 기억해요. 휴대폰은 가로와 세로도 구분해요.']
+  ]},
   {version:'11.2',date:'2026.12.17',title:'내 손에 맞는 카메라',items:[
     ['112-view','근접 · 표준 · 전술','서브 전 오른쪽 시점 버튼을 눌러 세 구도를 비교해 보세요. 설정에서도 고를 수 있어요. 가로와 세로에서 고른 시점을 따로 기억해요.'],
     ['112-wide','가로는 근접으로 시작','네트 너머 선수를 더 크게 보고, 높은 셔틀이 내려올 때까지 시야를 유지해요. 랠리 중에는 복식 이름표가 작아지고 셔틀 테두리가 또렷해져요.'],
@@ -7559,6 +7567,25 @@ const Athlete=(()=>{
   const settle=t=>{const u=clamp(t);return u*u*u*(10+u*(6*u-15))};
   const aim=(a,b)=>unit(sub(b,a));
   const reject=(v,n)=>mad(v,n,-dot(v,n));
+  // A normalized straight blend can flip the racket halfway through a
+  // large return. Sweep by angle, using the elbow side only for a half
+  // turn with no unique plane. The pose is independent of frame history.
+  function arc(a,b,t,pole){
+    if(t<=0)return a;
+    if(t>=1)return b;
+    const c=clamp(dot(a,b),-1,1);
+    if(c>.999999)return unit(lerp(a,b,t));
+    // Subtracting almost parallel vectors loses the component normal
+    // to the shaft. Construct the tangent in the rotation plane instead.
+    const axis=cross(a,b),sin=len(axis);
+    let tangent=cross(axis,a);
+    if(sin<1e-12){
+      tangent=cross(cross(a,pole),a);
+      if(len(tangent)<1e-12)tangent=reject(Math.abs(a[1])<.9?Y:X,a);
+    }
+    const angle=Math.atan2(sin,c)*t;
+    return unit(mad(mul(a,Math.cos(angle)),unit(tangent),Math.sin(angle)));
+  }
   function hinge(a,b,L,R,pole){
     const u=aim(a,b), d=Math.max(.001,len(sub(a,b)));
     const x=clamp((d*d+L*L-R*R)/(2*d),0,L);
@@ -7671,7 +7698,12 @@ const Athlete=(()=>{
       const nearTape=drive*ease((1.55-target[2]*s)/1.1);
       const finish=mix(soft?.139:power?.19:.18,.102,nearTape);
       const after=clamp(tau/finish);
-      const recover=settle((tau-finish)/(.438-finish));
+      // The forearm starts to come back while the strings are still
+      // finishing the stroke. Short blocks have very little lag.
+      const leadTime=service?0:(.023+.014*high)*(1-.65*nearTape);
+      const start=finish-leadTime;
+      const armReturn=ease((tau-start)/(.438-leadTime*.55-start));
+      const recover=ease((tau-finish)/(.438-finish));
       const exitVector=sw.velocity||sw.exit;
       const heading=exitVector?unit(exitVector):front;
       const pace=exitVector?clamp((len(exitVector)-12)/43):.55;
@@ -7701,8 +7733,9 @@ const Athlete=(()=>{
       const gripEntry=clamp(entry-.078*lead),racketEntry=clamp(entry+.065*lead);
       const exit=ease((after-.12)/.88);
       const pass=mad(strikeHand,tangent,cut*(.135+.049*high)*powerArc);
-      hand=lerp(lerp(lerp(pass,hand,gripEntry),wrapped,exit),ready,recover);
-      shaftDir=unit(lerp(lerp(lerp(sweep,shaftDir,racketEntry),wrappedDir,exit),neutral,recover));
+      hand=lerp(lerp(lerp(pass,hand,gripEntry),wrapped,exit),ready,armReturn);
+      const throughDir=unit(lerp(lerp(sweep,shaftDir,racketEntry),wrappedDir,exit));
+      shaftDir=arc(throughDir,neutral,recover,side);
       // A slice shows the same preparation but brushes across the cork.
       // Align the strings progressively with the exit path in the follow-through.
       const roll=before?-ease(before/.87):ease(after/.51);
@@ -7743,8 +7776,11 @@ const Athlete=(()=>{
     leftHand=lerp(leftHand,chest(-.164,.886,-.439),pointUp);
     leftHand=lerp(leftHand,chest(-.544,.291,.43),M.extend);
     const gather=settle((.245-remaining)/.195)*(1-settle((-remaining-.16)/.26));
-    const tuck=high*Math.max(gather,clamp(.5*cock+reach+follow));
-    leftHand=lerp(leftHand,chest(-.083-.17*follow,.243-.066*follow,-.22),tuck);
+    const tuck=high*(sw&&tau>0?1-ease((tau-.152)/.269):Math.max(gather,clamp(.5*cock+reach+follow)));
+    // Open the free arm outward as the torso unwinds. Return to its
+    // running rhythm before the racket comes fully back to guard.
+    const balance=sw&&!service?high*ease((tau-.07)/.15)*(1-ease((tau-.22)/.19)):0;
+    leftHand=lerp(leftHand,chest(-.083-.17*follow-.04*balance,.243-.066*follow,-.22-.092*balance),tuck);
     if(game.portrait)leftHand=chest(-.212,.057,-.079);
     let pinch;
     if(serve){
@@ -7778,7 +7814,7 @@ const Athlete=(()=>{
     const tip=racket(m,grip,shaftDir,across,p.outfit?.bat?.[2]??ink,p.outfit?.bat?.[1]??(me?0xcaff54:0xff9949),shaft);
     return {tip,grip,head,shoulder,elbow,reach,center,feet,hipAngle,yaw,across,supportElbow,leftHand};
   }
-  return {draw};
+  return {draw,arc};
 })();
 
 const Visual=(()=>{
@@ -7817,8 +7853,9 @@ const Visual=(()=>{
       const centre=.5+(left-right)*.5/width;
       // The close view has a longer lens and a lower horizon. Increasing
       // magnification alone would crop the apex or the doubles back line.
-      const y=close?mix(6.7,13.4,tall):tactical?mix(9.7,14.4,tall):mix(7.18,12.1,tall);
-      const z=close?mix(19,23,tall):tactical?mix(18,16.5,tall):mix(16.7,18,tall);
+      const desktopPairs=g.doubles&&!this.mobile;
+      const y=close?mix(6.7,13.4,tall):tactical?mix(9.7,14.4,tall):mix(desktopPairs?8.2:7.18,12.1,tall);
+      const z=close?mix(19,23,tall):tactical?mix(18,16.5,tall):mix(desktopPairs?17.6:16.7,18,tall);
       const d=Math.hypot(y,z),sin=y/d,cos=z/d;
       const depth=(h,r)=>1-(sin*h+cos*r)/d;
       const near=6.7*sin/depth(0,6.7),far=6.7*sin/depth(0,-6.7);
@@ -7873,7 +7910,10 @@ const Visual=(()=>{
         const target=Math.min(safe/size,this.reserve);
         const pull=4.9+clamp((.74-this.reserve)*7)*2.3;
         const change=(target-this.fit)*(1-Math.exp(-delta*(target<this.fit?pull:flight?1.65:3.4)));
-        this.fit=stage&&dt===0?target:Math.min(safe/size,this.fit+clamp(change,-delta*1.55,delta*(flight?.19:.47)));
+        // Keep a regular desktop clear below half a screen of tape travel
+        // per second. Reserve extra speed only for the steepest lifts.
+        const retreat=desktopPairs&&!close&&!tactical?.92+.34*clamp((.60-this.reserve)*16):1.55;
+        this.fit=stage&&dt===0?target:Math.min(safe/size,this.fit+clamp(change,-delta*retreat,delta*(flight?.19:.47)));
         scale=size*this.fit;
         this.kick=Math.max(0,this.kick-dt);
       }
@@ -7910,10 +7950,12 @@ const Visual=(()=>{
       const opening=g.phase==='service'||g.phase==='play'&&g.rally===1;
       const elapsed=opening?Math.min(dt,1/24):dt,ease=1-Math.exp(-elapsed*6);
       this.zoom=clamp(this.zoom+elapsed*(live||g.phase==='service'?1/.94:-1/.66));
-      if(this.mobile||this.preset!=='standard')return this.courtView(g,aspect,elapsed);
+      // Doubles has a near seat even online. Only a shared keyboard needs
+      // the symmetric wide shot with two players at opposite ends.
+      if(this.mobile||this.preset!=='standard'||g.doubles)return this.courtView(g,aspect,elapsed);
       const narrow=clamp((1.24-aspect)*1.4),extra=clamp(.92/aspect-1,0,2);
       const b=g.ball, p=g.you;
-      const wideCourt=g.duo||g.doubles;
+      const wideCourt=g.duo;
       if(this.lowMotion||!this.transitions){
         // One fixed lens covers the rear line AND a steep lift near the
         // tape. No pan, zoom, pitch correction or camera kick.
@@ -7922,7 +7964,6 @@ const Visual=(()=>{
         const cam=camera([0,y,z],[0,y-Math.tan(pitch)*z,0],1.535+.095*extra,aspect);
         cam.still=true;this.kick=0;return cam;
       }
-      // Netplay already projects each seat onto the near side.
       if(wideCourt){
         const y=7.34,z=11.79+narrow*1.16+extra*1.89;
         const base=.473-.046*narrow-.024*extra,lens=1.144+narrow*.098+extra*.118;
@@ -8147,9 +8188,19 @@ const Visual=(()=>{
       c.save();c.textAlign='center';c.font=font;
       const active=g.phase==='play'?g.receiver:g.phase==='ready'||g.phase==='service'?g.serving:null;
       const occupied=[];
-      if(b&&g.phase==='play'){
-        const [x,y]=project(point(b));
-        occupied.push({x,y:y+4,width:25});
+      const cork=b&&g.phase==='play'?project(point(b)):null;
+      if(cork)occupied.push({x:cork[0],y:cork[1]+4,width:25});
+      // Follow the local seat, including a server change or a move across
+      // the centre line. A broken floor arc leaves the shoes unobstructed.
+      if(!g.replaying&&active){
+        const p=g.you,[x,y]=project([p.x,.012,p.z]);
+        const rx=clamp(project([p.x+.4,0,p.z])[0]-x,small?10:13,small?23:34);
+        const ry=rx*.36;
+        if(!cork||Math.hypot(cork[0]-x,cork[1]-y)>rx+7){
+          c.beginPath();c.ellipse(x,y,rx,ry,0,.09*Math.PI,.91*Math.PI);
+          c.lineCap='round';c.lineWidth=small?4:5;c.strokeStyle='#092435c4';c.stroke();
+          c.lineWidth=small?2:2.5;c.strokeStyle='#7affdb';c.stroke();
+        }
       }
       // Preserve ownership colours without stacking teammates' labels on
       // top of one another or covering a fast shuttle at shoulder height.
@@ -8159,7 +8210,9 @@ const Visual=(()=>{
         const bot=small?(p===g.mate?'파트너':p===g.ai?'1':'2'):
           (p===g.mate?'로봇 파트너':p===g.ai?'로봇 1':'로봇 2');
         const name=p.dazed>0?'★ 그로기':p.bump>0?'앗!':p===g.you?'나':p.bot?bot:p.label||'선수';
-        const width=Math.min(small?76:110,(c.measureText(name)?.width??name.length*12)+(small?11:14));
+        const duty=p===active&&!g.replaying&&!p.dazed&&!p.bump;
+        const marker=duty?10:0;
+        const width=Math.min(small?76:110,(c.measureText(name)?.width??name.length*12)+(small?11:14)+marker);
         const inset=width*.5+4;
         let x=clamp(px,inset,w-inset),y=clamp(py,24,h-12);
         for(let i=0;i<5;i++){
@@ -8175,12 +8228,16 @@ const Visual=(()=>{
           c.beginPath();c.moveTo(x,y+4);c.lineTo(px,py+6);
           c.strokeStyle='#e4fbffb5';c.lineWidth=1;c.stroke();
         }
-        c.fillStyle=small?'#061827cb':'#08182cdd';
+        c.fillStyle=duty?'#ffdf62':small?'#061827cb':'#08182cdd';
         if(small&&c.roundRect){
           c.beginPath();c.roundRect(x-width/2,y-12,width,16,7);c.fill();
         }else c.fillRect(x-width/2,y-14,width,20);
-        c.fillStyle=p.dazed>0?'#ff997b':p===active?'#ffdf62':p.side===1?'#7affdb':'#ffb8ab';
-        c.fillText(name,x,y,width-8);
+        c.fillStyle=duty?'#132138':p.dazed>0?'#ff997b':p.side===1?'#7affdb':'#ffb8ab';
+        if(duty){
+          const left=x-width*.5+5;
+          c.beginPath();c.moveTo(left,y-7);c.lineTo(left+8,y-7);c.lineTo(left+4,y-1);c.fill();
+        }
+        c.fillText(name,x+marker*.5,y,width-8-marker);
         if(p.dazed>0){
           c.fillStyle='#ffdf62';c.font='bold 14px system-ui';
           for(let j=0;j<3;j++){
@@ -10423,13 +10480,18 @@ if(typeof module!=='undefined')module.exports=Showcase;
   for(const axis of ['portrait','landscape','desktop']){
     const v=saved.views?.[axis];
     profiles[axis]={lens:lenses.includes(v?.lens)?v.lens:axis==='landscape'?'close':'standard',
+      pairLens:lenses.includes(v?.pairLens)?v.pairLens:null,
       size:option(v?.size,1),lift:option(v?.lift,0),ink:option(v?.ink,1)};
   }
   let axis='desktop';
-  function displayProfile(reset=false){
-    const v=profiles[axis],i=lenses.indexOf(v.lens),phone=director.mobile;
-    if(reset||v.lens!==director.preset)director.resetLens();
-    director.preset=v.lens;
+  // Older profiles have one lens. Until a player changes an in-match
+  // view, the home choice remains the starting point for both formats.
+  const pairsView=()=>!!game.doubles&&mode!=='home'&&mode!=='net';
+  const lensFor=pairs=>pairs&&profiles[axis].pairLens||profiles[axis].lens;
+  function displayProfile(reset=false,pairs=pairsView()){
+    const v=profiles[axis],lens=lensFor(pairs),i=lenses.indexOf(lens),phone=director.mobile;
+    if(reset||lens!==director.preset)director.resetLens();
+    director.preset=lens;
     if(phone){
       phone.lanes=null;
       phone.lift=v.lift*(height<540?8:12);
@@ -10441,7 +10503,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     $('#viewCycle').setAttribute('aria-label','시점 '+lensNames[i]+' · '+lensNames[(i+1)%3]+' 시점으로 바꾸기');
     for(const group of viewGroups){
       const el=s=>$('#'+group+s);
-      text(el('Axis'),axis==='desktop'?'PC':axis==='landscape'?'가로 화면':'세로 화면');
+      text(el('Axis'),(axis==='desktop'?'PC':axis==='landscape'?'가로':'세로')+(pairs?' · 복식':mode==='home'&&!v.pairLens?' · 공통':' · 단식'));
       viewControls.forEach((name,j)=>pressed(el(name),i===j));
       text(el('Hint'),lensHints[i]);
       for(const key of ['Size','Lift','Ink'])el(key).value=String(v[key.toLowerCase()]);
@@ -10449,8 +10511,13 @@ if(typeof module!=='undefined')module.exports=Showcase;
     needsRedraw=true;
   }
   function setProfile(change){
-    Object.assign(profiles[axis],change);
-    save({views:{[axis]:{...profiles[axis]}}});
+    const v=profiles[axis];
+    if(change.lens){
+      if(pairsView())change={pairLens:change.lens};
+      else if(mode!=='home'&&mode!=='net'&&!v.pairLens)change.pairLens=v.lens;
+    }
+    Object.assign(v,change);
+    save({views:{[axis]:change}});
     displayProfile(true);
   }
   for(const group of viewGroups){
@@ -10514,10 +10581,11 @@ if(typeof module!=='undefined')module.exports=Showcase;
     sampleTime=sampleFrames=0;fitCourt();needsRedraw=true;
     ctx.setTransform(fx.width/width,0,0,fx.height/height,0,0);
   }
-  function stageCamera(cam,top,bottom){
+  function stageCamera(cam,top,bottom,view){
     cam.lowMotion=director.lowMotion;cam.transitions=director.transitions;
-    if(cam.preset!==director.preset){
-      cam.preset=director.preset;cam.resetLens();
+    const lens=lensFor(view.doubles);
+    if(cam.preset!==lens){
+      cam.preset=lens;cam.resetLens();
     }
     if(cam.viewport!==director.mobile){
       cam.viewport=director.mobile;
@@ -10581,6 +10649,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     const data=load();
     progress(data);
     if(win)records[win]++;
+    if(change.views)change.views[axis]={...data.views?.[axis],...change.views[axis]};
     for(const field of ['levels','channels','views'])if(change[field])
       change[field]={...data[field],...change[field]};
     try{localStorage.setItem(saveKey,JSON.stringify({...data,...change,tour:tourProgress,wins:records}));show($('#storageNote'),false)}
@@ -10737,7 +10806,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   const formats={
     single:['단식','기본 7점 경기. 린의 빈 곳을 노려 클리어와 드롭을 섞어 보세요.','1인 · 7점','#80f4d0','M4 4h16v16H4zM4 9h16M4 15h16M12 4v5m0 6v5M2 12h20'],
     arcade:['증강전','세 장 중 한 장씩 고르세요. 두 랠리마다 새 능력이 더해집니다.','1인 · 5점','#ffdb74','M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8zM4 3v4M2 5h4M20 17v4m-2-2h4'],
-    doubles:['복식','로봇 파트너와 한 팀이 됩니다. 노란 이름표가 뜬 선수가 셔틀을 맡습니다.','1인 · 7점','#aaf3ff','M3 3h18v18H3zM3 12h18M12 3v18M3 8h18M3 16h18'],
+    doubles:['복식','민트색 발밑 표시가 나예요. 노란 ▼ 이름표가 뜬 선수가 먼저 받아요.','1인 · 7점','#aaf3ff','M3 3h18v18H3zM3 12h18M12 3v18M3 8h18M3 16h18'],
     pairsArcade:['복식 증강전','팀 증강을 골라 로봇 파트너와 함께 사용하세요.','1인 · 5점','#d4caff','M4 2v20M20 2v20M2 12h20M12 4l3 4-3 4-3-4zM12 12l3 4-3 4-3-4z'],
     online:['온라인 대전','초대 링크나 방 코드로 친구와 각자의 기기에서 맞붙으세요.','온라인 · 2~4인','#92caff','M12 2a10 10 0 1 0 .01 0M2 12h20M12 2c-6 6-6 14 0 20M12 2c6 6 6 14 0 20'],
     duo:['둘이서',matchMedia('(pointer:coarse)').matches?'한 화면으로 실시간 대결! 가로로 놓고 왼쪽은 1P, 오른쪽은 2P를 맡으세요.':'키보드 하나로 실시간 대결! 아래는 WASD와 FGH, 위는 방향키와 JKL을 씁니다.','로컬 · 2인','#ffac99','M8 4a3 3 0 1 0 .01 0M17 4a3 3 0 1 0 .01 0M2 20v-2a6 6 0 0 1 12 0v2zM16 12q6 0 6 6v2h-5']
@@ -10748,6 +10817,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   for(const k in records)if(Number.isSafeInteger(saved.wins?.[k])&&saved.wins[k]>0)records[k]=saved.wins[k];
   game.equip(Club.style(look));
   function updateFormat(){
+    displayProfile(true,!!game.doubles);
     const duo=game.duo;
     text($('#formatLabel'),game.tour?'투어 '+(game.stage+1)+'/4':game.zones?'코트 점령전':game.format==='single'?'경기 모드':formats[game.format][0]);
     text($('#nearName'),game.doubles?'우리':duo?'1P':friend.active?'나':'YOU');text($('#farName'),game.doubles?'상대':duo?'2P':friend.active?'친구':game.tour?stageName():'RIN');
@@ -10767,7 +10837,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
       $('#tourTip').innerHTML='<strong>'+name+'　·　'+role+'</strong>'+hint;
     }
     text($('#optTitle'),game.tour?'투어  ·  '+stageName():duo?'둘이서 · 로컬 2인':'상대 난이도');
-    text($('#ruleText'),game.doubles?(game.arcade?'5점':'7점')+' 경기. 바깥 옆선까지 유효하며 서브는 대각선 안쪽 뒷줄까지입니다. 노란 이름표가 담당 선수입니다. 첫 리시브 뒤부터는 파트너를 지나친 공을 커버할 수 있어요.':game.zones?'7점 선취. 상대 코트 네 구역 중 서로 다른 세 곳에 직접 득점하면 한 번만 추가 1점! 서브와 상대 실수는 점령에서 제외됩니다.':game.tour?'각 코트는 5점 선취입니다. 승리하면 다음 코트가 열립니다.':game.arcade?'5점 선취. 두 랠리마다 한 장씩, 최대 세 장을 선택합니다.':'단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다.');
+    text($('#ruleText'),game.doubles?(game.arcade?'5점':'7점')+' 경기. 바깥 옆선까지 유효하며 서브는 대각선 안쪽 뒷줄까지입니다. 민트색 발밑 표시가 나, 노란 ▼ 이름표가 담당 선수입니다. 첫 리시브 뒤부터는 파트너를 지나친 공을 커버할 수 있어요.':game.zones?'7점 선취. 상대 코트 네 구역 중 서로 다른 세 곳에 직접 득점하면 한 번만 추가 1점! 서브와 상대 실수는 점령에서 제외됩니다.':game.tour?'각 코트는 5점 선취입니다. 승리하면 다음 코트가 열립니다.':game.arcade?'5점 선취. 두 랠리마다 한 장씩, 최대 세 장을 선택합니다.':'단식 안쪽 선까지 유효합니다. 6대 6부터 두 점 차로 이기며 11점에서 끝납니다.');
     difficulty(game.level);buffKey='';
   }
   function resetMatch(format,stage){
@@ -10986,6 +11056,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   }
   function preferences(guide=false){
     if(!['home','net'].includes(mode)&&!friend.active||locked())return;
+    displayProfile();
     clearInput();confirmExit=false;
     personal.classList.toggle('leaving',false);
     text($('#prefsTitle'),'내 설정');text($('#prefsDone'),'닫기');
@@ -11043,7 +11114,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
       if(!filmHeight)filmHeight=height-$('#filmTools').getBoundingClientRect().top;
       const bottom=Rally.clamp(filmHeight/height-.025,0,.40);
       const top=Math.min(.14,48/height);
-      stageCamera(camDirector,top,bottom);
+      stageCamera(camDirector,top,bottom,view);
       const cam=Shape.frameInset(camDirector.view(view,width/height,dt),top,bottom);
       const {o,poses}=Visual.fill(scene,view,cam,view.clock);
       renderer.render(scene,cam,view.clock,Shape.point(view.you),Shape.point(view.ai),o);
@@ -11082,7 +11153,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
       if(stationary)labSpace.current=labSpace.home;
       else labSpace.current+=(labSpace.bottom-labSpace.current)*ease;
       const k=labSpace.current,top=Math.min(.17,labSpace.top);
-      stageCamera(camDirector,top,k);
+      stageCamera(camDirector,top,k,g);
       const cam=Shape.frameInset(camDirector.view(g,width/height,dt),top,k);
       const {o,poses}=Visual.fill(scene,g,cam,g.clock,null,ok);
       renderer.render(scene,cam,g.clock,Shape.point(g.you),Shape.point(g.ai),o);
@@ -11148,7 +11219,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
         bottom:1-$('#showControls').getBoundingClientRect().top/height};
     }
     const top=Rally.clamp(ex.frame.top-.023,.025,.16),bottom=Rally.clamp(ex.frame.bottom-.035,.085,.35);
-    stageCamera(cam,top,bottom);
+    stageCamera(cam,top,bottom,g);
     const camera=Shape.frameInset(cam.view(g,width/height,go?dt:0),top,bottom);
     const {o,poses}=Visual.fill(scene,g,camera,g.clock,g.hold,m.ring);
     renderer.render(scene,camera,g.clock,Shape.point(g.you),Shape.point(g.ai),o);
