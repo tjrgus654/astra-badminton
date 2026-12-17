@@ -1866,6 +1866,133 @@ article button,#clubDialog button{touch-action:pan-y}
   #hud:not(.duo) .shots button{width:49px;height:49px;font-size:11px}
   #hud:not(.duo) #pad{width:78px;height:78px}
 }
+
+/* One picker in personal settings and the solo pause menu. The diagrams
+   use the same orientation and team colours as the playable court. */
+.courtLens{margin:10px 0 8px;text-align:left}
+#personal.leaving .courtLens,.thumbPrefs{display:none}
+.lensTitle{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.lensTitle strong{font-size:14px}
+.lensTitle small{color:var(--mint);font-size:12px}
+.lensChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 6px}
+.lensChoices button{
+  flex-direction:column;gap:4px;padding:5px 0 7px;border-radius:13px;
+  font-size:13px;background:#08192e;box-shadow:inset 0 0 0 1px #b0cce131;color:#cddfec
+}
+.lensChoices svg{width:92%;height:36px;stroke:#aad8e4;stroke-width:.95}
+.lensChoices .surface{fill:#226675}
+.lensChoices .tape{stroke:#fff;stroke-width:1.8}
+.lensChoices .player{fill:var(--mint);stroke:#124257}
+.lensChoices .bird{fill:var(--gold);stroke:#f7f4bb}
+.lensChoices button[aria-pressed=true]{color:var(--mint);background:#13434b;box-shadow:inset 0 0 0 2px var(--mint)}
+.lensChoices button[aria-pressed=true] .surface{fill:#147c74;stroke:var(--mint)}
+.lensCaption{font-size:12px;line-height:1.55;color:#c3daed}
+#viewCycle{
+  position:absolute;right:calc(var(--side) + 106px);top:calc(max(env(safe-area-inset-top),3.7vh) + 64px);
+  height:40px;padding:0 13px;gap:6px;background:var(--glass);font-size:13px;
+  box-shadow:inset 0 0 0 1px #e3ffff47;border-radius:23px
+}
+#viewCycle svg{color:var(--mint);width:19px;height:19px}
+#viewCycle:active{background:#144853}
+@media(pointer:fine) and (max-width:900px){
+  #viewCycle{top:calc(max(env(safe-area-inset-top),3.7vh) + 113px);right:var(--side)}
+}
+@media(pointer:fine) and (min-width:960px){
+  #hud.waiting:has(#setup:not([hidden])) #matchInfo{display:none}
+}
+@media(pointer:coarse){
+  #hud{isolation:isolate}
+  #modal article:has(#options:not([hidden])) .actions{
+    bottom:calc(-1 * clamp(18px,4vh,34px));padding:9px 0 13px;margin-top:8px;
+    background:#101f35;box-shadow:0 -7px 8px #101f35
+  }
+  #personal{
+    grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+    padding:max(8px,var(--safe-top)) max(10px,var(--safe-right)) max(8px,var(--safe-bottom)) max(10px,var(--safe-left))
+  }
+  #personal #prefsBody{max-height:100%;padding:12px 18px 18px;overscroll-behavior:contain}
+  #personal .seaBar{top:-12px;padding-block:9px}
+  .thumbPrefs{display:block;margin-top:7px;background:#08192e88;border-radius:13px;padding:0 12px}
+  .thumbPrefs summary{cursor:pointer;font-size:13px;color:var(--mint);line-height:42px}
+  .thumbPrefs select{min-width:90px;padding-inline:8px}
+  .thumbPrefs .resetThumbs{font-size:12px;color:#b9d8ec;width:100%;height:42px;touch-action:pan-y}
+  .lensChoices button{touch-action:pan-y}
+  #hud:not(.duo) #pad{opacity:var(--thumb-ink, .78)}
+  #hud:not(.duo) #pad:active{opacity:1}
+  #hud #viewCycle{
+    top:auto;right:max(min(var(--side),4vw),calc(var(--safe-right) + 9px));
+    height:40px;font-size:12px;padding-inline:11px;gap:5px
+  }
+}
+@media(pointer:coarse) and (orientation:portrait){
+  #home .choiceTop::after{content:"가로 플레이 추천";font-size:11px;color:var(--mint);margin-left:auto}
+  #hud{--pad-base:clamp(88px,25vw,102px);--key-base:clamp(51px,15vw,63px);
+    --dock-edge:calc(max(12px,var(--safe-bottom) + 4px) + var(--thumb-lift,0px))}
+  #hud:not(.duo) #controls{bottom:var(--dock-edge)}
+  #hud:not(.duo) #controls::before{
+    content:"";position:absolute;z-index:-1;left:-12vw;right:-12vw;bottom:calc(-1 * var(--dock-edge));
+    height:calc(100% + var(--dock-edge) + 48px);
+    background:linear-gradient(transparent,#061b34a8 28%,#06182be6);pointer-events:none
+  }
+  #hud:not(.duo) #pad{height:calc(var(--pad-base) + var(--thumb-size,0px));width:calc(var(--pad-base) + var(--thumb-size,0px))}
+  #hud:not(.duo) .shots button{
+    --diameter:min(calc(var(--key-base) + var(--thumb-size,0px)),calc(22vw - 8px));
+    width:var(--diameter);height:var(--diameter)
+  }
+  #hud:not(.duo) .shots{gap:clamp(4px,1.55vw,10px)}
+  #hud #viewCycle,#hud:not(.drilling) #moveToggle{bottom:calc(var(--dock-edge) + 107px)}
+  #hud:not(.duo):not(.drilling) #controls .center{top:-75px}
+  #hud:not(.duo):not(.drilling) #serveHint{left:50%;bottom:calc(50% + 26px);padding:4px 10px}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:369px){
+  #hud{--pad-base:80px;--key-base:clamp(50px,15vw,54px)}
+  #hud #viewCycle{padding-inline:8px;font-size:11px}
+  #hud #moveToggle{font-size:11px;gap:2px;padding:5px 8px}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:660px){
+  #hud #setup{top:calc(var(--bar) + 43px);height:34px}
+  #hud:not(.online) #courtActions,#hud.teaching #lesson{top:calc(var(--bar) + 82px)}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:520px){
+  #hud #viewCycle,#hud:not(.drilling) #moveToggle{bottom:calc(var(--dock-edge) + 91px)}
+  #hud:not(.duo):not(.drilling) #controls .center{top:-72px}
+}
+@media(pointer:coarse) and (orientation:landscape){
+  #hud{
+    --dock-edge:calc(max(10px,var(--safe-bottom) + 8px) + var(--thumb-lift,0px));
+    --pad-base:90px;--key-base:58px;--diameter:max(44px,calc(var(--key-base) + var(--thumb-size,0px)));
+    background:linear-gradient(90deg,#05183161,transparent 26%,transparent 74%,#05183161)
+  }
+  #hud:not(.duo) #controls{bottom:var(--dock-edge)}
+  #hud:not(.duo) #pad{height:calc(var(--pad-base) + var(--thumb-size,0px));width:calc(var(--pad-base) + var(--thumb-size,0px))}
+  /* Two buttons along the bottom and one above them keep the deep
+     forehand corner clear. The thumb can still slide between all three. */
+  #hud:not(.duo) .shots{
+    display:grid;position:absolute;right:0;bottom:0;gap:3px 5px;
+    grid-template-columns:repeat(2,var(--diameter));grid-template-rows:repeat(2,var(--diameter))
+  }
+  #hud:not(.duo) .shots button{width:var(--diameter);height:var(--diameter);grid-row:2}
+  #hud:not(.duo) .shots button[data-kind=drop]{grid-area:1/1/2/3;justify-self:center}
+  #hud #viewCycle{bottom:calc(var(--dock-edge) + 2 * var(--diameter) + 12px)}
+  #hud:not(.drilling) #moveToggle{bottom:calc(var(--dock-edge) + 98px)}
+  #hud:not(.duo):not(.drilling) #controls .center:has(#serve:not([hidden])){top:calc(16px + var(--thumb-lift,0px))}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-width:740px){
+  #hud{--pad-base:78px;--key-base:49px}
+  #hud:not(.drilling) #moveToggle{bottom:calc(var(--dock-edge) + 87px)}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:370px){
+  #hud.teaching #lesson:has(#seeIntro:not([hidden])){display:flex;align-items:center;justify-content:end;gap:4px;width:auto;max-width:42vw;top:calc(var(--bar) + 46px)}
+  #hud.teaching #lesson:has(#seeIntro:not([hidden])) :is(#lessonTitle,#lessonTip){display:none}
+  #hud.teaching #lesson #seeIntro{order:-1;width:auto;margin:0}
+}
+@media(pointer:coarse) and (max-height:460px){
+  #personal #prefsBody{padding-top:5px}
+  #personal .seaBar{top:-5px;padding-block:5px}
+  #personal .lensChoices svg{height:28px}
+  #personal #prefsNote{margin:3px 0 6px}
+  #personal .courtLens{margin-top:7px}
+}
 </style>
 </head>
 <body>
@@ -2004,6 +2131,10 @@ article button,#clubDialog button{touch-action:pan-y}
       <button id="endPractice" title="경기 복귀 (Esc)">경기 복귀</button>
     </div>
     <div id="feedTip" role="status" hidden><b id="feedCourse"></b><span id="feedHelp"></span></div>
+    <button id="viewCycle" hidden title="카메라 시점 바꾸기" aria-label="카메라 시점 바꾸기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4H8M16 4H21V8M21 16V20H16M8 20H3V16"/><circle cx="12" cy="12" r="4"/></svg>
+      <span id="viewName"></span>
+    </button>
     <button id="moveToggle" aria-label="자동 이동" aria-pressed="false" title="선수가 이동하고 내가 방향과 타격을 조절해요" hidden>
       <i aria-hidden="true"></i>자동 이동
     </button>
@@ -2064,7 +2195,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <button id="serve" class="primary"><kbd>SPACE</kbd><span>서브</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
         <div id="cue" hidden></div>
       </div>
-      <div class="shots">
+      <div class="shots" id="shotKeys">
         <button data-kind="clear"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 18Q11 -7 28 14m-5-1 5 1-1-5"/></svg><kbd id="capZ">Z</kbd><span>클리어</span></button>
         <button data-kind="drop"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 6Q17 3 23 18m-5-2 5 2 2-5"/></svg><kbd id="capX">X</kbd><span>드롭</span></button>
         <button data-kind="smash"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 4 28 17m-7 0h7l-3-6M2 10l10 5"/></svg><kbd id="capC">C</kbd><span>스매시</span></button>
@@ -2378,6 +2509,50 @@ article button,#clubDialog button{touch-action:pan-y}
         <p>복식에서는 지정된 선수만 서브를 받아요. 랠리 중 뒷사람은 샷을 미리 누르고 있다가 커버 신호가 오면 타점에 맞춰 놓으세요.</p>
         <p>일시정지는 랠리 사이에 한 사람당 두 번까지 가능해요. 재개하면 30초 뒤에 다시 쓸 수 있어요.</p>
       </details>
+      <div class="courtLens">
+  <div class="lensTitle"><strong>카메라 시점</strong><small id="prefsViewAxis"></small></div>
+  <div class="lensChoices" role="group" aria-label="카메라 시점">
+    <button id="prefsViewClose" type="button" aria-pressed="false">
+      <svg viewBox="0 0 96 42" aria-hidden="true">
+        <path class="surface" d="M-5 42 27 11H69L101 42Z"/>
+        <path d="M48 11V42M17 21H79M9 30H87M0 40H96"/>
+        <path class="tape" d="M14 24V16H82V24"/>
+        <path class="player" d="M38 42V35Q38 29 31 29T24 35V42"/>
+        <circle class="player" cx="31" cy="24" r="4.5"/><circle class="bird" cx="62" cy="8" r="3"/>
+      </svg>
+      근접
+    </button>
+    <button id="prefsViewStandard" type="button" aria-pressed="false">
+      <svg viewBox="0 0 96 42" aria-hidden="true">
+        <path class="surface" d="M10 40 31 8H65L86 40Z"/>
+        <path d="M48 8V40M25 17H71M17 30H79M13 36H83"/>
+        <path class="tape" d="M21 23V16H75V23"/>
+        <path class="player" d="M41 36V31Q41 27 36 27T31 31V36"/>
+        <circle class="player" cx="36" cy="23" r="3.5"/><circle class="bird" cx="60" cy="6" r="2.6"/>
+      </svg>
+      표준
+    </button>
+    <button id="prefsViewTactical" type="button" aria-pressed="false">
+      <svg viewBox="0 0 96 42" aria-hidden="true">
+        <path class="surface" d="M21 39 32 4H64L75 39Z"/>
+        <path d="M48 4V39M31 8H65M28 15H68M24 29H72M22 35H74"/>
+        <path class="tape" d="M25 22V18H71V22"/>
+        <circle class="player" cx="38" cy="30" r="3"/><circle class="player" cx="56" cy="25" r="3"/>
+        <circle class="bird" cx="55" cy="11" r="2.3"/><circle class="bird" cx="41" cy="13" r="2.3"/>
+      </svg>
+      전술
+    </button>
+  </div>
+  <div class="lensCaption" id="prefsViewHint" aria-live="polite"></div>
+  <details class="thumbPrefs">
+    <summary>터치 버튼 조절</summary>
+    <label>버튼 크기<select id="prefsViewSize"><option value="0">작게</option><option value="1">기본</option><option value="2">크게</option></select></label>
+    <label>버튼 위치<select id="prefsViewLift"><option value="0">아래</option><option value="1">조금 위</option><option value="2">더 위</option></select></label>
+    <label>이동 패드 진하기<select id="prefsViewInk"><option value="0">옅게</option><option value="1">보통</option><option value="2">선명하게</option></select></label>
+    <button class="resetThumbs" id="prefsViewReset" type="button">터치 버튼 기본값 복원</button>
+  </details>
+</div>
+
       <label>최근 5경기 자동 보관<input id="keepRecent" type="checkbox" checked></label>
       <label>코트 배경<select id="prefsVenue"></select></label>
       <label>타점 안내 표시<input id="prefsGuide" type="checkbox"></label>
@@ -2530,6 +2705,50 @@ article button,#clubDialog button{touch-action:pan-y}
           <button data-level="0">입문</button><button data-level="1">표준</button><button data-level="2">도전</button>
         </div>
         <div id="levelHint"></div>
+        <div class="courtLens">
+  <div class="lensTitle"><strong>카메라 시점</strong><small id="pauseViewAxis"></small></div>
+  <div class="lensChoices" role="group" aria-label="카메라 시점">
+    <button id="pauseViewClose" type="button" aria-pressed="false">
+      <svg viewBox="0 0 96 42" aria-hidden="true">
+        <path class="surface" d="M-5 42 27 11H69L101 42Z"/>
+        <path d="M48 11V42M17 21H79M9 30H87M0 40H96"/>
+        <path class="tape" d="M14 24V16H82V24"/>
+        <path class="player" d="M38 42V35Q38 29 31 29T24 35V42"/>
+        <circle class="player" cx="31" cy="24" r="4.5"/><circle class="bird" cx="62" cy="8" r="3"/>
+      </svg>
+      근접
+    </button>
+    <button id="pauseViewStandard" type="button" aria-pressed="false">
+      <svg viewBox="0 0 96 42" aria-hidden="true">
+        <path class="surface" d="M10 40 31 8H65L86 40Z"/>
+        <path d="M48 8V40M25 17H71M17 30H79M13 36H83"/>
+        <path class="tape" d="M21 23V16H75V23"/>
+        <path class="player" d="M41 36V31Q41 27 36 27T31 31V36"/>
+        <circle class="player" cx="36" cy="23" r="3.5"/><circle class="bird" cx="60" cy="6" r="2.6"/>
+      </svg>
+      표준
+    </button>
+    <button id="pauseViewTactical" type="button" aria-pressed="false">
+      <svg viewBox="0 0 96 42" aria-hidden="true">
+        <path class="surface" d="M21 39 32 4H64L75 39Z"/>
+        <path d="M48 4V39M31 8H65M28 15H68M24 29H72M22 35H74"/>
+        <path class="tape" d="M25 22V18H71V22"/>
+        <circle class="player" cx="38" cy="30" r="3"/><circle class="player" cx="56" cy="25" r="3"/>
+        <circle class="bird" cx="55" cy="11" r="2.3"/><circle class="bird" cx="41" cy="13" r="2.3"/>
+      </svg>
+      전술
+    </button>
+  </div>
+  <div class="lensCaption" id="pauseViewHint" aria-live="polite"></div>
+  <details class="thumbPrefs">
+    <summary>터치 버튼 조절</summary>
+    <label>버튼 크기<select id="pauseViewSize"><option value="0">작게</option><option value="1">기본</option><option value="2">크게</option></select></label>
+    <label>버튼 위치<select id="pauseViewLift"><option value="0">아래</option><option value="1">조금 위</option><option value="2">더 위</option></select></label>
+    <label>이동 패드 진하기<select id="pauseViewInk"><option value="0">옅게</option><option value="1">보통</option><option value="2">선명하게</option></select></label>
+    <button class="resetThumbs" id="pauseViewReset" type="button">터치 버튼 기본값 복원</button>
+  </details>
+</div>
+
         <label id="venueOption">코트 배경<select id="sceneChoice"><option value="0">노을 해변</option><option value="1">달빛 옥상</option><option value="2">그랜드 아레나</option><option value="3">오로라 호수</option></select></label>
         <label>타점 설명과 시간·이동 보정<input type="checkbox" id="guide" checked></label>
         <label id="teamOptionLocal" hidden><span>팀 충돌 <small>실험 · 밀림과 그로기</small></span><input type="checkbox" id="teamLocal"></label>
@@ -5183,6 +5402,12 @@ class Recap {
 // Stable topic ids are shared by the two courts, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.2',date:'2026.12.17',title:'내 손에 맞는 카메라',items:[
+    ['112-view','근접 · 표준 · 전술','서브 전 오른쪽 시점 버튼을 눌러 세 구도를 비교해 보세요. 설정에서도 고를 수 있어요. 가로와 세로에서 고른 시점을 따로 기억해요.'],
+    ['112-wide','가로는 근접으로 시작','네트 너머 선수를 더 크게 보고, 높은 셔틀이 내려올 때까지 시야를 유지해요. 랠리 중에는 복식 이름표가 작아지고 셔틀 테두리가 또렷해져요.'],
+    ['112-grip','엄지에 맞춘 조작','가로에서는 드롭이 위, 클리어와 스매시가 아래예요. 세로에서는 뒷줄 아래에 손을 놓을 공간을 늘렸어요. 설정에서 터치 버튼 조절을 열어 크기와 위치, 패드 진하기를 골라 보세요.'],
+    ['112-online','내 화면만 바꾸기','멀티플레이도 서브 전에 시점을 바꿀 수 있어요. 내 설정을 열어도 일시정지 횟수는 그대로예요. 상대의 시점과 판정에는 영향을 주지 않아요.']
+  ]},
   {version:'11.1',date:'2026.12.17',title:'손안에 더 크게 들어오는 코트',items:[
     ['111-portrait','세로 · 코트를 더 가까이','복식 뒷선 양 끝이 보이도록 코트 폭을 맞췄어요. 내 발밑에는 조작 공간을 남기고 네트 너머 선수도 더 크게 보여요.'],
     ['111-wide','가로 · 셔틀 따라가기','조금 낮은 각도에서 건너편을 봐요. 휴대폰을 옆으로 돌리면 점수와 타점 안내가 왼쪽으로 옮겨가요. 높은 클리어는 셔틀이 올라가기 전부터 시야를 조절해요.'],
@@ -5579,7 +5804,7 @@ const CommunityUI=(()=>{
       version.value=String(release);
       const r=Updates[release];
       show($('#patchMotion'),r.version==='10.0');
-      show($('#patchPreview'),r.version==='11.0'||r.version==='11.1');
+      show($('#patchPreview'),r.version.startsWith('11.'));
       notice('releaseTitle',r.title);notice('releaseDate',r.date);
       const list=$('#changeItems');list.replaceChildren();rows.clear();
       noteTopic.replaceChildren();
@@ -7512,29 +7737,55 @@ const Visual=(()=>{
   class Director {
     constructor(){
       this.transitions=true;this.desktop=false;this.zoom=0; this.pan=.25; this.height=0; this.kick=0; this.lowMotion=false;
-      this.mobile=null;this.fit=1;
+      this.mobile=null;this.preset='standard';this.resetLens();
+    }
+    resetLens(){
+      this.fit=1;this.flight=null;this.reserve=1;
     }
     // A longer lens keeps the far pair readable. Narrow screens use more
     // depth, wide screens a shallower angle. Anchor the near line above
     // the thumbs, then frame the net in units of screen height per metre.
-    mobileView(g,aspect,dt){
-      const {width,height,top,bottom,left,right,stage}=this.mobile;
+    courtView(g,aspect,dt){
+      const {width,height,top,bottom,left,right,stage,lift=0}=this.mobile||
+        {width:aspect*800,height:800,top:0,bottom:0,left:0,right:0};
       const fixed=this.lowMotion||!this.transitions;
       const pairs=g.doubles||g.duo;
+      const close=this.preset==='close',tactical=this.preset==='tactical';
       // Playback and lessons reserve part of the screen for a timeline.
       // frameInset scales both axes, so size the lens for the remaining height.
       const room=aspect/(stage||1);
       const tall=1-smooth((room-.5)/.75);
-      const base=stage?.936:mix(.908-Math.max(0,bottom-7)/height,
-        clamp(1-(Math.max(bottom,12)+169)/height,.65,.806),tall);
-      const head=stage?.055:Math.max(.078,(top+19)/height);
-      const cx=.5+(left-right)*.5/width,usable=1-(left+right)/width;
-      const y=mix(7.18,12.1,tall),z=mix(16.7,18,tall);
+      // Keep the foot line above the controls and the player's thumbs.
+      // Use portrait space for the controls even if the URL bar is open.
+      const dock=Math.max(bottom+4,12)+lift+(height<=520?150:196);
+      const base=stage?.936:width<=height&&this.mobile?
+        clamp(1-dock/height,.54,.79):(close?.917:.908)-Math.max(0,bottom-7)/height;
+      const head=stage?.055:Math.max(.063,(top+21)/height);
+      const centre=.5+(left-right)*.5/width;
+      // The close view has a longer lens and a lower horizon. Increasing
+      // magnification alone would crop the apex or the doubles back line.
+      const y=close?mix(6.7,13.4,tall):tactical?mix(9.7,14.4,tall):mix(7.18,12.1,tall);
+      const z=close?mix(19,23,tall):tactical?mix(18,16.5,tall):mix(16.7,18,tall);
       const d=Math.hypot(y,z),sin=y/d,cos=z/d;
       const depth=(h,r)=>1-(sin*h+cos*r)/d;
       const near=6.7*sin/depth(0,6.7),far=6.7*sin/depth(0,-6.7);
-      const farLine=stage?.24:mix(.35,.29,tall);
-      const size=Math.min((base-farLine)/(near+far),.974*room*usable*depth(0,6.7)/(pairs?6.1:5.18));
+      const portraitMargin=this.mobile&&width<=height?(Math.max(top,14)+122)/height:0;
+      const farLine=stage?.24:Math.max(Math.min(base-.33,portraitMargin),
+        mix(close?.385:tactical?.295:.35,close?.266:tactical?.215:.25,tall));
+      const full=(base-farLine)/(near+far);
+      // Frame the rear doubles corners between the actual tap targets.
+      // On wide screens the same camera stays centred on the whole display.
+      const lanes=!stage&&!g.duo&&this.mobile?.lanes;
+      let cx=centre,between=1;
+      if(lanes){
+        const half=(lanes[1]-lanes[0])*.5/width,mid=lanes[0]/width+half;
+        const edge=(pairs?3.44:2.98)/(room*depth(1.9,7.19));
+        const slack=Math.max(0,half-full*edge);
+        cx=clamp(centre,mid-slack,mid+slack);
+        between=half/edge;
+      }
+      const usable=2*Math.min(cx-left/width,1-right/width-cx);
+      const size=Math.min(full,between,(tactical?.89:.974)*room*usable*depth(0,6.7)/(pairs?6.1:5.18));
       const limit=(x,h,r,pad=0)=>{
         const w=depth(h,r);
         return Math.min((base-head)/Math.max(.01,near+(h*cos-r*sin)/w),
@@ -7544,7 +7795,7 @@ const Visual=(()=>{
       if(fixed){
         // A single stationary frame includes an extreme lift at the tape.
         scale=Math.min(size,limit(0,12.65,0),limit(pairs?3.05:2.59,1.9,6.7,.36));
-        this.fit=1;this.kick=0;
+        this.resetLens();this.kick=0;
       }else{
         const b=g.ball;
         let safe=size;
@@ -7554,25 +7805,28 @@ const Visual=(()=>{
           if(p)safe=Math.min(safe,limit(p.x,1.9,p.z,.35));
         }
         if(b)safe=Math.min(safe,limit(b.x,b.y,b.z,.12));
-        let want=safe;
-        if(b&&g.phase==='play'&&g.flight?.path){
-          const start=Math.round((g.age-(g.flight.offset||0))*120);
-          for(let i=6;i<=78;i+=6){
-            const q=g.flight.path[start+i];
-            if(!q)break;
-            want=Math.min(want,limit(q.x,q.y+.15,q.z,.22));
+        // Reserve headroom once per flight. Don't zoom back in on the
+        // descent, only to pull back again on the opponent's next clear.
+        const flight=b&&g.phase==='play'?g.flight:null;
+        if(flight!==this.flight||stage&&dt===0){
+          this.flight=flight;this.reserve=1;
+          const path=flight?.path;
+          if(path)for(let i=0;i<path.length;i+=5){
+            const q=path[i];
+            this.reserve=Math.min(this.reserve,limit(q.x,q.y+.09,q.z,.14)/size);
           }
         }
         const delta=Math.min(dt,1/24);
-        const target=want/size;
-        const change=(target-this.fit)*(1-Math.exp(-delta*(target<this.fit?7:2.6)));
-        this.fit=stage&&dt===0?target:Math.min(safe/size,this.fit+clamp(change,-delta*1.38,delta*.48));
+        const target=Math.min(safe/size,this.reserve);
+        const pull=4.9+clamp((.74-this.reserve)*7)*2.3;
+        const change=(target-this.fit)*(1-Math.exp(-delta*(target<this.fit?pull:flight?1.65:3.4)));
+        this.fit=stage&&dt===0?target:Math.min(safe/size,this.fit+clamp(change,-delta*1.55,delta*(flight?.19:.47)));
         scale=size*this.fit;
         this.kick=Math.max(0,this.kick-dt);
       }
       const shake=Math.sin(96*this.kick)*this.kick*.052;
       const cam=camera([0,y,z],[0,0,0],2*Math.atan(.5/(d*scale)),aspect,cx,base-near*scale+shake);
-      cam.still=fixed;return cam;
+      cam.still=fixed;cam.phone=!!this.mobile;return cam;
     }
     track(g,y,z,pitch,fov,dt){
       // The lens already has headroom above the horizon. Use it first.
@@ -7603,7 +7857,7 @@ const Visual=(()=>{
       const opening=g.phase==='service'||g.phase==='play'&&g.rally===1;
       const elapsed=opening?Math.min(dt,1/24):dt,ease=1-Math.exp(-elapsed*6);
       this.zoom=clamp(this.zoom+elapsed*(live||g.phase==='service'?1/.94:-1/.66));
-      if(this.mobile)return this.mobileView(g,aspect,elapsed);
+      if(this.mobile||this.preset!=='standard')return this.courtView(g,aspect,elapsed);
       const narrow=clamp((1.24-aspect)*1.4),extra=clamp(.92/aspect-1,0,2);
       const b=g.ball, p=g.you;
       const wideCourt=g.duo||g.doubles;
@@ -7836,7 +8090,8 @@ const Visual=(()=>{
       }
     }
     if(g.doubles){
-      c.save();c.textAlign='center';c.font='bold 12px system-ui';
+      const small=cam.phone&&g.phase==='play',font=small?'bold 11px system-ui':'bold 12px system-ui';
+      c.save();c.textAlign='center';c.font=font;
       const active=g.phase==='play'?g.receiver:g.phase==='ready'||g.phase==='service'?g.serving:null;
       const occupied=[];
       if(b&&g.phase==='play'){
@@ -7848,8 +8103,10 @@ const Visual=(()=>{
       for(const p of g.roster){
         if(g.replaying&&!p.bump&&!p.dazed)continue;
         const [px,py]=project([p.x,2.13+p.body.hop,p.z]);
-        const name=p.dazed>0?'★ 그로기':p.bump>0?'앗!':p===g.you?'나':p.bot?(p===g.mate?'로봇 파트너':p===g.ai?'로봇 1':'로봇 2'):p.label||'선수';
-        const width=Math.min(110,(c.measureText(name)?.width??name.length*12)+14);
+        const bot=small?(p===g.mate?'파트너':p===g.ai?'1':'2'):
+          (p===g.mate?'로봇 파트너':p===g.ai?'로봇 1':'로봇 2');
+        const name=p.dazed>0?'★ 그로기':p.bump>0?'앗!':p===g.you?'나':p.bot?bot:p.label||'선수';
+        const width=Math.min(small?76:110,(c.measureText(name)?.width??name.length*12)+(small?11:14));
         const inset=width*.5+4;
         let x=clamp(px,inset,w-inset),y=clamp(py,24,h-12);
         for(let i=0;i<5;i++){
@@ -7865,7 +8122,10 @@ const Visual=(()=>{
           c.beginPath();c.moveTo(x,y+4);c.lineTo(px,py+6);
           c.strokeStyle='#e4fbffb5';c.lineWidth=1;c.stroke();
         }
-        c.fillStyle='#08182cdd';c.fillRect(x-width/2,y-14,width,20);
+        c.fillStyle=small?'#061827cb':'#08182cdd';
+        if(small&&c.roundRect){
+          c.beginPath();c.roundRect(x-width/2,y-12,width,16,7);c.fill();
+        }else c.fillRect(x-width/2,y-14,width,20);
         c.fillStyle=p.dazed>0?'#ff997b':p===active?'#ffdf62':p.side===1?'#7affdb':'#ffb8ab';
         c.fillText(name,x,y,width-8);
         if(p.dazed>0){
@@ -7874,7 +8134,7 @@ const Visual=(()=>{
             const a=j*TAU/3+(still?0:p.dazed*9);
             c.fillText('★',x+Math.cos(a)*17,y-19+Math.sin(a)*4);
           }
-          c.font='bold 12px system-ui';
+          c.font=font;
         }
       }
       c.restore();
@@ -7939,9 +8199,13 @@ const Visual=(()=>{
         c.strokeStyle=proc?Club.cards[proc.split(' ')[0]][3]+Math.floor(a*235).toString(16).padStart(2,'0'):attack?'rgba(255,186,61,'+a*.82+')':'rgba(255,246,175,'+a*.78+')';
         c.stroke();last=next;
       }
-      glow(x,y,ok?23:16,'rgba(255,221,91,.51)');
-      ring(x,y,4.6,'rgba(33,29,47,.78)',2.1);
-      ring(x,y,3.8,'#fffbd1',1.8);
+      glow(x,y,ok?23:cam.phone?19:16,'rgba(255,221,91,.51)');
+      // A dark rim against the windows and a bright centre over the court.
+      if(cam.phone){
+        c.beginPath();c.arc(x,y,3.4,0,TAU);c.fillStyle='#fff5a8';c.fill();
+      }
+      ring(x,y,cam.phone?5.6:4.6,'rgba(33,29,47,.85)',cam.phone?2.6:2.1);
+      ring(x,y,cam.phone?4.5:3.8,'#fffbd1',1.8);
       if(!g.replaying&&(!g.network||g.guide)&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&g.plan){
         const remaining=g.plan.t-g.age;
         const radius=(13+clamp((remaining-.055)/.62)*21)*clamp(Math.min(w,h)/580,.77,1);
@@ -10097,6 +10361,56 @@ if(typeof module!=='undefined')module.exports=Showcase;
   // changes resolution if a high-DPI phone cannot sustain the current load.
   let ratio=1,sampleTime=0,sampleFrames=0,resizePending=false;
   const arena=$('#arena'),viewport=window.visualViewport;
+  // A portrait phone and a landscape phone have different thumb space.
+  // Never write a default over the player's choice for the other orientation.
+  const lenses=['close','standard','tactical'],lensNames=['근접','표준','전술'];
+  const viewGroups=['prefsView','pauseView'],viewControls=['Close','Standard','Tactical'];
+  const lensHints=['선수와 셔틀을 더 크게 봐요.','앞뒤 거리와 타점을 함께 봐요.','높은 곳에서 양쪽 수비 위치를 봐요.'];
+  const profiles={};
+  for(const axis of ['portrait','landscape','desktop']){
+    const v=saved.views?.[axis];
+    profiles[axis]={lens:lenses.includes(v?.lens)?v.lens:axis==='landscape'?'close':'standard',
+      size:option(v?.size,1),lift:option(v?.lift,0),ink:option(v?.ink,1)};
+  }
+  let axis='desktop';
+  function displayProfile(reset=false){
+    const v=profiles[axis],i=lenses.indexOf(v.lens),phone=director.mobile;
+    if(reset||v.lens!==director.preset)director.resetLens();
+    director.preset=v.lens;
+    if(phone){
+      phone.lanes=null;
+      phone.lift=v.lift*(height<540?8:12);
+      arena.style.setProperty?.('--thumb-lift',phone.lift+'px');
+      arena.style.setProperty?.('--thumb-size',(v.size-1)*6+'px');
+      arena.style.setProperty?.('--thumb-ink',[.49,.78,1][v.ink]);
+    }
+    text($('#viewName'),lensNames[i]);
+    $('#viewCycle').setAttribute('aria-label','시점 '+lensNames[i]+' · '+lensNames[(i+1)%3]+' 시점으로 바꾸기');
+    for(const group of viewGroups){
+      const el=s=>$('#'+group+s);
+      text(el('Axis'),axis==='desktop'?'PC':axis==='landscape'?'가로 화면':'세로 화면');
+      viewControls.forEach((name,j)=>pressed(el(name),i===j));
+      text(el('Hint'),lensHints[i]);
+      for(const key of ['Size','Lift','Ink'])el(key).value=String(v[key.toLowerCase()]);
+    }
+    needsRedraw=true;
+  }
+  function setProfile(change){
+    Object.assign(profiles[axis],change);
+    save({views:{[axis]:{...profiles[axis]}}});
+    displayProfile(true);
+  }
+  for(const group of viewGroups){
+    viewControls.forEach((name,i)=>$('#'+group+name).onclick=()=>setProfile({lens:lenses[i]}));
+    for(const key of ['Size','Lift','Ink'])$('#'+group+key).onchange=e=>{
+      setProfile({[key.toLowerCase()]:option(+e.target.value,1)});
+    };
+    $('#'+group+'Reset').onclick=()=>setProfile({size:1,lift:0,ink:1});
+  }
+  $('#viewCycle').onclick=()=>{
+    if(!mode&&game.phase==='ready'&&!locked())
+      setProfile({lens:lenses[(lenses.indexOf(director.preset)+1)%3]});
+  };
   function sizeBuffer(target,w,h){
     // Shrink first. Swapping a tall canvas to landscape must not
     // allocate a transient square surface on a high-DPI phone.
@@ -10136,6 +10450,9 @@ if(typeof module!=='undefined')module.exports=Showcase;
       const inset=side=>parseFloat(style?.getPropertyValue('--safe-'+side))||0;
       director.mobile={width,height,top:inset('top'),bottom:inset('bottom'),left:inset('left'),right:inset('right')};
     }else director.mobile=null;
+    axis=mobile?(w>h?'landscape':'portrait'):'desktop';
+    displayProfile(rotate||reset);
+    director.flight=null;
     director.desktop=!mobile&&width>=960&&height>=540;
     const scale=Math.min(mobile?1.75:2,devicePixelRatio,Math.sqrt((mobile?1250000:2900000)/(width*height)));
     const fw=Math.round(width*scale),fh=Math.round(height*scale);
@@ -10146,6 +10463,9 @@ if(typeof module!=='undefined')module.exports=Showcase;
   }
   function stageCamera(cam,top,bottom){
     cam.lowMotion=director.lowMotion;cam.transitions=director.transitions;
+    if(cam.preset!==director.preset){
+      cam.preset=director.preset;cam.resetLens();
+    }
     if(cam.viewport!==director.mobile){
       cam.viewport=director.mobile;
       cam.mobile=director.mobile&&{...director.mobile,top:0,bottom:0};
@@ -10208,7 +10528,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     const data=load();
     progress(data);
     if(win)records[win]++;
-    for(const field of ['levels','channels'])if(change[field])
+    for(const field of ['levels','channels','views'])if(change[field])
       change[field]={...data[field],...change[field]};
     try{localStorage.setItem(saveKey,JSON.stringify({...data,...change,tour:tourProgress,wins:records}));show($('#storageNote'),false)}
     catch{show($('#storageNote'),true);storageUntil=performance.now()+3400}
@@ -11027,7 +11347,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   };
   // Only the first finger is guaranteed a click. Commit a second
   // touch just like a shot, while the other thumb still owns the pad.
-  for(const button of [serve,$('#netPrefs'),$('#bookmark'),$('#quickOnline'),$('#quickLog'),$('#warmup'),$('#replay'),$('#practiceNow'),$('#moveToggle'),$('#pause'),$('#pauseFeed'),$('#feedSlow'),$('#retryFeed'),$('#endPractice'),$('#help'),$('#sound')]){
+  for(const button of [serve,$('#viewCycle'),$('#netPrefs'),$('#bookmark'),$('#quickOnline'),$('#quickLog'),$('#warmup'),$('#replay'),$('#practiceNow'),$('#moveToggle'),$('#pause'),$('#pauseFeed'),$('#feedSlow'),$('#retryFeed'),$('#endPractice'),$('#help'),$('#sound')]){
     let handled=null;
     button.onpointerdown=e=>{
       handled=null;
@@ -11221,10 +11541,16 @@ if(typeof module!=='undefined')module.exports=Showcase;
   }
   function slide(e){
     if(e.pointerId!==shotFinger||(!game.hold&&!queued.has(1)&&!friend.active)||!Number.isFinite(e.clientX))return;
+    // A raised drop key shares some drag tolerance with both lower keys.
+    // An actual button hit wins, then the nearest edge in empty space.
+    let distance=Infinity;
     for(const b of buttons){
       const r=b.getBoundingClientRect();
-      if(e.clientX>=r.left-3&&e.clientX<=r.right+3&&e.clientY>=r.top-24&&e.clientY<=r.bottom+24){
-        preview=b.dataset.kind;break;
+      const dx=Math.max(0,r.left-e.clientX,e.clientX-r.right);
+      const dy=Math.max(0,r.top-e.clientY,e.clientY-r.bottom);
+      if(dx<=3&&dy<=24&&dx*dx+dy*dy<distance){
+        distance=dx*dx+dy*dy;preview=b.dataset.kind;
+        if(!distance)break;
       }
     }
   }
@@ -11436,6 +11762,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     show($('#warmMarks'),point&&series);
     show($('#warmRecord'),point&&series?.first);
     show($('#moveToggle'),solo&&(ready||waitingFeed));
+    show($('#viewCycle'),ready&&!practice&&!game.duo);
     pressed($('#moveToggle'),autoRunning());
     text($('#moveLabel'),autoRunning()?'코스':'이동');
     $('#hud').classList.toggle('autoMove',!!autoRunning());
@@ -11686,13 +12013,18 @@ if(typeof module!=='undefined')module.exports=Showcase;
         if((game.phase==='ready'||waitingFeed||practice&&game.phase==='point'&&game.wait>.8)&&!needsRedraw&&ms-lastIdle<(light?48:32)){
           requestAnimationFrame(frame);return;
         }
+        const mobile=director.mobile;
+        if(mobile&&width>height&&!game.duo&&!mobile.lanes){
+          // Measure only after the HUD is visible, and once per layout.
+          const l=pad.getBoundingClientRect(),r=$('#shotKeys').getBoundingClientRect();
+          if(l.width&&r.width&&r.left-l.right>128)mobile.lanes=[l.right+6,r.left-6];
+        }
         const cam=director.view(game,width/height,Math.min(.18,Math.max(dt,(ms-lastIdle)/1000)));
         lastIdle=ms;
         if(light)cam.still=true;
         if(friend.active&&!mode)review.capture(game,cam,now,replay);
         const {o,poses}=Visual.fill(scene,game,cam,now,selectedShot(),canHit);
         const [x,y]=cam.project(o);
-        const mobile=director.mobile;
         let overlap=game.phase==='play'&&Math.abs(x-.5)*width<145&&y*height<151;
         if(mobile&&game.phase==='play'&&!practice){
           // Landscape scores sit beside Home. Cache the layout on entry
