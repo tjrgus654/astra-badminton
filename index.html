@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#131d32">
 <meta name="application-name" content="셔틀비트">
 <meta name="apple-mobile-web-app-title" content="셔틀비트">
-<meta name="description" content="셔틀비트에서 배드민턴 한 판. 저녁 바닷가 코트에서 린에게 도전하거나 친구와 단식과 복식을 즐겨보세요.">
-<meta property="og:title" content="셔틀비트 · Shuttlebeat 배드민턴">
-<meta property="og:description" content="저녁 바닷가 코트에서 클리어, 드롭, 점프 스매시로 나만의 랠리를 만들어 보세요.">
+<meta name="description" content="셔틀비트에서 배드민턴 한 판. 실내 코트에서 린에게 도전하거나 친구와 단식과 복식을 즐겨보세요.">
+<meta property="og:title" content="셔틀비트 · Shuttlebeat 실내 배드민턴">
+<meta property="og:description" content="실내 코트에서 클리어, 드롭, 점프 스매시로 나만의 랠리를 만들어 보세요.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23142039'/%3E%3Cpath fill='%2371f9df' d='M6 30 22 9h6L13 30zm10 0L31 9l6 2-15 19zm10 0 13-17 3 6-10 11z'/%3E%3Cpath fill='%23ffdf69' d='M6 33h15Q11 48 6 33'/%3E%3C/svg%3E">
-<title>셔틀비트 · Shuttlebeat | 바다 위의 배드민턴</title>
+<title>셔틀비트 · Shuttlebeat | 실내 배드민턴</title>
 <style>:root{--gold:#ffdf69;--mint:#71f9df;--ink:#142039;--glass:rgba(13,24,45,.82);--side:clamp(18px,3.2vw,60px);--edge:max(env(safe-area-inset-bottom),4.4vh);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fffcf5;background:var(--ink);font-weight:650;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -765,6 +765,15 @@ article button,#clubDialog button{touch-action:pan-y}
  #modal article,#wardrobe article{scroll-padding-bottom:64px}
  #modal .actions,#wardrobe .actions{position:sticky;bottom:0;background:#101f35;box-shadow:0 -6px 12px 6px #101f35,0 6px 0 6px #101f35;z-index:2}
 }
+
+:root{--mint:#afe9df;--gold:#f8cb64;--glass:#0a151fda;--ink:#111c24}
+.brand{letter-spacing:-.8px}
+.brand small{letter-spacing:2.8px;font-size:8px}
+#score,.pick,.round,.primary,#result,#matchInfo,#cue{border-radius:6px}
+#fade{background:linear-gradient(#07131f56,transparent 17%,transparent 76%,#07121e9c)}
+#score{box-shadow:0 6px 22px #0608114a,inset 0 -2px 0 #bddfe73d}
+#serve{box-shadow:0 2px 0 #bb8f37,0 5px 20px #0710144a}
+@media(max-width:850px){.brand{font-size:18px}.brand small{letter-spacing:.75px;font-size:6px}}
 /* Singles practice, timing and post-match review. */
 /* Release the ready controls immediately. Fade the last frame of the menu
    during the wind-up on browsers that can transition to display:none. */
@@ -1997,7 +2006,7 @@ article button,#clubDialog button{touch-action:pan-y}
 </head>
 <body>
 <main id="arena">
-  <canvas id="court" aria-label="해 질 무렵 바닷가의 3D 배드민턴 코트"></canvas>
+  <canvas id="court" aria-label="실내 경기장의 3D 배드민턴 코트"></canvas>
   <div id="fade"></div>
   <canvas id="sparks"></canvas>
   <section id="home" aria-label="셔틀비트 홈">
@@ -2007,7 +2016,7 @@ article button,#clubDialog button{touch-action:pan-y}
           <path d="M3 26 20 4l8-2L11 26zM14 26 31 2l8 2-18 22zM24 26 41 6l3 6-14 14z"/>
           <path fill="var(--gold)" d="M2 29h16l-4 6a8 8 0 0 1-12-6"/>
         </svg>
-        <div>SHUTTLE<span>BEAT</span><small>BADMINTON</small></div>
+        <div>SHUTTLE<span>BEAT</span><small>COURT EDITION</small></div>
       </div>
       <div id="homeTools">
         <button id="homeProfile">
@@ -2021,7 +2030,7 @@ article button,#clubDialog button{touch-action:pan-y}
       <button id="homeAvatar" aria-label="내 선수 옷 갈아입기" title="라커룸"></button>
       <div id="homeCourt">
         <button id="courtPrev" aria-label="이전 코트"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
-        <span id="homeVenue">노을 해변</span>
+        <span id="homeVenue">오후 체육관</span>
         <button id="courtNext" aria-label="다음 코트"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
       </div>
     </div>
@@ -2149,7 +2158,7 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
       <div class="pick" id="courtPick">
         <svg viewBox="0 0 24 24"><path d="m2 14 7-9 7 9M13 10l3-4 6 8M2 18h20"/></svg>
-        <select id="selectVenue" aria-label="코트 배경"><option value="0">노을 해변</option><option value="1">달빛 옥상</option><option value="2">그랜드 아레나</option><option value="3">오로라 호수</option></select>
+        <select id="selectVenue" aria-label="코트 배경"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option><option value="3">설산 체육관</option></select>
       </div>
       <button id="locker" aria-label="라커룸" title="라커룸">
         <svg viewBox="0 0 24 24"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3c-1 5-7 5-8 0Z"/></svg><span>라커룸</span>
@@ -2341,7 +2350,7 @@ article button,#clubDialog button{touch-action:pan-y}
             <div><small>온라인 대전</small><b id="myResults"></b><small id="myBest"></small></div>
             <div class="tallies"><span>단식 <b id="singleTally"></b></span><span>복식 <b id="doublesTally"></b></span></div>
           </div>
-          <div class="finePrint">v11부터 로그인하고 끝낸 온라인 대전만 집계해요. 같은 팀으로 AI와 겨룬 경기는 제외해요. 전적은 두 코트가 공유하고, 의상과 다시보기는 이 기기에 저장돼요.</div>
+          <div class="finePrint">v11부터 로그인하고 끝낸 온라인 대전만 집계해요. 같은 팀으로 AI와 겨룬 경기는 제외해요. 전적은 계정에, 의상과 다시보기는 이 기기에 저장돼요.</div>
           <div id="memberActions"><button id="changePass" class="fineButton">비밀번호 변경</button><button id="removePlayer" class="fineButton caution">계정 삭제</button></div>
           <form id="manageForm" method="post" hidden>
             <div id="manageExplain" class="finePrint"></div>
@@ -2751,7 +2760,7 @@ article button,#clubDialog button{touch-action:pan-y}
   </details>
 </div>
 
-        <label id="venueOption">코트 배경<select id="sceneChoice"><option value="0">노을 해변</option><option value="1">달빛 옥상</option><option value="2">그랜드 아레나</option><option value="3">오로라 호수</option></select></label>
+        <label id="venueOption">코트 배경<select id="sceneChoice"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option><option value="3">설산 체육관</option></select></label>
         <label>타점 설명과 시간·이동 보정<input type="checkbox" id="guide" checked></label>
         <label id="teamOptionLocal" hidden><span>팀 충돌 <small>실험 · 밀림과 그로기</small></span><input type="checkbox" id="teamLocal"></label>
         <label id="moveOption"><span>자동 이동 <small>단식 전용 · 코스 선택과 타격은 직접</small></span><input type="checkbox" id="autoMove"></label>
@@ -2780,7 +2789,7 @@ article button,#clubDialog button{touch-action:pan-y}
 </main>
 <div id="error" role="alert" hidden></div>
 <script>const EXAMPLE_MATCH = ()=>({"tape":{"v":11,"local":true,"points":[{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0,"laneRun":0,"pattern":null,"scoutLean":0,"winners":{"clear":0,"drop":0,"smash":0},"second":{"x":0,"z":0},"cards":[],"rounds":0,"spent":false,"offers":null,"input":{"x":-1,"z":0},"clock":0,"scores":[0,0],"server":1,"best":0,"fastest":0,"tricks":0,"habits":{},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":0.84,"z":2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":0.587460079562283,"z":2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5},{"k":1,"x":1.092539920437717,"z":2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":0,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready"}},"ai":{"side":-1,"x":-1.12,"z":-3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":-0.8554836178782019,"z":-3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5},{"k":1,"x":-1.3845163821217983,"z":-3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":0,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":0,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready"}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":1,"history":[]},"actions":[[481,"move",1,0],[481,"down","clear"],[920,"up","clear"],[1377,"move",-1,0],[1377,"down","smash"],[1478,"up","smash"],[1607,"move",-1,0],[1607,"down","smash"],[1662,"up","smash"],[1859,"move",1,0],[1859,"down","smash"],[2176,"up","smash"]],"random":[0.24653188837692142,0.727568567963317,0.306657113134861,0.6673087773378938,0.37866633059456944,0.8100008985493332,0.9817258017137647,0.3761655769776553,0.243086704518646,0.132906872080639,0.047317998483777046,0.22749418183229864,0.989082379732281,0.5841918478254229,0.17156958486884832,0.09932179260067642,0.8428966137580574,0.722083603264764,0.4457922540605068,0.5877580379601568,0.1842036028392613,0.7380839942488819,0.496595093049109,0.18332554097287357,0.18215584522113204,0.1943346776533872,0.16538897715508938,0.32326704799197614,0.319126816932112,0.8010218965355307,0.2083987770602107,0.21045412006787956,0.3802739600650966,0.749445327790454,0.7203083783388138,0.5395223868545145,0.7370469835586846,0.36637599230743945,0.23466351348906755,0.5208583630155772,0.0027664764784276485,0.10532822762615979],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3949.999999999946,3999.999999999944,4049.9999999999422,4099.999999999941,4149.9999999999445,4199.999999999948,4249.999999999952,4299.999999999955,4349.999999999959,4399.999999999963,4449.999999999966,4499.99999999997,4549.999999999974,4599.999999999977,4649.999999999981,4699.9999999999845,4749.999999999988,4799.999999999992,4849.999999999995,4899.999999999999,4950.000000000003,5000.000000000006,5050.00000000001,5100.000000000014,5150.000000000017,5200.000000000021,5250.000000000025,5300.000000000028,5350.000000000032,5400.0000000000355,5450.000000000039,5500.000000000043,5550.000000000046,5600.00000000005,5650.000000000054,5700.000000000057,5750.000000000061,5800.000000000065,5850.000000000068,5900.000000000072,5950.0000000000755,6000.000000000079,6050.000000000083,6100.000000000086,6150.00000000009,6200.000000000094,6250.000000000097,6300.000000000101,6350.000000000105,6400.000000000108,6450.000000000112,6500.0000000001155,6550.000000000119,6600.000000000123,6650.000000000126,6700.00000000013,6750.000000000134,6800.000000000137,6850.000000000141,6900.000000000145,6950.000000000148,7000.000000000152,7050.0000000001555,7100.000000000159,7150.000000000163,7200.000000000166,7250.00000000017,7300.000000000174,7350.000000000177,7400.000000000181,7450.000000000185,7500.000000000188,7550.000000000192,7600.0000000001955,7650.000000000199,7700.000000000203,7750.0000000002065,7800.00000000021,7850.000000000214,7900.000000000217,7950.000000000221,8000.000000000225,8050.000000000228,8100.000000000232,8150.000000000236,8200.000000000238,8250.000000000231,8300.000000000224,8350.000000000216,8400.00000000021,8450.000000000202,8500.000000000195,8550.000000000187,8600.00000000018,8650.000000000173,8700.000000000166,8750.000000000158,8800.000000000151,8850.000000000144,8900.000000000136,8950.00000000013,9000.000000000122,9050.000000000115,9100.000000000107,9150.0000000001,9200.000000000093,9250.000000000085,9300.000000000078,9350.000000000071,9400.000000000064,9450.000000000056,9500.00000000005,9550.000000000042,9600.000000000035,9650.000000000027,9700.00000000002,9750.000000000013,9800.000000000005,9849.999999999998,9899.99999999999,9949.999999999984,9999.999999999976,10049.999999999969,10099.999999999962,10149.999999999955,10199.999999999947,10249.99999999994,10299.999999999933,10349.999999999925,10399.999999999918,10449.99999999991,10487.499999999905],"fastest":227,"line":{"score":[0,1],"winner":-1,"rally":10,"reason":"인","hits":0,"covers":0,"fastest":227,"ticks":2517}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0,"laneRun":1,"pattern":{"lane":1,"depth":0,"runs":0},"scoutLean":0,"winners":{"clear":0,"drop":0,"smash":0},"second":{"x":0,"z":0},"cards":[],"rounds":1,"spent":false,"offers":null,"input":{"x":1,"z":0},"clock":12.020833333332972,"scores":[0,1],"server":-1,"best":10,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":-1.12,"z":3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":-1.3845163821217983,"z":3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-0.8554836178782019,"z":3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":0.84,"z":-2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":1.092539920437717,"z":-2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":0.587460079562283,"z":-2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":0,"leaveOut":false,"lastKind":"clear","pressure":0,"history":[]},"actions":[[162,"move",-1,0],[162,"down","drop"],[537,"up","drop"]],"random":[0.14037072309292853],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2791.6666666666547],"fastest":105,"line":{"score":[0,2],"winner":-1,"rally":1,"reason":"인","hits":0,"covers":0,"fastest":105,"ticks":670}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0,"laneRun":1,"pattern":{"lane":1,"depth":0,"runs":0},"scoutLean":0,"winners":{"clear":0,"drop":0,"smash":0},"second":{"x":0,"z":0},"cards":[],"rounds":2,"spent":false,"offers":null,"input":{"x":-1,"z":0},"clock":16.345833333332727,"scores":[0,2],"server":-1,"best":10,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":1.12,"z":3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":0.8554836178782019,"z":3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":1.3845163821217983,"z":3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":-0.84,"z":-2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":-0.587460079562283,"z":-2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-1.092539920437717,"z":-2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":-1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":0,"leaveOut":false,"lastKind":"serve","pressure":0,"history":[]},"actions":[[162,"move",1,0],[162,"down","clear"],[561,"up","clear"],[1018,"move",-1,0],[1018,"down","smash"],[1119,"up","smash"],[1254,"move",-1,0],[1254,"down","smash"],[1311,"up","smash"],[1498,"move",1,0],[1498,"down","smash"],[1809,"up","smash"],[1908,"move",-1,0],[1908,"down","smash"],[2107,"up","smash"]],"random":[0.07810161751694977,0.3309653736650944,0.3746678640600294,0.2624924932606518,0.5534126593265682,0.4428335288539529,0.7156835987698287,0.4783103219233453,0.7246674292255193,0.2886995803564787,0.9050608405377716,0.6316641070879996,0.9339186253491789,0.1359273148700595,0.6498520586173981,0.2339380974881351,0.04778941092081368,0.9052809402346611,0.993112072115764,0.10790646495297551,0.24464382440783083,0.9978904174640775,0.7831973663996905,0.8323744176886976,0.2636712521780282,0.6270996052771807,0.20654197200201452,0.5120146260596812,0.38150996365584433,0.1083222171291709,0.2745349060278386,0.4505239608697593,0.6320347089786083,0.8100305907428265,0.4051241760607809,0.5552255441434681,0.03493337915278971,0.7190022701397538,0.4897723465692252,0.5512411124072969,0.8486977287102491,0.8229494001716375,0.08638866781257093,0.33335869247093797,0.11365316086448729],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3949.999999999946,3999.999999999944,4049.9999999999422,4099.999999999941,4149.9999999999445,4199.999999999948,4249.999999999952,4299.999999999955,4349.999999999959,4399.999999999963,4449.999999999966,4499.99999999997,4549.999999999974,4599.999999999977,4649.999999999981,4699.9999999999845,4749.999999999988,4799.999999999992,4849.999999999995,4899.999999999999,4950.000000000003,5000.000000000006,5050.00000000001,5100.000000000014,5150.000000000017,5200.000000000021,5250.000000000025,5300.000000000028,5350.000000000032,5400.0000000000355,5450.000000000039,5500.000000000043,5550.000000000046,5600.00000000005,5650.000000000054,5700.000000000057,5750.000000000061,5800.000000000065,5850.000000000068,5900.000000000072,5950.0000000000755,6000.000000000079,6050.000000000083,6100.000000000086,6150.00000000009,6200.000000000094,6250.000000000097,6300.000000000101,6350.000000000105,6400.000000000108,6450.000000000112,6500.0000000001155,6550.000000000119,6600.000000000123,6650.000000000126,6700.00000000013,6750.000000000134,6800.000000000137,6850.000000000141,6900.000000000145,6950.000000000148,7000.000000000152,7050.0000000001555,7100.000000000159,7150.000000000163,7200.000000000166,7250.00000000017,7300.000000000174,7350.000000000177,7400.000000000181,7450.000000000185,7500.000000000188,7550.000000000192,7600.0000000001955,7650.000000000199,7700.000000000203,7750.0000000002065,7800.00000000021,7850.000000000214,7900.000000000217,7950.000000000221,8000.000000000225,8050.000000000228,8100.000000000232,8150.000000000236,8200.000000000238,8250.000000000231,8300.000000000224,8350.000000000216,8400.00000000021,8450.000000000202,8500.000000000195,8550.000000000187,8600.00000000018,8650.000000000173,8700.000000000166,8750.000000000158,8800.000000000151,8850.000000000144,8900.000000000136,8950.00000000013,9000.000000000122,9050.000000000115,9100.000000000107,9150.0000000001,9200.000000000093,9250.000000000085,9300.000000000078,9350.000000000071,9400.000000000064,9450.000000000056,9500.00000000005,9550.000000000042,9600.000000000035,9650.000000000027,9700.00000000002,9750.000000000013,9800.000000000005,9849.999999999998,9899.99999999999,9949.999999999984,9999.999999999976,10049.999999999969,10099.999999999962,10149.999999999955,10199.999999999947,10249.99999999994,10299.999999999933,10349.999999999925,10399.999999999918,10449.99999999991,10499.999999999904,10549.999999999896,10599.999999999889,10649.999999999882,10699.999999999874,10749.999999999867,10799.99999999986,10849.999999999853,10866.666666666517],"fastest":227,"line":{"score":[0,3],"winner":-1,"rally":11,"reason":"인","hits":0,"covers":0,"fastest":227,"ticks":2608}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0,"laneRun":-1,"pattern":{"lane":-1,"depth":0,"runs":0},"scoutLean":0,"winners":{"clear":0,"drop":0,"smash":0},"second":{"x":0,"z":0},"cards":[],"rounds":3,"spent":false,"offers":null,"input":{"x":1,"z":0},"clock":28.745833333332023,"scores":[0,3],"server":-1,"best":11,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":-1.12,"z":3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":-1.3845163821217983,"z":3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-0.8554836178782019,"z":3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":0.84,"z":-2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":1.092539920437717,"z":-2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":0.587460079562283,"z":-2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":1,"leaveOut":false,"lastKind":"clear","pressure":0.011666666666666667,"history":[]},"actions":[[162,"move",-1,0],[162,"down","clear"],[577,"up","clear"],[1036,"move",1,0],[1036,"down","drop"],[1237,"up","drop"]],"random":[0.0006525751668959856,0.46374765038490295,0.7938249034341425,0.6334566888399422,0.7310592776630074,0.6802199902012944,0.4152577824424952,0.19638806721195579,0.08364395354874432,0.6878486964851618,0.5875849367585033,0.05292592057958245,0.7540207023266703,0.5456082737073302,0.8478606666903943],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3949.999999999946,3999.999999999944,4049.9999999999422,4099.999999999941,4149.9999999999445,4199.999999999948,4249.999999999952,4299.999999999955,4349.999999999959,4399.999999999963,4449.999999999966,4499.99999999997,4549.999999999974,4599.999999999977,4649.999999999981,4699.9999999999845,4749.999999999988,4799.999999999992,4849.999999999995,4899.999999999999,4950.000000000003,5000.000000000006,5050.00000000001,5100.000000000014,5150.000000000017,5200.000000000021,5250.000000000025,5300.000000000028,5350.000000000032,5400.0000000000355,5450.000000000039,5500.000000000043,5550.000000000046,5600.00000000005,5650.000000000054,5700.000000000057,5750.000000000061,5800.000000000065,5850.000000000068,5900.000000000072,5950.0000000000755,6000.000000000079,6041.666666666749],"fastest":166,"line":{"score":[1,3],"winner":1,"rally":4,"reason":"인","hits":0,"covers":0,"fastest":166,"ticks":1450}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":-0.42,"laneRun":1,"pattern":{"lane":1,"depth":-1,"runs":1},"scoutLean":0,"winners":{"clear":0,"drop":1,"smash":0},"second":{"x":0,"z":0},"cards":[],"rounds":4,"spent":false,"offers":null,"input":{"x":-1,"z":0},"clock":36.32083333333527,"scores":[1,3],"server":1,"best":11,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0,"drop":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":-0.84,"z":2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":-1.092539920437717,"z":2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-0.587460079562283,"z":2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":1.12,"z":-3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":1.3845163821217983,"z":-3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":0.8554836178782019,"z":-3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":-1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":-1,"leaveOut":false,"lastKind":"drop","pressure":0.05265,"history":[]},"actions":[[461,"move",-1,0],[461,"down","drop"],[580,"up","drop"]],"random":[0.5122908013872802,0.08224713546223938,0.6492232568562031,0.5776865442749113,0.9311771695502102,0.9142135365400463,0.5229772934690118,0.015479479683563113],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2929.1666666666497],"fastest":98,"line":{"score":[1,4],"winner":-1,"rally":2,"reason":"인","hits":0,"covers":0,"fastest":98,"ticks":703}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":-0.42,"laneRun":1,"pattern":{"lane":1,"depth":-1,"runs":1},"scoutLean":0,"winners":{"clear":0,"drop":1,"smash":0},"second":{"x":0,"z":0},"cards":[],"rounds":5,"spent":false,"offers":null,"input":{"x":1,"z":0},"clock":40.783333333338824,"scores":[1,4],"server":-1,"best":11,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0,"drop":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":1.12,"z":3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":0.8554836178782019,"z":3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":1.3845163821217983,"z":3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":-0.84,"z":-2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"short","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":-0.587460079562283,"z":-2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-1.092539920437717,"z":-2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":-1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"short","course":1,"leaveOut":false,"lastKind":"drop","pressure":0.065,"history":[]},"actions":[[162,"move",1,0],[162,"down","clear"],[271,"up","clear"],[536,"move",-1,0],[536,"down","drop"],[727,"up","drop"],[934,"move",1,0],[934,"down","drop"],[1167,"up","drop"],[1298,"move",-1,0],[1298,"down","smash"],[1433,"up","smash"],[1640,"move",1,0],[1640,"down","smash"],[1791,"up","smash"]],"random":[0.5197163501288742,0.09376623714342713,0.4819491358939558,0.6214918596670032,0.9737801912706345,0.7089427257888019,0.12671157834120095,0.8260063603520393,0.4730329511221498,0.4090345692820847,0.5025022348854691,0.7685907082632184,0.6847398064564914,0.7624099641107023,0.6815793395508081,0.08623378165066242,0.521470041712746,0.1572498814202845,0.5949390719179064,0.1947521260008216,0.018599490402266383,0.5528298052959144,0.2677281547803432,0.44290372356772423,0.5565395390149206,0.21224678354337811,0.3134455143008381,0.13075957540422678,0.8183176934253424,0.4947167909704149,0.7025580026675016,0.5954580958932638,0.12313470779918134,0.03556740516796708,0.07115518325008452,0.817467319779098,0.026523275999352336,0.8920507947914302],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3949.999999999946,3999.999999999944,4049.9999999999422,4099.999999999941,4149.9999999999445,4199.999999999948,4249.999999999952,4299.999999999955,4349.999999999959,4399.999999999963,4449.999999999966,4499.99999999997,4549.999999999974,4599.999999999977,4649.999999999981,4699.9999999999845,4749.999999999988,4799.999999999992,4849.999999999995,4899.999999999999,4950.000000000003,5000.000000000006,5050.00000000001,5100.000000000014,5150.000000000017,5200.000000000021,5250.000000000025,5300.000000000028,5350.000000000032,5400.0000000000355,5450.000000000039,5500.000000000043,5550.000000000046,5600.00000000005,5650.000000000054,5700.000000000057,5750.000000000061,5800.000000000065,5850.000000000068,5900.000000000072,5950.0000000000755,6000.000000000079,6050.000000000083,6100.000000000086,6150.00000000009,6200.000000000094,6250.000000000097,6300.000000000101,6350.000000000105,6400.000000000108,6450.000000000112,6500.0000000001155,6550.000000000119,6600.000000000123,6650.000000000126,6700.00000000013,6750.000000000134,6800.000000000137,6850.000000000141,6900.000000000145,6950.000000000148,7000.000000000152,7050.0000000001555,7100.000000000159,7150.000000000163,7200.000000000166,7250.00000000017,7300.000000000174,7350.000000000177,7400.000000000181,7450.000000000185,7500.000000000188,7550.000000000192,7600.0000000001955,7650.000000000199,7700.000000000203,7750.0000000002065,7800.00000000021,7850.000000000214,7900.000000000217,7950.000000000221,8000.000000000225,8033.33333333356],"fastest":205,"line":{"score":[2,4],"winner":1,"rally":10,"reason":"인","hits":0,"covers":0,"fastest":205,"ticks":1928}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0,"laneRun":1,"pattern":{"lane":1,"depth":0,"runs":0},"scoutLean":0,"winners":{"clear":0,"drop":1,"smash":1},"second":{"x":0,"z":0},"cards":[],"rounds":6,"spent":false,"offers":null,"input":{"x":-1,"z":0},"clock":50.350000000013104,"scores":[2,4],"server":1,"best":11,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0,"drop":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":0.84,"z":2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"short","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":0.587460079562283,"z":2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":1.092539920437717,"z":2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":-1.12,"z":-3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":-0.8554836178782019,"z":-3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-1.3845163821217983,"z":-3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"short","course":1,"leaveOut":false,"lastKind":"smash","pressure":0.213651,"history":[]},"actions":[[201,"move",1,0],[201,"down","clear"],[320,"up","clear"],[629,"move",-1,0],[629,"down","smash"],[816,"up","smash"]],"random":[0.08526817825622857,0.25047992169857025,0.3277332854922861,0.48310202034190297,0.6264775788877159,0.8280660482123494,0.8749686337541789,0.40116764744743705,0.8144354179967195,0.3502089623361826,0.8091006071772426,0.42422967264428735,0.13192620524205267,0.702848500572145,0.1364828224759549,0.3061497616581619,0.16809202474541962,0.6135573424398899],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3949.999999999946,3991.666666666611],"fastest":227,"line":{"score":[3,4],"winner":1,"rally":5,"reason":"인","hits":0,"covers":0,"fastest":227,"ticks":958}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0.42,"laneRun":-1,"pattern":{"lane":-1,"depth":0,"runs":0},"scoutLean":0,"winners":{"clear":0,"drop":1,"smash":2},"second":{"x":0,"z":0},"cards":[],"rounds":7,"spent":false,"offers":null,"input":{"x":1,"z":0},"clock":55.8750000000175,"scores":[3,4],"server":1,"best":11,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0,"drop":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":-0.84,"z":2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":-1.092539920437717,"z":2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-0.587460079562283,"z":2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":1.12,"z":-3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":1.3845163821217983,"z":-3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":0.8554836178782019,"z":-3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":-1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":1,"leaveOut":false,"lastKind":"smash","pressure":0.28755000000000003,"history":[]},"actions":[[485,"move",-1,0],[485,"down","drop"],[672,"up","drop"]],"random":[0.7714927305933088,0.17345880018547177,0.745446695247665,0.8964750925078988,0.4394246831070632,0.6067167571745813],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964],"fastest":184,"line":{"score":[3,5],"winner":-1,"rally":2,"reason":"인","hits":0,"covers":0,"fastest":184,"ticks":828}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0.42,"laneRun":-1,"pattern":{"lane":-1,"depth":0,"runs":0},"scoutLean":0,"winners":{"clear":0,"drop":1,"smash":2},"second":{"x":0,"z":0},"cards":[],"rounds":8,"spent":false,"offers":null,"input":{"x":-1,"z":0},"clock":60.8583333333548,"scores":[3,5],"server":-1,"best":11,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0,"drop":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":-1.12,"z":3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":-1.3845163821217983,"z":3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-0.8554836178782019,"z":3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":0.84,"z":-2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":1.092539920437717,"z":-2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":0.587460079562283,"z":-2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":1,"leaveOut":false,"lastKind":"clear","pressure":0.13166666666666668,"history":[]},"actions":[[162,"move",-1,0],[162,"down","clear"],[577,"up","clear"],[1036,"move",1,0],[1036,"down","smash"],[1213,"up","smash"],[1432,"move",-1,0],[1432,"down","smash"],[1563,"up","smash"]],"random":[0.7345678606070578,0.8042449357453734,0.037739540450274944,0.6446359667461365,0.9186160857789218,0.6762491327244788,0.8237161859869957,0.42054797685705125,0.857245956081897,0.561115192482248,0.5018344866111875,0.2848944596480578,0.1865136562846601,0.8797951966989785,0.3358533401042223,0.5170049534644932,0.906233458314091,0.4832682351116091,0.2951171239838004,0.0668671082239598,0.20938445953652263,0.9035780031699687],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3949.999999999946,3999.999999999944,4049.9999999999422,4099.999999999941,4149.9999999999445,4199.999999999948,4249.999999999952,4299.999999999955,4349.999999999959,4399.999999999963,4449.999999999966,4499.99999999997,4549.999999999974,4599.999999999977,4649.999999999981,4699.9999999999845,4749.999999999988,4799.999999999992,4849.999999999995,4899.999999999999,4950.000000000003,5000.000000000006,5050.00000000001,5100.000000000014,5150.000000000017,5200.000000000021,5250.000000000025,5300.000000000028,5350.000000000032,5400.0000000000355,5450.000000000039,5500.000000000043,5550.000000000046,5600.00000000005,5650.000000000054,5700.000000000057,5750.000000000061,5800.000000000065,5850.000000000068,5900.000000000072,5950.0000000000755,6000.000000000079,6050.000000000083,6100.000000000086,6150.00000000009,6200.000000000094,6250.000000000097,6300.000000000101,6350.000000000105,6400.000000000108,6450.000000000112,6500.0000000001155,6550.000000000119,6600.000000000123,6650.000000000126,6700.00000000013,6750.000000000134,6800.000000000137,6850.000000000141,6900.000000000145,6950.000000000148,7000.000000000152,7050.0000000001555,7058.3333333334895],"fastest":166,"line":{"score":[4,5],"winner":1,"rally":6,"reason":"인","hits":0,"covers":0,"fastest":166,"ticks":1694}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0,"laneRun":-1,"pattern":{"lane":-1,"depth":0,"runs":0},"scoutLean":0,"winners":{"clear":0,"drop":1,"smash":3},"second":{"x":0,"z":0},"cards":[],"rounds":9,"spent":false,"offers":null,"input":{"x":1,"z":0},"clock":69.450000000019,"scores":[4,5],"server":1,"best":11,"fastest":227,"tricks":0,"habits":{"clear":0,"smash":0,"drop":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":0.84,"z":2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":0.587460079562283,"z":2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":1.092539920437717,"z":2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":-1.12,"z":-3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":-0.8554836178782019,"z":-3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-1.3845163821217983,"z":-3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":-1,"leaveOut":false,"lastKind":"smash","pressure":0.157194,"history":[]},"actions":[[459,"move",-1,0],[459,"down","clear"],[662,"up","clear"],[1351,"move",1,0],[1351,"down","drop"],[1448,"up","drop"]],"random":[0.4117944650352001,0.4179806893225759,0.5429626335389912,0.11365946219302714,0.25237482134252787,0.4355631440412253,0.978403193410486,0.8115795620251447,0.7065478768199682,0.8407317304518074,0.21969826752319932,0.4948170261923224,0.5465907482430339,0.20128720882348716,0.8273348878137767,0.8402061995584518,0.4603880047798157,0.5797240955289453,0.48617829056456685,0.15516995848156512,0.5112095000222325],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3949.999999999946,3999.999999999944,4049.9999999999422,4099.999999999941,4149.9999999999445,4199.999999999948,4249.999999999952,4299.999999999955,4349.999999999959,4399.999999999963,4449.999999999966,4499.99999999997,4549.999999999974,4599.999999999977,4649.999999999981,4699.9999999999845,4749.999999999988,4799.999999999992,4849.999999999995,4899.999999999999,4950.000000000003,5000.000000000006,5050.00000000001,5100.000000000014,5150.000000000017,5200.000000000021,5250.000000000025,5300.000000000028,5350.000000000032,5400.0000000000355,5450.000000000039,5500.000000000043,5550.000000000046,5600.00000000005,5650.000000000054,5700.000000000057,5750.000000000061,5800.000000000065,5850.000000000068,5900.000000000072,5950.0000000000755,6000.000000000079,6050.000000000083,6100.000000000086,6150.00000000009,6200.000000000094,6250.000000000097,6300.000000000101,6350.000000000105,6400.000000000108,6450.000000000112,6500.0000000001155,6550.000000000119,6600.000000000123,6650.000000000126,6700.00000000013,6750.000000000134,6800.000000000137,6850.000000000141,6900.000000000145,6950.000000000148,7000.000000000152,7050.0000000001555,7054.1666666668225],"fastest":242,"line":{"score":[5,5],"winner":1,"rally":5,"reason":"인","hits":0,"covers":0,"fastest":242,"ticks":1693}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":-0.42,"laneRun":1,"pattern":{"lane":1,"depth":-1,"runs":1},"scoutLean":0,"winners":{"clear":0,"drop":2,"smash":3},"second":{"x":0,"z":0},"cards":[],"rounds":10,"spent":false,"offers":null,"input":{"x":-1,"z":0},"clock":78.03750000001119,"scores":[5,5],"server":1,"best":11,"fastest":242,"tricks":0,"habits":{"clear":0,"smash":0,"drop":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":-0.84,"z":2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"short","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":-1.092539920437717,"z":2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-0.587460079562283,"z":2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":1.12,"z":-3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":1.3845163821217983,"z":-3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":0.8554836178782019,"z":-3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":-1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"short","course":-1,"leaveOut":false,"lastKind":"drop","pressure":0.05265,"history":[]},"actions":[[209,"move",-1,0],[209,"down","drop"],[294,"up","drop"],[517,"move",1,0],[517,"down","smash"],[584,"up","smash"]],"random":[0.22909247945062816,0.39542552968487144,0.9158666834700853,0.22737101651728153,0.9773364008869976,0.10875440249219537,0.6578762943390757,0.7749027227982879,0.19073379295878112,0.40279268799349666,0.7350503478664905,0.9163504429161549,0.45706298551522195,0.002032697666436434,0.7121511979494244,0.708834738470614,0.37912077154032886,0.23831613874062896],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3941.666666666613],"fastest":104,"line":{"score":[6,5],"winner":1,"rally":5,"reason":"인","hits":0,"covers":0,"fastest":104,"ticks":946}},{"state":{"format":"single","outfit":null,"level":1,"guide":false,"autoBase":true,"doubles":false,"augmented":false,"draft":null,"rivalCards":[],"rivalSpent":false,"priorLean":0,"laneRun":1,"pattern":{"lane":1,"depth":1,"runs":0},"scoutLean":0,"winners":{"clear":0,"drop":2,"smash":3},"second":{"x":0,"z":0},"cards":[],"rounds":11,"spent":false,"offers":null,"input":{"x":1,"z":0},"clock":83.51250000000621,"scores":[6,5],"server":1,"best":11,"fastest":242,"tricks":0,"habits":{"clear":0,"smash":0,"drop":0},"settled":0,"attackLine":false,"reviewers":0,"reservedShot":false,"lastAim":null,"attack":false,"rivalCombo":0,"phase":"service","done":false,"wait":0,"age":0,"rally":0,"ball":null,"end":null,"origin":null,"originAge":0,"chance":false,"tactic":"","lastAttack":null,"runLength":0,"you":{"side":1,"x":0.84,"z":2.58,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":"serve","charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"outfit":null,"body":{"feet":[{"k":-1,"x":0.587460079562283,"z":2.7084974263762183,"yaw":-0.42000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":1.092539920437717,"z":2.451502573623782,"yaw":0.14,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":-0.14,"torso":-0.16,"look":0,"lookUp":-0.19,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":-1,"backhand":1,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"ai":{"side":-1,"x":-1.12,"z":-3.66,"vx":0,"vz":0,"stride":0,"speed":0,"run":0,"swing":null,"prep":null,"charge":0,"stumble":0,"brake":0,"turnTicks":0,"turning":false,"cancelAfter":0,"lunge":0,"recovery":0,"body":{"feet":[{"k":-1,"x":-0.8554836178782019,"z":-3.5836843162305754,"yaw":-0.23000000000000004,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0},{"k":1,"x":-1.3845163821217983,"z":-3.736315683769425,"yaw":0.33,"lift":0,"pitch":0,"step":null,"planted":true,"age":0.5041666666666667,"solePitch":0}],"side":-1,"support":0,"swingLeg":0,"rise":0,"drive":0,"sway":0,"hip":0.05,"torso":0.12,"look":0,"lookUp":0,"vx":0,"vz":0,"load":0,"coil":0,"low":0,"extend":0,"dx":0,"dz":1,"backhand":0.008703933141881805,"bounce":0,"down":0,"air":0,"hop":0,"landing":0,"split":0,"flight":null,"next":1,"delay":-0.004166666666666667,"braceId":-1,"stepId":0,"stamp":0,"impact":0,"phase":"ready","braking":false,"pushOff":0,"spring":0,"coast":false}},"combo":0,"veil":0,"proc":null,"held":0,"plan":null,"last":null,"hold":null,"cool":0,"pending":null,"read":null,"react":0,"court":1,"skirt":{"x":0,"y":1,"z":0,"wx":0,"wy":0,"wz":0,"spin":0,"rate":0},"decision":null,"graze":0,"autoMove":true,"service":"serve","course":-1,"leaveOut":false,"lastKind":"lift","pressure":0.12555,"history":[]},"actions":[[459,"move",-1,0],[459,"down","clear"],[610,"up","clear"],[1259,"move",1,0],[1259,"down","drop"],[1498,"up","drop"],[1701,"move",-1,0],[1701,"down","smash"],[2026,"up","smash"]],"random":[0.40690521826036274,0.14449280314147472,0.11921703605912626,0.9730142899788916,0.8470950874034315,0.18642816971987486,0.5852709475439042,0.3600284899584949,0.6583161365706474,0.9032932296395302,0.3991337118204683,0.27773593785241246,0.6480217596981674,0.6556295650079846,0.03776288847438991,0.508005806710571,0.6014828861225396,0.5370910931378603,0.7878732697572559,0.9904106692411005,0.5552865157369524,0.5236750235781074,0.40468932199291885,0.729758236091584,0.0639983166474849,0.034085627645254135,0.6154241894837469,0.18506840663030744,0.2256142853293568],"timing":[0,49.99999999999999,100.00000000000003,150,199.9999999999999,249.99999999999977,299.99999999999994,350.00000000000017,400.0000000000004,450.0000000000006,500.00000000000085,550.0000000000006,600.0000000000001,649.9999999999997,699.9999999999992,749.9999999999987,799.9999999999983,849.9999999999978,899.9999999999974,949.9999999999969,999.9999999999965,1049.9999999999968,1099.9999999999977,1149.9999999999986,1199.9999999999995,1250.0000000000005,1300.0000000000014,1350.0000000000023,1400.0000000000032,1450.000000000004,1500.000000000005,1550.000000000006,1600.0000000000068,1650.0000000000077,1700.0000000000086,1750.0000000000095,1800.0000000000105,1850.0000000000114,1900.0000000000123,1950.0000000000132,2000.000000000014,2050.000000000015,2100.000000000013,2150.0000000000114,2200.0000000000095,2250.0000000000077,2300.000000000006,2350.000000000004,2400.0000000000023,2450.0000000000005,2499.9999999999986,2549.999999999997,2599.999999999995,2649.999999999993,2699.9999999999914,2749.9999999999895,2799.9999999999877,2849.999999999986,2899.999999999984,2949.9999999999823,2999.9999999999804,3049.9999999999786,3099.999999999977,3149.999999999975,3199.999999999973,3249.9999999999714,3299.9999999999695,3349.9999999999677,3399.999999999966,3449.999999999964,3499.9999999999623,3549.9999999999604,3599.9999999999586,3649.999999999957,3699.999999999955,3749.999999999953,3799.9999999999513,3849.9999999999495,3899.9999999999477,3949.999999999946,3999.999999999944,4049.9999999999422,4099.999999999941,4149.9999999999445,4199.999999999948,4249.999999999952,4299.999999999955,4349.999999999959,4399.999999999963,4449.999999999966,4499.99999999997,4549.999999999974,4599.999999999977,4649.999999999981,4699.9999999999845,4749.999999999988,4799.999999999992,4849.999999999995,4899.999999999999,4950.000000000003,5000.000000000006,5050.00000000001,5100.000000000014,5150.000000000017,5200.000000000021,5250.000000000025,5300.000000000028,5350.000000000032,5400.0000000000355,5450.000000000039,5500.000000000043,5550.000000000046,5600.00000000005,5650.000000000054,5700.000000000057,5750.000000000061,5800.000000000065,5850.000000000068,5900.000000000072,5950.0000000000755,6000.000000000079,6050.000000000083,6100.000000000086,6150.00000000009,6200.000000000094,6250.000000000097,6300.000000000101,6350.000000000105,6400.000000000108,6450.000000000112,6500.0000000001155,6550.000000000119,6600.000000000123,6650.000000000126,6700.00000000013,6750.000000000134,6800.000000000137,6850.000000000141,6900.000000000145,6950.000000000148,7000.000000000152,7050.0000000001555,7100.000000000159,7150.000000000163,7200.000000000166,7250.00000000017,7300.000000000174,7350.000000000177,7400.000000000181,7450.000000000185,7500.000000000188,7550.000000000192,7600.0000000001955,7650.000000000199,7700.000000000203,7750.0000000002065,7800.00000000021,7850.000000000214,7900.000000000217,7950.000000000221,8000.000000000225,8050.000000000228,8100.000000000232,8150.000000000236,8200.000000000238,8250.000000000231,8300.000000000224,8350.000000000216,8400.00000000021,8450.000000000202,8500.000000000195,8550.000000000187,8600.00000000018,8650.000000000173,8700.000000000166,8750.000000000158,8800.000000000151,8850.000000000144,8900.000000000136,8950.00000000013,9000.000000000122],"fastest":202,"line":{"score":[7,5],"winner":1,"rally":7,"reason":"인","hits":0,"covers":0,"fastest":202,"ticks":2160}}]},"floated":10});
-const SHUTTLEBEAT_EDITION = "beach";
+const SHUTTLEBEAT_EDITION = "indoor";
 const SHUTTLEBEAT_RELAY = "wss://43-201-142-241.sslip.io/play";
 // Right-handed world, column-major transforms. Mesh streams contain complete
 // triangles so the moving skeleton and scenery share a single vertex format.
@@ -3553,12 +3562,12 @@ const Rally = (() => {
     return kind==='drop'?.228:kind==='short'?.218:drag;
   }
   function fly(b,h=dt) {
-    const kAir=b.kAir??drag;
+    const kAir=b.kAir??drag,fall=b.boltGravity??gravity;
     const k=.5*h*kAir*Math.hypot(b.vx,b.vy,b.vz);
-    const x=b.vx*(1-k), y=b.vy*(1-k)-h*gravity*.5, z=b.vz*(1-k);
+    const x=b.vx*(1-k), y=b.vy*(1-k)-h*fall*.5, z=b.vz*(1-k);
     const m=h*kAir*Math.hypot(x,y,z);
     b.x+=h*x; b.y+=h*y; b.z+=h*z;
-    b.vx-=x*m; b.vy-=y*m+h*gravity; b.vz-=z*m;
+    b.vx-=x*m; b.vy-=y*m+h*fall; b.vz-=z*m;
     return b;
   }
   // One tape profile for the real flight and the release guide. Return
@@ -3886,6 +3895,7 @@ const Rally = (() => {
     }
     reset(format=this.format,stage=0){
       if(format==='tour')this.stage=stage;else delete this.stage;
+      delete this.usedBolt;
       this.format=format;
       this.doubles=format==='doubles'||format==='pairsArcade';
       if(this.doubles){
@@ -3905,6 +3915,7 @@ const Rally = (() => {
       this.ready();
     }
     ready(){
+      delete this.boltServe;
       if(this.doubles){this.covered=this.teamShot=false;this.coverCheck=this.teamHits=this.covers=0}
       if(!this.shared){this.settled=0;this.attackLine=false}
       this.reviewers=0;this.reservedShot=false;this.lastAim=null;
@@ -3965,7 +3976,11 @@ const Rally = (() => {
       }
       if(side===1)this.input={x,z};else this.second={x,z};
     }
+    get canBolt(){
+      return !this.network&&this.format==='single'&&this.phase==='ready'&&this.server===1;
+    }
     press(kind='clear',side=1) {
+      if(kind==='bolt'&&(!this.canBolt||side!==1))return;
       if(this.needsCard||this.draft)return;
       if(this.doubles){
         if(side!==(this.phase==='ready'?this.serviceSlot:this.owner)||this.athlete(side).dazed>0)return;
@@ -3975,6 +3990,10 @@ const Rally = (() => {
       if(this.phase==='over'){this.reset();return}
       if(this.phase==='point'){if(!this.network&&this.wait>.32&&!this.done)this.ready();return}
       if(this.phase==='ready') {
+        if(kind==='bolt'){
+          this.boltServe=this.usedBolt=true;
+          kind='drop';
+        }
         this.phase='service'; this.wait=0;
         this.service=this.server===1||this.shared?(kind==='drop'?'short':'serve'):
           (this.rng()<.25?'short':'serve');
@@ -4175,7 +4194,7 @@ const Rally = (() => {
       const s=this.server;
       const p=this.servePoint();
       const short=this.service==='short';
-      const to=this.serveTarget(short,this.network?0:this.course);
+      const to=this.serveTarget(short,this.network?0:this.boltServe?1:this.course);
       this.phase='play';this.wait=0;
       this.launch(s,p,to,this.service,1,false);
     }
@@ -4221,6 +4240,13 @@ const Rally = (() => {
       }
       if(!this.legacy)this.floated=loose>.44;
       const vel=solve(from,to,shot,q,side===1||this.shared?1:power,this);
+      // Time-compress a wide, legal short serve. Scale gravity by the square
+      // of the speed ratio so the same net and boundary tests decide the point.
+      if(this.boltServe&&!this.network&&this.format==='single'&&side===1&&!this.rally&&kind==='short'){
+        const factor=3.5;
+        vel.vx*=factor;vel.vy*=factor;vel.vz*=factor;
+        vel.boltGravity=gravity*factor*factor;
+      }
       if(q<.37&&shot!=='clear'&&!defence&&(this.legacy||shot!=='drop'))vel.vy-=(.37-q)*1.83;
       const speed=Math.round(3.6*Math.hypot(vel.vx,vel.vy,vel.vz));
 
@@ -5401,9 +5427,15 @@ class Recap {
   }
 }
 
-// Stable topic ids are shared by the two courts, the relay and the report.
+// Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.4',date:'2026.12.19',title:'리얼리티 코트로 하나가 됐어요',items:[
+    ['114-reality','어느 링크로 와도 실내 코트','해변과 실내 링크에서 같은 선수와 코트로 만나요. 같은 브라우저에서는 투어와 승수도 함께 이어져요.'],
+    ['114-ring','복식 커버 · 노란 고리에 맞춰 놓기','바닥 원은 이동할 곳, 노란 이름표는 받을 선수예요. 연습에서 클리어를 누르고 있다가 셔틀의 고리가 노랗게 변하면 놓으세요. 입력 지연 140ms도 반영해요.'],
+    ['114-touch','손가락을 바꿔도 정확하게','복식 연습 중 다른 손가락을 떼도 첫 입력이 유지돼요. 창을 벗어나면 눌린 샷과 방향을 정리해요.'],
+    ['114-bolt','혼자 하는 단식에 숨은 서브','번개 서브는 내 서브 차례에만 쓸 수 있어요. 사용한 경기는 누적 승수에서 빠지고 다시보기는 남아요. 온라인에서는 쓸 수 없어요.']
+  ]},
   {version:'11.3',date:'2026.12.18',title:'스윙은 부드럽게, 복식은 한눈에',items:[
     ['113-swing','타격 뒤 준비 자세','스매시·클리어·드롭을 친 뒤 팔이 먼저 돌아오고 라켓이 원을 그리며 따라와요. 반대팔도 몸이 돌아가는 방향에 맞춰 균형을 잡아요.'],
     ['113-team','민트색은 나 · 노란 ▼는 담당','위의 복식 커버를 눌러 보세요. 내 발밑에 민트색 선이 생기고, 먼저 받을 선수의 이름표에 노란색과 ▼ 표시가 붙어요.'],
@@ -6615,6 +6647,79 @@ const auroraSky=`
   }
 `;
 
+// One locally painted atlas for curved jersey prints, boards and signs.
+// RGB carries uv + fabric shading for textured triangles.
+const Prints=(()=>{
+  function paint(near,far,stage,guest){
+    const cv=document.createElement('canvas');cv.width=cv.height=1024;
+    const c=cv.getContext('2d');
+    const white='#f5f4ef',dark='#092e3c',mint='#63d8d1',ochre='#e5aa4d';
+    function label(x,y,size,word,color,angle='',maxWidth=1024){
+      c.textAlign='center';c.fillStyle=color;
+      c.font=angle+' 900 '+size+'px Arial, sans-serif';c.fillText(word,x,y,maxWidth);
+    }
+    function mark(x,y,size,color){
+      c.save();c.translate(x,y);c.scale(size,size);c.fillStyle=color;
+      for(let i=-1;i<=1;i++){
+        c.beginPath();c.moveTo(i*31-30,22);c.lineTo(i*31-9,22);
+        c.lineTo(i*31+32,-30);c.lineTo(i*31+11,-30);c.closePath();c.fill();
+      }
+      c.restore();
+    }
+    for(let j=0;j<2;j++){
+      const shirt=j?far:near,custom=!!shirt;
+      const x=j*512,tone=custom?Club.hex(shirt[1]):j?'#b03321':'#e8ede9',font=(custom?shirt[1]!==0xffc53b&&shirt[1]!==0xe9f7ee:j)?white:dark;
+      c.fillStyle=tone;c.fillRect(x,0,512,512);
+      const g=c.createLinearGradient(0,75,0,506);
+      g.addColorStop(0,tone);g.addColorStop(.53,custom?tone:j?'#e34629':'#f6f5f1');
+      g.addColorStop(1,custom?tone:j?'#781d2b':'#b7d4d3');
+      c.fillStyle=g;c.fillRect(x,0,512,512);
+      for(const sign of [-1,1]){
+        c.save();c.translate(x+256,0);c.scale(sign,1);
+        c.fillStyle=custom?Club.hex(shirt[3]):j?'#591b2e':'#113249';
+        c.beginPath();c.moveTo(49,5);c.lineTo(256,37);c.lineTo(256,492);
+        c.lineTo(179,496);c.lineTo(208,118);c.closePath();c.fill();
+        c.fillStyle=custom?Club.hex(shirt[2]):j?ochre:'#1ab2ac';
+        c.beginPath();c.moveTo(119,36);c.lineTo(214,106);c.lineTo(243,169);
+        c.lineTo(193,109);c.closePath();c.fill();
+        c.restore();
+      }
+      for(let k=0;k<44;k++){
+        c.strokeStyle='rgba(0,50,72,'+(.017+k*.002)+')';c.lineWidth=2;
+        c.beginPath();c.moveTo(x,297+k*6);c.lineTo(x+512,387+k*5);c.stroke();
+      }
+      mark(x+256,49,.36,font);
+      const rival=j&&stage!==undefined;
+      const name=rival?['HARU','YUJIN','SEORI','RIN'][stage]:j&&!far?'RIN':'SHUTTLEBEAT';
+      const number=rival?['04','17','23','12'][stage]:j!==Number(!!guest)?'12':'07';
+      label(x+256,124,name.length>6?34:49,name,font,'',286);
+      c.save();c.translate(x+256,0);c.scale(.82,1);
+      label(0,313,198,number,font);c.restore();
+      label(x+256,371,17,'B A D M I N T O N',font);
+    }
+    for(let i=0;i<4;i++){
+      const x=i%2*512,y=512+Math.floor(i/2)*128;
+      c.fillStyle=[dark,'#f5f5ed','#155042','#112238'][i];c.fillRect(x,y,512,128);
+      const col=i===1?dark:white;
+      mark(x+93,y+66,.82,i===3?ochre:i===0?mint:col);
+      if(i===0||i===3)label(x+307,y+80,42,'SHUTTLEBEAT',col,'italic',338);
+      else label(x+307,y+88,67,i===1?'COURT':'OPEN',col,'italic',338);
+    }
+    c.fillStyle='#173143';c.fillRect(0,768,1024,256);
+    c.fillStyle=ochre;c.fillRect(0,768,1024,8);c.fillRect(0,1015,1024,9);
+    mark(119,906,1.33,white);label(589,896,78,'SHUTTLEBEAT  OPEN',white,'italic',784);
+    label(586,966,31,'B A D M I N T O N    •    S I N G L E S',mint);
+    return cv;
+  }
+  function quad(m,a,b,c,d,box,mat=16){
+    const [x,y,w,h]=box,u=(x+1)/1024,v=(y+1)/1024,r=(x+w-1)/1024,t=(y+h-1)/1024;
+    const n=Shape.unit(Shape.cross(Shape.sub(b,a),Shape.sub(d,a)));
+    for(const [p,i,j] of [[a,u,t],[b,r,t],[c,r,v],[a,u,t],[c,r,v],[d,u,v]])
+      m.vertex(p,n,[i,j,1],mat);
+  }
+  return {paint,quad};
+})();
+
 const Glass=(()=>{
   'use strict';
   const vertex=`#version 300 es
@@ -6624,7 +6729,6 @@ const Glass=(()=>{
   layout(location=2)in vec3 tint;
   layout(location=3)in float kind;
   uniform mat4 vp;
-  uniform vec3 eye;
   uniform float flex,netX,cheer,time;
   uniform int pass;
   out vec3 P,N,C;
@@ -6634,14 +6738,12 @@ const Glass=(()=>{
     P=pos;N=normal;C=tint;
     veil=kind>=100.?fract(kind):0.;
     M=int(kind+.1)-(kind>=100.?100:0);
-    vec3 q=pos;
-    // Leave sight lines for both players when using the raised shared view.
-    if(M==8||M==10){
-      float away=smoothstep(5.3,7.28,eye.y)*smoothstep(2.,4.33,q.y);
-      float side=fract(kind)>.2?-1.:1.;
-      q.x+=side*max(0.,6.64-side*q.x)*.6*away;
+    if(pass==4){
+      gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,1.,1.);
+      return;
     }
-    if(M>=11){
+    vec3 q=pos;
+    if(M>=30){
       float phase=float(M)*23.719;
       float wave=sin(time*2.51+phase);
       q.y+=.021*wave+cheer*(.21+.16*sin(phase+time*10.));
@@ -6653,7 +6755,7 @@ const Glass=(()=>{
       q.z+=sin((.21-flex)*96.-d*4.)*flex*(1.-x*x)*.62/(1.+.68*d*d);
     }
     if(pass==1)q.y=-q.y;
-    gl_Position=pass==2?vec4((q.xz+q.y*vec2(.78,.93))/10.,0.,1.):vp*vec4(q,1.);
+    gl_Position=pass==2?vec4((q.xz+q.y*vec2(.83,.44))/vec2(6.8,9.5),-q.y*.24,1.):vp*vec4(q,1.);
   }`;
   const fragment=`#version 300 es
   precision highp float; precision highp int;
@@ -6666,7 +6768,7 @@ const Glass=(()=>{
   uniform int pass,venue;
   uniform float time;
   uniform bool lite,online,pairs;
-  uniform sampler2D shadows,mirror;
+  uniform sampler2D shadows,mirror,atlas,hall,hallDepth;
   float sat(float x){return clamp(x,0.,1.);}
   float hash(vec2 p){
     vec3 s=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -6679,211 +6781,207 @@ const Glass=(()=>{
     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
   }
   float fb(vec2 p) {return .55*noise(p)+.29*noise(p*2.21)+.16*noise(p*5.12);}
-  const vec3 sun=vec3(-.195,.094,-.976);
-  vec3 night(vec2 uv){
-    float h=uv.y;
-    vec3 col=mix(vec3(.99,.337,.38),vec3(.271,.133,.493),smoothstep(-.05,.23,h));
-    col=mix(col,vec3(.021,.042,.165),smoothstep(.2,.54,h));
-    float cloud=fb(vec2(uv.x*3.+time*.008,h*24.));
-    col+=vec3(.164,.084,.144)*smoothstep(.52,.79,cloud);
-    vec2 star=uv*116.;
-    float r=hash(floor(star));
-    col+=vec3(.86,.92,1.)*step(.939,r)*(1.-smoothstep(.016,.18,length(fract(star)-.5)))*(.76+.24*cos(time*2.+r*456.));
-    float d=length(uv-vec2(.169,.144));
-    col+=vec3(.32,.63,.93)*exp(-d*13.);
-    col=mix(col,vec3(.98,.99,1.),1.-smoothstep(.056,.058,d));
-    float haze=fb(vec2(uv.x*5.+time*.02,h*43.));
-    col=mix(col,vec3(.95,.469,.629),.32*smoothstep(.48,.82,haze)*(1.-smoothstep(.07,.35,h)));
-    return col;
+  const vec3 key=vec3(-.83,1.,-.44);
+  float band(float d,float width){float a=max(.001,fwidth(d)*.56);return 1.-smoothstep(width-a,width+a,abs(d));}
+  float contact(vec3 shoe){
+    vec2 v=(P.xz-shoe.xz)*vec2(1.,.75);
+    return exp(-dot(v,v)*50.-max(0.,shoe.y-.093)*14.);
   }
-  vec3 windows(vec3 pos,vec3 n){
-    vec2 pt=vec2(dot(pos.xz,abs(n.zx)),pos.y);
-    vec2 grid=pt*vec2(3.7,3.22);
-    vec2 cell=fract(grid);
-    float id=hash(floor(grid));
-    vec2 aa=min(vec2(.22),fwidth(grid)*.5);
-    vec2 pane=1.-smoothstep(vec2(.32,.21)-aa,vec2(.32,.21)+aa,abs(cell-.5));
-    float lit=step(.59,id)*pane.x*pane.y;
-    vec3 lamp=mix(vec3(.34,.68,1.),vec3(1.,.63,.46),smoothstep(.84,.87,id));
-    vec3 glass=C*(.77+.19*n.z+.21*n.x);
-    glass+=lamp*lit*abs(1.-n.y*n.y)*(.33+.44*id);
-    return mix(glass,vec3(.30,.21,.48),.4*smoothstep(18.,51.,distance(pos,eye)));
+  float compareAt(vec2 q,float z){
+    return smoothstep(z,z+.026,texture(shadows,q).r);
+  }
+  float occluded(float radius){
+    vec2 uv=(P.xz-P.y*key.xz)/vec2(13.6,19.)+.5;
+    vec2 d=radius*vec2(.0012,.00091);
+    float z=.24*P.y+.007;
+    return .28*compareAt(uv,z)+.18*(compareAt(uv+d,z)+compareAt(uv-d,z)
+      +compareAt(uv+vec2(d.x,-d.y),z)+compareAt(uv+vec2(-d.x,d.y),z));
+  }
+  // Project the clerestory onto the mat and players. Widen mullion
+  // penumbras towards the centre of the hall.
+  float sunlight(vec3 a){
+    float h=a.y+(8.9+a.x)*.883;
+    float u=a.z-.53*(a.x+8.9);
+    float slats=abs(fract(u/2.87)-.5)*2.;
+    float window=smoothstep(3.1,4.,h)*(1.-smoothstep(8.29,9.04,h));
+    return window*(.45+.55*smoothstep(.015,.23,slats))*(.8+.2*cos(u*8.76));
   }
   ${auroraSky}
-  vec3 world(vec3 v) {
-    float azimuth=atan(v.x,-v.z);
-    vec2 uv=vec2(azimuth,v.y/max(.01,length(v.xz)));
-    if(venue==1)return night(uv);
-    if(venue==3)return northern(uv);
-    if(venue==2)return vec3(.035,.056,.11);
-    float h=uv.y,d=length(uv-vec2(-.20,.096));
-    vec3 col=mix(vec3(1.,.75,.51),vec3(.99,.52,.48),smoothstep(-.02,.184,h));
-    col=mix(col,vec3(.28,.32,.59),smoothstep(.1,.48,h));
-    col=mix(col,vec3(.106,.175,.37),smoothstep(.46,.87,h));
-    vec2 c=vec2(uv.x*3.+time*.008,h*19.);
-    float cloud=fb(c+fb(c*.57+3.)*1.8);
-    col=mix(col,vec3(.98,.71,.64),smoothstep(.53,.78,cloud)*smoothstep(.06,.23,h)*.76);
-    col+=vec3(.16,.14,.08)*smoothstep(.60,.68,fb(c*vec2(1.3,3.)))*smoothstep(.02,.12,h);
-    col+=vec3(.28,.24,.12)*exp(-d*5.5)+vec3(.29,.35,.3)*exp(-d*19.);
-    col=mix(col,vec3(1.,1.,.87),1.-smoothstep(.042,.044,d));
-    // A succession of headlands, with a gap at the sunset.
-    for(int i=0;i<4;i++){
-      float fi=float(i),x=uv.x+fi*3.3;
-      float ridge=.012+(.055+.135*smoothstep(.08,.62,abs(uv.x+.20)))*(.22+fb(vec2(x*5.,1.97)))
-                      +.016*noise(vec2(42.*x,5.))-.036*fi;
-      ridge+=.024*abs(fract(x*8.)-.5)+.006*noise(vec2(177.*x,0.));
-      vec3 mountain=mix(vec3(.86,.51,.53),vec3(.19,.24,.40),fi/3.);
-      mountain+=vec3(.065,.045,.032)*noise(vec2(x*36.-h*35.,.2));
-      mountain+=vec3(.14,.084,.06)*(1.-smoothstep(.0,.12,h));
-      mountain+=vec3(.16,.085,.03)*exp(-abs(uv.x+.20)*4.);
-      col=mix(col,mountain,1.-smoothstep(ridge-.002,ridge,h));
+  vec3 glass(vec3 V){
+    // Parallax between the frame, nearby foliage and distant skyline.
+    vec3 ray=-V/max(.1,max(abs(V.x),abs(V.z)));
+    float x=abs(P.x)>8.7?ray.z:ray.x;
+    vec2 q=vec2(x,ray.y);
+    float y=ray.y;
+    if(venue==3)return northern(vec2(atan(V.x,V.z),ray.y-.089))*1.29;
+    if(venue==0){
+      float trees=fb(q*vec2(13.,14.))*.74+.26*fb(q*43.);
+      vec3 tops=mix(vec3(.085,.245,.217),vec3(.942,.957,.576),smoothstep(.22,.78,trees));
+      vec3 sky=mix(vec3(1.3,1.29,1.13),vec3(.61,.815,.98),smoothstep(.13,.7,y));
+      vec3 outSide=mix(tops,sky,smoothstep(.036,.105,y-.235*trees));
+      return outSide*.96+vec3(.29,.226,.137)*pow(sat(-V.x),6.)+.051;
     }
-    if(h<-.015){
-      float dep=-h-.015;
-      vec2 wave=vec2(uv.x*19.,log(dep+.024)*28.);
-      float flick=fb(wave+vec2(time*.24,time*.74));
-      float path=abs(uv.x+.20+(flick-.5)*.23);
-      col=mix(vec3(.91,.60,.57),vec3(.12,.36,.47),smoothstep(0.,.26,dep));
-      col+=(flick-.5)*vec3(.32,.37,.38);
-      col+=vec3(.73,.48,.21)*exp(-path*8.)*(.53+.47*flick);
-      col+=vec3(1.,.86,.56)*smoothstep(.59,.75,flick)*(.08+1.1*exp(-path*10.));
+    // One panorama around the hall. Put the seam on a building
+    // boundary so opposing windows show different parts of the city.
+    float azimuth=atan(ray.x,-ray.z)*.159154943+.5;
+    vec3 sky=mix(vec3(.843,.345,.26),vec3(.172,.245,.521),smoothstep(-.07,.095,y));
+    sky=mix(sky,vec3(.027,.043,.123),smoothstep(.074,.41,y));
+    for(int j=0;j<3;j++){
+      float layer=float(j),cell=10.-2.4*layer;
+      vec2 t=vec2(fract(azimuth+layer*.31)*floor(6.283185*cell+.5),y*cell);
+      float building=floor(t.x),b=hash(vec2(building,layer+2.));
+      float h=(.45+2.14*b*b-.35*layer);
+      if(t.y<h&&fract(t.x)>.047){
+        vec2 w=vec2(t.x*9.,t.y*11.);
+        float a=hash(floor(w)+17.*layer);
+        float bright=step(.72,a)*smoothstep(.13,.34,fract(w.x))*(1.-smoothstep(.32,.66,fract(w.y)));
+        sky=vec3(.042,.069,.147)+.053*(2.-layer)+.035*b;
+        sky+=mix(vec3(.54,.76,1.),vec3(1.,.66,.29),hash(vec2(building,floor(w.y))))*bright*.92;
+        if(b>.74&&h-t.y<.043&&fract(t.x)<.16)sky=vec3(1.,.24,.081);
+      }
     }
-    // Rejoin the horizon at the rear meridian.
-    vec3 farSide=mix(vec3(.25,.40,.51),vec3(.98,.6,.54),smoothstep(-.16,.07,h));
-    farSide=mix(farSide,vec3(.28,.32,.59),smoothstep(.14,.45,h));
-    return mix(col,farSide,smoothstep(2.87,3.14,abs(azimuth)));
-  }
-  float band(float d,float width){float a=max(.001,fwidth(d)*.56);return 1.-smoothstep(width-a,width+a,abs(d));}
-  float shade(vec2 x){
-    vec2 u=x*.05+.5;
-    float a=texture(shadows,u).r;
-    vec2 r=vec2(.0018,0);
-    return a*.28+.18*(texture(shadows,u+r).r+texture(shadows,u-r).r+texture(shadows,u+r.yx).r+texture(shadows,u-r.yx).r);
-  }
-  float contact(vec3 shoe){
-    vec2 v=(P.xz-shoe.xz)*vec2(1.,.72);
-    return exp(-dot(v,v)*45.-max(0.,shoe.y-.095)*14.);
+    return sky;
   }
   vec3 floorColor(vec3 V,vec2 st) {
     vec2 v=P.xz,a=abs(v);
-    float spec=pow(max(0.,dot(reflect(-V,vec3(0,1,0)),sun)),14.);
-    float plank=floor(v.x*6.);
-    vec2 board=vec2(v.x*6.,v.y*.53+hash(vec2(plank,5.)));
-    
-    float seam=1.-smoothstep(.0,.03,min(fract(board.x),fract(board.y)));
-    float fibre=noise(vec2(v.x*166.,v.y*2.8));
-    vec3 wood=mix(vec3(.116,.14,.227),vec3(.33,.205,.25),hash(floor(board))*.7);
-    wood+=(fibre-.5)*.037-seam*.046;
-    vec3 mat=mix(vec3(.045,.254,.322),vec3(.075,.535,.553),sat(1.-.038*a.y-.059*a.x));
-    if(venue==1){
-      mat=mix(vec3(.095,.108,.265),vec3(.167,.304,.66),sat(1.-.038*a.y-.059*a.x));
-      wood=vec3(.091,.107,.207)+wood*.19;
-      wood+=mix(vec3(.02,.25,.32),vec3(.39,.099,.26),smoothstep(-2.,2.,v.x))*smoothstep(2.,6.8,a.x);
-    }
-    if(venue==2){
-      mat=mix(vec3(.023,.214,.284),vec3(.024,.542,.451),sat(1.-.024*a.y-.041*a.x));
-      wood=vec3(.039,.128,.245)+wood*.136;
-    }
-    if(venue==3){
-      mat=mix(vec3(.066,.173,.35),vec3(.07,.485,.565),sat(1.-.044*a.y-.089*a.x));
-      wood=wood*vec3(.77,.94,1.11)+vec3(.017,.01,.047);
-      wood+=vec3(.29,.09,.014)*exp(-.51*length(vec2(a.x-5.82,min(a.y,8.-a.y))));
-    }
-    mat+=vec3(.005,.032,.04)*(1.-smoothstep(0.,2.2,a.x));
-    mat+=vec3(.014,.017,.017)*hash(floor(v*520.));
-    float court=max(a.x-3.49,a.y-7.14);
-    float singles=max(a.x-2.59,a.y-6.7);
+    vec2 board=vec2(v.x*6.2,v.y*.526+hash(vec2(floor(v.x*6.2),53.)));
+    float grain=noise(vec2(v.x*147.,v.y*1.86));
+    float seam=max(band(fract(board.x+.5)-.5,.013),band(fract(board.y+.5)-.5,.002));
+    vec3 oak=mix(vec3(.6,.395,.211),vec3(.96,.756,.49),hash(floor(board))*.6+.4*grain)-.112*seam;
+    float court=max(a.x-3.6,a.y-7.29);
     // In v1 the line centre is the outer limit. Paint inwards.
     float inset=online?.021:0.;
     float line=band(max(a.x-3.05+(pairs?inset:0.),a.y-6.7+(online?.022:0.)),.022);
-    if(a.x<3.06&&a.y<6.71) {
+    if(a.x<3.06&&a.y<6.71){
       line=max(line,max(band(a.x-2.59+inset,.021),band(a.y-1.98-inset,.021)));
       line=max(line,band(a.y-5.94+(pairs?inset:0.),.021));
       if(a.y>1.98)line=max(line,band(v.x,.021));
     }
-    if(!pairs&&singles>0.)mat*=vec3(.74,.78,.87);
-    if(a.x>3.05||a.y>6.7)mat*=vec3(.7,.73,.86);
-    mat=mix(mat,vec3(.89,.98,.91),line);
-    vec3 col=mix(mat,wood,smoothstep(-.008,.008,court));
-    col=mix(col,venue==0?vec3(.92,.53,.34):vec3(.21,.83,.93),band(court-.035,.014)*.95);
-    float l=sat(1.12-length((v-vec2(-1.7,1.))*vec2(.091,.042)));
-    col*=.72+.39*l;
-    float glass=court<0.?.055:.29;
-    vec2 distortion=vec2(fibre-.5,noise(v*92.)-.5)*.009;
-    vec3 ref=lite?col*.84:texture(mirror,st+distortion).rgb;
-    col=mix(col,ref,glass);
-    if(venue==0)col+=vec3(.65,.34,.19)*spec*(court<0.?.34:.86)*(.76+fibre*.38);
-    else {
-      float streak=pow(sat(1.-abs(a.x-4.76)*.65),3.)*(.81+.19*fibre);
-      col+=streak*(v.x<0.?vec3(.04,.25,.32):vec3(.26,.141,.29));
-      col+=vec3(.035,.067,.093)*pow(sat(dot(reflect(-V,vec3(0,1,0)),normalize(vec3(0.,1.,-2.6)))),9.);
+    float fleck=hash(floor(v*666.))-.5;
+    vec3 mat=venue==3?vec3(.14,.43,.51):venue==1?vec3(.103,.344,.59):venue==2?vec3(.093,.535,.38):vec3(.071,.456,.373);
+    mat*=1.+.044*(noise(v*3.)-.5)+.076*fleck;
+    mat*=1.-.047*band(fract(v.x*.556+.5)-.5,.002);
+    if(!pairs)mat*=1.-.155*smoothstep(2.57,2.62,a.x);
+    if(a.x>3.05||a.y>6.7)mat*=.84;
+    mat=mix(mat,vec3(.947,.965,.91),line);
+    float apron=smoothstep(-.009,.009,court);
+    vec3 base=mix(mat,venue==2?vec3(.12,.22,.345):oak,apron);
+    float sun=venue==0?sunlight(P):0.;
+    float shade=occluded(2.1);
+    float side=1.-smoothstep(.72,1.18,max(a.x/6.,a.y/9.24));
+    vec3 light=venue==0?vec3(.642,.783,.891)+vec3(.799,.655,.39)*sun*(1.-shade)
+      :mix(vec3(.405,.492,.68),vec3(1.05,1.13,1.21),side);
+    light*=1.-(venue==0?.21:.36)*shade;
+    vec3 result=base*light;
+    float grazing=pow(1.-V.y,3.);
+    vec2 d=vec2(.0016,.0076);
+    vec2 x=st+vec2(0.,.004*(grain+fleck-.5));
+    vec3 refl=lite?result*.67:(texture(mirror,x).rgb*2.+texture(mirror,x+d).rgb+texture(mirror,x-d).rgb
+      +texture(mirror,x+2.*d).rgb+texture(mirror,x-2.*d).rgb)/6.;
+    float gloss=mix(.069,venue==2?.14:.284,apron)+grazing*.15;
+    result=mix(result,refl,gloss);
+    result+=refl*refl*vec3(.26,.25,.221)*(grazing+.44*apron)*(.87+grain*.26);
+    vec2 back=abs(P.xz-vec2(0.,-1.3));
+    float pool=exp(-dot(back,back)*.012);
+    result*=.72+.29*pool;
+    result*=.65+.35*side;
+    result*=1.-.63*max(max(contact(shoeA),contact(shoeB)),max(contact(shoeC),contact(shoeD)));
+    result*=1.-.235*exp(-2.76*min(dot(v-nearP.xz,v-nearP.xz),dot(v-farP.xz,v-farP.xz)));
+    result*=1.-.56*exp(-dot(v-ball.xz,v-ball.xz)*141./(1.+ball.y*.55))/(1.+ball.y*.43);
+    vec2 baseplate=max(abs(vec2(a.x-3.24,a.y))-vec2(.28,.21),0.);
+    result*=1.-.58*exp(-15.*length(baseplate));
+    vec2 bench=max(abs(a-vec2(4.55,2.96))-vec2(.27,1.07),0.);
+    float stands=min(abs(a.y-8.51),a.y>1.51?abs(a.x-5.34):20.);
+    result*=1.-.46*exp(-6.9*length(bench))-.31*exp(-6.*stands);
+    return result;
+  }
+  vec3 lit(vec3 n,vec3 V){
+    vec3 rgb=C,L=normalize(key),H=normalize(L+V);
+    float NL=dot(n,L),vert=n.y*.5+.5;
+    float fres=pow(1.-sat(dot(n,V)),3.);
+    if(M==13||M==16)rgb=texture(atlas,C.xy).rgb*C.z;
+    if(M==16)return rgb*(venue==0?.915:1.);
+    if(M>=30)return rgb*(.28+.253*hash(vec2(float(M),4.))+.119*sin(P.x*24.+P.z*25.));
+    if(M==17)rgb*=.78+.22*noise(P.xz*21.);
+    if(M==18||M==19){
+      float u=abs(P.z)>11.?P.x:P.z;
+      if(M==18)rgb*=.78+.28*noise(vec2(u*105.,P.y*2.))-.28*band(fract(u*14.)-.5,.11);
+      else rgb*=.92+.08*sin(u*8.4)-.16*band(fract(u*.87)-.5,.013);
+      rgb*=.53+.46*smoothstep(.1,3.4,P.y);
     }
-    float sh=shade(v);
-    col*=mix(vec3(1),vec3(.51,.57,.71),sh);
-    vec2 k=vec2(1.,1.65);
-    col*=1.-.46*exp(-dot((v-nearP.xz)*k,(v-nearP.xz)*k)*3.);
-    col*=1.-.46*exp(-dot((v-farP.xz)*k,(v-farP.xz)*k)*3.);
-    col*=1.-.61*max(max(contact(shoeA),contact(shoeB)),max(contact(shoeC),contact(shoeD)));
-    float bd=length(v-ball.xz);
-    col*=1.-.62*exp(-bd*bd*135.)/(1.+ball.y*.24);
-    return col;
+    bool body=M>=10&&M<=14;
+    float shade=body&&pass==0?occluded(.81):0.;
+    if(M==12)rgb*=.74+.55*noise(vec2(P.x*419.+P.z*291.,P.y*31.));
+    vec3 bounce=mix(vec3(.336,.399,.397),vec3(.798,.865,1.01),vert);
+    vec3 colour=venue==0?vec3(1.,.789,.555):vec3(.67,.84,1.);
+    float diffuse=M==10?sat((NL+.26)*.86):sat(NL);
+    float direct=venue==0?.57+.54*sunlight(P):.81;
+    vec3 light=bounce+colour*direct*diffuse*(1.-shade);
+    if(body){
+      light+=vec3(.43,.36,.27)*sat(dot(n,vec3(.8,.52,-.27)));
+      light*=1.-.18*shade;
+      if(M==10)light+=vec3(.21,.047,.034)*sat(.43-NL);
+      if(M==11||M==13)rgb*=.975+.05*hash(floor((P.xy+P.z)*414.));
+    }
+    vec3 result=rgb*light;
+    float spec=pow(sat(dot(n,H)),M==5?41.:23.);
+    result+=colour*spec*(M==5?.61:M==10?.138:M==12?.098:.044)*(1.-shade);
+    result+=colour*fres*sat(NL+.24)*(M==12?.079:body?.32:.13);
+    if(M==12)result+=vec3(.061,.056,.051)*pow(sat(vert),4.);
+    if(M==6)result=mix(result,C,.51);
+    if(body)result*=.69+.31*smoothstep(.0,.155,P.y);
+    return result;
   }
   void main(){
-    // Portrait and rally cameras can be behind the near grandstand.
-    // Cut away its back wall and scoreboard, including their reflections.
-    if(venue!=0&&abs(eye.z)>8.54&&P.z*sign(eye.z)>8.52&&M!=2&&M!=3&&abs(P.x)<7.3)discard;
-    if(pass==2){outColor=vec4(1.);return;}
-    if(pass==1&&P.y<-.02&&M!=2)discard;
     vec2 st=gl_FragCoord.xy/size;
+    if(pass==4){
+      // Filter the seating, windows and signs separately so neither the
+      // player nor the shuttle develops a bright halo around the outline.
+      vec4 center=texture(hall,st);
+      vec2 r=vec2(.99,.99)*center.a*size.y/740./size;
+      vec3 blur=texture(hall,st+r).rgb+texture(hall,st-r).rgb+
+        texture(hall,st+vec2(r.x,-r.y)).rgb+texture(hall,st+vec2(-r.x,r.y)).rgb;
+      outColor=vec4(center.rgb*.25+.1875*blur,1.);return;
+    }
+    if(pass==0&&!lite&&gl_FragCoord.z>texelFetch(hallDepth,ivec2(gl_FragCoord.xy),0).r+.000002)discard;
+    // Only cut the obstacles directly behind this baseline. During a
+    // side-on replay the end of the opposite side wall is still visible.
+    if(M!=3&&abs(eye.z)>8.15&&P.z*sign(eye.z)>8.11&&abs(P.x)<6.1
+      &&(abs(eye.z)>10.5||abs(P.z)<10.5))discard;
+    if(pass==2){outColor=vec4(P.y*.24,0.,0.,1.);return;}
     vec3 V=normalize(eye-P),n=normalize(N),col=C;
     if(pass==1)V=normalize(eye*vec3(1,-1,1)-P);
-    if(M==2)col=world(-V);
-    else if(M==3)col=floorColor(V,st);
+    if(M==3)col=floorColor(V,st);
     else if(M==4){
-      vec2 net=vec2(P.x,P.y-.026*P.x*P.x/9.3025)*34.;
-      vec2 gap=abs(fract(net)-.5),px=max(fwidth(net),vec2(.01));
-      float thread=max(1.-smoothstep(.045,.046+px.x*.65,gap.x),1.-smoothstep(.045,.046+px.y*.65,gap.y));
-      float opacity=mix(.11+.46*thread,.27,smoothstep(.36,.9,max(px.x,px.y)));
-      outColor=vec4(C,opacity);return;
-    }else if(M==7)col=windows(P,n);
-    else if(M==9)col=C*(.78+.22*cos(P.x+P.z-time*2.));
-    else if(M>=11)col=C*(.58+.082*sin(float(M)*7.)+.05*sin(time*5.+float(M)));
-    else if(M!=1){
-      float l=dot(n,normalize(vec3(-.76,.98,-.68)));
-      float top=dot(n,vec3(0,1,0));
-      float rim=pow(1.-sat(dot(n,V)),3.);
-      vec3 light=vec3(.71,.77,.90)+top*vec3(.22,.20,.18)+vec3(.55,.32,.17)*max(0.,l);
-      if(venue!=0){
-        light=vec3(.65,.73,.95)+max(0.,n.y)*.49+max(0.,l)*.22;
-        if(venue==1)light+=mix(vec3(.11,.33,.31),vec3(.41,.08,.22),.5+.5*n.x)*abs(n.x);
+      vec2 net=vec2(P.x,P.y-.026*P.x*P.x/9.3025)*48.;
+      vec2 px=max(fwidth(net),vec2(.01));
+      vec2 weave=1.-smoothstep(max(vec2(0.),.041-px*.4),.041+px*.49,abs(fract(net)-.5));
+      float mesh=mix(.062+.605*max(weave.x,weave.y),.223,smoothstep(.44,.97,max(px.x,px.y)));
+      outColor=vec4(C,mesh);return;
+    }else if(M==7)col=glass(V);
+    else if(M!=1)col=lit(n,V);
+    if(pass!=1){
+      float farAway=smoothstep(7.,27.,length(P-eye));
+      vec3 fog=venue==0?vec3(.68,.786,.823):vec3(.163,.214,.397);
+      col=mix(col,fog,farAway*(venue==0?.24:.21));
+      if(venue==0){
+        float glow=pow(sat(dot(-V,normalize(vec3(-.56,.31,-1.)))),8.);
+        col+=vec3(.151,.121,.078)*glow*smoothstep(0.,12.,length(eye-P));
+      }else if(venue==2){
+        vec3 src=normalize(vec3(sign(-V.x)*4.3,5.4,-sign(eye.z)*9.4)-eye);
+        float d=length((V.xy+src.xy)*vec2(.48,1.));
+        col+=vec3(.46,.69,1.)*exp(-d*24.)*smoothstep(2.,5.3,P.y);
       }
-      col=C*light;
-      col+=vec3(1.,.54,.26)*rim*sat(l+.23)*.65;
-      col+=vec3(.17,.11,.17)*max(-top,0.)*.39;
-      if(M==5)col+=vec3(.24,.13,.12)*pow(sat(dot(n,normalize(sun+V))),12.);
-      if(M==6||M==10)col=mix(col,C,.51);
-      float mist=smoothstep(13.,35.,length(eye-P));
-      col=mix(col,venue==0?vec3(.96,.58,.57):vec3(.21,.22,.42),mist*.62);
-    }
-    if(pass==0){
-      float glare=pow(sat(dot(-V,sun)),32.);
-      if(venue==0)col+=glare*vec3(.105,.05,.012);
-      if(venue==2){
-        vec3 ray=vec3(abs(V.x),-V.y,abs(V.z));
-        vec3 src=normalize(vec3(3.62,6.34,9.84)-vec3(0.,eye.y,-abs(eye.z)));
-        float spots=length((ray.xy-src.xy)*vec2(.38,1.));
-        col+=vec3(.28,.56,.92)*exp(-spots*18.);
-        col+=vec3(.05,.13,.22)*smoothstep(1.92,6.,P.y);
-      }
-      vec2 d=(st-.5)*vec2(1.,.86);
-      col*=1.035-.32*dot(d,d);
-      col+=(hash(gl_FragCoord.xy)-.5)*.009;
+      vec2 t=st-.5;
+      col*=1.046-.362*dot(t,t);
+      col=col*1.039-.018;
+      col+=(hash(gl_FragCoord.xy)-.5)*.018;
     }
     if(veil>.01){
       if(hash(floor(gl_FragCoord.xy))<veil)discard;
       col=mix(col,vec3(.36,1.,.94),veil*.9);
     }
-    outColor=vec4(col,1.);
+    outColor=vec4(col,M==3?0.:smoothstep(6.,18.,length(P-eye)));
   }`;
   class Renderer{
     constructor(canvas,light=false) {
@@ -6899,13 +6997,18 @@ const Glass=(()=>{
       if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
       gl.useProgram(pr);
       this.u={};
-      for(const name of ['vp','eye','time','pass','lite','online','pairs','venue','cheer','flex','netX','shoeA','shoeB','shoeC','shoeD','size','shadows','mirror','nearP','farP','ball'])
+      for(const name of ['vp','eye','time','pass','lite','online','pairs','venue','cheer','flex','netX','shoeA','shoeB','shoeC','shoeD','size','shadows','mirror','atlas','hall','hallDepth','nearP','farP','ball'])
         this.u[name]=gl.getUniformLocation(pr,name);
       gl.uniform1i(this.u.shadows,0);gl.uniform1i(this.u.mirror,1);
       // Use a complete, separate sampler binding while writing to each
       // offscreen target. No pass samples a texture it is also drawing to.
       this.empty=this.target(1,1,false).tex;
-      Shape.targets(this,light,false);
+      Shape.targets(this,light,true);
+      gl.uniform1i(this.u.atlas,2);gl.uniform1i(this.u.hall,3);gl.uniform1i(this.u.hallDepth,4);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D,this.atlas=gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.activeTexture(gl.TEXTURE0);
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     }
@@ -6917,15 +7020,20 @@ const Glass=(()=>{
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
       gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
       gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
-      let rb;
-      if(depth){
+      let rb,depthTex;
+      if(depth==='hall'){
+        depthTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,depthTex);
+        for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depthTex,0);
+      }else if(depth){
         rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);
         gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
         gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
       }
       if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Framebuffer');
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);
-      return {tex,fb,w,h,rb};
+      return {tex,fb,w,h,rb,depthTex};
     }
     release(scene){
       for(const mesh of Object.values(scene))if(mesh?.vao){
@@ -6948,6 +7056,14 @@ const Glass=(()=>{
     }
     render(scene,cam,time,near,far,ball){
       const gl=this.gl,u=this.u,{world,ground,posts,net,people,fx}=scene;
+      // Snapshots restored for a drill contain new arrays with identical colours.
+      const printKey=[world.shirt,world.farShirt,world.stage,world.guest].join('|');
+      if(this.printKey!==printKey){
+        this.printKey=printKey;
+        gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.atlas);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,Prints.paint(world.shirt,world.farShirt,world.stage,world.guest));
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
       this.upload(people,true);this.upload(fx,true);
       gl.uniformMatrix4fv(u.vp,false,cam.matrix);gl.uniform3fv(u.eye,cam.eye);
       gl.uniform1f(u.flex,scene.netHit||0);gl.uniform1f(u.netX,scene.world.netX||0);
@@ -6964,7 +7080,15 @@ const Glass=(()=>{
         gl.bindFramebuffer(gl.FRAMEBUFFER,target?.fb||null);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       };
-      bind(0,this.empty);bind(1,this.empty);
+      bind(0,this.empty);bind(1,this.empty);bind(3,this.empty);bind(4,this.empty);
+      const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+      if(this.light||this.hall?.w!==w||this.hall.h!==h){
+        if(this.hall){
+          gl.deleteFramebuffer(this.hall.fb);gl.deleteTexture(this.hall.tex);
+          gl.deleteTexture(this.hall.depthTex);this.hall=null;
+        }
+        if(!this.light){this.hall=this.target(w,h,'hall');bind(4,this.empty)}
+      }
       pass(2,this.shadow);draw(posts);draw(people);
       if(!this.light){
         pass(1,this.reflection);draw(world);draw(posts);draw(people);
@@ -6972,7 +7096,15 @@ const Glass=(()=>{
         gl.enable(gl.BLEND);draw(net);gl.disable(gl.BLEND);
       }
       bind(0,this.shadow.tex);bind(1,this.reflection?.tex||this.empty);
-      pass(0);draw(ground);draw(world);draw(posts);draw(people);
+      if(this.light){
+        pass(0);draw(ground);draw(world);
+      }else{
+        pass(3,this.hall);draw(ground);draw(world);
+        pass(4);bind(3,this.hall.tex);bind(4,this.hall.depthTex);
+        gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
+        gl.uniform1i(u.pass,0);
+      }
+      draw(posts);draw(people);
       // The opaque cork writes depth first. Only the part behind the
       // tape is then seen through the transparent mesh.
       draw(fx);
@@ -6982,252 +7114,162 @@ const Glass=(()=>{
   return {Renderer,vertex,fragment};
 })();
 
-// Both new venues use the same court coordinates. Static stands and the
-// skyline are built once per selection. Only the scoreboard changes per rally.
+// Four walls share a local coordinate system: +u is screen right looking
+// out from mid-court and positive depth is towards the playing surface.
 const Venues=(()=>{
-  const {X,Y,Z,TAU,mad,add,frame,mul,lerp}=Shape;
-  const mint=0x63f7e8,blue=0x74a5ff,pink=0xff7197,amber=0xffb269;
-  function emblem(m,x,y,z,size,c){
-    const pos=(a,b)=>[x+size*a,y+size*b,z];
-    for(let j=-1;j<=1;j++){
-      const a=j*.35-.22;
-      m.quad(pos(a,0),pos(a+.23,0),pos(a+.64,.56),pos(a+.41,.56),c,1);
-    }
-    m.tri(pos(-.55,-.05),pos(-.14,-.05),pos(-.38,-.21),amber,1);
-  }
-  function city(m,rnd,pick){
-    const steel=0x152040;
-    for(let layer=0;layer<3;layer++){
-      const count=[47,34,24][layer],rad=[41,31,21][layer];
-      for(let i=0;i<count;i++){
-        const a=(i+.29*layer)*TAU/count,dir=[Math.sin(a),0,-Math.cos(a)];
-        const d=rad+rnd()*3.5,x=d*dir[0],z=d*dir[2];
-        const w=2.2+rnd()*2.65,y=-1+rnd()**2*10.35-layer*1.24;
-        const roof=Math.abs(x)<4&&z<0?Math.min(y,3.44):y;
-        const c=pick([0x17244b,0x241846,0x1e315e,0x362451,0x1e2542]);
-        m.box([x,(roof-15)*.5,z],[w,roof+15,w],c,7);
-        const trim=pick([mint,pink,blue,0x9b79fd]);
-        if(i%3===0){
-          m.box([x,roof+.37,z],[.71*w,.74,.71*w],steel,7);
-          m.box([x,roof,z],[w+.04,.061,w+.04],trim,1);
-          m.box([x,roof+1.36,z],[.062,1.45,.062],steel,1);
-          m.box([x,roof+2.09,z],[.075,.109,.075],pink,1);
-        }else if(i%3===1){
-          m.box([x-w*.5,roof-2,z+w*.5],[.056,4,.056],trim,1);
+  'use strict';
+  const mint=0xb6ffea,pink=0xff8c62,steel=0x46545d,black=0x131e28;
+  function build(m,id,rnd,pick){
+    const day=!id||id===3,tour=id===2;
+    function wall(end,s){
+      const width=end?8.9:11.5,r=end?11.5:8.9;
+      const p=(u,h,d=0)=>end?[-s*u,h,s*(r-d)]:[s*(r-d),h,s*u];
+      const box=(u,h,d,w,b,l,c,t=0)=>m.box(p(u,h,d),end?[w,b,l]:[l,b,w],c,t);
+      const face=(u,y,d,w,h,c,t=0)=>m.quad(p(u-w/2,y,d),p(u+w/2,y,d),p(u+w/2,y+h,d),p(u-w/2,y+h,d),c,t);
+      const print=(u,y,d,w,h,b)=>Prints.quad(m,p(u-w/2,y,d),p(u+w/2,y,d),p(u+w/2,y+h,d),p(u-w/2,y+h,d),b);
+      const n=end?6:8,span=2*width/n;
+      face(0,-.03,0,2*width,14.95,day?0xa29a89:0x202839,17);
+      if(!tour){
+        // High transoms, graphite framing and sound-absorbing timber panels.
+        const sill=id===3?2.18:day?3.62:1.26;
+        face(0,sill,.045,width*2,8.75-sill,0xffffff,7);
+        for(let k=0;k<n;k++){
+          const x=(k+.5)*span-width;
+          for(const u of [-1,0,1])box(x+u*span*.25,(8.75+sill)/2,.113,.048,8.75-sill,.106,steel);
+          if(day){
+            face(x,.02,.11,span,sill-.02,0xae754b,18);
+            face(x,.09,.16,span-.08,1.52,0x20454d,19);
+            box(x,1.63,.17,span,.049,.055,0x0d2634);
+          }else face(x,.02,.11,span,sill,0x233649,19);
         }
-      }
-    }
-    // A luminous broadcast mast set off the centre line.
-    const x=-8.1,z=-25;
-    m.box([x,-2,z],[3.8,7.6,3.1],0x1b234f,7);
-    m.box([x,1.8,z],[3.83,.067,3.16],pink,1);
-    for(const s of [-1,1]){
-      m.rod([x+s*1.06,1,z],[x+s*.14,9,z],.112,.083,steel,1);
-      m.rod([x+s*.97,1,z+.09],[x+s*.15,9,z+.09],.037,.021,pink,1);
-    }
-    m.rod([x,6,z],[x,13,z],.125,.024,0xffb2c1,1);
-    for(let i=0;i<4;i++)m.rod([x,8.6+.3*i,z],[x,8.87+.3*i,z],1.02-.08*i,.92-.08*i,i%2?steel:mint,1,18);
-    for(let k=0;k<4;k++){
-      const end=k>1,s=k%2?1:-1;
-      const p=(u,y,r=0)=>end?[u,y,s*(8.86+r)]:[s*(7.04+r),y,u];
-      const w=end?7.04:8.86;
-      for(let j=-8;j<=8;j++){
-        const u=j*w/8;
-        m.box(p(u,.56),[.05,1.12,.05],steel);
-        m.box(p(u,.97),[.087,.088,.087],mint,1);
-      }
-      for(const y of [.11,.27,1.1])m.box(p(0,y),end?[w*2,.043,.051]:[.051,.043,w*2],y===.11?blue:steel,1);
-      m.box(p(0,.014,-.17),end?[w*2,.016,.074]:[.074,.016,w*2],s>0?pink:mint,1);
-    }
-    for(const s of [-1,1]){
-      const tone=s>0?pink:mint;
-      for(const z of [-7.91,-2.32,2.32,7.91]){
-        const a=[s*6.38,.03,z],b=[s*6.38,4.02,z],c=[s*5.36,4.64,z];
-        m.rod(a,b,.106,.086,steel);m.rod(b,c,.084,.084,steel);
-        m.rod(add(a,[-s*.08,0,0]),add(b,[-s*.08,0,0]),.033,.034,tone,1);
-        m.box(c,[.39,.17,1.32],steel);
-        m.box(add(c,[0,-.096,0]),[.31,.051,1.19],0xe2eeff,1);
-        for(let i=0;i<4;i++)m.box([s*(4.15+i*.27),.016,z],[.137,.02,.067],tone,1);
-      }
-      for(const z of [-5.14,5.14]){
-        m.box([5.88*s,.292,z],[.84,.58,2.99],steel,1);
-        m.box([5.88*s,.43,z],[.87,.04,3],tone,1);
-        for(let i=0;i<96;i++){
-          const a=[s*5.88+rnd()*.72-.36,.58,z+rnd()*2.82-1.41];
-          m.tri(a,add(a,[.15,0,.09]),add(a,[rnd()-.47,.16+rnd()*.75,rnd()-.5]),pick([0x295377,0x316687,0x224a6e]),6);
+        for(let j=0;j<=4;j++)box(0,sill+(8.75-sill)*j/4,.161,2*width,j?.067:.167,.18,steel);
+        box(0,sill-.14,.22,2*width,.082,.25,black);
+        box(0,.054,.23,2*width,.098,.044,black);
+        for(let i=0;i<=n;i++){
+          const x=span*i-width;
+          box(x,7.42,.18,.212,14.84,.32,day?0x70695f:steel);
+          box(x,7.42,.35,.235,14.84,.05,black);
+          if(end&&i>0&&i<n&&i!==n/2&&day){
+            box(x,2.87,.45,.105,.39,.23,black);
+            box(x,2.862,.59,.129,.216,.044,0xffe2b0,1);
+          }
+          if(i!==n&&day&&!end){
+            box(x+span*.5,3.01,.32,1.86,.04,.08,black);
+            box(x+span*.5,2.967,.32,1.78,.052,.074,0xffedce,1);
+          }
         }
-      }
-      for(let i=0;i<7;i++)m.box([s*3.92,.015,.17*(i-3)],[.5,.017,.065],i%3?steel:tone,1);
-    }
-  }
-  function arena(m,rnd,pick){
-    const steel=0x131e37,wall=0x0b1226,cyan=0x42ddf6;
-    m.box([0,12,0],[42,.29,49],wall,1);
-    for(let k=0;k<4;k++){
-      const s=k%2?-1:1,end=k>1;
-      const rim=end?9.18:7.5;
-      const p=(u,h,d=0)=>end?[u,h,s*(rim+d)]:[s*(rim+d),h,u];
-      const box=(u,h,d,w,y,l,c,id=1)=>m.box(p(u,h,d),end?[w,y,l]:[l,y,w],c,id);
-      const span=end?7.54:9.21;
-      box(0,6,10,43,12,.51,wall);
-      box(0,.49,-.41,span*2,.98,.19,steel);
-      box(0,.91,-.52,span*2,.036,.023,cyan);
-      box(0,.088,-.52,span*2,.082,.024,blue);
-      for(let j=-3;j<=3;j++){
-        const u=j*span/3.56;
-        box(u,.49,-.52,span*.538,.74,.022,j%2?0x22355c:0x184764);
-        for(const d of [-1,0,1]){
-          const a=.39*d+u;
-          m.quad(p(a-.23,.28,-.551),p(a+.008,.28,-.551),p(a+.33,.7,-.551),p(a+.09,.7,-.551),j%2?0x63d6eb:0x7df9dd,1);
+        if(end){
+          box(0,8.8,.32,width*2,.14,.31,steel);
+          const y=id===3?1.88:day?3.22:2.17;
+          box(0,y,.439,5.34,1.38,.09,black);
+          print(0,y-.64,.489,5.22,1.28,[0,768,1024,256]);
+          for(const k of [-1,1]){
+            m.rod(p(k*2.5,y+.61,.43),p(k*2.5,8.8,.43),.009,.009,black);
+            const x=6.42*k;
+            box(x,1.18,.33,1.68,2.36,.32,black);
+            for(const t of [-1,1]){
+              box(x+.391*t,1.12,.506,.738,2.18,.08,steel);
+              face(x+.391*t,1.39,.551,.43,.64,0x142732);
+              box(x+.112*t,.954,.57,.042,.347,.069,0xc5bdae,5);
+            }
+            face(x,2.425,.42,.47,.158,0x76ffca,1);
+          }
         }
-      }
-      for(let row=0;row<10;row++){
-        const top=row>5?1:0,d=.77*row+top*1.67,h=.61+row*.47+top*.91;
-        const edge=span+d;
-        box(0,h-.224,d,2*edge,.49,.81,row%2?0x15233b:0x101933);
-        if(row===6){
-          box(0,h-.53,d-1.21,2*edge-1,.8,.29,0x132b51);
-          box(0,h-.6,d-1.39,2*edge-1,.19,.03,blue,9);
-        }
-        for(let j=-Math.floor(edge/.7)+1;j<edge/.7-1;j++){
-          if(j%10===5||j%10===-5||rnd()<.065)continue;
-          const u=j*.7+(rnd()-.5)*.13,y=h+.27+.11*rnd();
-          const shirt=pick([0x205e93,0x692d61,0x406389,0x293665,0x135a68,0x957398,0x404677,0x193552]);
-          const skin=pick([0xa87367,0x7f6174,0x947677,0xb68f84]);
-          // Six-sided spectator silhouettes. A per-seat phase animates the
-          // tiers in the vertex shader without rebuilding the grandstand.
-          const material=11+Math.floor(rnd()*24);
-          const panel=(a,b,c,d,t)=>m.quad(p(u-a,y+b,d),p(u+a,y+b,d),
-            p(u+a*.87,y+c,d),p(u-a*.87,y+c,d),t,material);
-          const section=(a,b,w,h,c,depth=d)=>m.quad(
-            p(u-a,y+w,depth),p(u+a,y+w,depth),p(u+b,y+h,depth),p(u-b,y+h,depth),c,material);
-          section(.196,.235,-.25,.18,shirt);
-          section(.235,.086,.18,.247,shirt);
-          section(.055,.116,.214,.332,skin,d-.041);
-          section(.116,.108,.332,.417,skin,d-.043);
-          section(.129,.117,.391,.47,0x181833,d-.047);
-          section(.117,.066,.47,.516,0x191931,d-.048);
-          if(j%3===1)section(.13,.091,.376,.459,0x396391,d-.054);
-          if(rnd()>.57){
-            for(const f of [-1,1]){
-              const height=.28+.219*rnd();
-              m.quad(p(u+f*.13,y+.11,d),p(u+f*.203,y+.06,d),
-                p(u+f*.318,y+height,d),p(u+f*.27,y+height+.04,d),shirt,material);
+      }else{
+        // Stepped seating. Silhouettes overlap between rows. Each spectator
+        // has a phase shared by their body, scalp, raised arms and face.
+        const d0=end?2.13:2.83;
+        for(let row=0;row<7;row++){
+          const h=.34+row*.442,d=d0-row*.344;
+          box(0,h-.327,d-.16,2*width,.654,.372,0x1a2b3b);
+          for(const sign of [-1,1])box(sign*3.66,h+.04,d,.467,.052,.038,0x65849a,1);
+          for(let j=-15;j<=15;j++){
+            if(Math.abs(j)===8||rnd()<.042)continue;
+            const x=j*.461+rnd()*.096,y=h+.78+rnd()*.166,k=30+Math.floor(24*rnd());
+            const tee=pick([0x345074,0xc35139,0x1f526e,0xc4bfac,0x323441,0x7b878b,0x398f89,0x385691]);
+            const tone=pick([0xd89e71,0xbb835c,0xf0bb97,0x975842]);
+            const cap=pick([0x282126,0x15191f,0x201c22,0x503a2d,0xaf7541]);
+            const part=(a,b,c,e,f,t,ink,front)=>{
+              m.quad(p(x+a-c,y+b,d+front),p(x+a+c,y+b,d+front),
+                p(x+e+t,y+f,d+front),p(x+e-t,y+f,d+front),ink,k);
+            };
+            const lean=(rnd()-.5)*.085;
+            part(0,-.54,.159,lean*.67,-.227,.21,tee,.045);
+            part(lean*.67,-.227,.21,lean,-.148,.102,tee,.045);
+            part(lean,-.162,.047,lean,-.071,.064,tone,.049);
+            part(lean,-.111,.04,lean,-.05,.078,tone,.05);
+            part(lean,-.05,.078,lean,.046,.09,tone,.05);
+            part(lean,.022,.094,lean,.08,.084,cap,.055);
+            part(lean,.08,.084,lean,.116,.042,cap,.055);
+            const up=rnd()<.197;
+            for(let t of [-1,1]){
+              const a=lean*.67+.175*t,b=a+.061*t;
+              const c=up?.305*t:.056*t,e=up?.165:-.42;
+              part(a,-.194,.029,b,up?-.077:-.36,.047,tee,.052);
+              part(b,up?-.077:-.36,.034,c,e,.024,tone,.062);
+              part(c,e-.016,.03,c,e+.043,.023,tone,.062);
+              part(t*.107,-.77,.059,t*.105,-.51,.091,0x2c3849,.084);
             }
           }
-          if((j+row)%4===0){
-            const x=u+.255;
-            m.quad(p(x,y+.25,d-.119),p(x+.043,y+.25,d-.119),p(x+.103,y+.538,d-.119),p(x+.057,y+.538,d-.119),j<0?mint:0xff837f,9);
+        }
+        for(const y of [1.16,4.11,4.26,6.98]){
+          box(0,y,2.33,2*width,.072,.08,steel);
+          box(0,y+.035,2.382,2*width,.028,.016,y<2?0xff9065:0x9ddffa,1);
+        }
+        for(let j=-5;j<=5;j++)box(j*1.54,.55,d0+.143,.044,1.15,.056,steel);
+        if(end){
+          box(0,4.126,2.414,5.24,1.942,.15,black);
+          box(0,4.1,2.497,.033,1.42,.004,0x486d79,1);
+          print(0,5.122,2.49,4.17,1.042,[0,768,1024,256]);
+          for(const k of [-1,1]){
+            for(let i=0;i<6;i++)for(let j=0;j<2;j++)
+              face(k*(3.58+i*.313),5.187+.267*j,2.11,.222,.191,0xecf8ff,1);
           }
-          if(rnd()<.09)panel(.031,.236,.308,d-.054,0xffe4bc);
         }
       }
-      box(0,7.92,8.91,2*span+16,.16,.1,cyan,9);
-      box(0,8.31,8.95,2*span+16,.04,.1,blue);
-      // Ceiling gantries above each bank of seats.
-      for(const h of [6.27,6.7])box(0,h,.84,span*2,.077,.088,0x324c70);
-      for(let j=-10;j<10;j++){
-        const u=span*j/10;
-        m.rod(p(u,6.27,.84),p(u+span*.05,6.7,.84),.032,.032,0x36537c,1,4);
-        m.rod(p(u+span*.05,6.7,.84),p(u+span*.1,6.27,.84),.032,.032,0x36537c,1,4);
-        if(Math.abs(j)<3&&end)continue;
-        if(j%5===0)continue;
-        box(u,6.38,.63,.55,.245,.092,0xd3f4ff);
-        box(u,6.14,.65,.54,.045,.096,cyan);
+      // Freestanding perimeter boards and court furniture.
+      const dist=end?3.055:3.66;
+      for(let i=-2;i<=2;i++){
+        if(!end&&!i)continue;
+        const w=end?2.34:3.17,u=i*(w+.033);
+        box(u,.346,dist-.127,w,.693,.214,black);
+        const k=(i+(end?4:7))%4;
+        print(u,.044,dist,w-.022,.603,[k%2*512,512+(k>>1)*128,512,128]);
       }
-      if(end){
-        box(0,4.10,.06,6.07,2.22,.31,0x070f21);
-        for(const side of [-1,1]){
-          box(1.49*side,3.03,-.11,2.95,.064,.05,side<0?mint:pink);
-          box(2.77*side,5.98,.041,.047,1.8,.055,steel);
-          box(2.77*side,4.11,-.11,.054,1.34,.031,side<0?mint:pink);
-        }
-        emblem(m,0,3.91,s*(rim-.115),.82,0xf8fcff);
-      }
-    }
-    for(const s of [-1,1])for(let i=0;i<31;i++){
-      m.box([s*5.52,.01,(i-15)*.54],[.122,.014,.19],i%5?0x335276:cyan,1);
-    }
-  }
-  function lake(m,rnd,pick){
-    const wood=0x3a2437,cedar=0x895244,snow=0xb7daff,glow=0xffd185;
-    const pole=(a,b,w,t=wood,material=0)=>m.rod(a,b,w,w,t,material,6);
-    function fir(x,z,h,base){
-      pole([x,base,z],[x,base+h*.9,z],.028*h);
-      for(let i=0;i<4;i++){
-        const y=base+(.1+i*.19)*h,r=h*(.228-i*.031+.016*Math.sin(x*17+i*21)),top=y+(.42-.028*i)*h;
-        m.rod([x,y,z],[x,top,z],r,.012,0x183452,0,8);
-        m.rod([x,y+.059*h,z],[x,top+.03*h,z],r*.86,.005,i%2?0xbbdbfa:0x85b7e4,0,8);
-      }
-    }
-    for(let j=0;j<2;j++){
-      const s=j?1:-1;
-      for(let i=0;i<21;i++){
-        const x=s*(7.17+rnd()*3.89),z=(i-10)*1.38;
-        fir(x,z,1.8+rnd()*4.78,-1.09);
-      }
-      for(let i=0;i<11;i++){
-        const x=s*(5.8+rnd()*10),z=-14-rnd()*8;
-        fir(x,z,1.7+rnd()*4.5,-1.6);
-      }
-      // Timber deck with glowing lanterns and a bowed string of bulbs.
-      m.box([s*6.71,.61,0],[.11,.112,18],cedar);
-      m.box([s*6.71,.698,0],[.127,.059,18],snow,6);
-      for(let i=-4;i<=4;i++)m.box([s*6.71,.376,i*2.17],[.153,.83,.173],wood);
-      for(let z=-8;z<=8;z+=8){
-        const x=s*5.83;
-        pole([x,0,z],[x,4.54,z],.071);
-        m.box([x,.22,z],[.29,.44,.29],wood);
-        for(const y of [1.06,1.63])m.box([x,y,z],[.38,.083,.38],wood);
-        m.box([x,1.357,z],[.288,.518,.288],glow,1);
-        m.box([x,1.705,z],[.391,.087,.391],snow);
-        if(z===8)continue;
-        let a=[x,4.43,z];
-        for(let i=1;i<=14;i++){
-          const u=i/14,b=[x,4.43-u*(1-u)*3.34,z+8*u];
-          pole(a,b,.012);
-          pole(b,add(b,[0,-.13,0]),.009);
-          m.oval(add(b,[0,-.152,0]),[.058,.082,.058],i%3?0xffe1a7:0xffa875,1,6);
-          a=b;
-        }
-      }
-      for(let i=0;i<10;i++){
-        const x=s*(4.25+rnd()*2.3),z=-8.62+rnd()*1.41;
-        m.oval([x,.01,z],[.62,.12+rnd()*.32,1.01],snow,0,7);
-      }
-      for(const z of [-5.1,4.74]){
-        const x=s*4.9;
-        m.box([x,.39,z],[.48,.093,2.57],cedar);
-        m.box([x+s*.23,.72,z],[.073,.28,2.57],cedar);
-        for(const t of [-1,1])m.box([x,.42,z+t*.93],[.127,.846,.093],wood);
-        m.box([x,.454,z+.18],[.43,.074,1.14],0xe99f4e);
-      }
-      for(let i=0;i<4;i++)fir(s*(4.99+i*.62),-8.68+rnd(),1.6+rnd()*2.76,0);
-      for(let i=-8;i<=8;i++){
-        const x=i*.82;
-        m.box([x,.302,s*8.89],[.068,.657,.077],wood);
-        if(i%3===0)m.oval([x,.74,s*8.89],[.094,.127,.094],glow,1,7);
-      }
-      for(const y of [.258,.602])m.box([0,y,s*8.89],[13.63,.056,.081],cedar);
-      // A small, warmly lit village on the opposite shore.
-      for(let i=0;i<7;i++){
-        const x=s*(4.8+i*2.24),z=-29+rnd()*6;
-        const h=1.74+rnd()*1.05;
-        m.oval([x,-1.56,z],[2.35,.754,2.42],0x6b85b3,0,9);
-        m.oval([x,-1.04,z],[1.94,.253,1.91],snow,0,9);
-        m.box([x+.641,h-.45,z+.42],[.25,1.367,.337],wood);
-        m.box([x,h-1.61,z+1.015],[.395,1.208,.074],0x25192e);
-        m.box([x,h*.5-1,z],[2.12,h,2],wood);
-        m.tri([x-1.06,h-1,z+1],[x+1.06,h-1,z+1],[x,h+.04,z+1],cedar);
-        for(const t of [-1,1]){
-          m.quad([x+t*1.32,h-1.18,z+1.26],[x+t*1.32,h-1.18,z-1.26],
-            [x,h+.1,z-1.26],[x,h+.1,z+1.26],snow,6);
-          m.box([x+t*.61,h-1.55,z+1.03],[.46,.513,.05],pick([glow,0xff9848]),1);
-          m.box([x+t*.61,h-1.55,z+1.065],[.042,.515,.03],wood);
-          m.box([x+t*.61,h-1.55,z+1.065],[.464,.047,.03],wood);
+      if(!end){
+        for(const j of [-1,1]){
+          const x=j*2.96,d=4.38;
+          for(const h of [.418,.729,.876])box(x,h,h>.6?d-.155:d,2.17,.106,h>.6?.084:.421,day?0xb28358:0x42556a);
+          for(const t of [-1,1]){
+            box(x+t*.836,.44,d-.131,.063,.878,.062,steel);
+            box(x+t*.836,.22,d+.15,.063,.415,.071,steel);
+          }
+          box(x,.59,d,.443,.224,.309,0x21304a);
+          box(x,.706,d,.327,.028,.326,0xd34b36);
+          box(x-.57,.503,d,.312,.072,.354,0xd5d9cc);
+          box(x-.57,.381,d+.188,.312,.273,.024,0xeee9da);
+          m.rod(p(x+.51,.472,d),p(x+.51,.693,d),.043,.039,0x69c8ce);
+          m.rod(p(x+.51,.695,d),p(x+.51,.731,d),.023,.023,0xeeeeee);
         }
       }
     }
+    for(const s of [-1,1]){wall(true,s);wall(false,s)}
+    // Leave a full clear above the playing area, including the low
+    // chord of the trusses. The same flight must work on both editions.
+    const roofStart=m.count;
+    m.quad([-9,9.55,-12],[9,9.55,-12],[9,9.55,12],[-9,9.55,12],day?0x7a7064:0x19232c,17);
+    for(let j=-3;j<=3;j++){
+      const z=j*3.7;
+      for(const y of [7.82,9.17])m.box([0,y,z],[17.8,.185,.228],steel);
+      for(let k=-7;k<7;k++)m.rod([k*1.25,k%2?7.83:9.17,z],[(k+1)*1.25,k%2?9.17:7.83,z],.074,.074,steel,0,4);
+      for(const s of [-1,1]){
+        const x=4.1*s;
+        m.box([x,7.59,z],[2.57,.22,.76],black);
+        for(let k=-1;k<=1;k++)m.box([x,7.472,z+k*.228],[2.43,.021,.163],0xfff9f0,1);
+      }
+    }
+    for(let i=-4;i<=4;i++)m.box([i*1.9,9.386,0],[.116,.225,23],steel);
+    for(let i=roofStart;i<m.count;i++)m.data[i*10+1]+=5.18;
   }
   function scoreboard(m,scores){
     const masks=[63,6,91,79,102,109,125,7,127,111];
@@ -7244,264 +7286,298 @@ const Venues=(()=>{
       }
     }
   }
-  return {city,arena,lake,scoreboard};
+  return {build,scoreboard};
 })();
 
 const Coast=(()=>{
   'use strict';
-  const {Mesh,X,Y,Z,TAU,add,sub,mul,mad,lerp,unit,cross,color,axes}=Shape;
+  const {Mesh,Y}=Shape;
   function create(renderer,venue=0){
     let seed=853;
     const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-    const rand=(a,b)=>a+rnd()*(b-a),pick=a=>a[Math.floor(rnd()*a.length)];
+    const pick=a=>a[Math.floor(rnd()*a.length)];
     const world=new Mesh(32768),ground=new Mesh(6),posts=new Mesh(2048),net=new Mesh(512);
     const m=world;
-    // Cover the entire horizon, also behind the baseline in a reverse angle.
-    for(let i=0;i<4;i++){
-      const x=[-50,50,50,-50],z=[-50,-50,50,50],j=(i+1)%4;
-      m.quad([x[i],-50,z[i]],[x[j],-50,z[j]],[x[j],50,z[j]],[x[i],50,z[i]],0,2);
-    }
-    for(const y of [-50,50])m.quad([-50,y,-50],[50,y,-50],[50,y,50],[-50,y,50],0,2);
-    ground.quad([-7.3,0,10],[7.3,0,10],[7.3,0,-9],[-7.3,0,-9],0,3,Y);
+    ground.quad([-10,0,13],[10,0,13],[10,0,-13],[-10,0,-13],0,3,Y);
     world.venue=venue;
-    if(venue===1)Venues.city(m,rnd,pick);
-    else if(venue===2)Venues.arena(m,rnd,pick);
-    else if(venue===3)Venues.lake(m,rnd,pick);
-    else shore(m,rnd,rand,pick);
-    const dark=0x202039;
+    Venues.build(m,venue,rnd,pick);
+    const dark=0x25323d;
     for(const side of [-1,1]){
       const x=3.05*side;
-      posts.box([x,.06,0],[.19,.12,.49],dark);
-      posts.box([x,.8,0],[.071,1.58,.071],0xe88a36,5);
-      posts.box([x,1.55,0],[.10,.086,.105],0xffd37a);
-      posts.box([x,.87,.041],[.028,1.19,.009],0xffd971,1);
-      posts.box([x,1.08,0],[.084,.129,.084],dark);
+      posts.box([x+.19*side,.064,0],[.56,.118,.39],dark);
+      posts.box([x+.25*side,.14,0],[.391,.068,.358],0x38444c);
+      posts.box([x+.25*side,.178,0],[.372,.013,.346],0xdd582c);
+      posts.rod([x+.433*side,.169,0],[x,.66,0],.019,.019,dark,5);
+      posts.rod([x,0,0],[x,1.56,0],.038,.032,0xdc5826,5,12);
+      for(const y of [.135,.36,.782,1.412,1.55]){
+        posts.rod([x,y-.021,0],[x,y+.016,0],.042,.042,dark,5,9);
+        posts.rod([x,y+.016,0],[x,y+.025,0],.038,.038,0xc1c0b3,5,10);
+      }
+      posts.box([x,.84,.034],[.013,.72,.006],0xeee7cf,1);
+      posts.box([x-side*.043,1.16,0],[.018,.776,.012],0xedece3);
+      for(const k of [-1,1])posts.rod([x+side*.464,.06,k*.153],[x+side*.464,.06,k*.202],.058,.058,0x111d24,0,9);
     }
-    const tape=0xfff7da;
+    const tape=0xf6f5ee;
     for(let i=0;i<32;i++){
       const x=-3.05+6.1*i/32,z=x+6.1/32, h=Rally.netHeight(x), k=Rally.netHeight(z);
       posts.quad([x,h,0],[z,k,0],[z,k-.04,0],[x,h-.04,0],tape,1);
-      net.quad([x,h-.04,0],[z,k-.04,0],[z,k-.76,0],[x,h-.76,0],0x171e33,4);
+      net.quad([x,h-.04,0],[z,k-.04,0],[z,k-.76,0],[x,h-.76,0],0x161f22,4);
       posts.quad([x,h-.76,0],[z,k-.76,0],[z,k-.775,0],[x,h-.775,0],0x292839,1);
     }
     for(const mesh of [ground,world,posts,net])renderer.upload(mesh);
-    return {world,ground,posts,net,people:new Mesh(53000),fx:new Mesh(6400)};
-  }
-  function shore(m,rnd,rand,pick){
-    const dark=0x202039,wood=0x663944,light=0xffce85,brass=0xc57745;
-    // Laminated deck, brass expansion strips, low guard rail over the bay.
-    for(const side of [-1,1]){
-      for(let i=0;i<25;i++){
-        let z=-8.9+i*.76;
-        m.box([side*7.18,.475,z],[.066,.95,.066],dark);
-        if(i%4===0){
-          m.box([side*7.18,.995,z],[.14,.16,.14],light,1);
-          m.box([side*7.18,1.10,z],[.18,.045,.18],dark);
-        }
-      }
-      for(const y of [.23,.46,.69,.93])m.box([side*7.18,y,.4],[.066,y===.93?.094:.019,19],dark);
-      m.box([side*6.92,.01,.4],[.044,.021,18.7],light,1);
-      m.box([side*3.87,.008,.4],[.015,.016,18.7],brass);
-    }
-    for(let i=-9;i<=9;i++){
-      const x=i*.79;
-      m.box([x,.435,-8.87],[.05,.87,.05],dark);
-      if(i%3===0)m.box([x,.866,-8.87],[.11,.07,.11],light,1);
-    }
-    for(const y of [.13,.37,.61,.835])m.box([0,y,-8.87],[14.55,y>.8?.061:.014,.06],dark);
-    m.box([0,.045,-8.83],[14.55,.09,.18],wood);
-    m.box([0,.105,-8.74],[14.55,.018,.025],light,1);
-    // Small triangular sails, masts and glints off the hull.
-    for(const [x,z,s] of [[-4.8,-16,.84],[7.3,-22,1.33],[9.35,-28,.69],[-12,-26,1.04],[2.75,-24,.44]]){
-      const a=[x,-.56,z], f=(i,j,k=0)=>add(a,[i*s,j*s,k*s]);
-      m.rod(f(0,0),f(0,1.83),.015,.008,wood);
-      m.tri(f(-.04,1.78),f(-.04,.21),f(-.92,.21),0xffdcc0,1);
-      m.tri(f(.06,1.4),f(.06,.18),f(.54,.18),0xffb894,1);
-      m.quad(f(-.84,0),f(.8,0),f(.58,-.17),f(-.59,-.17),0x523b57,1);
-    }
-    function plant(x,y,z,s){
-      const a=[x,y,z];
-      for(let j=0;j<24;j++){
-        const u=rnd()*TAU,d=[Math.cos(u)*s,0,Math.sin(u)*s],h=rand(.26,.7)*s;
-        const w=mul(cross(d,Y),rand(.018,.066)),p=mad(a,d,rnd()*.26);
-        const q=mad(add(p,[0,h,0]),d,rand(.08,.5));
-        m.tri(sub(p,w),add(p,w),q,pick([0x204351,0x355856,0x76a061,0x9aa45e,0x3d756a]),6);
-      }
-    }
-    const pink=[0xf06e82,0xff9595,0xffada1,0xc34b75,0xeb6580,0xffc29d];
-    function bloom(o,s,side){
-      const canopy=side<0?10.25:10;
-      const tone=pick(pink);
-      m.oval(o,[s,s*.53,s*.83],tone,canopy,7,[X,Y,Z],true);
-      for(let i=0;i<12;i++){
-        const a=rnd()*TAU,r=rand(.51,1.1)*s;
-        const q=add(o,[Math.cos(a)*r,rand(-.34,.43)*s,Math.sin(a)*r*.86]);
-        const k=rand(.16,.49)*s;
-        m.oval(q,[k,k*.77,k],q[1]>o[1]?pick(pink.slice(1,3)):pick(pink),canopy,5,[X,Y,Z],true);
-      }
-    }
-    function branch(p,d,s,depth,side) {
-      const q=add(p,d);
-      m.rod(p,q,s,s*.65,depth>1?0x3a253b:0x562d48,side<0?8.25:8,7);
-      if(depth<=1)bloom(q,rand(.44,.85)*(depth===1?1.16:1),side);
-      if(!depth)return;
-      for(const k of [-1,1]){
-        const v=[d[0]*.67+rand(.42,.99)*k,Math.max(.12,d[1]*rand(.3,.85)+rand(-.35,.37)),d[2]*.59+rand(-.89,.89)];
-        branch(q,v,s*.57,depth-1,side);
-      }
-    }
-    // Trees lean over from the two short ends of the veranda.
-    for(const side of [-1,1]){
-      for(const [z,x,h] of [[-7.1,6.83,2.94],[-2.4,6.97,2.92],[3.8,6.56,3.55]]){
-        const a=[side*x,0,z];
-        const b=add(a,[-side*.46,h*.73,.24]);
-        m.rod(a,b,.34,.18,0x382439,0,9);
-        branch(b,[-side*.81,h*.45,-.09],.185,3,side);
-        branch(lerp(a,b,.67),[.14*side,h*.58,-.75],.126,2,side);
-        for(let i=0;i<8;i++){
-          let q=add(a,[rand(-.73,.73),.13,rand(-.91,.91)]);
-          m.oval(q,[.36,.28,.55],pick([0x283249,0x443650,0x1d3147]),0,7,[X,Y,Z],true);
-          plant(...q,rand(.5,1));
-        }
-      }
-      for(let i=0;i<24;i++)plant(side*rand(5.68,6.7),.03,rand(-8,6),rand(.46,1.33));
-      for(const z of [-7.98,-4.8,-1.6,1.6,4.8,8]){
-        const x=side*5.38;
-        m.box([x,.118,z],[.38,.24,.38],dark);
-        m.box([x,.48,z],[.29,.5,.29],0xffb56b,1);
-        for(const a of [-1,1])for(const b of [-1,1])
-          m.box([x+a*.144,.48,z+b*.144],[.025,.5,.025],wood);
-        m.box([x,.755,z],[.42,.082,.42],dark);
-        m.box([x,.84,z],[.19,.102,.19],brass);
-        for(const y of [.34,.61])m.box([x,y,z],[.302,.019,.302],wood);
-      }
-      // A pair of slatted benches and folded towels.
-      for(const z of [-5.9,3.4]){
-        const x=side*4.65;
-        for(let i=-2;i<=2;i++)m.box([x+i*.092,.425,z],[.085,.065,1.72],0xa45b46);
-        for(const a of [-1,1])m.box([x,.2,z+a*.7],[.38,.4,.077],dark);
-        m.box([x,.50,z-.53],[.345,.09,.48],0xffebc3);
-        m.rod([x,.46,z+.41],[x,.72,z+.41],.068,.062,0x3eacba,5);
-        m.rod([x,.72,z+.41],[x,.77,z+.41],.047,.047,0xffffff);
-      }
-      // Painted feather inlays, made from tapered diagonal strokes.
-      for(const z of [-2.8,1.7]){
-        for(let i=0;i<5;i++){
-          const x=side*(3.68+i*.078);
-          const a=[x,.012,z-i*.073],b=add(a,[side*.059,0,-.059]);
-          const t=lerp(color(0x91cbc3),color(0xffae76),i/4);
-          m.quad(a,b,add(b,[0,0,.69-i*.082]),add(a,[0,0,.69-i*.082]),t,6,Y);
-        }
-      }
-    }
-    for(let i=0;i<390;i++){
-      const x=(rnd()<.5?-1:1)*rand(2.88,6.55),z=rand(-8.7,8);
-      const a=[x,.006,z],r=rand(.013,.045),q=rnd()*6.28;
-      m.tri(mad(a,X,-r*.65),mad(a,X,r*.72),add(a,[r*Math.cos(q),.003,2*r*Math.sin(q)]),pick(pink),6,Y);
-    }
+    return {world,ground,posts,net,people:new Mesh(96000),fx:new Mesh(6400)};
   }
   return {create};
 })();
 
-// Classic player meshes. Reach, foot plants and strokes are shared across builds.
+// Continuous contours and normals around the articulated skeleton. Dimensions
+// stay in metres, including the grasp point and both sole contact planes.
 const Kit=(()=>{
   'use strict';
-  const {Y,mad,sub,mul,unit,cross,axes,len,frame,lerp}=Shape;
+  const {Y,TAU,frame,add,sub,mul,mad,len,unit,cross,dot,lerp,axes,color}=Shape;
+  const {mix,clamp}=Rally;
+  const skin=10,fibre=11,hair=12,print=13,shoe=14;
+  function surface(m,n,rows,at,mat){
+    const grid=[];
+    for(let j=0;j<rows;j++){
+      const row=[];
+      for(let i=0;i<n;i++)row.push(at(i*TAU/n,j,i));
+      grid.push(row);
+    }
+    for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
+      const row=grid[j];
+      row[i].normal=unit(cross(sub(row[(i+1)%n].p,row[(i+n-1)%n].p),
+        sub(grid[Math.min(j+1,rows-1)][i].p,grid[Math.max(0,j-1)][i].p)));
+    }
+    const vert=q=>m.vertex(q.p,q.normal,q.c,mat);
+    for(let j=1;j<rows;j++)for(let i=0;i<n;i++){
+      const k=(i+1)%n,a=grid[j-1],b=grid[j];
+      vert(a[i]);vert(a[k]);vert(b[i]);vert(a[k]);vert(b[k]);vert(b[i]);
+    }
+  }
+  // A row describes an elliptical cross-section and its local offsets.
+  function shape(m,f,rows,c,mat,n=11,crease=0){
+    const rgb=color(c);
+    surface(m,n,rows.length,(v,j)=>{
+      const [h,w,d=w,x=0,z=0,occlusion=1]=rows[j];
+      const q=crease*Math.sin(7*v+j*.49)*Math.sin(2*v-j*.67);
+      return {p:f(x+(w+q)*Math.sin(v),h,z+(d+q)*Math.cos(v)),c:mul(rgb,occlusion)};
+    },mat);
+  }
+  function profile(m,a,b,ref,rows,t,material,n,crease){
+    const v=sub(b,a),basis=axes(v,ref),f=frame(a,...basis);
+    shape(m,f,rows.map(([h,...r])=>[h*len(v),...r]),t,material,n,crease);
+  }
+  function shoes(m,f,k,base,accent,trainer){
+    const {foot,out,sole,up}=f;
+    const at=frame(foot,out,up,sole);
+    const last=(x,y,z)=>at(x*(1-.14*Math.sin(24*z)),y,z);
+    // Seal the outsole against its actual shaped perimeter. Alternating
+    // rubber panels remain visible on a scissor kick in the close camera.
+    const edge=a=>last(.047*Math.sin(a),-.092,-.044+.124*Math.cos(a));
+    const mid=last(0,-.092,-.044);
+    for(let i=0;i<16;i++)m.tri(mid,edge((i+1)*TAU/16),edge(i*TAU/16),i%4<2?0x986132:0xb67b40,shoe);
+    shape(m,last,[[-.092,.047,.124,0,-.044,.65],[-.088,.062,.144,0,-.047],
+      [-.076,.066,.149,0,-.047],[-.055,.064,.147,0,-.047]],0xb67b40,shoe,16);
+    shape(m,last,[[-.08,.065,.143,0,-.046,.92],[-.061,.067,.151,0,-.047],
+      [-.046,.066,.147,0,-.047],[-.037,.065,.14,0,-.044]],0xf5f1e9,shoe,16);
+    shape(m,last,[[-.047,.065,.146,0,-.047],[-.019,.064,.14,0,-.043],
+      [.002,.059,.127,0,-.034],[.038,.053,.093,0,.006],[.056,.046,.068,0,.019,.67],
+      [.044,.039,.05,0,.018,.4]],trainer?.[1]??0xf4f3ef,fibre,16);
+    for(const sign of [-1,1]){
+      const s=sign*.061;
+      m.tri(at(s,-.041,.057),at(s,.018,.012),at(s*1.17,-.039,-.103),base,shoe);
+      m.quad(at(s*1.09,-.044,.018),at(s*1.13,-.029,-.013),
+        at(s*1.12,.004,-.078),at(s*1.15,-.012,-.095),accent,shoe);
+    }
+    for(let i=0;i<5;i++){
+      const z=-.047-i*.014,y=.045-i*.007;
+      m.rod(at(-.027,y,z),at(.026,y+.002,z-.003),.0029,.0026,0xdfded6,shoe,4);
+    }
+    m.box(at(0,-.015,.09),[.063,.049,.018],base,shoe,[out,up,sole]);
+    m.box(at(0,-.018,.101),[.039,.009,.004],accent,shoe,[out,up,sole]);
+  }
+  function jersey(m,q,main,trim,ink){
+    const {chest,me,center,spine,R,B,waist}=q;
+    const rows=[[.008,.19,.139],[.029,.188,.138],[.047,.177,.125],[.075,.174,.114],
+      [.109,.171,.119],[.123,.165,.112],[.167,.167,.109],[.195,.155,.108],
+      [.224,.155,.107],[.248,.167,.112],[.294,.181,.117],[.348,.197,.122],
+      [.379,.206,.121],[.416,.217,.114],[.456,.218,.107],[.472,.209,.102],
+      [.49,.173,.091],[.509,.126,.08],[.522,.086,.076]];
+
+    surface(m,36,rows.length,(a,j)=>{
+      const [level,w,d]=rows[j],y=.068+.87*level,u=Math.sin(a),v=Math.cos(a);
+      const fold=Math.sin(11*a+y*19)*.62+.29*Math.sin(a*16-y*32)+.26*Math.cos(7*a-y*70);
+      const rp=fold*(.004+.008*(1-y*1.8)*Math.abs(u));
+      const tilt=.012*Math.sin(3*a+y*9)*(1-y*1.86);
+      const side=1-clamp(level/.37);
+      const x=u*(w+rp),z=v*(d+rp);
+      const t=lerp(chest(x,y+tilt,z),waist(x,y+tilt,z),side*.84);
+      const flat=1-Math.max(0,Math.abs(u)-.69);
+      const dim=flat*(.87+.105*fold+.055*Math.cos(y*92+u*3.1));
+      // Print on the back. A second piece of material wraps the front.
+      return {p:t,c:[(me?0:.5)+.25+.247*u,.5-.498*clamp(level/.529),dim]};
+    },print);
+    // On the front the same curved surface is covered by plain fabric.
+    const front=frame(center,mul(R,-1),spine,mul(B,-1));
+    for(let j=1;j<rows.length;j++){
+      const face=(k,i)=>{
+        const [level,w,d]=rows[k],y=.068+.87*level,a=(i/16-.5)*Math.PI,u=Math.sin(a),v=Math.cos(a);
+        const r=.012+.004*Math.sin(a*9-y*19);
+        return lerp(front(-u*(w+r),y,v*(d+r)),waist(u*(w+r),y,-v*(d+r)),(1-clamp(level/.37))*.84);
+      };
+      for(let i=0;i<16;i++){
+        const a=face(j-1,i),b=face(j-1,i+1),c=face(j,i),d=face(j,i+1);
+        const t=i<3||i>12?ink:i===3||i===12?trim:main;
+        m.quad(a,c,d,b,t,fibre);
+      }
+    }
+    m.loft(center,[R,spine,B],[[.495,.102,.084],[.525,.081,.077],[.531,.073,.073]],ink,fibre,19);
+    for(let i=0;i<3;i++)m.rod(chest(-.126+i*.016,.392,-.124),chest(-.109+i*.016,.417,-.121),.0045,.005,trim,fibre,5);
+  }
+  function face(m,p,q,base,bright){
+    const {chest,right,M,yaw,me}=q;
+    const head=chest(0,.658,-.037),hr=right(M.look*.96+yaw*.18);
+    const hb=unit(mad(cross(hr,Y),Y,-M.lookUp)),hu=cross(hb,hr);
+    const b=[hr,hu,hb],f=frame(head,...b);
+    const dark=p.outfit?.hair?.[1]??(me?0x211a18:0x271a18);
+    shape(m,f,[[-.124,.022,.028,0,-.057,.6],[-.119,.043,.047,0,-.046,.76],
+      [-.095,.069,.074,0,-.027,.92],[-.075,.077,.086,0,-.018],
+      [-.057,.079,.094,0,-.011],[-.034,.085,.099,0,-.004],
+      [-.014,.083,.096,0,-.001,.88],[.005,.087,.103],[.049,.087,.105],
+      [.088,.079,.093],[.115,.048,.063]],bright,skin,18);
+    for(const k of [-1,1]){
+      m.oval(f(.086*k,-.028,.009),[.014,.028,.018],base,skin,8,b);
+      m.oval(f(.094*k,-.027,.014),[.008,.016,.011],0x944f38,skin,7,b);
+      const eye=f(.033*k,-.021,-.091);
+      m.oval(eye,[.015,.005,.006],0xc8aea2,skin,8,b);
+      m.oval(f(.032*k,-.021,-.097),[.005,.005,.003],0x261c1a,hair,6,b);
+      m.rod(f(.014*k,-.019,-.098),f(.049*k,-.022,-.088),.0014,.0021,0x302320,hair,5);
+      m.rod(f(.014*k,-.007,-.099),f(.052*k,-.004,-.085),.0037,.0032,0x302320,hair,5);
+      m.rod(f(.052*k,-.004,-.085),f(.062*k,-.009,-.074),.0031,.0012,0x302320,hair,4);
+    }
+    m.rod(f(0,-.012,-.098),f(0,-.053,-.114),.0058,.0119,bright,skin,8);
+    m.oval(f(0,-.053,-.109),[.017,.007,.011],base,skin,8,b);
+    m.oval(f(0,-.079,-.103),[.021,.005,.005],0xaf564a,skin,7,b);
+    m.rod(f(-.018,-.078,-.106),f(.018,-.078,-.106),.0016,.0016,0x572a26,hair,4);
+    // A continuous scalp with a shaped hairline, roots and layered tips.
+    function scalp(v,t,puff=0){
+      const front=clamp(-Math.cos(v)*1.58+.06);
+      const bottom=mix(-.065,.047,front)+.008*Math.sin(3*v)+.003*Math.cos(v*19);
+      const angle=mix(Math.asin((bottom-.019)/.125),1.57,t);
+      const r=Math.cos(angle)*(1.013+puff+.013*Math.sin(11*v+t*4));
+      const y=.019+(.125+puff*.093)*Math.sin(angle);
+      const w=mix(.089,.105,clamp((y+.067)*8));
+      return f(r*w*Math.sin(v)+.015*t*t,y,r*(w+.019)*Math.cos(v)+.003);
+    }
+    // Prioritise the head that fills more of the lens, including
+    // reverse replay angles and the locker-room portrait.
+    const range=m.eye?len(sub(head,m.eye))*Math.tan(m.lens*.5):me?3:6;
+    const detail=m.light?0:clamp((5.5-range)/2.1);
+    const rows=m.light?8:11;
+    surface(m,m.light?25:36,rows,(v,i)=>({p:scalp(v,i/(rows-1)),
+      c:mul(color(dark),.81+.2*Math.sin(v*13+i*.47))}),hair);
+    // Fine overlapping, swept locks share the curved scalp normal.
+    // Grow extra locks out of the same scalp as the lens approaches.
+    // A camera move no longer replaces all the hair in a single frame.
+    for(let j=0;j<29+Math.ceil(95*detail);j++){
+      const amount=j<29?1:clamp((29+95*detail-j)/9);
+      const v=j*2.39996,t=.04+(j%19)*.034,h=.108+.077*Math.sin(j*17),w=(.045+.024*Math.sin(j))*amount;
+      const a=scalp(v-w,t,.013*amount),d=scalp(v+w,t,.013*amount),u=v+.093;
+      const b=scalp(u-w*.74,t+h,.059*amount),c=scalp(u+w*.74,t+h,.059*amount);
+      const tip=scalp(u+.116,t+h+.077,.05*amount);
+      const n=unit(sub(c,head)),tone=p.outfit?.hair?dark:j%3?0x261e1b:0x33241d;
+      m.quad(a,b,c,d,tone,hair,n);m.tri(b,tip,c,tone,hair,n);
+    }
+    if((!me&&!p.outfit)||p.outfit?.tail){
+      const knot=f(0,.082,.128),end=f(-p.vx*.02,-.145,.249-p.vz*.009);
+      m.oval(knot,[.047,.043,.047],dark,hair,9,b);
+      m.rod(knot,end,.045,.018,dark,hair,10);
+      m.rod(knot,lerp(knot,end,.085),.048,.047,0xd4493d,fibre);
+    }
+    return head;
+  }
   function dress(m,p,q,hinge){
-    const {s,me,M,phase,right,yaw,hipR,hipB,center,feet,waist,spine,R,B,chest}=q;
-    const {tone,hair:cut,tail,shirt,shoe:trainer}=p.outfit||{};
-    const skin=tone?.[1]??(me?0xd98e68:0xf4ac80),warm=tone?.[2]??(me?0xe5a57b:0xfab58f);
-    const hair=cut?.[1]??(me?0x201e32:0x4a2539),ink=shirt?.[3]??(me?0x102442:0x302041);
-    const main=shirt?.[1]??(me?0xe9f7ee:0xfa523c),trim=shirt?.[2]??(me?0x04adad:0xffb343);
-    const band=shirt?.[2]??(me?0x68ffda:0xffe066),white=0xfff6df;
+    const {me,feet,waist,chest,R,B}=q;
+    const {tone,shirt,shoe:trainer}=p.outfit||{};
+    const base=tone?.[1]??(me?0xc48765:0xd39774),light=tone?.[2]??(me?0xcf9470:0xe2a487);
+    const main=shirt?.[1]??(me?0xebece8:0xd84127),ink=shirt?.[3]??(me?0x132732:0x291e28),trim=shirt?.[2]??(me?0x18b1a4:0xffb24b);
+    const white=0xeceae4;
     for(const k of [-1,1]){
-      const legPose=feet[k===1?1:0];
-      const {foot,out,heel,sole,up}=legPose;
-      const hip=waist(k*.103,-.03,0);
-      const knee=hinge(hip,foot,.438,.435,mad(mul(heel,-1),out,.15*k));
-      legPose.knee=knee;legPose.hip=hip;
-      const thigh=axes(sub(knee,hip),heel),leg=axes(sub(knee,foot),heel);
-      m.rod(hip,knee,.102,.069,skin,0,10);
-      m.oval(knee,[.074,.078,.076],skin,0,8);
-      const L=len(sub(foot,knee));
-      m.loft(foot,leg,[[0,.044],[L*.32,.048],[L*.64,.073],[L*.83,.059],[L,.068]],skin,0,9);
-      const sh=me?.202:.267;
-      m.loft(hip,thigh,[[-.055,.126,.135],[.072,.134,.135],[sh+.048,.118,.117]],ink,0,10);
-      m.rod(lerp(hip,knee,.42),lerp(hip,knee,.454),.128,.125,trim,0,10);
-      m.rod(foot,lerp(foot,knee,.41),.054,.057,white,0,9);
-      m.rod(lerp(foot,knee,.29),lerp(foot,knee,.34),.057,.058,ink,0,9);
-      const shoe=frame(foot,out,up,sole);
-      const origin=shoe(0,-.027,-.044);
-      m.loft(origin,[out,up,sole],[[-.055,.071,.143],[-.022,.074,.155],[.014,.068,.15],[.063,.058,.079,0,.057]],trainer?.[1]??white,0,11);
-      m.loft(origin,[out,up,sole],[[-.065,.067,.136],[-.048,.072,.149]],ink,0,11);
-      m.oval(shoe(0,.007,.038),[.063,.046,.065],trainer?.[2]??trim,0,7,[out,up,sole]);
-      m.box(shoe(0,.001,-.092),[.097,.017,.027],trainer?.[2]??trim,0,[out,up,sole]);
-      m.rod(shoe(k*.069,-.044,-.107),shoe(k*.069,-.006,.029),.012,.016,ink,0,5);
+      const f=feet[k>0?1:0],{foot,heel,out}=f;
+      const hip=waist(k*.103,-.03,0),knee=hinge(hip,foot,.438,.435,mad(mul(heel,-1),out,.15*k));
+      f.knee=knee;f.hip=hip;
+      profile(m,hip,knee,heel,[[.03,.089],[.37,.102,.106,0,0,.65],[.51,.094,.102,0,0,.76],
+        [.68,.08,.091,0,-.005],[.84,.066,.072],[.94,.06,.068],[.998,.055,.059],[1.057,.043,.044]],base,skin,12);
+      m.oval(knee,[.058,.061,.065],base,skin,12);
+      profile(m,foot,knee,heel,[[.35,.038,.043],[.401,.045,.052,0,.003],
+        [.53,.058,.064,0,.01],[.67,.064,.073,0,.011],[.78,.059,.065,0,.008],
+        [.91,.05,.056],[1,.054,.059]],base,skin,12);
+      profile(m,hip,knee,heel,[[-.16,.118,.118],[.08,.123,.127],[.24,.117,.132],[.4,.116,.127],
+        [.49,.107,.12],[.51,.11,.117]],ink,fibre,15,.008);
+      m.rod(lerp(hip,knee,.472),lerp(hip,knee,.489),.119,.118,trim,fibre,15);
+      profile(m,foot,knee,heel,[[.01,.045],[.13,.044],[.25,.045],[.29,.045,.049],
+        [.33,.047,.052],[.38,.053,.063],[.4,.055,.061],[.406,.047,.052]],white,fibre,11,.002);
+      for(const y of [.293,.331])m.rod(lerp(foot,knee,y),lerp(foot,knee,y+.019),.053,.054,ink,fibre,11);
+      shoes(m,f,k,ink,trainer?.[2]??trim,trainer);
     }
-    m.loft(center,[hipR,Y,hipB],[[-.138,.195,.12],[-.035,.222,.136],[.093,.159,.117]],ink,0,12);
-    // Tapered jersey, raglan shoulders, hem, number and collar.
-    m.loft(center,[R,spine,B],[[.025,.181,.137],[.116,.175,.128],[.203,.147,.106],
-      [.374,.206,.125],[.466,.222,.112],[.515,.154,.086],[.53,.082,.073]],main,0,14);
-    m.loft(center,[R,spine,B],[[.023,.183,.139],[.063,.18,.139]],trim,0,14);
-    for(const k of [-1,1]){
-      m.tri(chest(k*.173,.064,.058),chest(k*.204,.42,.048),chest(k*.128,.11,.10),trim,6);
-      m.tri(chest(k*.173,.064,-.058),chest(k*.204,.42,-.048),chest(k*.128,.11,-.10),trim,6);
-    }
-    m.rod(chest(0,.465,0),chest(0,.615,-.015),.077,.069,skin,0,10);
-    m.rod(chest(0,.507,0),chest(0,.532,0),.101,.092,ink,0,12);
-    const badge=(x,y,w,h,c)=>m.box(chest(x,y,.126),[w,h,.006],c,6,[R,spine,B]);
-    badge(0,.428,.106,.018,trim);
-    const nc=me&&(!shirt||shirt[1]===0xffc53b)?ink:white;
-    badge(-.044,.368,.071,.016,nc);badge(-.044,.251,.071,.016,nc);
-    for(const x of [-.071,-.017])badge(x,.309,.017,.114,nc);
-    badge(.049,.368,.073,.016,nc);
-    m.quad(chest(.065,.363,.13),chest(.084,.363,.13),chest(.04,.245,.13),chest(.019,.245,.13),nc,6,B);
-    for(let j=0;j<3;j++)m.rod(chest(-.115+j*.02,.405,-.111),chest(-.095+j*.02,.433,-.111),.005,.005,white,6,4);
-    // Head turns independently of the shoulders. Tie and hair respond to travel.
-    const head=chest(0,.658,-.037);
-    const headYaw=M.look*.96+yaw*.18;
-    const hr=right(headYaw);
-    const tilt=M.lookUp;
-    const hb=unit(mad(cross(hr,Y),Y,-tilt)),hu=cross(hb,hr);
-    const basis=[hr,hu,hb],faceAt=frame(head,...basis);
-    m.loft(head,basis,[[-.135,.049,.062,0,-.037],[-.096,.092,.104,0,-.022],
-      [-.018,.109,.118],[.068,.106,.117],[.114,.076,.082]],warm,0,12);
-    for(const k of [-1,1]){
-      m.oval(faceAt(k*.108,-.026,.005),[.021,.037,.023],skin,0,7,basis);
-      m.oval(faceAt(k*.042,-.032,-.111),[.011,.013,.008],hair,0,6,basis);
-      m.rod(faceAt(k*.022,-.012,-.12),faceAt(k*.065,.001,-.106),.007,.006,hair,0,4);
-    }
-    m.oval(faceAt(0,-.054,-.118),[.014,.018,.016],skin,0,6,basis);
-    m.oval(faceAt(0,.062,.023),[.133,.126,.15],hair,0,11,basis,true);
-    m.oval(faceAt(0,.005,.074),[.111,.106,.082],hair,0,9,basis,true);
-    for(let i=-2;i<=2;i++){
-      const w=i*.041;
-      m.oval(faceAt(w,.139-.012*Math.abs(i),-.021+w*.27),[.048,.048,.107],cut||i%2?hair:me?0x2e2639:0x54263c,0,6,basis,true);
-    }
-    m.loft(head,basis,[[.002,.132,.151,0,.019],[.041,.137,.156,0,.019]],band,6,14);
-    if((me||p.outfit)&&!tail){
-      for(let k of [-1,1])m.rod(faceAt(.05,.024,.162),faceAt(.06+k*.057,-.058,.229),.019,.011,trim,6);
-    }else{
-      const knot=faceAt(0,.107,.129),end=faceAt(.037*Math.sin(phase)-p.vx*.023,-.092,.34);
-      m.oval(knot,[.08,.066,.079],hair,0,8,basis);
-      m.rod(knot,end,.066,.027,hair,0,9);
-      m.rod(lerp(knot,end,.15),lerp(knot,end,.26),.067,.067,band,6,8);
-    }
-    function arm(side,start,elbow,end,shaft,pinch,thumbGrip){
-      m.rod(start,elbow,.074,.048,skin,0,9);
-      m.oval(elbow,[.051,.055,.05],skin,0,7);
-      m.rod(elbow,lerp(elbow,end,.36),.049,.053,warm,0,9);
-      m.rod(lerp(elbow,end,.34),end,.054,.033,warm,0,9);
-      m.oval(start,[.092,.092,.099],me?ink:main,0,9);
-      m.rod(start,lerp(start,elbow,.58),.092,.078,me?ink:main,0,10);
-      m.rod(lerp(start,elbow,.47),lerp(start,elbow,.56),.082,.081,trim,0,9);
-      m.rod(lerp(elbow,end,.68),lerp(elbow,end,.849),.049,.044,side===1?band:ink,6,8);
-      m.oval(end,[.046,.056,.05],warm,0,8);
-      if(thumbGrip)m.rod(mad(end,Y,.025),mad(mad(end,shaft,.073),Y,.019),.017,.012,skin,0,6);
+    shape(m,waist,[[-.157,.16,.115],[-.099,.193,.14,0,.015],[-.05,.199,.14,0,.016],
+      [.016,.191,.133],[.104,.166,.112]],ink,fibre,19,.005);
+    profile(m,chest(0,.472,0),chest(0,.642,-.023),B,[[0,.082],[.35,.065],[.74,.054],[1,.054]],base,skin,12);
+    jersey(m,q,main,trim,ink);
+    const head=face(m,p,q,base,light);
+    function arm(k,start,elbow,end,shaft,pinch,thumbGrip){
+      profile(m,start,elbow,B,[[.31,.051],[.38,.057,.061],[.53,.061,.064,0,0,.75],
+        [.69,.059,.065],[.91,.043,.044],[1,.041,.041]],base,skin,11);
+      m.oval(elbow,[.043,.045,.043],base,skin,8);
+      profile(m,elbow,end,B,[[0,.039],[.16,.05,.048],[.32,.048,.051],[.55,.04,.039],
+        [.86,.028,.029],[1,.027,.028]],light,skin,11);
+      const root=lerp(chest(.133*k,.423,0),start,.56);
+      profile(m,root,elbow,B,[[-.21,.035,.051],[-.146,.075,.093],[.025,.095,.106],
+        [.25,.089,.098],[.49,.08,.089],[.55,.083,.09]],ink,fibre,14,.005);
+      m.oval(start,[.081,.078,.094],ink,fibre,11);
+      m.rod(lerp(root,elbow,.467),lerp(root,elbow,.493),.089,.089,trim,fibre,13);
+      if(k>0){
+        m.rod(lerp(elbow,end,.672),lerp(elbow,end,.854),.04,.036,white,fibre,13);
+        m.rod(lerp(elbow,end,.798),lerp(elbow,end,.821),.038,.038,trim,fibre,13);
+      }
+      const direction=unit(sub(end,elbow));
+      const ref=k>0?shaft:unit(add(mul(R,-.27),direction));
+      const b=axes(ref,Math.abs(dot(direction,ref))>.96?B:direction),f=frame(end,...b);
+      m.oval(end,[.034,.048,.035],light,skin,8,b);
+      for(let j=0;j<4;j++){
+        const t=(j-1.5)*.018;
+        const a=f(.019,t,-.014);
+        let e=k>0?f(.01,t,.029):mad(a,direction,.061-.006*Math.abs(j-1));
+        if(pinch){
+          const closed=j===3?mad(pinch.edge,pinch.inward,-.009):mad(mad(end,Y,-.032),direction,.02+.005*j);
+          e=lerp(e,closed,pinch.weight);
+        }
+        m.rod(a,e,.01,.008,light,skin,6);
+        if(k>0)m.rod(e,f(-.019,t,.018),.0087,.008,base,skin,5);
+      }
+      let thumb=thumbGrip?f(-.018,.064,.009):f(-.03,.019,.022);
+      if(pinch)thumb=lerp(thumb,mad(pinch.edge,pinch.inward,.011),pinch.weight);
+      m.rod(f(-.019,.022,-.013),thumb,.014,.011,light,skin,6);
     }
     return {head,ink,arm};
   }
-  return {dress};
+  // A lower baseline lens while waiting for the serve. Rally and slow
+  // motion still use the common trajectory-aware director.
+  function camera(cam,aspect,a,p,wide=0){
+    // Keep the indoor close-up, with less distance to cover at service.
+    const b=.64*(1-a)*clamp((aspect-.51)/.91);
+    if(!b)return cam;
+    const receive=clamp((p.z-2.65)/.96);
+    const retreat=clamp(p.z-2.64,0,2.12);
+    const eye=lerp(cam.eye,[.20,1.85+.18*receive,7.18+retreat],b);
+    const fov=mix(cam.fov,.756+.03*receive,b);
+    const top=cam.project([cam.eye[0],cam.eye[1],0])[1];
+    const slope=(top-.5)*2*Math.tan(cam.fov*.5);
+    const pitch=mix(-Math.atan(slope),.102+.049*receive-.026*wide,b);
+    return Shape.camera(eye,[mix(cam.eye[0]*.32,.13,b),eye[1]-Math.tan(pitch)*eye[2],0],fov,aspect);
+  }
+  return {dress,indoor:true,camera};
 })();
 
 // Two-link chains use a pole vector to keep elbows out and knees pointing
@@ -9802,25 +9878,42 @@ const TeamLab=(()=>{
         if(cover)g.setMove(0,-1,2);
       }
     }
-    input(key,on=true){
+    input(key,on=true,cancel=false){
       if(this.done)return;
       let tick=this.tick+Math.round(this.delay/Net.tickMs);
       // Let a short touch take one step while a hold keeps moving.
       if(this.kind!=='cover'){
         if(on)this.stride=tick;
-        else tick=Math.max(tick,(this.stride||0)+55);
+        else if(!cancel)tick=Math.max(tick,(this.stride||0)+55);
         if(on&&this.queue.at(-1)?.on===false&&this.queue.at(-1).tick>tick)this.queue.pop();
       }
-      this.queue.push({key,on,tick});
+      this.queue.push({key,on,tick,cancel});
+      this.ahead=null;
+    }
+    canRelease(pressed){
+      if(!pressed||this.kind!=='cover'||this.done||this.finishAt)return false;
+      const ready=g=>g.myTurn&&g.last===-1&&g.canHit('clear');
+      if(!ready(this.g))return false;
+      const lag=Math.round(this.delay/Net.tickMs);
+      if(!lag)return !!this.g.hold;
+      // Reuse a silent copy until the next input. The delayed release must
+      // arrive while the same receiver is still holding a playable shot.
+      if(!this.ahead)this.ahead=Object.assign(Object.create(Drill.prototype),this,{
+        g:Net.restore(Net.pack(this.g)),queue:this.queue.slice()
+      });
+      const future=this.ahead;
+      while(!future.done&&future.tick<this.tick+lag)future.step();
+      return !future.done&&!!future.g.hold&&ready(future.g);
     }
     step(){
       if(this.done)return;
       const g=this.g,cover=this.kind==='cover',smash=this.kind==='smash';
       while(this.queue.length&&this.queue[0].tick<=this.tick){
-        const {key,on}=this.queue.shift();
+        const {key,on,cancel}=this.queue.shift();
         if(cover){
           this.held=on;
-          if(!on&&g.myTurn)g.release('clear');
+          if(cancel)Net.apply(g,{op:'cancel',side:1});
+          else if(!on&&g.myTurn)g.release('clear');
         }else{
           const axis=on?(key==='left'||key==='up'?-1:1):0;
           g.setMove(smash?axis:0,smash?0:axis);
@@ -9858,7 +9951,7 @@ const TeamLab=(()=>{
     const names=Object.keys(lessons),picks=[$('#pickCover'),$('#pickBump'),$('#pickSmash')];
     const counts=names.map(()=>[0,0]),keys=['KeyZ','KeyJ','Space'];
     const flash=$('#labFlash'),minus=$('#labMinus'),plus=$('#labPlus'),clear=$('#labClear');
-    let choice=0,drill,running=false,clock=0,slow=false,delay=0,held='',camera;
+    let choice=0,drill,running=false,clock=0,slow=false,delay=0,held='',owner=null,camera;
     const kind=()=>names[choice];
     const cover=()=>kind()==='cover';
     const direction=sign=>kind()==='bump'?(sign<0?'up':'down'):(sign<0?'left':'right');
@@ -9866,8 +9959,12 @@ const TeamLab=(()=>{
       $('#labLag').setAttribute('aria-pressed',String(!!delay));
       $('#labSlow').setAttribute('aria-pressed',String(slow));
     }
+    function resetPress(){
+      held='';owner=null;
+      clear.classList.toggle('armed',false);clear.classList.toggle('fire',false);
+    }
     function ready(i,completed=false){
-      running=false;held='';choice=i;
+      running=false;resetPress();choice=i;
       const [title,goal]=lessons[kind()],score=counts[i];
       show($('#labPad'),false);show($('#labBrief'),true);show(flash,false);
       show($('#labNext'),completed);show($('#labFeedback'),completed);
@@ -9889,26 +9986,25 @@ const TeamLab=(()=>{
       if(running)return;
       // Give the controls time to replace the briefing, especially on a
       // small touch screen. The first input starts the drill immediately.
-      drill=new Drill(kind(),delay,sound);held='';clock=-480;running=true;
+      drill=new Drill(kind(),delay,sound);resetPress();clock=-480;running=true;
       show($('#labPad'),true);show($('#labBrief'),false);show(flash,false);
       show(minus,!cover());show(plus,!cover());show(clear,cover());
       text(minus,kind()==='bump'?'↑ 앞으로':'← 왼쪽');text(plus,kind()==='bump'?'↓ 뒤로':'오른쪽 →');
       text($('#labHint'),'준비 · '+lessons[kind()][2]);
-      clear.classList.toggle('armed',false);clear.classList.toggle('fire',false);
       document.activeElement?.blur();
     }
     function close(feedback=false){
-      running=false;drill=camera=null;show($('#teamLab'),false);
+      running=false;resetPress();drill=camera=null;show($('#teamLab'),false);
       stop(feedback?(cover()?'100-cover':'100-team'):null);
     }
-    function press(key){
+    function press(key,source){
       if(!running||held||drill.finishAt)return;
-      clock=Math.max(0,clock);drill.input(key);held=key;
+      clock=Math.max(0,clock);drill.input(key);held=key;owner=source;
       clear.classList.toggle('armed',cover());
     }
-    function release(key){
-      if(!running||!held||held!==key)return;
-      drill.input(key,false);held='';clear.classList.toggle('armed',false);
+    function release(key,source,cancel=false){
+      if(!running||!held||held!==key||source!==owner)return;
+      drill.input(key,false,cancel);resetPress();
     }
     function key(e){
       const down=e.type==='keydown',k=e.code;
@@ -9922,21 +10018,23 @@ const TeamLab=(()=>{
       if(cover()?!keys.includes(k):!negative&&!positive)return;
       e.preventDefault();if(e.repeat)return;
       const id=cover()?'clear':direction(negative?-1:1);
-      if(down)press(id);else release(id);
+      if(down)press(id,k);else release(id,k);
     }
     for(const button of [minus,plus,clear]){
       const id=()=>button===clear?'clear':direction(button===minus?-1:1);
       button.onpointerdown=e=>{
         if(e.button>0||held)return;
-        e.preventDefault();button.setPointerCapture(e.pointerId);press(id());
+        e.preventDefault();button.setPointerCapture(e.pointerId);press(id(),e.pointerId);
       };
-      button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>release(id());
+      button.onpointerup=e=>release(id(),e.pointerId);
+      button.onpointercancel=button.onlostpointercapture=e=>release(id(),e.pointerId,true);
     }
     function render(dt){
+      let can=false;
       if(running){
         clock+=dt*1000*(slow?.65:1);
         while(clock>=Net.tickMs&&!drill.done){drill.step();clock-=Net.tickMs}
-        const g=drill.g,can=cover()&&g.myTurn&&g.last===-1&&g.canHit('clear');
+        const g=drill.g;can=drill.canRelease(!!held);
         let cue=lessons[kind()][2],message='';
         if(cover()){
           cue=drill.cover?'커버 성공!':can?'지금 놓기!':held?'누른 채 기다려요':'클리어 길게 누르기';
@@ -9952,7 +10050,7 @@ const TeamLab=(()=>{
           ready(choice,true);
         }
       }
-      paint(drill.g,camera,dt,running&&cover()&&drill.g.canHit('clear'));
+      paint(drill.g,camera,dt,running&&can);
     }
     picks.forEach((p,i)=>p.onclick=()=>ready(i));
     $('#labLag').onclick=()=>{delay=delay?0:140;options()};
@@ -10110,18 +10208,37 @@ if(typeof module!=='undefined')module.exports=Showcase;
   const canvas=$('#court'),fx=$('#sparks'),ctx=fx.getContext('2d');
   let width,height,renderer,scene,lost=false;
   // The game also works in a file tab, a private tab or with storage denied.
-  const saveKey='shuttlebeat.court.1',previousKey='astra.court.1';
-  function load(){
+  const saveKey='shuttlebeat.reality.1';
+  function readSave(key){
     try{
-      const current=localStorage.getItem(saveKey);
-      const data=JSON.parse(current??localStorage.getItem(previousKey));
-      if(data&&typeof data==='object'&&!Array.isArray(data)){
-        // Keep the original save intact. A read-only browser can still use it.
-        if(current==null)try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{}
-        return data;
-      }
+      const data=JSON.parse(localStorage.getItem(key));
+      if(data&&typeof data==='object'&&!Array.isArray(data))return data;
     }catch{}
-    return {};
+    return null;
+  }
+  function load(){
+    const current=readSave(saveKey);
+    if(current)return current;
+    // One origin, one indoor profile. Leave both previous profiles untouched.
+    const hall=readSave('shuttlebeat.studio.1')||readSave('astra.studio.1');
+    const beach=readSave('shuttlebeat.court.1')||readSave('astra.court.1');
+    if(!hall&&!beach)return {};
+    const data={...beach,...hall};
+    if(hall&&beach){
+      // Old indoor saves can predate the mutually exclusive auto-move option.
+      if(hall.reservation===true&&hall.autoMove===undefined)data.autoMove=false;
+      const a=Tour.progress(hall.tour),b=Tour.progress(beach.tour);
+      data.tour=a.map((n,i)=>Math.max(n,b[i]));
+      data.wins={...beach.wins,...hall.wins};
+      for(const k of Object.keys(data.wins)){
+        const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
+        data.wins[k]=Math.max(count(hall.wins?.[k]),count(beach.wins?.[k]));
+      }
+      for(const key of ['levels','channels','views'])if(beach[key]&&hall[key])
+        data[key]={...beach[key],...hall[key]};
+    }
+    try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{}
+    return data;
   }
   const saved=load();
   const option=(v,fallback)=>[0,1,2].includes(v)?v:fallback;
@@ -10144,6 +10261,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   }
   const stats=$('#stats'),dialog=$('#modal'),score=$('#score'),grade=$('#grade'),result=$('#result');
   const serve=$('#serve'),cue=$('#cue'),pad=$('#pad');
+  let boltTouch=null;
   const text=(el,str)=>{if(el.textContent!==str)el.textContent=str};
   const show=(el,yes)=>{if(el.hidden===!!yes)el.hidden=!yes};
   const pressed=(el,yes)=>{
@@ -10382,7 +10500,11 @@ if(typeof module!=='undefined')module.exports=Showcase;
         freeze=mine&&!friend.active?(smash?.030:.021):0;
         needsRedraw=true;
       }
-      if((game.duo||e.side===1)&&e.rally>1){
+      if(game===offline&&game.boltServe&&e.rally===1){
+        text($('#grade strong'),'번개 서브');
+        text($('#grade span'),e.speed+' km/h  ·  승수 제외');
+        gradeUntil=now+1;
+      }else if((game.duo||e.side===1)&&e.rally>1){
         const name=e.floated?'뜬 드롭':ReturnCoach.label(e);
         text($('#grade strong'),e.trick?'페인트 성공':e.floated?'드롭이 떴어요':e.q>.79?'완벽한 타점':e.q>.5?'좋은 타점':'수비 성공');
         const skill=game.proc&&Club.cards[game.proc.split(' ')[0]]?.[0];
@@ -10401,7 +10523,9 @@ if(typeof module!=='undefined')module.exports=Showcase;
         else text($('#result strong'),e.winner===1?'연습 득점':'다시 도전!');
         return;
       }
-      if(e.done&&e.winner===1&&!game.duo&&!friend.active){
+      if(game===offline&&game.boltServe&&e.rally===1&&e.winner===1)
+        text($('#result small'),'번개 서브 에이스  ·  승수 제외');
+      if(e.done&&e.winner===1&&!game.duo&&!friend.active&&!game.usedBolt){
         if(game.tour)tourProgress[game.level]=Math.max(game.stage+1,tourProgress[game.level]);
         save({},game.tour?null:game.format);
       }
@@ -10577,7 +10701,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     joy.x=joy.z=0;joy.pointer=null;$('#pad i').style.transform='';
   }
   function clearInput(){
-    detached.clear();held.clear();clearPad();pair.forEach(p=>p.clear());inputs();
+    boltTouch=null;detached.clear();held.clear();clearPad();pair.forEach(p=>p.clear());inputs();
     cancelStroke();
   }
   const volumes=['music','effects','crowd'];
@@ -10658,6 +10782,20 @@ if(typeof module!=='undefined')module.exports=Showcase;
     if(!locked())return;
     show($('#pauseNote'),true);noticeUntil=performance.now()+1300;
   }
+  // A lost touch may never send pointerup. Keep keyboard release handling separate.
+  function clearTouchInput(){
+    boltTouch=null;clearPad();
+    pair.forEach((p,i)=>{
+      if(p.shot!==null){
+        const side=i?-1:1;queued.delete(side);
+        if(game.duo&&side===-game.last&&game.hold)localInput('cancel',false);
+      }
+      p.clear();
+    });
+    inputs();
+    if(shotFinger!==null&&!assisted())cancelStroke();
+    shotFinger=null;preview=null;
+  }
   function panel(next){
     if(next&&locked()){explainLock();return}
     if(next!=='mix')audio.previewPending=false;
@@ -10665,19 +10803,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     // A pause keeps actual key ownership. Releases underneath a dialog
     // disarm that key without committing a swing or moving the clock.
     if(next==='over'||game.phase==='over')clearInput();
-    else if(next){
-      clearPad();
-      pair.forEach((p,i)=>{
-        if(p.shot!==null){
-          const side=i?-1:1;queued.delete(side);
-          if(game.duo&&side===-game.last&&game.hold)localInput('cancel',false);
-        }
-        p.clear();
-      });
-      inputs();
-      if(shotFinger!==null&&!assisted())cancelStroke();
-      shotFinger=null;preview=null;
-    }
+    else if(next)clearTouchInput();
     if(mode&&!next)previous=0;
     mode=next;show(dialog,mode);show($('#hud'),!mode);
     if(!mode){document.activeElement?.blur();return}
@@ -11403,6 +11529,19 @@ if(typeof module!=='undefined')module.exports=Showcase;
     switchView(e.target.checked);save({transitions:director.transitions});
   };
   $('#still').onchange=e=>{still=e.target.checked;applyMotion();save({still})};
+  const canBolt=()=>!mode&&!lost&&!practice&&!friend.active&&game===offline&&game.canBolt;
+  serve.onpointerup=e=>{
+    if(!boltTouch||boltTouch.id!==e.pointerId)return;
+    const heldMs=e.timeStamp-boltTouch.start;
+    boltTouch=null;
+    if(!(heldMs>=1000)||!canBolt()||serve.hidden||serve.disabled)return;
+    const r=serve.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)
+      press('bolt');
+  };
+  serve.onpointercancel=serve.onlostpointercapture=e=>{
+    if(boltTouch?.id===e.pointerId)boltTouch=null;
+  };
   serve.onclick=()=>{
     if(practice){
       if(mode||serve.hidden)return;
@@ -11422,6 +11561,8 @@ if(typeof module!=='undefined')module.exports=Showcase;
     let handled=null;
     button.onpointerdown=e=>{
       handled=null;
+      if(button===serve&&e.pointerType==='touch'&&e.isPrimary&&canBolt()&&!button.hidden&&!button.disabled)
+        boltTouch={id:e.pointerId,start:e.timeStamp};
       if(e.pointerType!=='touch'||e.isPrimary||button.disabled||button.hidden)return;
       e.preventDefault();handled=e.pointerId;button.onclick();
     };
@@ -11587,6 +11728,10 @@ if(typeof module!=='undefined')module.exports=Showcase;
       return;
     }
     const map=game.duo?duelKeys:keymap;
+    if(k==='Space'&&e.shiftKey&&canBolt()){
+      e.preventDefault();if(!e.repeat&&!held.has(k))press('bolt');
+      return;
+    }
     if(game.duo&&k==='Space'&&game.phase==='ready'){e.preventDefault();if(!e.repeat)serve.onclick();return}
     if(!(k in map||movement.some(group=>group.includes(k))))return;
     e.preventDefault();if(e.repeat||held.has(k))return;
@@ -11735,7 +11880,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
       // press can reclaim the key even if focus swallowed the keyup.
       const map=game.duo?duelKeys:keymap;
       for(const code of held)if(map[code])detached.add(code);
-      held.clear();clearPad();inputs();
+      held.clear();clearTouchInput();
     }else clearInput();
     if(practice&&!mode){panel('pause');return}
     if(mode==='replay')replay.playing=false;

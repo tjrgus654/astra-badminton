@@ -2350,7 +2350,7 @@ article button,#clubDialog button{touch-action:pan-y}
             <div><small>온라인 대전</small><b id="myResults"></b><small id="myBest"></small></div>
             <div class="tallies"><span>단식 <b id="singleTally"></b></span><span>복식 <b id="doublesTally"></b></span></div>
           </div>
-          <div class="finePrint">v11부터 로그인하고 끝낸 온라인 대전만 집계해요. 같은 팀으로 AI와 겨룬 경기는 제외해요. 전적은 두 코트가 공유하고, 의상과 다시보기는 이 기기에 저장돼요.</div>
+          <div class="finePrint">v11부터 로그인하고 끝낸 온라인 대전만 집계해요. 같은 팀으로 AI와 겨룬 경기는 제외해요. 전적은 계정에, 의상과 다시보기는 이 기기에 저장돼요.</div>
           <div id="memberActions"><button id="changePass" class="fineButton">비밀번호 변경</button><button id="removePlayer" class="fineButton caution">계정 삭제</button></div>
           <form id="manageForm" method="post" hidden>
             <div id="manageExplain" class="finePrint"></div>
@@ -3562,12 +3562,12 @@ const Rally = (() => {
     return kind==='drop'?.228:kind==='short'?.218:drag;
   }
   function fly(b,h=dt) {
-    const kAir=b.kAir??drag;
+    const kAir=b.kAir??drag,fall=b.boltGravity??gravity;
     const k=.5*h*kAir*Math.hypot(b.vx,b.vy,b.vz);
-    const x=b.vx*(1-k), y=b.vy*(1-k)-h*gravity*.5, z=b.vz*(1-k);
+    const x=b.vx*(1-k), y=b.vy*(1-k)-h*fall*.5, z=b.vz*(1-k);
     const m=h*kAir*Math.hypot(x,y,z);
     b.x+=h*x; b.y+=h*y; b.z+=h*z;
-    b.vx-=x*m; b.vy-=y*m+h*gravity; b.vz-=z*m;
+    b.vx-=x*m; b.vy-=y*m+h*fall; b.vz-=z*m;
     return b;
   }
   // One tape profile for the real flight and the release guide. Return
@@ -3895,6 +3895,7 @@ const Rally = (() => {
     }
     reset(format=this.format,stage=0){
       if(format==='tour')this.stage=stage;else delete this.stage;
+      delete this.usedBolt;
       this.format=format;
       this.doubles=format==='doubles'||format==='pairsArcade';
       if(this.doubles){
@@ -3914,6 +3915,7 @@ const Rally = (() => {
       this.ready();
     }
     ready(){
+      delete this.boltServe;
       if(this.doubles){this.covered=this.teamShot=false;this.coverCheck=this.teamHits=this.covers=0}
       if(!this.shared){this.settled=0;this.attackLine=false}
       this.reviewers=0;this.reservedShot=false;this.lastAim=null;
@@ -3974,7 +3976,11 @@ const Rally = (() => {
       }
       if(side===1)this.input={x,z};else this.second={x,z};
     }
+    get canBolt(){
+      return !this.network&&this.format==='single'&&this.phase==='ready'&&this.server===1;
+    }
     press(kind='clear',side=1) {
+      if(kind==='bolt'&&(!this.canBolt||side!==1))return;
       if(this.needsCard||this.draft)return;
       if(this.doubles){
         if(side!==(this.phase==='ready'?this.serviceSlot:this.owner)||this.athlete(side).dazed>0)return;
@@ -3984,6 +3990,10 @@ const Rally = (() => {
       if(this.phase==='over'){this.reset();return}
       if(this.phase==='point'){if(!this.network&&this.wait>.32&&!this.done)this.ready();return}
       if(this.phase==='ready') {
+        if(kind==='bolt'){
+          this.boltServe=this.usedBolt=true;
+          kind='drop';
+        }
         this.phase='service'; this.wait=0;
         this.service=this.server===1||this.shared?(kind==='drop'?'short':'serve'):
           (this.rng()<.25?'short':'serve');
@@ -4184,7 +4194,7 @@ const Rally = (() => {
       const s=this.server;
       const p=this.servePoint();
       const short=this.service==='short';
-      const to=this.serveTarget(short,this.network?0:this.course);
+      const to=this.serveTarget(short,this.network?0:this.boltServe?1:this.course);
       this.phase='play';this.wait=0;
       this.launch(s,p,to,this.service,1,false);
     }
@@ -4230,6 +4240,13 @@ const Rally = (() => {
       }
       if(!this.legacy)this.floated=loose>.44;
       const vel=solve(from,to,shot,q,side===1||this.shared?1:power,this);
+      // Time-compress a wide, legal short serve. Scale gravity by the square
+      // of the speed ratio so the same net and boundary tests decide the point.
+      if(this.boltServe&&!this.network&&this.format==='single'&&side===1&&!this.rally&&kind==='short'){
+        const factor=3.5;
+        vel.vx*=factor;vel.vy*=factor;vel.vz*=factor;
+        vel.boltGravity=gravity*factor*factor;
+      }
       if(q<.37&&shot!=='clear'&&!defence&&(this.legacy||shot!=='drop'))vel.vy-=(.37-q)*1.83;
       const speed=Math.round(3.6*Math.hypot(vel.vx,vel.vy,vel.vz));
 
@@ -5410,9 +5427,15 @@ class Recap {
   }
 }
 
-// Stable topic ids are shared by the two courts, the relay and the report.
+// Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.4',date:'2026.12.19',title:'리얼리티 코트로 하나가 됐어요',items:[
+    ['114-reality','어느 링크로 와도 실내 코트','해변과 실내 링크에서 같은 선수와 코트로 만나요. 같은 브라우저에서는 투어와 승수도 함께 이어져요.'],
+    ['114-ring','복식 커버 · 노란 고리에 맞춰 놓기','바닥 원은 이동할 곳, 노란 이름표는 받을 선수예요. 연습에서 클리어를 누르고 있다가 셔틀의 고리가 노랗게 변하면 놓으세요. 입력 지연 140ms도 반영해요.'],
+    ['114-touch','손가락을 바꿔도 정확하게','복식 연습 중 다른 손가락을 떼도 첫 입력이 유지돼요. 창을 벗어나면 눌린 샷과 방향을 정리해요.'],
+    ['114-bolt','혼자 하는 단식에 숨은 서브','번개 서브는 내 서브 차례에만 쓸 수 있어요. 사용한 경기는 누적 승수에서 빠지고 다시보기는 남아요. 온라인에서는 쓸 수 없어요.']
+  ]},
   {version:'11.3',date:'2026.12.18',title:'스윙은 부드럽게, 복식은 한눈에',items:[
     ['113-swing','타격 뒤 준비 자세','스매시·클리어·드롭을 친 뒤 팔이 먼저 돌아오고 라켓이 원을 그리며 따라와요. 반대팔도 몸이 돌아가는 방향에 맞춰 균형을 잡아요.'],
     ['113-team','민트색은 나 · 노란 ▼는 담당','위의 복식 커버를 눌러 보세요. 내 발밑에 민트색 선이 생기고, 먼저 받을 선수의 이름표에 노란색과 ▼ 표시가 붙어요.'],
@@ -9855,25 +9878,42 @@ const TeamLab=(()=>{
         if(cover)g.setMove(0,-1,2);
       }
     }
-    input(key,on=true){
+    input(key,on=true,cancel=false){
       if(this.done)return;
       let tick=this.tick+Math.round(this.delay/Net.tickMs);
       // Let a short touch take one step while a hold keeps moving.
       if(this.kind!=='cover'){
         if(on)this.stride=tick;
-        else tick=Math.max(tick,(this.stride||0)+55);
+        else if(!cancel)tick=Math.max(tick,(this.stride||0)+55);
         if(on&&this.queue.at(-1)?.on===false&&this.queue.at(-1).tick>tick)this.queue.pop();
       }
-      this.queue.push({key,on,tick});
+      this.queue.push({key,on,tick,cancel});
+      this.ahead=null;
+    }
+    canRelease(pressed){
+      if(!pressed||this.kind!=='cover'||this.done||this.finishAt)return false;
+      const ready=g=>g.myTurn&&g.last===-1&&g.canHit('clear');
+      if(!ready(this.g))return false;
+      const lag=Math.round(this.delay/Net.tickMs);
+      if(!lag)return !!this.g.hold;
+      // Reuse a silent copy until the next input. The delayed release must
+      // arrive while the same receiver is still holding a playable shot.
+      if(!this.ahead)this.ahead=Object.assign(Object.create(Drill.prototype),this,{
+        g:Net.restore(Net.pack(this.g)),queue:this.queue.slice()
+      });
+      const future=this.ahead;
+      while(!future.done&&future.tick<this.tick+lag)future.step();
+      return !future.done&&!!future.g.hold&&ready(future.g);
     }
     step(){
       if(this.done)return;
       const g=this.g,cover=this.kind==='cover',smash=this.kind==='smash';
       while(this.queue.length&&this.queue[0].tick<=this.tick){
-        const {key,on}=this.queue.shift();
+        const {key,on,cancel}=this.queue.shift();
         if(cover){
           this.held=on;
-          if(!on&&g.myTurn)g.release('clear');
+          if(cancel)Net.apply(g,{op:'cancel',side:1});
+          else if(!on&&g.myTurn)g.release('clear');
         }else{
           const axis=on?(key==='left'||key==='up'?-1:1):0;
           g.setMove(smash?axis:0,smash?0:axis);
@@ -9911,7 +9951,7 @@ const TeamLab=(()=>{
     const names=Object.keys(lessons),picks=[$('#pickCover'),$('#pickBump'),$('#pickSmash')];
     const counts=names.map(()=>[0,0]),keys=['KeyZ','KeyJ','Space'];
     const flash=$('#labFlash'),minus=$('#labMinus'),plus=$('#labPlus'),clear=$('#labClear');
-    let choice=0,drill,running=false,clock=0,slow=false,delay=0,held='',camera;
+    let choice=0,drill,running=false,clock=0,slow=false,delay=0,held='',owner=null,camera;
     const kind=()=>names[choice];
     const cover=()=>kind()==='cover';
     const direction=sign=>kind()==='bump'?(sign<0?'up':'down'):(sign<0?'left':'right');
@@ -9919,8 +9959,12 @@ const TeamLab=(()=>{
       $('#labLag').setAttribute('aria-pressed',String(!!delay));
       $('#labSlow').setAttribute('aria-pressed',String(slow));
     }
+    function resetPress(){
+      held='';owner=null;
+      clear.classList.toggle('armed',false);clear.classList.toggle('fire',false);
+    }
     function ready(i,completed=false){
-      running=false;held='';choice=i;
+      running=false;resetPress();choice=i;
       const [title,goal]=lessons[kind()],score=counts[i];
       show($('#labPad'),false);show($('#labBrief'),true);show(flash,false);
       show($('#labNext'),completed);show($('#labFeedback'),completed);
@@ -9942,26 +9986,25 @@ const TeamLab=(()=>{
       if(running)return;
       // Give the controls time to replace the briefing, especially on a
       // small touch screen. The first input starts the drill immediately.
-      drill=new Drill(kind(),delay,sound);held='';clock=-480;running=true;
+      drill=new Drill(kind(),delay,sound);resetPress();clock=-480;running=true;
       show($('#labPad'),true);show($('#labBrief'),false);show(flash,false);
       show(minus,!cover());show(plus,!cover());show(clear,cover());
       text(minus,kind()==='bump'?'↑ 앞으로':'← 왼쪽');text(plus,kind()==='bump'?'↓ 뒤로':'오른쪽 →');
       text($('#labHint'),'준비 · '+lessons[kind()][2]);
-      clear.classList.toggle('armed',false);clear.classList.toggle('fire',false);
       document.activeElement?.blur();
     }
     function close(feedback=false){
-      running=false;drill=camera=null;show($('#teamLab'),false);
+      running=false;resetPress();drill=camera=null;show($('#teamLab'),false);
       stop(feedback?(cover()?'100-cover':'100-team'):null);
     }
-    function press(key){
+    function press(key,source){
       if(!running||held||drill.finishAt)return;
-      clock=Math.max(0,clock);drill.input(key);held=key;
+      clock=Math.max(0,clock);drill.input(key);held=key;owner=source;
       clear.classList.toggle('armed',cover());
     }
-    function release(key){
-      if(!running||!held||held!==key)return;
-      drill.input(key,false);held='';clear.classList.toggle('armed',false);
+    function release(key,source,cancel=false){
+      if(!running||!held||held!==key||source!==owner)return;
+      drill.input(key,false,cancel);resetPress();
     }
     function key(e){
       const down=e.type==='keydown',k=e.code;
@@ -9975,21 +10018,23 @@ const TeamLab=(()=>{
       if(cover()?!keys.includes(k):!negative&&!positive)return;
       e.preventDefault();if(e.repeat)return;
       const id=cover()?'clear':direction(negative?-1:1);
-      if(down)press(id);else release(id);
+      if(down)press(id,k);else release(id,k);
     }
     for(const button of [minus,plus,clear]){
       const id=()=>button===clear?'clear':direction(button===minus?-1:1);
       button.onpointerdown=e=>{
         if(e.button>0||held)return;
-        e.preventDefault();button.setPointerCapture(e.pointerId);press(id());
+        e.preventDefault();button.setPointerCapture(e.pointerId);press(id(),e.pointerId);
       };
-      button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>release(id());
+      button.onpointerup=e=>release(id(),e.pointerId);
+      button.onpointercancel=button.onlostpointercapture=e=>release(id(),e.pointerId,true);
     }
     function render(dt){
+      let can=false;
       if(running){
         clock+=dt*1000*(slow?.65:1);
         while(clock>=Net.tickMs&&!drill.done){drill.step();clock-=Net.tickMs}
-        const g=drill.g,can=cover()&&g.myTurn&&g.last===-1&&g.canHit('clear');
+        const g=drill.g;can=drill.canRelease(!!held);
         let cue=lessons[kind()][2],message='';
         if(cover()){
           cue=drill.cover?'커버 성공!':can?'지금 놓기!':held?'누른 채 기다려요':'클리어 길게 누르기';
@@ -10005,7 +10050,7 @@ const TeamLab=(()=>{
           ready(choice,true);
         }
       }
-      paint(drill.g,camera,dt,running&&cover()&&drill.g.canHit('clear'));
+      paint(drill.g,camera,dt,running&&can);
     }
     picks.forEach((p,i)=>p.onclick=()=>ready(i));
     $('#labLag').onclick=()=>{delay=delay?0:140;options()};
@@ -10163,18 +10208,37 @@ if(typeof module!=='undefined')module.exports=Showcase;
   const canvas=$('#court'),fx=$('#sparks'),ctx=fx.getContext('2d');
   let width,height,renderer,scene,lost=false;
   // The game also works in a file tab, a private tab or with storage denied.
-  const saveKey='shuttlebeat.studio.1',previousKey='astra.studio.1';
-  function load(){
+  const saveKey='shuttlebeat.reality.1';
+  function readSave(key){
     try{
-      const current=localStorage.getItem(saveKey);
-      const data=JSON.parse(current??localStorage.getItem(previousKey));
-      if(data&&typeof data==='object'&&!Array.isArray(data)){
-        // Keep the original save intact. A read-only browser can still use it.
-        if(current==null)try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{}
-        return data;
-      }
+      const data=JSON.parse(localStorage.getItem(key));
+      if(data&&typeof data==='object'&&!Array.isArray(data))return data;
     }catch{}
-    return {};
+    return null;
+  }
+  function load(){
+    const current=readSave(saveKey);
+    if(current)return current;
+    // One origin, one indoor profile. Leave both previous profiles untouched.
+    const hall=readSave('shuttlebeat.studio.1')||readSave('astra.studio.1');
+    const beach=readSave('shuttlebeat.court.1')||readSave('astra.court.1');
+    if(!hall&&!beach)return {};
+    const data={...beach,...hall};
+    if(hall&&beach){
+      // Old indoor saves can predate the mutually exclusive auto-move option.
+      if(hall.reservation===true&&hall.autoMove===undefined)data.autoMove=false;
+      const a=Tour.progress(hall.tour),b=Tour.progress(beach.tour);
+      data.tour=a.map((n,i)=>Math.max(n,b[i]));
+      data.wins={...beach.wins,...hall.wins};
+      for(const k of Object.keys(data.wins)){
+        const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
+        data.wins[k]=Math.max(count(hall.wins?.[k]),count(beach.wins?.[k]));
+      }
+      for(const key of ['levels','channels','views'])if(beach[key]&&hall[key])
+        data[key]={...beach[key],...hall[key]};
+    }
+    try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{}
+    return data;
   }
   const saved=load();
   const option=(v,fallback)=>[0,1,2].includes(v)?v:fallback;
@@ -10197,6 +10261,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   }
   const stats=$('#stats'),dialog=$('#modal'),score=$('#score'),grade=$('#grade'),result=$('#result');
   const serve=$('#serve'),cue=$('#cue'),pad=$('#pad');
+  let boltTouch=null;
   const text=(el,str)=>{if(el.textContent!==str)el.textContent=str};
   const show=(el,yes)=>{if(el.hidden===!!yes)el.hidden=!yes};
   const pressed=(el,yes)=>{
@@ -10435,7 +10500,11 @@ if(typeof module!=='undefined')module.exports=Showcase;
         freeze=mine&&!friend.active?(smash?.030:.021):0;
         needsRedraw=true;
       }
-      if((game.duo||e.side===1)&&e.rally>1){
+      if(game===offline&&game.boltServe&&e.rally===1){
+        text($('#grade strong'),'번개 서브');
+        text($('#grade span'),e.speed+' km/h  ·  승수 제외');
+        gradeUntil=now+1;
+      }else if((game.duo||e.side===1)&&e.rally>1){
         const name=e.floated?'뜬 드롭':ReturnCoach.label(e);
         text($('#grade strong'),e.trick?'페인트 성공':e.floated?'드롭이 떴어요':e.q>.79?'완벽한 타점':e.q>.5?'좋은 타점':'수비 성공');
         const skill=game.proc&&Club.cards[game.proc.split(' ')[0]]?.[0];
@@ -10454,7 +10523,9 @@ if(typeof module!=='undefined')module.exports=Showcase;
         else text($('#result strong'),e.winner===1?'연습 득점':'다시 도전!');
         return;
       }
-      if(e.done&&e.winner===1&&!game.duo&&!friend.active){
+      if(game===offline&&game.boltServe&&e.rally===1&&e.winner===1)
+        text($('#result small'),'번개 서브 에이스  ·  승수 제외');
+      if(e.done&&e.winner===1&&!game.duo&&!friend.active&&!game.usedBolt){
         if(game.tour)tourProgress[game.level]=Math.max(game.stage+1,tourProgress[game.level]);
         save({},game.tour?null:game.format);
       }
@@ -10630,7 +10701,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     joy.x=joy.z=0;joy.pointer=null;$('#pad i').style.transform='';
   }
   function clearInput(){
-    detached.clear();held.clear();clearPad();pair.forEach(p=>p.clear());inputs();
+    boltTouch=null;detached.clear();held.clear();clearPad();pair.forEach(p=>p.clear());inputs();
     cancelStroke();
   }
   const volumes=['music','effects','crowd'];
@@ -10711,6 +10782,20 @@ if(typeof module!=='undefined')module.exports=Showcase;
     if(!locked())return;
     show($('#pauseNote'),true);noticeUntil=performance.now()+1300;
   }
+  // A lost touch may never send pointerup. Keep keyboard release handling separate.
+  function clearTouchInput(){
+    boltTouch=null;clearPad();
+    pair.forEach((p,i)=>{
+      if(p.shot!==null){
+        const side=i?-1:1;queued.delete(side);
+        if(game.duo&&side===-game.last&&game.hold)localInput('cancel',false);
+      }
+      p.clear();
+    });
+    inputs();
+    if(shotFinger!==null&&!assisted())cancelStroke();
+    shotFinger=null;preview=null;
+  }
   function panel(next){
     if(next&&locked()){explainLock();return}
     if(next!=='mix')audio.previewPending=false;
@@ -10718,19 +10803,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     // A pause keeps actual key ownership. Releases underneath a dialog
     // disarm that key without committing a swing or moving the clock.
     if(next==='over'||game.phase==='over')clearInput();
-    else if(next){
-      clearPad();
-      pair.forEach((p,i)=>{
-        if(p.shot!==null){
-          const side=i?-1:1;queued.delete(side);
-          if(game.duo&&side===-game.last&&game.hold)localInput('cancel',false);
-        }
-        p.clear();
-      });
-      inputs();
-      if(shotFinger!==null&&!assisted())cancelStroke();
-      shotFinger=null;preview=null;
-    }
+    else if(next)clearTouchInput();
     if(mode&&!next)previous=0;
     mode=next;show(dialog,mode);show($('#hud'),!mode);
     if(!mode){document.activeElement?.blur();return}
@@ -11456,6 +11529,19 @@ if(typeof module!=='undefined')module.exports=Showcase;
     switchView(e.target.checked);save({transitions:director.transitions});
   };
   $('#still').onchange=e=>{still=e.target.checked;applyMotion();save({still})};
+  const canBolt=()=>!mode&&!lost&&!practice&&!friend.active&&game===offline&&game.canBolt;
+  serve.onpointerup=e=>{
+    if(!boltTouch||boltTouch.id!==e.pointerId)return;
+    const heldMs=e.timeStamp-boltTouch.start;
+    boltTouch=null;
+    if(!(heldMs>=1000)||!canBolt()||serve.hidden||serve.disabled)return;
+    const r=serve.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)
+      press('bolt');
+  };
+  serve.onpointercancel=serve.onlostpointercapture=e=>{
+    if(boltTouch?.id===e.pointerId)boltTouch=null;
+  };
   serve.onclick=()=>{
     if(practice){
       if(mode||serve.hidden)return;
@@ -11475,6 +11561,8 @@ if(typeof module!=='undefined')module.exports=Showcase;
     let handled=null;
     button.onpointerdown=e=>{
       handled=null;
+      if(button===serve&&e.pointerType==='touch'&&e.isPrimary&&canBolt()&&!button.hidden&&!button.disabled)
+        boltTouch={id:e.pointerId,start:e.timeStamp};
       if(e.pointerType!=='touch'||e.isPrimary||button.disabled||button.hidden)return;
       e.preventDefault();handled=e.pointerId;button.onclick();
     };
@@ -11640,6 +11728,10 @@ if(typeof module!=='undefined')module.exports=Showcase;
       return;
     }
     const map=game.duo?duelKeys:keymap;
+    if(k==='Space'&&e.shiftKey&&canBolt()){
+      e.preventDefault();if(!e.repeat&&!held.has(k))press('bolt');
+      return;
+    }
     if(game.duo&&k==='Space'&&game.phase==='ready'){e.preventDefault();if(!e.repeat)serve.onclick();return}
     if(!(k in map||movement.some(group=>group.includes(k))))return;
     e.preventDefault();if(e.repeat||held.has(k))return;
@@ -11788,7 +11880,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
       // press can reclaim the key even if focus swallowed the keyup.
       const map=game.duo?duelKeys:keymap;
       for(const code of held)if(map[code])detached.add(code);
-      held.clear();clearPad();inputs();
+      held.clear();clearTouchInput();
     }else clearInput();
     if(practice&&!mode){panel('pause');return}
     if(mode==='replay')replay.playing=false;
