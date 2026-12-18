@@ -7903,14 +7903,18 @@ const Visual=(()=>{
       // The close view has a longer lens and a lower horizon. Increasing
       // magnification alone would crop the apex or the doubles back line.
       const desktopPairs=g.doubles&&!this.mobile;
-      const y=close?mix(6.7,13.4,tall):tactical?mix(9.7,14.4,tall):mix(desktopPairs?8.2:7.18,12.1,tall);
+      // Widening a window should give the court more of that width.
+      // Lower the eye progressively, keeping portrait and tactical framing intact.
+      const wide=pairs&&!stage&&!g.duo&&!tactical?smooth(clamp((room-1)/.65)):0;
+      const lower=this.mobile?.19:close?1.94:3.05;
+      const y=(close?mix(6.7,13.4,tall):tactical?mix(9.7,14.4,tall):mix(desktopPairs?8.2:7.18,12.1,tall))-lower*wide;
       const z=close?mix(19,23,tall):tactical?mix(18,16.5,tall):mix(desktopPairs?17.6:16.7,18,tall);
       const d=Math.hypot(y,z),sin=y/d,cos=z/d;
       const depth=(h,r)=>1-(sin*h+cos*r)/d;
       const near=6.7*sin/depth(0,6.7),far=6.7*sin/depth(0,-6.7);
       const portraitMargin=this.mobile&&width<=height?(Math.max(top,14)+122)/height:0;
       const farLine=stage?.24:Math.max(Math.min(base-.33,portraitMargin),
-        mix(close?.385:tactical?.295:.35,close?.266:tactical?.215:.25,tall));
+        mix(close?.385+(desktopPairs?.065*wide:0):tactical?.295:.35+(desktopPairs?.14*wide:0),close?.266:tactical?.215:.25,tall));
       const full=(base-farLine)/(near+far);
       // Frame the rear doubles corners between the actual tap targets.
       // On wide screens the same camera stays centred on the whole display.
@@ -7957,11 +7961,12 @@ const Visual=(()=>{
         }
         const delta=Math.min(dt,1/24);
         const target=Math.min(safe/size,this.reserve);
-        const pull=4.9+clamp((.74-this.reserve)*7)*2.3;
+        const pull=4.9+(desktopPairs?1.1*wide:0)+clamp((.74-this.reserve)*7)*2.3;
         const change=(target-this.fit)*(1-Math.exp(-delta*(target<this.fit?pull:flight?1.65:3.4)));
         // Keep a regular desktop clear below half a screen of tape travel
-        // per second. Reserve extra speed only for the steepest lifts.
-        const retreat=desktopPairs&&!close&&!tactical?.92+.34*clamp((.60-this.reserve)*16):1.55;
+        // per second using the projected distance from baseline to net tape.
+        const retreat=desktopPairs&&wide&&!close?
+          .48/(size*(near+1.55*cos/depth(1.55,0))):desktopPairs&&!close&&!tactical?.92+.34*clamp((.60-this.reserve)*16):1.55;
         this.fit=stage&&dt===0?target:Math.min(safe/size,this.fit+clamp(change,-delta*retreat,delta*(flight?.19:.47)));
         scale=size*this.fit;
         this.kick=Math.max(0,this.kick-dt);
