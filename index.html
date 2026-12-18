@@ -2689,8 +2689,8 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
       <div id="guideText" hidden>
         <button id="seeHelpIntro">▶ 첫 랠리 시범 보기 · 10초</button>
-        <p class="touchOnly"><strong>두 엄지로 플레이</strong> &nbsp; 왼쪽 패드로 원까지 이동하고 오른쪽 엄지로 샷을 누르세요. 짧은 서브는 드롭 버튼입니다.</p>
-        <p class="keyOnly"><strong>원으로 이동</strong> &nbsp; 방향키로 이동하고 Z·X·C로 칩니다. WASD와 J·K·L도 쓸 수 있습니다. 긴 서브는 스페이스, 짧은 서브는 X 또는 K입니다.</p>
+        <p class="touchOnly"><strong>두 엄지로 플레이</strong> &nbsp; 왼쪽 패드로 원까지 이동하고 오른쪽 엄지로 샷을 누르세요. 복식 서브는 패드를 좌우로 잡고 서브(길게) 또는 드롭(짧게)을 누르세요.</p>
+        <p class="keyOnly"><strong>원으로 이동</strong> &nbsp; 방향키로 이동하고 Z·X·C로 칩니다. WASD와 J·K·L도 쓸 수 있습니다. 복식 서브는 좌우로 조준하고 스페이스로 길게, X 또는 K로 짧게 넣으세요.</p>
         <p><strong>샷 예약</strong> &nbsp; 혼자 할 때 일시정지에서 켤 수 있어요. 샷을 한 번 누르고 원으로 이동해 방향을 정하세요. 스윙 직전까지 다른 샷을 눌러 바꾸거나 같은 샷을 다시 눌러 취소하세요. 닿지 않는 공은 칠 수 없어요.</p>
         <p><strong>직접 타격</strong> &nbsp; 셔틀 주위의 고리가 노랗게 변할 때 샷을 톡 누르세요. 상대가 치기 전부터 눌러 두고 그때 놓아도 됩니다.</p>
         <div class="list keyOnly"><span><b>Z / J</b> 깊은 클리어</span><span><b>X / K</b> 짧은 드롭</span><span><b>C / L</b> 스매시</span></div>
@@ -3915,7 +3915,8 @@ const Rally = (() => {
       this.ready();
     }
     ready(){
-      delete this.boltServe;
+      delete this.boltServe;delete this.driveServe;
+      if(this.network)delete this.course;
       if(this.doubles){this.covered=this.teamShot=false;this.coverCheck=this.teamHits=this.covers=0}
       if(!this.shared){this.settled=0;this.attackLine=false}
       this.reviewers=0;this.reservedShot=false;this.lastAim=null;
@@ -3979,7 +3980,7 @@ const Rally = (() => {
     get canBolt(){
       return !this.network&&this.format==='single'&&this.phase==='ready'&&this.server===1;
     }
-    press(kind='clear',side=1) {
+    press(kind='clear',side=1,drive=false) {
       if(kind==='bolt'&&(!this.canBolt||side!==1))return;
       if(this.needsCard||this.draft)return;
       if(this.doubles){
@@ -3990,9 +3991,10 @@ const Rally = (() => {
       if(this.phase==='over'){this.reset();return}
       if(this.phase==='point'){if(!this.network&&this.wait>.32&&!this.done)this.ready();return}
       if(this.phase==='ready') {
-        if(kind==='bolt'){
-          this.boltServe=this.usedBolt=true;
-          kind='drop';
+        if(kind==='bolt'||(drive&&this.network&&this.serveAim&&kind==='clear')){
+          this.driveServe=true;
+          if(!this.network)this.usedBolt=true;
+          kind='clear';
         }
         this.phase='service'; this.wait=0;
         this.service=this.server===1||this.shared?(kind==='drop'?'short':'serve'):
@@ -4007,7 +4009,7 @@ const Rally = (() => {
             if(receiver.z>4.12&&r<.62)this.service='short';
             this.course=this.rng()<[.09,.27,.4][this.level]?1:0;
           }else this.course=this.serveLane();
-        }
+        }else if(this.aimDoubles)this.course=this.serveLane();
         a.prep=this.service;
         return;
       }
@@ -4169,15 +4171,20 @@ const Rally = (() => {
       }
       return fitness(p,goal,kind==='smash')>=-.045&&Rig.reachable(g,p,goal,kind);
     }
+    get aimDoubles(){return this.doubles&&this.serveAim===true}
     serveLane(){
-      if(this.network)return 0;
+      if(this.network&&!this.aimDoubles)return 0;
       const x=(this.serving.stick||(this.server===1?this.input:this.second)).x;
       return Math.abs(x)<.32?0:Math.sign(-x*this.court);
     }
-    serveTarget(short,lane){
-      const width=lane>0?(short?2.07:2.23):lane<0?.24:short?(this.network?.46:1.03):1.31;
+    serveTarget(short,lane=0){
+      if(this.driveServe){
+        const x=lane>0?2.06:lane<0?.44:1.34;
+        return {x:-this.court*x,z:-this.server*5.28,clearance:.09};
+      }
+      const width=lane>0?(short?2.07:2.23):lane<0?.24:short?(this.network&&!this.aimDoubles?.46:1.03):1.31;
       const to={x:-this.court*width,z:-this.server*(short?2.33:this.doubles?5.62:6.09)};
-      if(short&&!this.network&&lane){
+      if(short&&(!this.network||this.aimDoubles)&&lane){
         // The straight serve skims the tape. Send the wide diagonal
         // fractionally higher and longer to clear the outside of the net.
         to.clearance=lane<0?.053:.124;
@@ -4194,7 +4201,7 @@ const Rally = (() => {
       const s=this.server;
       const p=this.servePoint();
       const short=this.service==='short';
-      const to=this.serveTarget(short,this.network?0:this.boltServe?1:this.course);
+      const to=this.serveTarget(short,this.boltServe?1:this.course);
       this.phase='play';this.wait=0;
       this.launch(s,p,to,this.service,1,false);
     }
@@ -4239,9 +4246,11 @@ const Rally = (() => {
         to.clearance=(to.clearance??.09)+.51*weight;
       }
       if(!this.legacy)this.floated=loose>.44;
-      const vel=solve(from,to,shot,q,side===1||this.shared?1:power,this);
-      // Time-compress a wide, legal short serve. Scale gravity by the square
-      // of the speed ratio so the same net and boundary tests decide the point.
+      // A flatter service uses the existing tape-clearance solver with a
+      // deeper landing. It gets normal gravity, drag, reach and return rules.
+      const drive=this.driveServe&&!this.rally&&kind==='serve';
+      const vel=solve(from,to,drive?'short':shot,q,side===1||this.shared?1:power,this);
+      // Playback only: v11.4 offline recordings saved the old fast serve.
       if(this.boltServe&&!this.network&&this.format==='single'&&side===1&&!this.rally&&kind==='short'){
         const factor=3.5;
         vel.vx*=factor;vel.vy*=factor;vel.vz*=factor;
@@ -5005,10 +5014,11 @@ const Netplay=(()=>{
       m.mode==='three'?[1,-1,2]:m.mode==='four'?[1,-1,2,-2]:null;
     return {humans,level:[0,1,2].includes(m.level)?m.level:1,...(humans&&m.teamPlay===true?{teamPlay:true}:{})};
   }
-  function create(seed,server=1,emit,{humans,level=1,teamPlay=false}={}){
+  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false}={}){
     const g=new R.Match(emit);
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
+    if(serveAim)g.serveAim=true;
     g.reset(humans?'doubles':'duo');if(humans){g.humans=humans;g.level=level;g.teamPlay=teamPlay===true}g.server=server;g.ready();g.seed=seed;
     g.rng=()=>((g.seed=Math.imul(g.seed,1664525)+1013904223>>>0)/4294967296);
     return g;
@@ -5025,7 +5035,7 @@ const Netplay=(()=>{
     if(g.draft)return;
     const {op,side,kind}=a;
     if(op==='move'){g.setMove(Math.sign(side)*a.x,Math.sign(side)*a.z,side);return}
-    if(op==='down'&&(g.phase==='play'||g.phase==='ready'))g.press(kind,side);
+    if(op==='down'&&(g.phase==='play'||g.phase==='ready'))g.press(kind,side,a.drive===true);
     if(op==='up')g.release(kind,side);
     if(op==='cancel'&&g.hold&&side===(g.doubles?g.owner:-g.last)){g.hold=null;g.receiver.prep=null}
   }
@@ -5079,7 +5089,7 @@ const Netplay=(()=>{
       const old=a.side===this.side?this.local.find(x=>x.n===a.n):null;
       if(old)this.local.splice(this.local.indexOf(old),1);
       this.actions.push(a);
-      if(old&&old.t===a.t)return;
+      if(old&&old.t===a.t&&!!old.drive===!!a.drive)return;
       if(a.t<=this.tick||old){this.rewind();return}
       this.queue.push(a);this.queue.sort(order);
     }
@@ -5145,7 +5155,7 @@ const Netplay=(()=>{
       if(g.phase!==confirmed.phase&&['point','over','ready'].includes(g.phase))
         g=restore(confirmed);
       const s=this.seat,flip=s===-1;
-      for(const k of ['clock','wait','age','rally','phase','held','cool','service','graze','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
+      for(const k of ['clock','wait','age','rally','phase','held','cool','service','serveAim','course','driveServe','graze','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
         this[k]=g[k];
       this.doubles=g.doubles;
       this.grazeX=g.grazeX==null?undefined:s*g.grazeX;
@@ -5430,6 +5440,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.5',date:'2026.12.19',title:'복식 서브, 코스를 직접 골라요',items:[
+    ['115-course','중앙선 쪽으로, 아니면 바깥으로','온라인 복식에서 내 서브 차례에 좌우로 조준하세요. 방향을 누른 채 서브하면 길게, 드롭은 짧게 들어가요. 방향을 놓으면 기본 코스예요.'],
+    ['115-aim','두 엄지로 코스 선택','왼손은 패드, 오른손은 서브나 드롭. 버튼에 중앙 또는 외곽이 표시돼요. 타점 안내를 켜면 앞뒤 착지 지점도 보여요.'],
+    ['115-drive','낮고 빠른 드라이브 서브','번개 서브를 네트 위로 낮게 지나가는 드라이브로 바꿨어요. 리시버가 타이밍을 맞춰 받아칠 수 있어요. 온라인에서는 지정된 개발자 계정만 사용할 수 있어요.'],
+    ['115-replay','선택한 코스 그대로 다시보기','경기 전체나 한 점을 다시 보면 선택한 서브 코스가 그대로 재생돼요. 이전에 저장한 번개 서브도 원래 속도로 볼 수 있어요.']
+  ]},
   {version:'11.4',date:'2026.12.19',title:'리얼리티 코트로 하나가 됐어요',items:[
     ['114-reality','어느 링크로 와도 실내 코트','해변과 실내 링크에서 같은 선수와 코트로 만나요. 같은 브라우저에서는 투어와 승수도 함께 이어져요.'],
     ['114-ring','복식 커버 · 노란 고리에 맞춰 놓기','바닥 원은 이동할 곳, 노란 이름표는 받을 선수예요. 연습에서 클리어를 누르고 있다가 셔틀의 고리가 노랗게 변하면 놓으세요. 입력 지연 140ms도 반영해요.'],
@@ -6387,7 +6403,7 @@ const Friend=(()=>{
       lastMessage=performance.now();
       socket.onopen=()=>{
         if(socket!==ws)return;
-        send({v:Netplay.version,op,mode:roomMode.value,level:Number($('#botLevel').value),
+        send({v:Netplay.version,op,serveAim:true,mode:roomMode.value,level:Number($('#botLevel').value),
           listed:op==='create'&&listed,pin:password,teamPlay:op==='create'&&roomMode.value!=='single'&&$('#teamPlay').checked===true,
           venue:SHUTTLEBEAT_EDITION,token:ticket?undefined:hub.token,
           augmented:op==='create'&&augmented,code:ticket?code:id,resume:ticket,look:outfit(),profile:me});
@@ -6411,6 +6427,7 @@ const Friend=(()=>{
     function flush(force){
       const t=performance.now();
       if(!move||(!force&&t-lastMove<32))return;
+      if(screen!=='live'||paused||!pred){move=null;previousMove='';return}
       const key=move.x+','+move.z;
       if(key!==previousMove){input('move',move);previousMove=key;lastMove=t}
       move=null;
@@ -6450,6 +6467,7 @@ const Friend=(()=>{
       },
       get player(){return hub.player},get stats(){return hub.stats},
       get active(){return !!match},
+      get canDrive(){return !!match?.serveAim&&oldState?.canDrive===true&&screen==='live'&&!paused},
       get epoch(){return pred?.frame?.epoch},
       review(on){send({op:'review',epoch:pred.frame.epoch,rounds:pred.frame.game.rounds,on})},
       get reviewing(){return !!(pred?.frame?.game.reviewers & (1<<pred.index))},
@@ -6457,7 +6475,15 @@ const Friend=(()=>{
       get live(){return screen==='live'},
       pause,allowance,exit,flash,feedback:hub.feedbackFor,escape(){if(!panel.hidden){closeChat();return}if(screen!=='match')close();else if(!resume.disabled&&pred.frame.game.phase!=='over')resume.onclick()},
       steer(x,z){move={x:Math.round(x*100)/100,z:Math.round(z*100)/100};flush(!x&&!z)},
-      stroke(op,kind){flush(true);input(op,{kind})},
+      stroke(op,kind){
+        flush(true);
+        if(kind==='bolt'){
+          if(op==='down'&&this.canDrive&&match.phase==='ready'&&match.myTurn&&match.server===1)
+            input(op,{kind:'clear',drive:true});
+          return;
+        }
+        input(op,{kind});
+      },
       frame(preview){
         flush(false);
         const g=pred.sample(performance.now());
@@ -8188,17 +8214,19 @@ const Visual=(()=>{
       grad.addColorStop(0,color);grad.addColorStop(1,'rgba(255,202,84,0)');
       c.fillStyle=grad;c.fillRect(x-r,y-r,r*2,r*2);
     };
-    const b=g.ball;
+    const b=g.ball,occupied=g.doubles?[]:null;
     // Project the service targets onto the floor but keep both rings
     // legible through the tape and the mesh from the low baseline lens.
-    if(!b&&(!g.doubles||g.myTurn)&&!g.network&&(g.duo||g.server===1)){
+    if(!b&&(!g.doubles||g.myTurn)&&(!g.network||g.aimDoubles&&g.guide&&!g.replaying)&&(g.duo||g.server===1)){
       const lane=g.phase==='ready'?g.serveLane():g.course;
-      if(lane||g.phase==='service')for(const short of [true,false]){
+      if(lane||g.aimDoubles||g.phase==='service')for(const short of [true,false]){
         if(g.phase==='service'&&short!==(g.service==='short'))continue;
         const aim=g.serveTarget(short,lane),spot=[aim.x,.017,aim.z];
         const [x,y]=project(spot),color=short?'#ffe069':'#79ffde';
         const rx=Math.max(9,Math.abs(project(mad(spot,X,.26))[0]-x));
         const ry=Math.max(3.5,Math.abs(project(mad(spot,Z,.26))[1]-y));
+        // Nameplates are centred four pixels above their text baseline.
+        occupied?.push({x,y:y+4,width:2*rx+4});
         c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);
         c.fillStyle='rgba(10,32,47,.52)';c.fill();
         c.lineWidth=3.5;c.strokeStyle='rgba(5,22,32,.52)';c.stroke();
@@ -8210,7 +8238,6 @@ const Visual=(()=>{
       const small=cam.phone&&g.phase==='play',font=small?'bold 11px system-ui':'bold 12px system-ui';
       c.save();c.textAlign='center';c.font=font;
       const active=g.phase==='play'?g.receiver:g.phase==='ready'||g.phase==='service'?g.serving:null;
-      const occupied=[];
       const cork=b&&g.phase==='play'?project(point(b)):null;
       if(cork)occupied.push({x:cork[0],y:cork[1]+4,width:25});
       // Follow the local seat, including a server change or a move across
@@ -10500,11 +10527,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
         freeze=mine&&!friend.active?(smash?.030:.021):0;
         needsRedraw=true;
       }
-      if(game===offline&&game.boltServe&&e.rally===1){
-        text($('#grade strong'),'번개 서브');
-        text($('#grade span'),e.speed+' km/h  ·  승수 제외');
-        gradeUntil=now+1;
-      }else if((game.duo||e.side===1)&&e.rally>1){
+      if((game.duo||e.side===1)&&e.rally>1){
         const name=e.floated?'뜬 드롭':ReturnCoach.label(e);
         text($('#grade strong'),e.trick?'페인트 성공':e.floated?'드롭이 떴어요':e.q>.79?'완벽한 타점':e.q>.5?'좋은 타점':'수비 성공');
         const skill=game.proc&&Club.cards[game.proc.split(' ')[0]]?.[0];
@@ -10523,8 +10546,6 @@ if(typeof module!=='undefined')module.exports=Showcase;
         else text($('#result strong'),e.winner===1?'연습 득점':'다시 도전!');
         return;
       }
-      if(game===offline&&game.boltServe&&e.rally===1&&e.winner===1)
-        text($('#result small'),'번개 서브 에이스  ·  승수 제외');
       if(e.done&&e.winner===1&&!game.duo&&!friend.active&&!game.usedBolt){
         if(game.tour)tourProgress[game.level]=Math.max(game.stage+1,tourProgress[game.level]);
         save({},game.tour?null:game.format);
@@ -10691,7 +10712,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
       localInput('move',pair[0].x||axis('KeyA','KeyD'),pair[0].z||axis('KeyW','KeyS'));
       localInput('move',pair[1].x||axis('ArrowLeft','ArrowRight'),pair[1].z||axis('ArrowUp','ArrowDown'),-1);
     }else if(friend.active){
-      if(friend.live)friend.steer(joy.x||d-a,joy.z||s-w);
+      if(friend.live)friend.steer(joy.x||d-a||boltTouch?.aim||0,joy.z||s-w);
     }else{
       if(waitingFeed&&(joy.x||joy.z||d!==a||s!==w))waitingFeed=false;
       localInput('move',joy.x||d-a,joy.z||s-w);
@@ -11529,18 +11550,27 @@ if(typeof module!=='undefined')module.exports=Showcase;
     switchView(e.target.checked);save({transitions:director.transitions});
   };
   $('#still').onchange=e=>{still=e.target.checked;applyMotion();save({still})};
-  const canBolt=()=>!mode&&!lost&&!practice&&!friend.active&&game===offline&&game.canBolt;
+  const canBolt=()=>!mode&&!lost&&!practice&&(friend.active?
+    friend.canDrive&&game.phase==='ready'&&game.myTurn&&game.server===1:game===offline&&game.canBolt);
+  function releaseServeTouch(){
+    const aim=boltTouch?.aim;
+    boltTouch=null;
+    if(aim)inputs(); // Send neutral only after the selected service.
+  }
   serve.onpointerup=e=>{
     if(!boltTouch||boltTouch.id!==e.pointerId)return;
-    const heldMs=e.timeStamp-boltTouch.start;
-    boltTouch=null;
-    if(!(heldMs>=1000)||!canBolt()||serve.hidden||serve.disabled)return;
-    const r=serve.getBoundingClientRect();
-    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)
-      press('bolt');
+    if(!mode&&!lost&&!practice&&!serve.hidden&&!serve.disabled&&
+       game.phase==='ready'&&game.server===1&&game.myTurn){
+      const r=serve.getBoundingClientRect();
+      if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+        if(e.timeStamp-boltTouch.start>=1000&&canBolt())press('bolt');
+        else serve.onclick();
+      }
+    }
+    releaseServeTouch();
   };
   serve.onpointercancel=serve.onlostpointercapture=e=>{
-    if(boltTouch?.id===e.pointerId)boltTouch=null;
+    if(boltTouch?.id===e.pointerId)releaseServeTouch();
   };
   serve.onclick=()=>{
     if(practice){
@@ -11560,14 +11590,22 @@ if(typeof module!=='undefined')module.exports=Showcase;
   for(const button of [serve,$('#viewCycle'),$('#netPrefs'),$('#bookmark'),$('#quickOnline'),$('#quickLog'),$('#warmup'),$('#replay'),$('#practiceNow'),$('#moveToggle'),$('#pause'),$('#pauseFeed'),$('#feedSlow'),$('#retryFeed'),$('#endPractice'),$('#help'),$('#sound')]){
     let handled=null;
     button.onpointerdown=e=>{
+      if(button===serve&&e.pointerType==='touch'&&boltTouch){e.preventDefault();return}
       handled=null;
-      if(button===serve&&e.pointerType==='touch'&&e.isPrimary&&canBolt()&&!button.hidden&&!button.disabled)
+      if(button===serve&&e.pointerType==='touch'&&canBolt()&&!button.hidden&&!button.disabled&&
+         (e.isPrimary||friend.active&&joy.pointer!==null)){
+        // Resolve tap and hold on the same release. A synthetic click can
+        // otherwise send an extra clear before the next network frame.
+        e.preventDefault();handled=e.pointerId;
+        if(e.isTrusted)serve.setPointerCapture(e.pointerId);
         boltTouch={id:e.pointerId,start:e.timeStamp};
+        return;
+      }
       if(e.pointerType!=='touch'||e.isPrimary||button.disabled||button.hidden)return;
       e.preventDefault();handled=e.pointerId;button.onclick();
     };
     button.addEventListener('click',e=>{
-      if(e.pointerId===handled&&e.detail>0){e.preventDefault();e.stopImmediatePropagation()}
+      if(handled!==null&&e.detail>0&&(e.pointerId===handled||e.pointerId==null)){e.preventDefault();e.stopImmediatePropagation()}
       handled=null;
     },true);
   }
@@ -11803,11 +11841,16 @@ if(typeof module!=='undefined')module.exports=Showcase;
   }
   pad.onpointerdown=e=>{
     if(joy.pointer!==null)return;
+    if(boltTouch)boltTouch.aim=0;
     e.preventDefault();joy.pointer=e.pointerId;pad.setPointerCapture(e.pointerId);joystick(e);
   };
   pad.onpointermove=joystick;
   pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
-    if(joy.pointer===e.pointerId){clearPad();inputs()}
+    if(joy.pointer!==e.pointerId)return;
+    // Two fingers can lift in either order. Preserve the selected course
+    // while the serve finger is still down, never across a cancellation.
+    if(boltTouch&&game.aimDoubles&&e.type==='pointerup')boltTouch.aim=joy.x;
+    clearPad();inputs();
   };
   // Each end of a shared screen owns one pad and one independent finger.
   // A stray lift from the previous hitter cannot release the next swing.
@@ -12027,16 +12070,18 @@ if(typeof module!=='undefined')module.exports=Showcase;
       if(ready)text($('#serve span'),waiting?(game.serving.bot?'로봇 서브':game.server===1?'파트너 서브':'친구 서브 대기'):
         game.needsCard?'증강 선택':game.duo?(game.server===1?'1P 서브':'2P 서브'):game.server===1?'서브':'리시브 준비');
     }
-    const coach=ready&&!waiting&&!friend.active&&!game.needsCard&&game.guide&&!game.duo;
+    const serveControl=ready&&!waiting&&!game.needsCard&&(!friend.active||game.aimDoubles);
+    const coach=serveControl&&game.guide&&!game.duo;
     show($('#serveHint'),coach);
     if(coach){
       const lane=game.serveLane();
       text($('#serveHint'),autoRunning()?'↔ 코스 선택 · 직접 타격':game.server===-1?'↕ 앞뒤로 리시브 위치 조절':
         lane?'긴 서브  /  드롭으로 짧게':'↔ 좌우로 서브 코스 선택');
     }
-    if(ready&&!waiting&&!friend.active&&!game.needsCard){
+    if(serveControl){
       const lane=game.serveLane();
       if(lane&&(game.duo||game.server===1))text($('#serve span'),(game.duo?(game.server===1?'1P ':'2P '):'')+(lane>0?'외곽':'중앙')+' 서브');
+      else if(game.aimDoubles)text($('#serve span'),'↔ 서브');
       else if(!game.duo&&game.server===-1&&Math.abs(game.you.z-3.66)>.4)
         text($('#serve span'),game.you.z<3.66?'전진 리시브':'후방 리시브');
     }
