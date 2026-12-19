@@ -5504,6 +5504,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.8',date:'2026.12.20',title:'타격감과 소리',items:[
+    ['118-contact','타점에 따라 달라지는 타격음','정타는 맑고 길게 울리고, 빗맞으면 둔탁하고 짧게 끝나요. 같은 샷도 조금씩 다른 소리가 나고, 다시보기에서는 같은 장면이 같은 소리로 들려요.'],
+    ['118-distance','상대 타구는 멀리서 들리게','상대가 친 소리는 조금 부드럽고 울림이 더 남아 거리감이 생겨요. 같은 화면 2인 대전은 양쪽 모두 그대로예요. 타격 순간에는 관중 소리가 잠깐 낮아져요.'],
+    ['118-recoil','타구 방향으로 밀리는 카메라 반동','내 강한 스매시와 빠른 타구는 화면이 공이 나가는 쪽으로 살짝 밀렸다가 바로 돌아와요. 움직임 줄이기를 켜면 반동이 없어요.'],
+    ['118-flash','접점이 번쩍','공을 맞힌 자리에 아주 짧게 밝은 빛이 나요. 정타일수록 더 밝아요. 저사양 모드와 움직임 줄이기에서는 표시하지 않아요.']
+  ]},
   {version:'11.7',date:'2026.12.19',title:'친구와 나만 보는 레이팅',items:[
     ['117-friends','별명으로 친구 추가','내 계정에서 별명을 입력해 친구를 추가하세요. 서로 추가하면 친구가 돼요. 받은 요청은 수락하거나 거절할 수 있고, 친구는 50명까지예요.'],
     ['117-recent','친구가 방금 접속했는지 한눈에','서로 친구라면 최근 2분 안에 접속했거나 게임방에 있는 친구 옆에 방금 접속이 표시돼요. 내 계정 화면을 열어 두면 1분마다 새로 확인해요.'],
@@ -8084,10 +8090,24 @@ const Visual=(()=>{
   class Director {
     constructor(){
       this.transitions=true;this.desktop=false;this.zoom=0; this.pan=.25; this.height=0; this.kick=0; this.lowMotion=false;
+      this.push=0;this.pushAge=0;
       this.mobile=null;this.preset='standard';this.resetLens();
     }
     resetLens(){
       this.fit=1;this.flight=null;this.reserve=1;
+    }
+    // Recoil along the shot: a signed fraction of screen height that eases
+    // back to centre within 85 ms. Off with reduced motion.
+    thrust(dir,size){
+      if(this.lowMotion||!this.transitions||!dir)return;
+      this.push=Math.sign(dir)*size;this.pushAge=0;
+    }
+    lateral(dt){
+      if(!this.push)return 0;
+      this.pushAge+=Math.max(0,dt);
+      const t=this.pushAge,u=t/.085;
+      if(u>=1){this.push=0;return 0}
+      return this.push*Math.min(1,t/.012)*(1-u)*(1-u);
     }
     // A longer lens keeps the far pair readable. Narrow screens use more
     // depth, wide screens a shallower angle. Anchor the near line above
@@ -8147,7 +8167,7 @@ const Visual=(()=>{
       if(fixed){
         // A single stationary frame includes an extreme lift at the tape.
         scale=Math.min(size,limit(0,12.65,0),limit(pairs?3.05:2.59,1.9,6.7,.36));
-        this.resetLens();this.kick=0;
+        this.resetLens();this.kick=this.push=0;
       }else{
         const b=g.ball;
         let safe=size;
@@ -8181,7 +8201,8 @@ const Visual=(()=>{
         this.kick=Math.max(0,this.kick-dt);
       }
       const shake=Math.sin(96*this.kick)*this.kick*.052;
-      const cam=camera([0,y,z],[0,0,0],2*Math.atan(.5/(d*scale)),aspect,cx,base-near*scale+shake);
+      const side=fixed?0:this.lateral(dt)/aspect;
+      const cam=camera([0,y,z],[0,0,0],2*Math.atan(.5/(d*scale)),aspect,cx+side,base-near*scale+shake);
       cam.still=fixed;cam.phone=!!this.mobile;return cam;
     }
     track(g,y,z,pitch,fov,dt){
@@ -8225,9 +8246,10 @@ const Visual=(()=>{
         const y=wideCourt?7.55:6.3,z=(wideCourt?12.74:12.35)+1.14*narrow+extra*2.21;
         const pitch=wideCourt?.245:.105;
         const cam=camera([0,y,z],[0,y-Math.tan(pitch)*z,0],1.535+.095*extra,aspect);
-        cam.still=true;this.kick=0;return cam;
+        cam.still=true;this.kick=this.push=0;return cam;
       }
       if(wideCourt){
+        this.push=0;
         const y=7.34,z=11.79+narrow*1.16+extra*1.89;
         const base=.473-.046*narrow-.024*extra,lens=1.144+narrow*.098+extra*.118;
         const bonus=this.track(g,y,z,base,lens,elapsed);
@@ -8257,7 +8279,7 @@ const Visual=(()=>{
       this.kick=Math.max(0,this.kick-dt);
       const shake=Math.sin(96*this.kick)*this.kick*.115;
       const eye=[x,y+shake,z];
-      const cam=camera(eye,[x*.32,y-Math.tan(pitch)*z,0],fov,aspect);
+      const cam=camera(eye,[x*.32,y-Math.tan(pitch)*z,0],fov,aspect,.5+this.lateral(dt)/aspect,.5);
       cam.fov=fov;
       const result=Kit.camera?Kit.camera(cam,aspect,a,p,wide):cam;
       result.still=this.lowMotion;return result;
@@ -8617,6 +8639,13 @@ const Visual=(()=>{
     c.globalAlpha=k*(local?1:.77);
     c.lineCap='round';
     glow(x,y,(32+38*k)*size,accent+'9e');
+    // A white-hot core at the contact for the first 30 ms, brighter on a
+    // clean sweet-spot strike. Timed from the event, so a seek redraws it.
+    const flash=(now-event.time)/.03;
+    if(flash>=0&&flash<1){
+      const sweet=event.q>=.8&&!event.floated;
+      glow(x,y,(sweet?17:13)*size,'rgba(255,253,236,'+((sweet?.95:.62)*(1-flash)).toFixed(3)+')');
+    }
     ring(x,y,r,accent,3*k+.65,leave+.48,leave+TAU-.48);
     if(strong||hard)ring(x,y,r*.72,'#fffced',2*k+.2,leave+1.2,leave+4.74);
     const count=hard?15:soft?6:10;
@@ -8672,28 +8701,40 @@ const Timbre=(()=>{
     let x=0,y=0;
     return n=>{const v=(1-k)*n+p*y-k*k*x;x=y;y=v;return v};
   }
-  function contact(kind){
-    const a=buffer(.28),rand=random(815+kind*631);
+  // grade 0 = off-centre (dull, short), 1 = regular, 2 = sweet spot
+  // (longer string ring, brighter upper partials, less crack noise).
+  // variant 0..2 moves only the noise seed and the mode phase/tuning.
+  // contact(kind,1,0) is sample-for-sample the original contact(kind).
+  function contact(kind,grade=1,variant=0){
+    if(!(grade===0||grade===2))grade=1;
+    if(!(variant===1||variant===2))variant=0;
+    const a=buffer(.28),rand=random(815+kind*631+variant*1997);
     const crack=band(4300,4400),wood=band(703,740);
-    const hard=kind/3;
+    const hard=kind/3,dull=grade===0,sweet=grade===2;
+    const cg=dull?.58:sweet?.85:1,wg=dull?1.15:1;
+    const tg=dull?1.4:sweet?.85:1,td=dull?.024:.019;
     for(let i=0;i<rate*.088;i++){
       const t=i/rate,n=rand()*2-1;
-      const strike=crack(n)*(.36+1.34*hard)+wood(n)*.59;
+      const strike=crack(n)*(.36+1.34*hard)*cg+wood(n)*.59*wg;
       a[i]=strike*Math.exp(-t/(.003+.009*hard))*(1-Math.exp(-t*5500));
-      if(i>rate*.002)a[i]+=n*(.054+.39*hard*hard)*Math.exp(-t/.019);
+      if(i>rate*.002)a[i]+=n*(.054+.39*hard*hard)*tg*Math.exp(-t/td);
     }
-    const pitch=.96+hard*.105;
+    const shift=[1,1.0045,.9955][variant],phi=variant*1.7;
+    const pitch=(.96+hard*.105)*shift;
     for(const [hz,decay,gain] of [[224,.011,.42],[482,.008,.51],[864,.012,.22],
       [1176,.022,.53],[1283,.016,.42],[1898,.011,.28],[2513,.007,.24],[3573,.004,.17]]){
-      ring(a,3,hz*pitch,decay*(1.19-.31*hard),gain*(hz>1000?.76:.59+.36*hard),rand()*3);
+      const dm=dull?.76:sweet&&hz>1100&&hz<2000?1.2:1;
+      const gm=dull?(hz<=500?1.45:hz>1000?.56:1):sweet&&hz>2500?2.8:1;
+      ring(a,3,hz*pitch,decay*(1.19-.31*hard)*dm,gain*(hz>1000?.76:.59+.36*hard)*gm,rand()*3+phi);
     }
     // Small second excitation as the cork detaches.
-    ring(a,41,1419*pitch,.012,.3);
-    ring(a,25,293,.012,.22);
+    ring(a,41,1419*pitch,.012*(dull?.76:1),.3*(dull?.56:1),phi);
+    ring(a,25,293*shift,.012*(dull?.8:1),.22*(dull?1.45:1),phi);
     // Body of the frame trails the string transient on firmer impacts.
     if(kind>=2){
-      ring(a,64,kind===3?181:248,.027,kind===3?.56:.23);
-      ring(a,113,kind===3?352:493,.018,kind===3?.28:.11);
+      const fd=dull?.78:1,fg=dull?1.4:1;
+      ring(a,64,(kind===3?181:248)*shift,.027*fd,(kind===3?.56:.23)*fg,phi);
+      ring(a,113,(kind===3?352:493)*shift,.018*fd,(kind===3?.28:.11)*fg,phi);
     }
     for(let i=0;i<a.length;i++)a[i]=Math.tanh(a[i]*1.12);
     return normalize(a);
@@ -8969,7 +9010,8 @@ class Music {
 class Sound {
   constructor(){
     this.enabled=true;this.venue=0;this.intensity=0;
-    this.notes=new Set();this.effects=new Set();this.contacts=new WeakMap();this.swishes=new WeakSet();
+    this.notes=new Set();this.effects=new Set();this.swings=new Set();this.contacts=new WeakMap();this.swishes=new WeakSet();
+    this.duo=false;
     this.channels={music:true,crowd:true};
     this.levels={music:.49,effects:.93,crowd:.73};
     this.rng=Timbre.random(183);this.music=new Music(this);
@@ -8980,7 +9022,12 @@ class Sound {
     const stereo=fn=>[fn(0),fn(1)];
     if(key==='room')return this.samples[key]=stereo(side=>Timbre.room(side,this.ctx.sampleRate));
     if(key.startsWith('fan'))return this.samples[key]=stereo(side=>Timbre.crowd(+key.at(-1),side));
-    if(key.startsWith('hit'))return this.samples[key]=[Timbre.contact(+key.at(-1))];
+    if(key.startsWith('hit')){
+      // hit<kind> is the original contact. hit<kind><grade><variant> adds
+      // the impact grade; hit<kind>10 is the same buffer as hit<kind>.
+      if(key.length===6&&key.endsWith('10'))return this.samples[key]=this.make(key.slice(0,4));
+      return this.samples[key]=[key.length===6?Timbre.contact(+key[3],+key[4],+key[5]):Timbre.contact(+key[3])];
+    }
     return this.samples[key]=[['keys','bass','bell','pluck'].includes(key)?Timbre.instrument(key):Timbre.drum(key)];
   }
   preload(){
@@ -8992,6 +9039,8 @@ class Sound {
       const todo=['hit1','hit2','hit3','hit0','swing','shoe','squeak','bell'];
       if(this.channels.music&&this.levels.music)todo.push('keys','bass','kick','hat','brush','pluck');
       if(this.channels.crowd)todo.push('fan0','fan1','fan2');
+      // Graded contacts come last. Until then a hit plays its plain hit<kind>.
+      todo.push(...Sound.graded);
       const key=todo.find(k=>!this.samples[k]);
       if(!key){this.warming=false;return}
       if(key.startsWith('fan')){
@@ -9054,7 +9103,7 @@ class Sound {
         limiter.attack.value=.002;limiter.release.value=.19;
         this.master=a.createGain();this.master.gain.value=.83;
         this.master.connect(limiter);limiter.connect(a.destination);
-        const room=a.createConvolver();
+        const room=this.room=a.createConvolver();
         room.buffer=this.buffer('room');
         this.wet=a.createGain();room.connect(this.wet);this.wet.connect(this.master);
         this.buses={};
@@ -9064,6 +9113,8 @@ class Sound {
           const send=a.createGain();send.gain.value=key==='effects'?1:key==='crowd'?.54:.29;
           bus.connect(send);send.connect(room);
         }
+        // Extra room for the far player's contacts only.
+        this.far=a.createGain();this.far.gain.value=this.levels.effects*Sound.farSend;this.far.connect(room);
         this.setVenue(this.venue);
         this.preload();this.ambience();
         this.mix();if(this.channels.music&&this.levels.music)this.music.update();
@@ -9075,8 +9126,9 @@ class Sound {
     this.failed=true;this.enabled=false;
     if(this.master)this.master.gain.value=0;
     try{this.ctx?.close?.()?.catch(()=>{})}catch{}
-    this.ctx=this.buses=this.master=this.bed=this.wet=null;
-    this.bank={};delete this.samples.room;this.duckUntil=0;this.notes.clear();this.music.reset();
+    this.ctx=this.buses=this.master=this.bed=this.wet=this.room=this.far=null;
+    this.bank={};delete this.samples.room;this.duckUntil=this.crowdUntil=0;
+    this.notes.clear();this.effects.clear();this.swings.clear();this.music.reset();
     this.previewPending=false;this.onFailure?.();
     console.warn('오디오를 사용할 수 없습니다.',error.name);
   }
@@ -9095,8 +9147,15 @@ class Sound {
       this.fade(level,music*.32,.004);
       level.setTargetAtTime(music,this.duckUntil,.12);
     }else this.fade(this.buses.music.gain,music);
-    this.fade(this.buses.crowd.gain,Number(this.channels.crowd)*gain.crowd*(quiet?.11:film?.23:1));
+    const crowd=Number(this.channels.crowd)*gain.crowd*(quiet?.11:film?.23:1);
+    if(this.crowdUntil>this.ctx.currentTime){
+      // About -3 dB under a contact, back within ~90 ms.
+      const level=this.buses.crowd.gain;
+      this.fade(level,crowd*.7,.004);
+      level.setTargetAtTime(crowd,this.crowdUntil,.025);
+    }else this.fade(this.buses.crowd.gain,crowd);
     this.fade(this.buses.effects.gain,gain.effects);
+    if(this.far)this.fade(this.far.gain,gain.effects*Sound.farSend);
     if(this.bed)this.fade(this.bed.gain,(.061+this.intensity*.119)*[.8,.94,1.35,.47][this.venue],.25);
   }
   setVenue(v){
@@ -9115,7 +9174,7 @@ class Sound {
   setVolume(bus,n){
     this.levels[bus]=Rally.clamp(n);
     if(bus==='music'&&!this.levels.music)this.silenceMusic();
-    if(bus==='effects'&&!this.levels.effects)this.duckUntil=0;
+    if(bus==='effects'&&!this.levels.effects)this.duckUntil=this.crowdUntil=0;
     this.mix();
   }
   visibility(hidden){
@@ -9132,9 +9191,9 @@ class Sound {
     else{this.previewPending=false;this.silenceMusic()}
     this.mix();
   }
-  source(key,bus,volume,pan=0,rate=1,at=this.ctx.currentTime,duration=0,loop=false){
+  source(key,bus,volume,pan=0,rate=1,at=this.ctx.currentTime,duration=0,loop=false,far=false){
     const a=this.ctx,src=a.createBufferSource(),v=a.createGain();
-    src.buffer=this.buffer(key);src.loop=loop;
+    src.buffer=this.buffer(key);src.loop=loop;src.bus=bus;src.at=at;
     src.playbackRate.value=rate;v.gain.value=volume;
     if(duration){
       const end=at+Math.min(duration,src.buffer.duration/rate);
@@ -9142,18 +9201,30 @@ class Sound {
       v.gain.linearRampToValueAtTime(0,end);
       src.stopAt=end;
     }
-    src.connect(v);
+    // The far contact loses some air: one gentle low-pass, more room.
+    const lowpass=far&&a.createBiquadFilter?a.createBiquadFilter():null;
+    if(lowpass){
+      lowpass.type='lowpass';lowpass.frequency.value=Sound.farCutoff;
+      if(lowpass.Q)lowpass.Q.value=.707;
+      src.connect(lowpass);lowpass.connect(v);
+    }else src.connect(v);
+    let out=v;
     if(pan&&a.createStereoPanner){
       const p=a.createStereoPanner();p.pan.value=Rally.clamp(pan,-1,1);
-      v.connect(p);p.connect(this.buses[bus]);
-    }else v.connect(this.buses[bus]);
+      v.connect(p);out=p;
+    }
+    out.connect(this.buses[bus]);
+    if(far&&this.far)out.connect(this.far);
     if(bus==='music'){
       src.volume=v.gain;this.notes.add(src);src.onended=()=>this.notes.delete(src);
     }else if(!loop){
-      src.volume=v.gain;this.effects.add(src);src.onended=()=>this.effects.delete(src);
+      if(bus==='effects')this.limit();
+      src.volume=v.gain;this.effects.add(src);
+      src.onended=()=>{this.effects.delete(src);this.swings.delete(src)};
     }
     src.start(at);
     if(duration)src.stop(src.stopAt+.01);
+    v.source=src;
     return v;
   }
   clearEffects(){
@@ -9162,10 +9233,45 @@ class Sound {
       const t=this.ctx.currentTime;
       this.fade(src.volume,0,.006);src.stop(t+.026);
     }
-    this.effects.clear();
+    this.effects.clear();this.swings.clear();
   }
-  effect(key,volume,pan=0,rate=1,delay=0){
-    if(this.levels.effects)this.source(key,'effects',volume,pan,rate,this.ctx.currentTime+delay);
+  cut(src,seconds){
+    const t=this.ctx.currentTime;
+    this.effects.delete(src);this.swings.delete(src);
+    this.fade(src.volume,0,seconds/3);
+    try{src.stop(t+seconds)}catch{}
+  }
+  // At most eight one-shots on the effects bus. The ninth stops the one
+  // that began first with a 6 ms fade.
+  limit(){
+    let count=0,oldest=null;
+    for(const src of this.effects){
+      if(src.bus!=='effects')continue;
+      count++;
+      if(!oldest||src.at<oldest.at)oldest=src;
+    }
+    if(count>=Sound.voices)this.cut(oldest,.006);
+  }
+  effect(key,volume,pan=0,rate=1,delay=0,far=false){
+    if(this.levels.effects)return this.source(key,'effects',volume,pan,rate,this.ctx.currentTime+delay,0,false,far);
+  }
+  // A contact's sample and pitch depend only on the event, so a seek in a
+  // replay hears the same stroke again.
+  contact(e){
+    const hard=e.kind==='smash'&&e.p?.y>1.7;
+    const k=hard?3:e.kind==='drop'||e.kind==='short'?0:e.kind==='serve'?1:2;
+    const q=Number.isFinite(e.q)?e.q:.5;
+    const grade=e.floated||q<.45?0:q>=.8?2:1;
+    const at=v=>Math.round((Number(v)||0)*64)|0;
+    let h=Math.imul((e.rally|0)+1,374761393)^Math.imul((e.side|0)+3,668265263)^Math.imul(k+1,-2048144777);
+    h=Math.imul(h^at(e.p?.x),-1028477379)^Math.imul(at(e.p?.y)+7,668265263)^Math.imul(at(e.p?.z)+11,374761393);
+    h=Math.imul(h^h>>>15,-2048144789);h=Math.imul(h^h>>>13,-1028477387);h=(h^h>>>16)>>>0;
+    const variant=h%3,full=grade===1&&!variant?'hit'+k:'hit'+k+grade+variant;
+    return {k,grade,key:this.samples[full]?full:'hit'+k,jitter:((h>>>8&1023)/1023*2-1)*.015};
+  }
+  // Fade this side's whoosh just before the contact transient.
+  hush(side){
+    for(const src of this.swings)if(src.side===side)this.cut(src,.02);
   }
   crowd(big,gain,delay){
     if(!this.channels.crowd||!this.buses||!this.enabled||this.failed)return;
@@ -9178,12 +9284,16 @@ class Sound {
     if(e.type==='step'){this.foot(e.p,e.pan);return}
     const x=e.pan??(e.p?.x*.21||0);
     if(e.type==='hit'){
-      const hard=e.kind==='smash'&&e.p.y>1.7;
-      const k=hard?3:e.kind==='drop'||e.kind==='short'?0:e.kind==='serve'?1:2;
+      const {k,key,jitter}=this.contact(e);
       const speed=Math.min(1,Math.max(0,((e.speed??130)-40)/200));
       const volume=(.78+.32*speed)*[.47,.63,.9,1.22][k]*(e.side===1?1:.74)*(.74+.26*e.q);
-      this.effect('hit'+k,volume,x,.86+.13*speed+.051*this.rng()+.07*e.q+(e.jump?.047:0)+(e.grip==='back'?.135:e.grip==='fore'?-.055:0));
-      if(this.levels.effects){this.duckUntil=this.ctx.currentTime+.083;this.mix()}
+      const rate=(.8855+.13*speed+.07*e.q+(e.jump?.047:0)+(e.grip==='back'?.135:e.grip==='fore'?-.055:0))*(1+jitter);
+      this.hush(e.side);
+      this.effect(key,volume,x,rate,0,e.side!==1&&!this.duo);
+      if(this.levels.effects){
+        const now=this.ctx.currentTime;
+        this.duckUntil=now+.083;this.crowdUntil=now+.09;this.mix();
+      }
       if(e.trick||e.jump||e.rally>=7&&e.rally%4===3)this.crowd(false,e.trick?.36:.22,.078);
     }else if(e.type==='miss'){
       if(!this.swishes.has(e.swing))this.effect('swing',.29,x,.71);
@@ -9227,7 +9337,8 @@ class Sound {
       if(swing&&swing.time<0&&!this.swishes.has(swing)){
         this.swishes.add(swing);
         const hard=swing.kind==='smash';
-        this.effect('swing',(hard?.37:.19)*gain,x,hard?1.49:1.09);
+        const src=this.effect('swing',(hard?.37:.19)*gain,x,hard?1.49:1.09)?.source;
+        if(src){src.side=p.side;this.swings.add(src)}
       }
       if(this.contacts.get(p)===m.stepId)continue;
       this.contacts.set(p,m.stepId);
@@ -9235,6 +9346,10 @@ class Sound {
     }
   }
 }
+// Graded contact samples, preloaded after everything else. Mixer constants
+// for the far player's contact and the one-shot voice limit.
+Sound.graded=[2,1,0].flatMap(g=>[0,1,2].flatMap(v=>[1,2,3,0].map(k=>'hit'+k+g+v))).filter(k=>!k.endsWith('10'));
+Sound.farCutoff=5600;Sound.farSend=.45;Sound.voices=8;
 
 // Record a short sequence of simulation samples. No screenshots, video files,
 // timers or extra simulation are needed during playback.
@@ -10517,7 +10632,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   function applyMotion(){
     director.lowMotion=$('#still').checked=motion.matches||still;
     $('#still').disabled=motion.matches;
-    if(director.lowMotion)freeze=director.kick=0;
+    if(director.lowMotion)freeze=director.kick=director.push=0;
     needsRedraw=true;
   }
   motion.addEventListener?.('change',applyMotion);
@@ -10555,7 +10670,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
     practice.book.record(game,{type:'hit',side:-1,kind:game.ai.swing.kind,p:game.ball,
       rally:game.rally,speed:Math.round(Math.hypot(game.ball.vx,game.ball.vy,game.ball.vz)*3.6)});
     audio.syncFeet(game);waitingFeed=!start;mode='';previous=budget=gradeUntil=freeze=0;needsRedraw=true;
-    lastEvent=null;director.zoom=1;director.kick=0;
+    lastEvent=null;director.zoom=1;director.kick=director.push=0;
     show(film,false);show(dialog,false);show($('#hud'),true);
     $('#hud').classList.toggle('drilling',true);show($('#practiceBar'),true);
     audio.start();hud();
@@ -10685,6 +10800,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   $('#impact').onclick=()=>replay.seek(replay.impact);
   timeline.oninput=()=>replay.seek(+timeline.value/1000);
   function playSound(e){
+    audio.duo=!!game.duo;
     try{audio.play(e)}catch(err){audio.unavailable(err);showSound()}
   }
   function seriesResult(series,reason){
@@ -10739,7 +10855,11 @@ if(typeof module!=='undefined')module.exports=Showcase;
       if(!light&&!director.lowMotion&&e.rally>1&&(smash||e.speed>=180)){
         // A receiver must see the first frames of a fast return.
         const mine=game.duo||e.side===1;
-        if(mine&&director.transitions)director.kick=smash?.079:.046;
+        if(mine&&director.transitions){
+          director.kick=smash?.079:.046;
+          // A short sideways push along the outgoing shuttle.
+          director.thrust(game.ball?.vx,smash?.0045:.003);
+        }
         freeze=mine&&!friend.active?(smash?.030:.021):0;
         needsRedraw=true;
       }
