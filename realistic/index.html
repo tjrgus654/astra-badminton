@@ -5504,6 +5504,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.8.1',date:'2026.12.20',title:'고정 시점을 가깝게',items:[
+    ['1181-still','PC 단식 고정 시점이 가까워졌어요','화면 전환을 끄거나 카메라 움직임 줄이기를 켠 가로 화면 단식에서 코트가 약 1.6배 크게 보여요.'],
+    ['1181-caret','화면 위로 나간 셔틀 표시','고정 시점에서 아주 높은 클리어가 화면 위로 나가면 위쪽 화살표가 셔틀 위치를 알려줘요.'],
+    ['1181-choice','카메라 움직임 줄이기를 직접 고를 수 있어요','기기의 애니메이션 줄이기 설정은 기본값으로만 쓰고, 게임 설정에서 켜고 끌 수 있어요.'],
+    ['1181-same','그대로인 것','세로로 긴 창, 한 화면 2인 대전, 모바일과 복식 시점은 바뀌지 않았어요.']
+  ]},
   {version:'11.8',date:'2026.12.20',title:'타격감과 소리',items:[
     ['118-contact','타점에 따라 달라지는 타격음','정타는 맑고 길게 울리고, 빗맞으면 둔탁하고 짧게 끝나요. 같은 샷도 조금씩 다른 소리가 나고, 다시보기에서는 같은 장면이 같은 소리로 들려요.'],
     ['118-distance','상대 타구는 멀리서 들리게','상대가 친 소리는 조금 부드럽고 울림이 더 남아 거리감이 생겨요. 같은 화면 2인 대전은 양쪽 모두 그대로예요. 타격 순간에는 관중 소리가 잠깐 낮아져요.'],
@@ -8241,11 +8247,16 @@ const Visual=(()=>{
       const b=g.ball, p=g.you;
       const wideCourt=g.duo;
       if(this.lowMotion||!this.transitions){
-        // One fixed lens covers the rear line AND a steep lift near the
-        // tape. No pan, zoom, pitch correction or camera kick.
+        // One fixed lens, no pan, zoom, pitch correction or camera kick.
+        // Two players on one screen and upright windows keep the lens
+        // that holds the steepest lift near the tape. A landscape singles
+        // window tilts down and narrows to a regular clear instead: the
+        // court was a quarter of the screen. The overlay points at a
+        // shuttle that climbs past the top edge.
         const y=wideCourt?7.55:6.3,z=(wideCourt?12.74:12.35)+1.14*narrow+extra*2.21;
-        const pitch=wideCourt?.245:.105;
-        const cam=camera([0,y,z],[0,y-Math.tan(pitch)*z,0],1.535+.095*extra,aspect);
+        const tight=wideCourt?0:clamp((aspect-1.1)/.4);
+        const pitch=wideCourt?.245:mix(.105,.326,tight);
+        const cam=camera([0,y,z],[0,y-Math.tan(pitch)*z,0],mix(1.535,1.0925,tight)+.095*extra,aspect);
         cam.still=true;this.kick=this.push=0;return cam;
       }
       if(wideCourt){
@@ -8602,6 +8613,16 @@ const Visual=(()=>{
       }
       ring(x,y,cam.phone?5.6:4.6,'rgba(33,29,47,.85)',cam.phone?2.6:2.1);
       ring(x,y,cam.phone?4.5:3.8,'#fffbd1',1.8);
+      // Above a stationary frame: a caret on the top edge, larger the
+      // nearer the shuttle is to coming back into view.
+      if(y<10){
+        const ex=clamp(x,26,w-26),ey=cam.phone?34:26,near=clamp(1+y/(h*.45),.35,1);
+        const s=5+5*near;
+        glow(ex,ey,20,'rgba(255,221,91,'+(.2+.3*near).toFixed(3)+')');
+        c.beginPath();c.moveTo(ex-s,ey+s*.55);c.lineTo(ex,ey-s*.55);c.lineTo(ex+s,ey+s*.55);
+        c.lineJoin='round';c.lineWidth=5;c.strokeStyle='rgba(33,29,47,.85)';c.stroke();
+        c.lineWidth=2.4;c.strokeStyle='#fffbd1';c.stroke();
+      }
       if(!g.replaying&&(!g.network||g.guide)&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&g.plan){
         const remaining=g.plan.t-g.age;
         const radius=(13+clamp((remaining-.055)/.62)*21)*clamp(Math.min(w,h)/580,.77,1);
@@ -10628,10 +10649,12 @@ if(typeof module!=='undefined')module.exports=Showcase;
   };
   const motion=matchMedia('(prefers-reduced-motion:reduce)');
   const touch=matchMedia('(pointer:coarse)');
-  let still=saved.still===true,recap=new Recap();
+  let still=typeof saved.stillChoice==='boolean'?saved.stillChoice:saved.still===true?true:null,recap=new Recap();
   function applyMotion(){
-    director.lowMotion=$('#still').checked=motion.matches||still;
-    $('#still').disabled=motion.matches;
+    // The system preference is the default. A choice made here wins, so a
+    // desktop with animations off is not locked into the stationary frame.
+    // Older builds stored still:false for everyone; only stillChoice counts.
+    director.lowMotion=$('#still').checked=still??motion.matches;
     if(director.lowMotion)freeze=director.kick=director.push=0;
     needsRedraw=true;
   }
@@ -11887,7 +11910,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   $('#viewSwitch').onchange=$('#roomSwitch').onchange=e=>{
     switchView(e.target.checked);save({transitions:director.transitions});
   };
-  $('#still').onchange=e=>{still=e.target.checked;applyMotion();save({still})};
+  $('#still').onchange=e=>{still=e.target.checked;applyMotion();save({still,stillChoice:still})};
   const touchBolt=false;
   const canBolt=()=>!mode&&!lost&&!practice&&(friend.active?
     friend.canDrive&&game.phase==='ready'&&game.myTurn&&game.server===1:game===offline&&game.canBolt);
