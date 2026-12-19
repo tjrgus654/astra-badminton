@@ -1088,13 +1088,13 @@ article button,#clubDialog button{touch-action:pan-y}
 #netPanel #memberMode{background:#142f496b;border:1px solid #cbe0ed30}
 #memberMode [aria-pressed=true]{color:#ecfffa;background:#345c75}
 .clubField{display:block;color:#edf6ff;font-size:13px;font-weight:720;margin:12px 0 6px}
-#online #netPanel .clubField input,#noteText{
+#online #netPanel .clubField input,#noteText,#online #netPanel #friendName{
   line-height:1.4;margin:5px 0 0;text-align:left;background:#091729;border:1px solid #bcdaf136;
   padding:11px 13px;color:white;min-width:0;border-radius:12px;width:100%;
   user-select:text;-webkit-user-select:text;touch-action:manipulation
 }
-#online #netPanel .clubField input,#noteText{font-size:16px;font-family:inherit;font-weight:500}
-#online .clubField input::placeholder,#noteText::placeholder{color:#91a8c1;font-size:14px}
+#online #netPanel .clubField input,#noteText,#online #netPanel #friendName{font-size:16px;font-family:inherit;font-weight:500}
+#online .clubField input::placeholder,#noteText::placeholder,#friendName::placeholder{color:#91a8c1;font-size:14px}
 #noteText{display:block;resize:vertical;min-height:88px;max-height:30dvh;touch-action:pan-y}
 #noteText:focus,#logPanel select:focus{outline:2px solid var(--mint);outline-offset:2px}
 .playerMark{background:radial-gradient(circle at 50% 38%,var(--mint) 0 17%,transparent 19%),radial-gradient(circle at 50% 95%,var(--mint) 0 32%,transparent 34%),#16374b;border:1px solid #aaffea4d;border-radius:50%;width:43px;height:43px}
@@ -1222,6 +1222,20 @@ article button,#clubDialog button{touch-action:pan-y}
 #myRate{font-size:21px;line-height:1.2;color:white;font-weight:850}
 .tallies{grid-column:1/-1;display:flex;justify-content:space-around;gap:10px;border-top:1px solid var(--line);padding-top:13px;font-size:13px;color:var(--soft)}
 .tallies b{margin-left:4px;color:white}
+#myRatings{border-top:none;padding-top:0;flex-wrap:wrap;row-gap:6px;text-align:center}
+#myRatings[hidden]{display:none}
+#friendPanel{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+#friendForm{display:flex;gap:6px;margin:10px 0 4px}
+#online #netPanel #friendName{flex:1;margin:0;height:44px}
+#netPanel #friendForm .fineButton{min-height:44px}
+.friendRow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+#friendRequests .friendRow:first-child,#friendList .friendRow:first-child{margin-top:6px}
+.friendRow strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.friendRow small{color:var(--soft);font-size:12px;white-space:nowrap}
+.friendRow .recent{color:var(--mint)}
+.friendRow .recent:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:5px;vertical-align:1px}
+.friendRow .pending{color:var(--gold)}
+#netPanel .friendRow .fineButton{min-height:34px;padding:5px 10px}
 @media(max-width:720px) and (min-height:501px){
   #roomListPanel{display:flex;flex-direction:column;gap:10px}
   #hostTools,#directory{width:100%}
@@ -2361,8 +2375,20 @@ article button,#clubDialog button{touch-action:pan-y}
             <div id="winRing"><div><strong id="myRate"></strong>승률</div></div>
             <div><small>온라인 대전</small><b id="myResults"></b><small id="myBest"></small></div>
             <div class="tallies"><span>단식 <b id="singleTally"></b></span><span>복식 <b id="doublesTally"></b></span></div>
+            <div class="tallies" id="myRatings" hidden><span>단식 <b id="singleRating"></b></span><span>복식 <b id="doublesRating"></b></span></div>
           </div>
-          <div class="finePrint">v11부터 로그인하고 끝낸 온라인 대전만 집계해요. 같은 팀으로 AI와 겨룬 경기는 제외해요. 전적은 계정에, 의상과 다시보기는 이 기기에 저장돼요.</div>
+          <div class="finePrint">v11부터 로그인하고 끝낸 온라인 대전만 집계해요. 같은 팀으로 AI와 겨룬 경기는 제외해요. 전적은 계정에, 의상과 다시보기는 이 기기에 저장돼요. 레이팅은 나에게만 보이고, 모든 자리가 서로 다른 계정인 경기만 반영해요.</div>
+          <section id="friendPanel" aria-labelledby="friendTitle">
+            <b id="friendTitle">친구</b>
+            <form id="friendForm">
+              <input id="friendName" aria-label="친구 별명" placeholder="친구 별명" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send">
+              <button id="friendAdd" class="fineButton">친구 추가</button>
+            </form>
+            <div id="friendRequests"></div>
+            <div id="friendList"></div>
+            <div class="socialStatus" role="status" id="friendStatus"></div>
+            <div class="finePrint">서로 추가하면 친구가 돼요. 최근 2분 안에 접속했거나 게임방에 있는 친구에게 방금 접속이 표시돼요.</div>
+          </section>
           <div id="opsPanel" hidden><b>운영 통계 · 한국 시간 기준</b><small id="opsLive"></small>
             <div class="opsScroll"><table id="opsTable"></table></div>
             <small class="finePrint">방문은 브라우저 수예요. 같은 사람이 다른 기기로 오면 따로 세요. 혼자 하는 경기는 끝까지 마친 판만 세요.</small></div>
@@ -5478,6 +5504,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.7',date:'2026.12.19',title:'친구와 나만 보는 레이팅',items:[
+    ['117-friends','별명으로 친구 추가','내 계정에서 별명을 입력해 친구를 추가하세요. 서로 추가하면 친구가 돼요. 받은 요청은 수락하거나 거절할 수 있고, 친구는 50명까지예요.'],
+    ['117-recent','친구가 방금 접속했는지 한눈에','서로 친구라면 최근 2분 안에 접속했거나 게임방에 있는 친구 옆에 방금 접속이 표시돼요. 내 계정 화면을 열어 두면 1분마다 새로 확인해요.'],
+    ['117-rating','나에게만 보이는 임시 레이팅','로그인하고 끝낸 온라인 대전으로 단식과 복식 레이팅이 따로 쌓여요. 10경기 전까지는 임시 레이팅이에요. 레이팅은 내 계정 화면에서 나만 볼 수 있어요.'],
+    ['117-fair','레이팅은 서로 다른 계정끼리만','모든 자리가 서로 다른 계정인 경기만 레이팅에 반영해요. 게스트나 AI가 섞이면 전적만 기록하고, 같은 상대와는 1시간에 3경기까지 반영해요.']
+  ]},
   {version:'11.6',date:'2026.12.19',title:'곧게 치고, 복식은 더 시원하게',items:[
     ['116-doubles','복식 네트 앞은 시원하게, 헛스윙엔 한 번 더','네트 앞 높은 공을 스매시하면 더 빠르고 가파르게 꽂혀요. 미드코트와 후위 스매시 속도는 그대로예요. 원이 뜨지 않아도 조금 멀리 닿는 공은 칠 수 있고, 첫 헛스윙 뒤에는 한 번 더 휘두를 시간이 생겨요.'],
     ['116-straight','누르지 않으면 곧게, 누르면 그쪽으로','방향을 누르지 않고 클리어·드롭·스매시를 치면 친 자리에서 곧게 날아가요. 좌우를 누르면 그쪽 코스로 보내요. 온라인은 모두 새로고침한 뒤 만든 방에서 적용돼요.'],
@@ -5566,6 +5598,12 @@ const CommunityUI=(()=>{
     insecure:'계정은 안전하게 연결된 공개판에서 이용해 주세요.',
     offline:'현재 서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요.'
   };
+  const friendMessages={
+    unknown:'그 별명의 선수를 찾지 못했어요.',self:'내 별명은 추가할 수 없어요.',
+    full:'친구는 50명까지 추가할 수 있어요.',wait:'친구를 끊은 뒤 24시간이 지나야 다시 추가할 수 있어요.'
+  };
+  // Shown to the signed-in player only. Under 10 games it is provisional.
+  const ratingLabel=r=>!r?'–':r.games<10?'임시 레이팅 '+r.value+' · '+r.games+'/10경기':'레이팅 '+r.value;
   const modes={single:'단식',pairs:'복식 · 로봇 파트너',team:'복식 · 같은 편',three:'복식 · 로봇 1명',four:'복식 · 4인'};
   const node=(tag,cls,label)=>{
     const el=document.createElement(tag);
@@ -5576,7 +5614,7 @@ const CommunityUI=(()=>{
   function mount({$,show,text,endpoint,join,library,outfit,accountChanged,updateProfile}){
     let player=null,token='',tab='',epoch=0,timer,busy=false,loading=false;
     let registration=false,manage='',afterLogin='',release=0,topic='general';
-    let board=null,stats=null,revision=0;
+    let board=null,stats=null,revision=0,friendsFor='',friendBusy=false,friendButtons=[];
     const drafts=new Map(),rows=new Map();
     const passwordFields=['memberPass','memberConfirm','currentPass','newPass','newConfirm','roomPin','joinPin'];
     const nav={invite:$('#tabInvite'),list:$('#tabList'),log:$('#tabLog'),saved:$('#tabSaved'),player:$('#tabPlayer')};
@@ -5651,6 +5689,7 @@ const CommunityUI=(()=>{
       if(!player){drafts.clear();feedback.value='';$('#memberName').value='';show($('#opsPanel'),false)}
       board=null;rows.clear();
       $('#changeItems').replaceChildren();wipe();
+      friendsFor='';$('#friendName').value='';paintFriends(null);
       notice('tabPlayer',player?'내 계정':'계정');
       accountChanged(forgotten);
     }
@@ -5668,8 +5707,68 @@ const CommunityUI=(()=>{
       for(const format of ['single','doubles']){
         const [w,l]=stats?.[format]||[0,0];
         notice(format+'Tally',w+'승 '+l+'패');
+        notice(format+'Rating',ratingLabel(stats?.rating?.[format]));
+      }
+      show($('#myRatings'),!!stats?.rating);
+    }
+    // Friends: what I added, and who added me. "방금 접속" only for mutual friends.
+    function friendRow(name,status,cls,buttons){
+      const row=node('div','friendRow');
+      row.append(node('strong','',name));
+      row.append(node('small',cls,status));
+      for(const [label,action,caution,done] of buttons){
+        const b=node('button','fineButton'+(caution?' caution':''),label);
+        b.type='button';b.disabled=friendBusy;
+        b.setAttribute('aria-label',name+' '+label);
+        b.onclick=()=>friendAction(action,name,done);
+        row.append(b);friendButtons.push(b);
+      }
+      return row;
+    }
+    function paintFriends(data){
+      const requests=$('#friendRequests'),list=$('#friendList');
+      requests.replaceChildren();list.replaceChildren();friendButtons=[];
+      if(!data)return;
+      for(const name of data.requests)
+        requests.append(friendRow(name,'친구 요청','pending',[['수락','befriend',false,'님의 친구 요청을 수락했어요.'],['거절','unfriend',true,'님의 친구 요청을 거절했어요.']]));
+      for(const f of data.friends)
+        list.append(friendRow(f.name,f.mutual?(f.recent?'방금 접속':''):'수락 대기',f.recent?'recent':f.mutual?'':'pending',[['삭제','unfriend',true,'님을 친구에서 삭제했어요.']]));
+      if(!data.friends.length&&!data.requests.length)list.append(node('small','finePrint','아직 추가한 친구가 없어요.'));
+    }
+    async function loadFriends(){
+      if(!player||tab!=='player'||friendBusy)return;
+      const sent=epoch,who=player.id;
+      const r=await request('friends');
+      if(sent!==epoch||player?.id!==who||friendBusy)return;
+      if(r.ok){friendsFor=player.id;paintFriends(r)}
+      else if(r.reason==='expired'){account(null);open('player',messages.expired)}
+      else if(!friendsFor)notice('friendStatus','친구 목록을 불러오지 못했어요.');
+    }
+    async function friendAction(action,name,done){
+      if(!player||friendBusy||!name)return;
+      const who=player.id;
+      friendBusy=true;
+      for(const b of [$('#friendAdd'),...friendButtons])b.disabled=true;
+      notice('friendStatus','처리 중…');
+      const r=await request(action,{name});
+      friendBusy=false;$('#friendAdd').disabled=false;
+      if(player?.id!==who)return;
+      if(r.reason==='expired'){account(null);if(tab==='player')open('player',messages.expired);return}
+      if(r.ok){
+        paintFriends(r);friendsFor=player.id;
+        if(action==='befriend'&&$('#friendName').value.trim()===name)$('#friendName').value='';
+        notice('friendStatus',name+' '+done);
+      }else{
+        for(const b of friendButtons)b.disabled=false;
+        notice('friendStatus',friendMessages[r.reason]||message(r));
       }
     }
+    $('#friendForm').onsubmit=e=>{
+      e.preventDefault();
+      const name=$('#friendName').value.trim();
+      if(!name){notice('friendStatus',messages.name);return}
+      friendAction('befriend',name,'님을 친구로 추가했어요.');
+    };
     async function refreshStats(){
       if(!player)return;
       const current=++revision;
@@ -5754,7 +5853,11 @@ const CommunityUI=(()=>{
       }
       if(tab==='player'){
         show($('#memberForm'),!player);show($('#signedIn'),!!player);
-        if(player){profile();refreshStats()}
+        notice('friendStatus','');
+        if(player){
+          profile();refreshStats();loadFriends();
+          timer=setInterval(()=>{if(!document.hidden&&tab==='player')loadFriends()},60000);
+        }
         notice('myPlayer',player?.name||'');switchMode(false);editAccount('');
         notice('memberStatus',note);
       }
