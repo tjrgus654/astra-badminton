@@ -5664,6 +5664,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.14',date:'2026.12.20',title:'거리에 맞게 보이는 셔틀콕',items:[
+    ['1114-flight','작은 화면에서도 흰 깃이 보여요','휴대폰에서 콕을 가리던 노란 원을 없앴어요. 밝은 창을 지날 때도 찾기 쉽도록 깃에 얇은 테두리를 둘렀어요.'],
+    ['1114-depth','긴 서브를 넣어 보세요','콕이 상대 코트로 멀어지면 작아지고, 내 쪽으로 돌아오면 커져요. PC와 모바일 모두 선수와 라켓에 맞춰 크기를 줄였어요.'],
+    ['1114-contact','타점은 코르크에','콕이 날아가며 깃의 방향이 바뀌어요. 스윙할 때는 타이밍 원 가운데의 코르크를 보세요.'],
+    ['1114-detail','저사양 모드와 다시보기','코트의 해상도가 낮아져도 깃의 윤곽은 따로 그려요. 저장한 경기에도 같은 크기와 원근감이 적용돼요.']
+  ]},
   {version:'11.13',date:'2026.12.20',title:'가까워진 복식과 클리어의 발놀림',items:[
     ['1113-view','복식에서도 가까운 시점','PC에서 단식과 복식의 랠리를 같은 거리에서 볼 수 있어요. 서브 전에 오른쪽 시점 버튼으로 근접·표준·전술을 바꿔 보세요. 복식 선택은 따로 기억해요.'],
     ['1113-clear','셔틀이 높이 떠도 코트는 눈앞에','PC에서 높은 클리어를 따라갈 때 화면이 뒤로 빠지는 폭을 줄였어요. 화면 전환을 꺼도 네 선수와 양쪽 뒷선이 보여요.'],
@@ -9870,20 +9876,20 @@ const Visual=(()=>{
       result.still=this.lowMotion;return result;
     }
   }
-  function shuttle(m,o,g,cam,t) {
+  // Match the resting cork height used by Rally. Its centre stays on the
+  // recorded trajectory even when the skirt is tilted on the floor.
+  const corkRadius=.019;
+  function shuttle(m,o,g) {
     const b=g.ball;
     const q=g.skirt;
     const dir=unit([q.x,q.y,q.z]);
     const u=q.axis?unit(cross(dir,cross(q.axis,dir))):axes(dir)[0],v=cross(u,dir);
-    // The free hand holds a real-sized feather skirt. Increase the
-    // visible size as the cork leaves the strings, not while it's held.
-    const scale=Math.max(1.17,len(sub(cam.eye,o))*.16);
-    const start=!b?g.serving?.swing?.time??-1:g.age;
-    const held=cam.courtside&&g.server===1&&(!b||g.rally===1&&g.phase==='play');
-    const l=held?mix(1.17,scale,smooth((start+.065)/.18)):scale;
+    // Keep the actual shuttle in court units at any distance.
+    const l=b?1:1.17;
     const a=q.spin, r=add(mul(u,Math.cos(a)),mul(v,Math.sin(a)));
     const f=frame(o,mul(r,l),mul(dir,l),mul(cross(r,dir),l));
-    m.oval(o,[.018*l,.018*l,.018*l],0xfff4bf,1,8);
+    const radius=corkRadius*l;
+    m.oval(o,[radius,radius,radius],0xfff4bf,1,8);
     m.rod(f(0,0,0),f(0,.019,0),.015*l,.014*l,0xfffdf2,1,8);
     m.rod(f(0,.012,0),f(0,.02,0),.016*l,.016*l,0x193153,1,9);
     function feather(angle,h,w){return f(Math.cos(angle)*w,h,Math.sin(angle)*w)}
@@ -9896,6 +9902,78 @@ const Visual=(()=>{
     }
     m.rod(f(0,.043,0),f(0,.047,0),.023*l,.024*l,0xffdb65,1,10);
   }
+
+  // Keep the silhouette legible even when the court buffer is downscaled.
+  // Use the cork as the pivot. Project the skirt's real direction, and
+  // foreshorten its rim from a thin edge to a full fan as the shuttle turns.
+  function drawFlight(c,cam,project,g,shortSide){
+    const o=point(g.ball),axis=unit(point(g.skirt)),eye=sub(cam.eye,o);
+    const [x,y]=project(o),[tx,ty]=project(mad(o,axis,.1));
+    const tilt=clamp(Shape.dot(axis,unit(eye)),-1,1),side=Math.sqrt(1-tilt*tilt);
+    // Project the 85 mm mean skirt length plus the radius at actual depth.
+    // The camera faces down the court, so X is parallel to the screen.
+    const span=Math.abs(project(mad(o,X,.085+corkRadius))[0]-x);
+    // Allow a little edge contrast on small screens. No hard minimum
+    // or cutoff: the shuttle keeps shrinking all the way to the far line.
+    const base=clamp(shortSide*.0092,4.5,7.2);
+    const size=Math.hypot(span+2.25,base);
+    const scale=size/19;
+    // On the smallest screens sixteen sub-pixel seams darken the white
+    // skirt. Ease them in as the silhouette becomes large enough.
+    const detail=smooth((size-5.6)/5.2);
+    const h=16*side,d=Math.abs(tilt),r=6.7;
+    c.save();c.translate(x,y);c.rotate(Math.atan2(tx-x,y-ty));c.scale(scale,scale);
+    c.lineJoin=c.lineCap='round';
+    const ink='#0a2038eb',seam='rgba(108,148,174,'+(.2+.6*detail)+')';
+    function paint(fill,width=0){
+      if(width){c.strokeStyle=ink;c.lineWidth=Math.max(width,1.55/scale);c.stroke()}
+      c.fillStyle=fill;c.fill();
+    }
+    function cork(){
+      c.beginPath();c.arc(0,0,2.97,Math.PI,0,true);
+      c.ellipse(0,-2*side,2.97,2.97*d,0,0,Math.PI,true);
+      c.closePath();paint('#fff5c7',1.95);
+      c.beginPath();c.ellipse(-.32,-.44*side,2.49,2.45,0,0,TAU);paint('#fffef5');
+    }
+    function rim(){
+      c.beginPath();c.ellipse(0,-h,r,r*d,0,0,TAU);paint('#ecf8ff',1.76);
+      c.beginPath();
+      for(const [u,v] of Shape.circle(16)){
+        c.moveTo(u*2.52,-h+v*d*2.52);c.lineTo(u*6.21,-h+v*d*6.21);
+      }
+      c.lineWidth=.68;c.strokeStyle=seam;c.stroke();
+      c.beginPath();c.ellipse(0,-h,2.62,2.62*d,0,0,TAU);paint('#7391a4');
+    }
+    // Draw the far end first. The near end masks the joins at the seam.
+    if(tilt>0)cork();else rim();
+    c.beginPath();c.moveTo(-2.53,-2*side);
+    c.quadraticCurveTo(-3.58,-h*.54,-r,-h);
+    c.ellipse(0,-h,r,r*d,0,Math.PI,TAU);
+    c.quadraticCurveTo(3.58,-h*.54,2.53,-2*side);c.closePath();
+    const light=c.createLinearGradient?.(-r,0,r,0);
+    if(light){
+      light.addColorStop(0,'#bfdce7');light.addColorStop(.43,'white');light.addColorStop(1,'#e3f4ff');
+    }
+    paint(light||'#f2fbff',1.78);
+    c.beginPath();
+    for(let i=-2;i<=2;i++){
+      const u=i*.38,v=Math.sqrt(1-u*u)*tilt;
+      c.moveTo(u*2.6,-side*2.85+v*2.36);
+      c.lineTo(u*6.44,-h+v*r);
+    }
+    c.lineWidth=.69;c.strokeStyle=seam;c.stroke();
+    function binding(t,radius,color,w){
+      if(w<.12)return;
+      c.beginPath();c.moveTo(-radius,-side*t);
+      c.quadraticCurveTo(0,-side*t+tilt*radius*1.93,radius,-side*t);
+      c.lineWidth=w;c.strokeStyle=color;c.stroke();
+    }
+    binding(8.15,3.93,'#f6c348',1.09*smooth((size-7)/5));
+    binding(3.36,2.85,'#173655',1.83);
+    if(tilt>0)rim();else cork();
+    c.restore();
+  }
+
   function fill(scene,g,cam,t,preview,ready=false) {
     const m=scene.fx,people=scene.people;
     // The locker returns before building the shuttle. Clear the previous
@@ -9936,7 +10014,7 @@ const Visual=(()=>{
     }
     // Remap the centre once. Keep feathers, cork and stroke together
     // without flattening the geometry or writing to the recorded ball.
-    shuttle(m,cam.lensPoint?cam.lensPoint(o):o,g,cam,t);
+    shuttle(m,cam.lensPoint?cam.lensPoint(o):o,g);
     // The magnified cork and tilted feathers share a visual ground
     // plane. Translate only the shuttle mesh, never the line call.
     if(b&&o[1]<.35&&(g.phase==='point'||g.phase==='over')){
@@ -10245,17 +10323,10 @@ const Visual=(()=>{
         if(a<=0)break;
         const next=project(point(v));
         c.beginPath();c.moveTo(...last);c.lineTo(...next);
-        c.lineWidth=(attack?5:3.6)*a+.2;
+        c.lineWidth=(attack?3:2.36)*a+.2;
         c.strokeStyle=proc?Club.cards[proc.split(' ')[0]][3]+Math.floor(a*235).toString(16).padStart(2,'0'):attack?'rgba(255,186,61,'+a*.82+')':'rgba(255,246,175,'+a*.78+')';
         c.stroke();last=next;
       }
-      glow(x,y,ok?23:cam.phone?19:16,'rgba(255,221,91,.51)');
-      // A dark rim against the windows and a bright centre over the court.
-      if(cam.phone){
-        c.beginPath();c.arc(x,y,3.4,0,TAU);c.fillStyle='#fff5a8';c.fill();
-      }
-      ring(x,y,cam.phone?5.6:4.6,'rgba(33,29,47,.85)',cam.phone?2.6:2.1);
-      ring(x,y,cam.phone?4.5:3.8,'#fffbd1',1.8);
       // Above a stationary frame: a caret on the top edge, larger the
       // nearer the shuttle is to coming back into view.
       if(y<10){
@@ -10277,7 +10348,13 @@ const Visual=(()=>{
         }
       }
     }
-    if(still)return;
+    if(!still)contactEffects(c,w,h,g,now,event,project,glow,ring);
+    // Keep the actual contact readable over the glow and timing arcs.
+    if(g.phase==='play'&&g.skirt)drawFlight(c,cam,project,g,Math.min(w,h));
+  }
+
+  function contactEffects(c,w,h,g,now,event,project,glow,ring){
+    const b=g.ball;
     // Seekable impact accents. The contact belongs to the string bed,
     // not the current shuttle position. Keep the outgoing path open.
     if(!event&&g.replaying&&g.phase==='play'&&g.age<.34){
