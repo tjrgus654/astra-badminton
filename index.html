@@ -3695,7 +3695,8 @@ const Rally = (() => {
       }
     }
     const steep=overhead(rules,kind,p,to);
-    const tape=netHeight(p.x+(to.x-p.x)*net/range)+cork+
+    const top=netHeight(p.x+(to.x-p.x)*net/range)+cork;
+    const tape=top+
       (drop?(to.clearance??.09)+.14*(1-quality):clear?.46:(to.drive||to.flat)?.044+.13*(1-quality):.085+(steep?.05:.21)*(1-quality));
     let u=clear?(kind==='serve'?1.23:(to.slope??.75)+.085*(1-quality)):0;
     let vh=speed(u);
@@ -3733,9 +3734,15 @@ const Rally = (() => {
       height(u,vh);
       // A deliberate deep aim needs room above the flat-drive ceiling.
       const extra=steep?.23*Math.max(0,to.depthAim||0):0;
-      const ceiling=tape+extra+(rules.doubles&&rules.modern===true&&Math.abs(p.z)<2.6&&p.y>=1.84?.04:.08);
-      if(crossing>ceiling&&u>-.4){
-        let lo=-.4,hi=u;
+      // A front push should skim the tape. At very short range asking
+      // for a fixed extra clearance can launch the shuttle almost straight
+      // up. Allow a flatter, shorter finish at the SAME defender speed cap.
+      const push=rules.frontPush===true&&to.push===true;
+      const ceiling=push?top+clamp(p.y-top+.015*net,.026,.052+.063*(1-quality)):
+        tape+extra+(rules.doubles&&rules.modern===true&&Math.abs(p.z)<2.6&&p.y>=1.84?.04:.08);
+      const floor=push?-.23:-.4;
+      if(crossing>ceiling&&u>floor){
+        let lo=floor,hi=u;
         for(let i=0;i<13;i++){
           const mid=(lo+hi)*.5;
           height(mid,Math.min(horizontal,cap/Math.hypot(1,mid)));
@@ -4287,7 +4294,11 @@ const Rally = (() => {
     }
     shape(side,from,to,kind){
       to={...to};
-      const defence=this.attack&&from.y<1.84?grip(this.doubles?this.receiver:side===1?this.you:this.ai,from):null;
+      // The player has already earned the contact. An explicit smash
+      // above the tape takes precedence over automatic back/body blocks.
+      const push=kind==='smash'&&this.pushWindow(from);
+      if(push)to.push=to.drive=true;
+      const defence=!push&&this.attack&&from.y<1.84?grip(this.doubles?this.receiver:side===1?this.you:this.ai,from):null;
       // Only shape an already accepted hit. Keep the stroke identity for
       // animation and scoring, even when a jammed drive becomes a lift.
       let shot=kind;
@@ -4320,7 +4331,7 @@ const Rally = (() => {
       // short serve and a clean tight drop keep their own trajectories.
       const attackingDrop=!this.legacy&&kind==='drop'&&shot==='drop'&&!defence;
       const steep=overhead(this,shot,from,to);
-      const push=!!to.drive&&this.canPush(from);
+      const push=!!to.drive&&(this.frontPush===true?to.push===true:this.canAttackDrop(from));
       const block=this.shotRisk===true&&this.overhead&&defence;
       let threshold=.69;
       if(this.shotRisk===true){
@@ -4381,6 +4392,7 @@ const Rally = (() => {
         a.swing.overhead=steep;
         a.swing.shot=shot;
         if(to.drive||to.flat)a.swing.drive=true;
+        if(to.push)a.swing.push=true;
         if(block)a.swing.block=block;
       }
       a.swing.contact=Rig.contactFrame(this,a);
@@ -4447,12 +4459,25 @@ const Rally = (() => {
         ...(to.body?{body:true}:{}),...(this.floated?{floated:true}:{}),
         jump:a.body.hop>.14&&kind==='smash'&&from.y>2.14});
     }
-    // A player already at the tape can intercept an attacking drop early.
-    canPush(b){
+    // Preserve the original early bot commitment and old tapes.
+    canAttackDrop(b){
       if(this.shotRisk!==true||!this.attackDrop||b.y<1.65||b.y>=1.84)return false;
       const p=this.doubles?this.receiver:this.last===1?this.ai:this.you;
       const d=b.z*p.side;
       return d>=.15&&d<=1.45&&fitness(p,b,true)>=.30;
+    }
+    canPush(b){
+      if(this.frontPush!==true)return this.canAttackDrop(b);
+      if(!this.pushWindow(b))return false;
+      const p=this.doubles?this.receiver:this.last===1?this.ai:this.you;
+      return fitness(p,b,true)>=this.tolerance;
+    }
+    // The timing ring has already checked the player's reach at contact.
+    // Do not repeat that check at the runner's earlier position for the HUD.
+    pushWindow(b){
+      const d=-this.last*b.z;
+      return this.shotRisk===true&&this.frontPush===true&&!b.blocked&&
+        d>=.075&&d<=1.98&&b.y>=netHeight(b.x)+cork+.025&&b.y<1.84;
     }
     // Existing low counters remain available against attacks and floaters.
     canDrive(b){
@@ -4479,8 +4504,12 @@ const Rally = (() => {
         deep+=drive*(kind==='drop'?.45:kind==='smash'?.81:drive>0?.32:.93);
       }
       const to={x:straight?line:lane*(1.12+q*(this.doubles?1.5:.98)),z:-s*clamp(deep,.68,6.49)};
-      if(kind==='smash'&&this.canDrive(b)){
+      // Also used for the aim marker. Strike checks actual reach before
+      // delivering a hit, even when the projected contact is above the tape.
+      const push=kind==='smash'&&this.pushWindow(b);
+      if(push||kind==='smash'&&this.canDrive(b)){
         to.drive=true;to.z=-s*(5.49+.63*q);to.x=straight?line:lane*(1.61+.49*q);
+        if(push)to.push=true;
       }
       const steep=overhead(this,kind,b,to);
       if(!this.legacy&&this.doubles){
@@ -4566,7 +4595,7 @@ const Rally = (() => {
         this.runLength=this.lastAttack===kind?this.runLength+1:1;
         this.lastAttack=kind;
         const wide=(to.x-this.ai.x)*this.ai.vx<-1.25;
-        this.tactic=to.drive?'드라이브 역습':early>.067&&f>.48?'빠른 차단':this.chance&&kind==='smash'?'짧은 리턴 공략':trick?(this.read.counter?'예측 역이용':'페인트 성공'):
+        this.tactic=to.push?'전위 푸시':to.drive?'드라이브 역습':early>.067&&f>.48?'빠른 차단':this.chance&&kind==='smash'?'짧은 리턴 공략':trick?(this.read.counter?'예측 역이용':'페인트 성공'):
           wide?'역동작 유도':Math.abs(to.z)-Math.abs(this.ai.z)>2.3?'후방 공략':
           Math.abs(this.ai.z)-Math.abs(to.z)>2.2?'네트 앞 공략':'';
         this.chance=false;
@@ -4695,7 +4724,7 @@ const Rally = (() => {
           const roll=this.rng();
           const attack=this.floated?t.b.y>.83&&roll<[.38,.65,.84][this.level]:
             t.b.y>1.72&&roll<[.15,.41,.64][this.level];
-          const kind=attack||this.canPush(t.b)?'smash':roll>.72?'drop':'clear';
+          const kind=attack||this.canAttackDrop(t.b)?'smash':roll>.72?'drop':'clear';
           const a=this.athlete(-p.side),b=this.athlete(-2*p.side);
           const lane=this.rng()<[.48,.67,.87][this.level]?Math.sign(-a.x-b.x)||1:this.rng()<.5?-1:1;
           this.decision={kind,lane};
@@ -4704,7 +4733,7 @@ const Rally = (() => {
         // Give a stretched receiver a few extra ticks for a low block.
         if(this.hold&&left<=this.windup()+h*.5){
           if(left>this.windup()-.045&&t.b.y<1.65&&dist(p,t)>.68)continue;
-          if(this.canPush(t.b))this.decision.kind='smash';
+          if(this.canAttackDrop(t.b))this.decision.kind='smash';
           this.decision.committed=true;
           this.setMove(this.decision.lane,0,p.slot);
           this.release(this.decision.kind,p.slot);
@@ -4751,7 +4780,7 @@ const Rally = (() => {
       return r<.43?'drop':'clear';
     }
     rivalShot(b,r){
-      if(this.canPush(b))return 'smash';
+      if(this.canAttackDrop(b))return 'smash';
       if(this.rally===1&&this.service==='short'&&this.level>0)return this.receiveShort(r);
       if(b.y<.78)return 'clear';
       if(this.floated&&r<[.24,.64,.83][this.level])return 'smash';
@@ -5119,7 +5148,7 @@ const Rally = (() => {
         if(this.age>t.t-.34){
           if(!this.decision)this.decision={kind:this.rivalShot(t.b,this.rng())};
           // Keep the defence open until the final racket preparation.
-          if(this.canPush(t.b)&&!c.swing?.attempt)this.decision.kind='smash';
+          if(this.canAttackDrop(t.b)&&!c.swing?.attempt)this.decision.kind='smash';
           if(this.attack&&this.level>0&&!this.decision.committed&&t.t-this.age<.15){
             this.decision={kind:this.defence(t.b,this.rng()),committed:true};
           }
@@ -5164,13 +5193,14 @@ const Netplay=(()=>{
       m.mode==='three'?[1,-1,2]:m.mode==='four'?[1,-1,2,-2]:null;
     return {humans,level:[0,1,2].includes(m.level)?m.level:1,...(humans&&m.teamPlay===true?{teamPlay:true}:{})};
   }
-  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false}={}){
+  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false}={}){
     const g=new R.Match(emit);
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
     if(serveAim)g.serveAim=true;
     if(straightAim)g.straightAim=true;
     if(shotRisk===true)g.shotRisk=true;
+    if(shotRisk===true&&frontPush===true)g.frontPush=true;
     g.reset(humans?'doubles':'duo');if(humans){g.humans=humans;g.level=level;g.teamPlay=teamPlay===true}g.server=server;g.ready();g.seed=seed;
     g.rng=()=>((g.seed=Math.imul(g.seed,1664525)+1013904223>>>0)/4294967296);
     return g;
@@ -5313,7 +5343,7 @@ const Netplay=(()=>{
       if(g.phase!==confirmed.phase&&['point','over','ready'].includes(g.phase))
         g=restore(confirmed);
       const s=this.seat,flip=s===-1;
-      for(const k of ['clock','wait','age','rally','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
+      for(const k of ['clock','wait','age','rally','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','frontPush','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
         this[k]=g[k];
       this.doubles=g.doubles;
       const actual=this.shotRisk===true?confirmed:g;
@@ -5379,6 +5409,7 @@ const Netplay=(()=>{
         const hitter=g.doubles?this.athlete(this.hitter):this.last===1?this.you:this.ai;
         if(hitter?.swing){
           delete hitter.swing.block;
+          delete hitter.swing.push;
           delete hitter.swing.overhead;
         }
       }
@@ -5623,6 +5654,13 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.11',date:'2026.12.20',title:'점프 스매시와 전위 푸시',items:[
+    ['1111-impact','정타가 팍 터져요','스매시가 라켓 중심에 맞으면 첫 소리가 힘 있게 터지고 줄의 울림이 짧게 남아요. 푸시와 비교해 보세요.'],
+    ['1111-push','네트 앞에 뜬 공은 스매시로 푸시','공이 네트보다 조금 높을 때 스매시를 누르면 짧게 밀어 쳐요. 몸쪽이나 백핸드로 온 공도 낮게 넘어가요. 더 높은 공은 그대로 내리꽂아요.'],
+    ['1111-lift','높이 뜬 공을 기다려 보세요','일찍 자리를 잡고 스매시를 누르고 있으면 몸을 옆으로 틀고 무릎을 낮춘 뒤 두 발로 뛰어올라요. 달리면서 급히 칠 때는 준비가 짧아져요.'],
+    ['1111-turn','두 발이 바닥에 닿을 때까지','공중에서 뒤꿈치를 뒤로 접었다가 다리를 펴며 몸을 돌려 쳐요. 착지는 한 발씩, 무릎을 굽혀 받아요. 점프 높이와 타이밍은 그대로예요.'],
+    ['1111-cover','복식에서 파트너에게 넘길 때','점프 도중 파트너가 공을 받으러 가면 들었던 라켓을 자연스럽게 내려요. 상대 코트 시점에서 라켓과 셔틀이 살짝 어긋나던 모습도 고쳤어요.']
+  ]},
   {version:'11.10',date:'2026.12.20',title:'라켓에 닿는 순간',items:[
     ['1110-racket','네 가지 타구음을 비교해 보세요','실제 라켓과 셔틀콕이 맞는 소리를 담았어요. 드롭은 가볍게, 푸시는 짧게, 클리어는 길게 울려요. 정타 스매시는 첫 소리가 경쾌하게 터져요.'],
     ['1110-touch','정타와 빗맞은 공을 귀로 구분해요','같은 샷도 라켓 중심에 맞으면 맑게 울리고 빗맞으면 둔하게 끊겨요. 내 타구와 상대 타구는 들리는 거리도 달라요.'],
@@ -6229,7 +6267,7 @@ const CommunityUI=(()=>{
         rows.set(id,{up,down,note,title});
         row.append(up,down,note);
         item.append(node('strong','',title),node('p','',body));
-        if(id==='1110-racket'&&previewShot)addSamples(item);
+        if(previewShot&&(id==='1111-impact'||id==='1110-racket'))addSamples(item);
         item.append(row);list.append(item);
       }
       paintVotes();chooseTopic(rows.has(topic)?topic:'general');
@@ -6773,7 +6811,7 @@ const Friend=(()=>{
       lastMessage=performance.now();
       socket.onopen=()=>{
         if(socket!==ws)return;
-        send({v:Netplay.version,op,serveAim:true,straightAim:true,shotRisk:true,inputTiming:true,mode:roomMode.value,level:Number($('#botLevel').value),
+        send({v:Netplay.version,op,serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,mode:roomMode.value,level:Number($('#botLevel').value),
           listed:op==='create'&&listed,pin:password,teamPlay:op==='create'&&roomMode.value!=='single'&&$('#teamPlay').checked===true,
           venue:SHUTTLEBEAT_EDITION,token:ticket?undefined:hub.token,
           augmented:op==='create'&&augmented,code:ticket?code:id,resume:ticket,look:outfit(),profile:me});
@@ -8030,8 +8068,159 @@ const Athlete=(()=>{
     }
     return tip;
   }
+  function shiftBody(q,delta){
+    const at=q.waist;
+    q.center=add(q.center,delta);
+    q.chest=frame(q.center,q.R,q.spine,q.B);
+    q.waist=(x,y,z)=>add(at(x,y,z),delta);
+    q.shoulder=add(q.shoulder,delta);
+  }
+  function turnChest(q,yaw,spine){
+    const old=q.chest(.204,.448,0);
+    q.yaw=yaw;q.spine=spine;
+    q.R=unit(cross(spine,cross(q.right(yaw),Y)));
+    q.B=cross(q.R,spine);
+    q.chest=frame(q.center,q.R,spine,q.B);
+    q.shoulder=add(q.shoulder,sub(q.chest(.204,.448,0),old));
+  }
+  // A side-on two-foot countermovement, timed from the existing launch.
+  // A rushed stroke or a moving take-off only has time for part of it.
+  function spring(q,p,game){
+    const {M,plan,sw,tau,right,feet}=q;
+    if(!plan||!q.power||!p.charge||M.landing||M.split||q.target[1]<1.95)return 0;
+    // Footwork starts the full jump 226 ms ahead of a high smash.
+    const t=.226+game.age-plan.t;
+    const wind=sw?ease(-tau/(sw.wind||.088)):1;
+    const speed=Math.hypot(M.vx,M.vz),gap=Math.hypot(q.target[0]-p.x,q.target[2]-p.z);
+    const set=ease((q.target[1]-1.95)/.27)*wind*ease(p.charge/.62)*
+      (1-.74*ease((speed-.82)/3.5))*(1-ease((gap-.68)/.47));
+    const turn=set*ease((t+.29)/.197)*(1-ease((t-.029)/.119));
+    if(!turn)return 0;
+    const dip=ease((t+.221)/.118)*(1-ease((t+.096)/.106));
+    const push=ease((t+.103)/.112);
+    const tilt=q.waist(1,0,0)[1]-q.center[1];
+    q.hipAngle=mix(q.hipAngle,1.116,.89*turn);
+    q.hipR=right(q.hipAngle);q.hipB=cross(q.hipR,Y);
+    const belt=mad(mul(q.hipR,Math.sqrt(1-tilt*tilt)),Y,tilt);
+    q.waist=frame(q.center,belt,cross(q.hipB,belt),q.hipB);
+    // Finish a small settling step before the two-foot push. A running
+    // approach keeps its trailing foot. Never subtract the jump itself.
+    const plant=turn*ease((t+.119)/.071)*(1-ease((speed-.72)/1.58))*(1-ease(M.air/.109));
+    // Let the front shoe pivot over the ball, the racket foot over the
+    // heel. Keep both soles on their own original contact planes.
+    for(let j=0;j<2;j++){
+      const f=feet[j],heel=f.heel;
+      f.out=unit(lerp(f.out,right(j?1.19:.79),turn*(1-ease(M.air/.24))));
+      f.heel=cross(f.out,Y);
+      f.foot=mad(f.foot,sub(f.heel,heel),j?-.067:.102);
+      // Roll onto the toes together. Rotate around the front of the sole.
+      const pitch=mix(f.sole[1],Math.max(f.sole[1],.27*push),plant);
+      const up=Math.sqrt(1-pitch*pitch),lift=M.feet[j].lift;
+      f.foot=mad(f.foot,f.heel,.176*(up-f.up[1])-.092*(pitch-f.sole[1]));
+      f.sole=mad(mul(f.heel,up),Y,pitch);
+      f.up=cross(f.sole,f.out);
+      f.foot[1]=.092*up+Math.max(.176*pitch,-.094*pitch)+lift-plant*Math.max(0,lift-M.hop);
+    }
+    const yaw=mix(q.yaw,1.45,turn*.88);
+    turnChest(q,yaw,unit(mad(q.spine,cross(right(yaw),Y),turn*(.028*push-.317*dip))));
+    // Constrain the rising waist to both legs until the toes leave.
+    const rise=.079*push*(1-ease(M.air/.152))-.056*dip;
+    let delta=mad([0,turn*rise,0],q.hipB,turn*dip*.064);
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+      const r=sub(feet[j].foot,add(q.waist(j?.103:-.103,-.03,0),delta)),d=len(r);
+      if(d>.866)delta=mad(delta,r,1-.866/d);
+    }
+    shiftBody(q,delta);
+    return {turn,dip,push};
+  }
+  function absorb(q){
+    const {M,sw,tau,s}=q;
+    if(!M.landing||sw?.kind!=='smash'||!sw.power||tau<=0)return;
+    // Transfer weight from the first shoe to the recovering foot. Use
+    // the actual time since landing so an angled jump can settle longer.
+    const span=M.landTime||.195,t=span-M.landing;
+    const load=ease(t/.06)*(1-ease((t-.066)/(span-.066)))*
+      ease(tau/.098)*(1-ease((tau-.35)/.095));
+    shiftBody(q,mad([0,-.022*load,-.045*s*load],q.hipR,load*mix(-.026,.038,ease((t-.032)/.102))));
+  }
+  // A loaded jump is the only flight taller than the short overhead hop.
+  // Work on Posture's fresh drawing joints. The simulation owns each plant,
+  // contact shoulder and trajectory, including when a player changes shot.
+  function jumpPose(q,game,strength){
+    const {M,feet,right,sw,tau,s}=q,a=M.flight;
+    if(!strength)return 0;
+    // The guest sees the court turned round. Keep the small breathing
+    // offset of the local rig from pulling the grip off the saved contact.
+    if(game.seat===-1&&sw?.contact&&sw.power&&tau>=0&&tau<.038){
+      const snap=sub(sw.contact.origin,q.shoulder);
+      q.shoulder=mad(q.shoulder,snap,(1-ease(tau/.038))*Math.min(1,.018/(len(snap)||1)));
+    }
+    const u=M.air;
+    const prepare=sw?ease(-tau/(sw.wind||.088)):1;
+    if(game.network&&q.high&&prepare){
+      // A multiplayer release may give the upper body only eleven ticks.
+      // Start opening on ascent. The exact contact solver owns release.
+      const ready=strength*(1-q.reach)*ease((u-.034)/.246)*q.high;
+      const spine=unit([-.156*s+M.vx*.02,1,-.19*s+M.vz*.02]);
+      turnChest(q,q.yaw,unit(lerp(q.spine,spine,ready)));
+    }
+    const thrust=strength*prepare*ease(u/.152)*(1-ease((u-.143)/.241));
+    if(thrust)shiftBody(q,[0,.094*thrust,0]);
+    const waist=q.waist;
+    // First pull both heels up behind the pelvis. Extend the legs into the
+    // hit, then split the feet fore/aft, racket foot forward for recovery.
+    const tuck=game.network?.86*(1-ease((u-.214)/.257)):1-ease((u-.25)/.248);
+    const pass=ease((u-.238)/.39);
+    const fold=strength*ease(u/.264),down=strength*ease((u-.513)/.196);
+    for(let j=0;j<2;j++){
+      const k=j===1?1:-1,f=feet[j],hip=waist(.103*k,-.03,0);
+      let t=fold*(1-ease((u-(j?.71:.68))/(j?.273:.266)));
+      const yaw=.48*q.hipAngle+k*(.07+.08*pass);
+      const out=right(yaw),heel=cross(out,Y);
+      const across=k*(.038+.027*pass);
+      const behind=.032+(.438+.031*k)*tuck+.041*k*(1-pass)-(.156*k+.019)*pass;
+      // Preserve shin and thigh lengths. Pitch the toes down while the
+      // heels fold, leaving a soft knee at full extension.
+      const reach=.835-.208*tuck-.019*pass;
+      const pitch=.63+.53*tuck-.26*pass;
+      const y=Math.max(.096*Math.cos(pitch)+.188*Math.sin(pitch),
+        hip[1]-Math.sqrt(Math.max(0,reach*reach-across*across-behind*behind)));
+      const target=mad(mad(hip,out,across),heel,behind);
+      target[1]=y;
+      // A leg still trailing from a wide plant needs a shorter tuck.
+      t*=1-.47*ease((len(sub(target,f.foot))-.5)/.52);
+      f.out=unit(lerp(f.out,out,t));f.heel=cross(f.out,Y);
+      const angle=mix(Math.asin(clamp(f.sole[1],-1,1)),pitch,t);
+      f.sole=mad(mul(f.heel,Math.cos(angle)),Y,Math.sin(angle));
+      f.up=cross(f.sole,f.out);
+      f.foot=lerp(f.foot,target,t);
+      if(down){
+        // Returning to the unmodified foot arc too early makes the shoe
+        // rise twice. Land on the non-racket side first. The second shoe
+        // still has its original short step to complete after touchdown.
+        const floor=.092*f.up[1]+.176*f.sole[1];
+        const travel=clamp((u-.547)/.453);
+        const lift=a.height*(.56-(j?.125:.56)*travel*travel);
+        const weight=j?down*(1-ease((u-.918)/.082)):down;
+        f.foot[1]=mix(f.foot[1],floor+lift,weight);
+      }
+      const v=sub(f.foot,hip),d=len(v);
+      if(d>.866)f.foot=mad(hip,v,.866/d);
+    }
+    return strength*ease(u/.225)*(1-ease((u-.34)/.21));
+  }
   function draw(m,game,p) {
-    const q=Posture.pose(game,p),shaft=Posture.shaft(game);
+    // Keep sighting the high shuttle briefly when the partner takes over
+    // during a jump. Only the pose gets a fading target. The partner's
+    // plan and actual swing remain untouched.
+    let view=game;
+    if(game.doubles&&game.phase==='play'&&game.last===-p.side&&p.slot!==game.owner&&
+        p.body.flight?.height>.108&&!p.swing&&p.charge>0&&game.ball){
+      const aim=ease(p.charge/.79)*ease((1-p.body.air)/.27);
+      const b={...game.ball,y:mix(1.39,game.ball.y,aim)};
+      view={...game,owner:p.slot,plan:{t:game.age,b}};
+    }
+    const q=Posture.pose(view,p),shaft=Posture.shaft(game);
     // End-of-point gestures belong to the pose, never the simulation.
     const react=game.phase==='point'&&game.end&&game.end.reason!=='우기기 성공'?
       ease((game.wait-.29)/.29)*(1-ease((game.wait-1.03)/.41)):0;
@@ -8050,6 +8239,11 @@ const Athlete=(()=>{
       q.shoulder=mad(q.shoulder,sub(spine,q.spine),.448);
       q.spine=spine;
     }
+    absorb(q);
+    const flight=q.M.flight;
+    const strength=flight?ease((flight.height-.108)/.112):0;
+    const plant=spring(q,p,game);
+    const jump=jumpPose(q,game,strength);
     const {s,me,M,sw,tau,step,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,yaw,hipAngle,center,feet,R,B,chest,shoulder}=q;
     const {head,ink,arm}=Kit.dress(m,p,q,hinge);
     const servePos=serve?point(game.servePoint()):null;
@@ -8090,7 +8284,27 @@ const Athlete=(()=>{
       hand=lerp(hand,handSpace(.245-.103*lead,.344+.10*lead,-.19+.372*lead),lag);
       shaftDir=unit(lerp(shaftDir,[(.38-.71*lead)*s,-.41+.51*lead,.82*s],lag));
     }
-    const remaining=sw?-tau:plan?plan.t-game.age:1;
+    if(plant){
+      const {turn,dip,push}=plant;
+      const from=sub(hand,shoulder),to=sub(chest(.486,.633-.152*dip+.125*push,.185),shoulder);
+      const draw=.78*turn;
+      hand=mad(shoulder,arc(unit(from),unit(to),draw,side),mix(len(from),len(to),draw));
+      shaftDir=arc(shaftDir,unit([.089*s,.86,.49*s]),turn*.46,side);
+    }
+    if(jump&&high){
+      // Let the head of the racket fall behind the leading elbow.
+      // The ordinary contact solve below still takes over at release.
+      const wind=jump*high*ease((M.air-.104)/.213)*(game.network?.72:1);
+      if(game.network){
+        const lead=high*jump*ease((M.air-.02)/.19);
+        hand=lerp(hand,handSpace(.146,.462,.172),lead*.91);
+      }
+      shaftDir=arc(shaftDir,unit([.02*s,-.69,.77*s]),wind,side);
+    }
+    const planned=plan?plan.t-game.age:1;
+    const airborne=strength>0&&power;
+    const remaining=sw&&airborne&&plan&&tau<0?
+      mix(planned,-tau,ease(1+tau/(sw.wind||.088))):sw?-tau:planned;
     const load=modern&&power&&remaining>0?high*ease((.16-remaining)/.071)*ease(remaining/.052):0;
     if(load){
       hand=mad(hand,front,-.071*load);
@@ -8109,7 +8323,9 @@ const Athlete=(()=>{
       // A point on the string bed and the shoulder constrain a wrist
       // circle. Pick the orientation for an overhead, scoop or backhand.
       const contact=sw.contact||Posture.contactFrame(game,p);
-      const delta=sub(target,contact.origin),distance=len(delta),axis=unit(delta);
+      const quickEntry=game.network&&airborne&&tau<0;
+      const aimPoint=quickEntry?point(sw.point):target;
+      const delta=sub(aimPoint,contact.origin),distance=len(delta),axis=unit(delta);
       const arm=mix(.637,clamp(distance-.361,.535,.637),high);
       const cosine=clamp((distance**2+shaft**2-arm**2)/(2*Math.max(distance,.001)*shaft),-.63,1);
       // On a block favour the shortest route from the ready hand,
@@ -8119,7 +8335,7 @@ const Athlete=(()=>{
       const alpha=Math.max(.42,cosine),beta=Math.sqrt(Math.max(0,1-alpha**2));
       // Rotate the grip on its feasible circle if the shaft would pass
       // near the head. This preserves both segment lengths and the cork.
-      const skull=sub(contact.head,target),radial=reject(skull,axis);
+      const skull=sub(contact.head,aimPoint),radial=reject(skull,axis);
       const denom=beta*len(radial);
       if(denom>.0001){
         const tangent=unit(radial);
@@ -8130,12 +8346,15 @@ const Athlete=(()=>{
         }
       }
       const hitDir=service?unit([-.811*s,-.476,-.34*s]):unit(add(mul(axis,alpha),mul(u,beta)));
-      const strikeHand=mad(target,hitDir,-shaft);
+      const strikeHand=mad(aimPoint,hitDir,-shaft);
       const wind=sw.wind||.088;
       const before=clamp(-tau/wind);
-      const drive=1-ease((target[1]-1.17)/.72);
+      // A push finishes in front of the body. Start at the same
+      // solved contact and keep the racket up for the next exchange.
+      const push=sw.push===true&&tau>=0;
+      const drive=push?1:1-ease((target[1]-1.17)/.72);
       const block=drive*ease((target[1]-.73)/.58)*(power||soft?1:.37);
-      const nearTape=drive*ease((1.55-target[2]*s)/1.1);
+      const nearTape=push?.70:drive*ease((1.55-target[2]*s)/1.1);
       const smash=modern&&sw.overhead;
       const clean=smash?ease((sw.q-.38)/.49)*ease((target[1]-1.84)/.50):0;
       const finish=smash?mix(.152,.222,clean):mix(soft?.139:power?.19:.18,.102,nearTape);
@@ -8156,27 +8375,29 @@ const Athlete=(()=>{
       // through the same contact. Roll the strings into the exit plane.
       const loading=before**mix(1.02,1.28,clamp((wind-.046)/.046));
       const cut=before>0?-Math.sin(loading*Math.PI*.5):Math.sin((1-(1-after)**2.5)*Math.PI*.5);
-      const through=lerp(add(front,mul(Y,.74)),add(front,mul(Y,power?-.86:-.18)),high);
-      const steer=exitVector?lerp(through,heading,soft?.31:.56):through;
+      const through=push?front:lerp(add(front,mul(Y,.74)),add(front,mul(Y,power?-.86:-.18)),high);
+      const steer=exitVector?lerp(through,heading,push?.8:soft?.31:.56):through;
       const tangent=unit(reject(service?mad(front,Y,soft?.19:.61):mad(steer,side,(2*backhand-1)*.26),hitDir));
       const angle=cut*powerArc*(.92+high*.91);
       const sweep=add(mul(hitDir,Math.cos(angle)),mul(tangent,Math.sin(angle)));
       const cutAcross=smash?mix(.25,.48,clean):soft?.17:power?.405:.32;
       const lowEnd=handSpace((.22-.1*block)*(-1+2*lefty),.123-.215*block,.49);
       const highEnd=handSpace(-cutAcross,smash?mix(-.11,-.35,clean):soft?.062:power?-.253:-.138,smash?.31:.37);
-      const wrapped=service?handSpace(.13,soft?-.061:.018,soft?.42:.52):lerp(lerp(lowEnd,highEnd,high),handSpace(.19-.33*lefty,.062,.263),nearTape);
-      const wrappedDir=service?unit([-.61*s,soft?-.27:.36,-.74*s]):unit(lerp([s*(1.53*lefty-.72),.68-.54*block,-s*.58],
+      const wrapped=push?lerp(strikeHand,handSpace(.08-.22*lefty,.113,.345),.78):service?handSpace(.13,soft?-.061:.018,soft?.42:.52):lerp(lerp(lowEnd,highEnd,high),handSpace(.19-.33*lefty,.062,.263),nearTape);
+      const wrappedDir=push?unit(lerp(hitDir,unit(mad(steer,Y,.95)),.61)):service?unit([-.61*s,soft?-.27:.36,-.74*s]):unit(lerp([s*(1.53*lefty-.72),.68-.54*block,-s*.58],
         [-.72*s,soft?-.13:power?-.79:-.52,-(soft?.60:.29)*s],high));
       // Lead with the forearm and let the racket turn over later, as in
       // Shuttle Lab's overhead swing. Both envelopes vanish at impact,
       // leaving the simulated point and string orientation untouched.
       const lead=high*(service?0:soft?.58:1)*16*before**2*(1-before)**2;
       const entry=ease((before-.135)/.865);
-      const gripEntry=clamp(entry-(.078+.055*load)*lead),racketEntry=clamp(entry+(.065+.04*load)*lead);
+      const gripEntry=quickEntry?ease(before):clamp(entry-(.078+.055*load)*lead);
+      const racketEntry=clamp(entry+(.065+.04*load)*lead);
       const exit=ease((after-.12)/.88);
       const pass=mad(strikeHand,tangent,cut*(.135+.049*high)*powerArc);
       hand=lerp(lerp(lerp(pass,hand,gripEntry),wrapped,exit),ready,armReturn);
-      const throughDir=unit(lerp(lerp(sweep,shaftDir,racketEntry),wrappedDir,exit));
+      const throughDir=quickEntry?arc(sweep,shaftDir,gripEntry,side):
+        unit(lerp(lerp(sweep,shaftDir,racketEntry),wrappedDir,exit));
       shaftDir=arc(throughDir,neutral,recover,side);
       // A slice shows the same preparation but brushes across the cork.
       // Align the strings progressively with the exit path in the follow-through.
@@ -8195,6 +8416,13 @@ const Athlete=(()=>{
         faceNormal=unit(lerp(front,heading,square*.89));
         pronation+=heading[0]*s*.42*square*(soft?1.15:.72);
       }
+    }
+    // A last sideways step can take the head through the racket's path.
+    // Give the grip room during preparation and release it at contact.
+    if(power&&high&&(!sw||tau<0)){
+      const along=clamp(dot(sub(head,hand),shaftDir),0,.65);
+      const clear=sub(mad(hand,shaftDir,along),head),gap=len(clear);
+      if(gap<.224)hand=mad(hand,unit(clear),(.224-gap)*high*(1-reach));
     }
     const handDelta=sub(hand,shoulder);
     const grip=mad(shoulder,unit(handDelta),Math.min(.638,len(handDelta)));
@@ -8232,6 +8460,16 @@ const Athlete=(()=>{
     const counter=modern&&sw?.overhead?ease((sw.q-.48)/.44)*balance:0;
     leftHand=lerp(leftHand,chest(-.083-.17*follow-.04*balance-.115*counter,
       .243-.066*follow+.045*counter,-.22-.092*balance+.14*counter),tuck);
+    if(plant){
+      const {turn,dip,push}=plant;
+      const lead=add(other,[-.092*s,.362-.144*dip+.09*push,-.37*s]);
+      leftHand=lerp(leftHand,lead,turn*.87*(1-ease(M.air/.233)));
+    }
+    if(jump&&high){
+      // The free hand continues to sight the shuttle until the legs tuck.
+      const lift=(game.network?.4:.56)*jump*high*(1-ease((M.air-.096)/.297));
+      leftHand=lerp(leftHand,chest(-.295,.926,-.409),lift);
+    }
     if(game.portrait)leftHand=chest(-.212,.057,-.079);
     let pinch;
     if(serve){
@@ -8577,8 +8815,14 @@ const Visual=(()=>{
       m.arc(spot,X,Z,.42,.014,0,TAU,c);
       if(g.hold&&g.held>.09){
         const stick=g.aim(),kind=preview||g.hold;
-        const aim=g.shape(g.receiver.side,plan.b,g.target(kind,stick.x,plan.b,1,stick.z),kind).to;
-        const marker=[aim.x,.018,aim.z];
+        const previewPush=g.frontPush&&kind==='smash'&&ready&&!g.reservedShot;
+        const tip=previewPush&&g.future(g.windup());
+        const contact=tip&&(g.pushWindow(tip)||g.canPush(plan.b))?tip:plan.b;
+        const aim=g.shape(g.receiver.side,contact,g.target(kind,stick.x,contact,1,stick.z),kind).to;
+        // The push target sets the lane. Drag and the defender's speed
+        // limit bring a clean shot down well before that nominal depth.
+        const land=aim.push?Rally.predict({...contact,...Rally.solve(contact,aim,kind,1,1,g)}).land:aim;
+        const marker=[land.x,.018,land.z];
         const ink=aim.body?0xffbaf4:Math.abs(aim.x)>2.4?0xffae75:g.read?.lock?gold:mint;
         for(let j=0;j<4;j++){
           const u=TAU*j/4-.41;
@@ -9151,33 +9395,44 @@ const CourtFoley=(()=>{
     if(!head||!body)return null;
     const out=new Float32Array(head.length);
     const frame=Timbre.contact(kind===4?2:kind,grade,variant);
-    const resonance=[.13,.16,.16,.23,.10][kind];
+    const smash=kind===3&&grade>0,sweet=grade===2;
+    const resonance=smash?(sweet?.41:.29):[.13,.16,.16,.23,.10][kind];
     // One-pole colour filter. A clean hit keeps the string ring, an off-centre
     // contact loses air and releases earlier. No extra voices or pre-delay.
     const edge=[-.74,0,.36][grade],release=[.037,.15,.33][grade];
-    const smash=kind===3&&grade>0;
     const decay=Math.exp(-1/(Timbre.rate*(smash?.107:kind===4?release*.141:release)));
-    // Brief string snap from the recording, concentrated around 3 kHz.
-    // The 8 ms emphasis decays before the room, leaving the body intact.
-    const amp=smash?(grade===2?1.60:.74):0;
-    let low=0,env=1,peak=0,power=0,snap=amp,x1=0,x2=0,y1=0,y2=0;
+    // A short push from the frame under the string snap. At 24 kHz
+    // the two envelopes fall to 1/e in 3.2 and 8 ms respectively.
+    // No second attack, delayed source or change to the mixer.
+    const saturation=smash?.79:.82;
+    let snap=smash?(sweet?2.6:1.05):0;
+    let pop=smash?(sweet?3.89:1.05):0;
+    let low=0,env=1,peak=0,power=0;
+    let x1=0,x2=0,y1=0,y2=0,m1=0,m2=0;
     for(let i=0;i<out.length;i++){
       const v=head[i]+bank[4]*(body[i]||0)+resonance*frame[i];
       low+=.37*(v-low);
       if(i>144)env*=decay;
       let coloured=v+edge*(v-low);
       if(smash){
+        // Broad bands centred on the strings and the lower frame.
         const band=.228*(v-x2)+1.092*y1-.544*y2;
-        x2=x1;x1=v;y2=y1;y1=band;
+        const bodyTone=.164*(v-x2)+1.603*m1-.672*m2;
+        x2=x1;x1=v;y2=y1;y1=band;m2=m1;m1=bodyTone;
         coloured+=snap*band;snap*=.9948;
+        coloured+=pop*(.71*coloured+1.96*bodyTone+frame[i]*.62);
+        pop*=.9871;
+        // Restore the recorded ring as the impact falls away (13–28 ms).
+        coloured*=1+(sweet?.21:.075)*Math.min(1,Math.max(0,(i-315)/360));
       }
       const s=coloured*env*Math.min(1,(out.length-1-i)/360);
-      const x=s/(1+.82*Math.abs(s));
+      const x=s/(1+saturation*Math.abs(s));
       out[i]=x;peak=Math.max(peak,Math.abs(x));
       if(i<480)power+=x*x;
     }
-    // Balance the first 20 ms across takes. Leave the room tail alone.
-    const gain=Math.min(.92/Math.max(.001,peak),[.195,.254,.293][grade]/Math.sqrt(power/480+.000001));
+    // Balance the first 20 ms across takes with the same peak ceiling.
+    const rms=smash?(sweet?.365:.273):[.195,.254,.293][grade];
+    const gain=Math.min(.92/Math.max(.001,peak),rms/Math.sqrt(power/480+.000001));
     for(let i=0;i<out.length;i++)out[i]*=gain;
     return out;
   }
@@ -9736,7 +9991,7 @@ class Highlight {
   snapshot(g){
     const frame={network:g.network,format:g.format,seat:g.seat,clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,
       you:this.actor(g.you),ai:this.actor(g.ai),ball:g.ball&&{...g.ball},skirt:{...g.skirt},rally:g.rally,
-      shotRisk:g.shotRisk,overhead:g.overhead,graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],replaying:true,guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
+      shotRisk:g.shotRisk,frontPush:g.frontPush,overhead:g.overhead,graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],replaying:true,guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
     frame.serving=g.server===1?frame.you:frame.ai;
     if(g.doubles){
       frame.doubles=true;frame.owner=g.owner;frame.hitter=g.hitter;
@@ -9770,6 +10025,7 @@ class Highlight {
       frame.hit={shot:p.swing.shot,drive:p.swing.drive,slot:p.slot,q:p.swing.q,clock:g.clock,side:g.last,kind:p.swing.kind,count:g.rally,
         cameraSide:Math.abs(g.ball.x-p.x)>.14?Math.sign(g.ball.x-p.x):g.last,
         speed:Math.round(3.6*Math.hypot(g.ball.vx,g.ball.vy,g.ball.vz))};
+      if(p.swing.push)frame.hit.push=true;
       if(g.shotRisk&&event?.type==='hit'&&event.rally===g.rally){
         const {floated,grip,jump,trick}=event;
         Object.assign(frame.hit,{floated,grip,jump,trick});
@@ -10999,7 +11255,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   const levels=all('[data-level]'),joy={x:0,z:0,pointer:null};
   const offline=new Rally.Match(event);
   // Unaimed strokes from people go straight; saved older states keep their pick.
-  offline.straightAim=true;offline.shotRisk=true;
+  offline.straightAim=true;offline.shotRisk=true;offline.frontPush=true;
   let game=offline;
   const filmLog=new MatchFilm.LocalRecorder(offline);
   function localInput(op,...args){
@@ -12835,7 +13091,9 @@ if(typeof module!=='undefined')module.exports=Showcase;
       (!solo||canHit||game.age<game.plan.t);
     cue.classList.toggle('fire',!!showCue&&canHit);
     cue.classList.toggle('timing',!!(showCue&&solo));
-    const suggest=!!(showCue&&game===offline&&solo&&dropCue.show(game,canHit));
+    const tip=showCue&&canHit&&!(game.frontPush&&assisted())&&game.future(game.windup());
+    const pushCue=showCue&&(tip&&game.frontPush?game.pushWindow(tip):game.canPush(tip||game.plan.b));
+    const suggest=!!(showCue&&game===offline&&solo&&!(game.frontPush&&pushCue)&&dropCue.show(game,canHit));
     buttons[1].classList.toggle('recommended',suggest);
     cue.classList.toggle('recommendDrop',suggest);
     const stunned=game.doubles&&playing&&game.you.dazed>0;
@@ -12883,9 +13141,9 @@ if(typeof module!=='undefined')module.exports=Showcase;
           hint=autoRunning()?'자동 이동  ·  코스 선택':travel.arrow+'  '+travel.lane+'  '+travel.gap.toFixed(1)+'m';
         }
       }
-      if(game.canPush(game.plan.b)&&!game.hold&&!canHit)hint='푸시 기회 · 스매시를 준비하세요';
-      if(canHit&&game.canPush(game.future(game.windup())))
-        hint=game.hold==='smash'?'푸시 기회 · 지금 놓기!':!game.hold?'푸시 기회 · 스매시!':hint;
+      if(!game.hold&&!canHit&&pushCue)hint='푸시 기회 · 스매시를 준비하세요';
+      if(canHit&&pushCue)
+        hint=game.hold==='smash'?(assisted()?'전위 푸시 · 예약':'푸시 기회 · 지금 놓기!'):!game.hold?'푸시 기회 · 스매시!':hint;
       if(game.duo)hint=(game.last===1?'2P  ·  ':'1P  ·  ')+hint;
       if(suggest)hint='린이 뒤에 있어요 · 드롭 추천';
       if(game.doubles&&game.covered)hint='내가 커버!  ·  '+hint;
