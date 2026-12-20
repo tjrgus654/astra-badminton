@@ -3622,6 +3622,13 @@ const Rally = (() => {
   function deflect(b,margin){
     b.y+=.021-margin;b.vz*=.58;b.vx*=.72;b.vy=Math.max(.24,b.vy*.55);
   }
+  function overhead(rules,kind,b,to){
+    return rules.shotRisk===true&&kind==='smash'&&b.y>=1.84&&!to.drive&&!to.flat;
+  }
+  function smashRisk(b,q){
+    const low=clamp((2.40-b.y)/.56),rear=clamp((Math.abs(b.z)-2.60)/3);
+    return clamp((.75-q)/.45)*(.55*low+.45*rear);
+  }
   // Shoot in the vertical plane of the target. With range s as independent
   // variable, slope' = -g/vh² and (1/vh²)' = 2k sqrt(1+slope²)/vh².
   function solve(p,to,kind,quality=1,power=1,rules={}) {
@@ -3664,21 +3671,27 @@ const Rally = (() => {
       // v11.6 doubles: a high put-away near the net or a push should feel
       // decisive. Midcourt and rear smashes keep their original limits.
       const close=pair&&rules.modern===true&&!drop&&Math.abs(p.z)<2.6;
-      const seconds=drop?(pair?.53:.46):push?(pair?(close?.38:.45):.295):(pair?(close?.32:.435):.265);
+      // Leave a positioned defender time to see the server contact
+      // and return a release even at 150 ms round trip.
+      const guarded=close&&rules.shotRisk===true;
+      const seconds=drop?(pair?.53:.46):guarded?(push?.42:.40):
+        push?(pair?(close?.38:.45):.295):(pair?(close?.32:.435):.265);
       horizontal=Math.expm1(kAir*distance)/(kAir*seconds);
       if(!drop){
         // Protect the front defender as well as the rear one. A put-away
         // played centimetres from the tape otherwise crosses 1 m too soon.
         const front=net+(range-net)*Math.min(1,1/Math.max(.01,Math.abs(to.z)));
-        horizontal=Math.min(horizontal,Math.expm1(kAir*front)/(kAir*(pair?(close?(push?.22:.2):.26):.162)));
+        const first=guarded?.245:pair?(close?(push?.22:.2):.26):.162;
+        horizontal=Math.min(horizontal,Math.expm1(kAir*front)/(kAir*first));
         // Differentiate a hurried push from a clean strike even when
         // both would otherwise run into the same reaction-time limit.
         if(pair)horizontal*=.88+.12*quality;
         max=Math.min(max,(push?(pair?39:46):(pair?54:63))*(.76+.24*quality));
       }
     }
+    const steep=overhead(rules,kind,p,to);
     const tape=netHeight(p.x+(to.x-p.x)*net/range)+cork+
-      (drop?(to.clearance??.09)+.14*(1-quality):clear?.46:(to.drive||to.flat)?.044+.13*(1-quality):.085+.21*(1-quality));
+      (drop?(to.clearance??.09)+.14*(1-quality):clear?.46:(to.drive||to.flat)?.044+.13*(1-quality):.085+(steep?.05:.21)*(1-quality));
     let u=clear?(kind==='serve'?1.23:(to.slope??.75)+.085*(1-quality)):0;
     let vh=speed(u);
     if(!clear || crossing<tape) {
@@ -3713,7 +3726,9 @@ const Rally = (() => {
       // into a high lob. Trade depth for a flat drive instead. The lower
       // bound keeps a high, close put-away from diving straight down.
       height(u,vh);
-      const ceiling=tape+(rules.doubles&&rules.modern===true&&Math.abs(p.z)<2.6&&p.y>=1.84?.04:.08);
+      // A deliberate deep aim needs room above the flat-drive ceiling.
+      const extra=steep?.23*Math.max(0,to.depthAim||0):0;
+      const ceiling=tape+extra+(rules.doubles&&rules.modern===true&&Math.abs(p.z)<2.6&&p.y>=1.84?.04:.08);
       if(crossing>ceiling&&u>-.4){
         let lo=-.4,hi=u;
         for(let i=0;i<13;i++){
@@ -3723,6 +3738,14 @@ const Rally = (() => {
         }
         u=hi;vh=Math.min(horizontal,cap/Math.hypot(1,u));
       }
+    }
+    if(steep){
+      // Apply pitch error AFTER solving. Correcting the clearance again
+      // would erase a real net fault. Preserve both defender time limits.
+      const aim=to.depthAim||0,risk=smashRisk(p,quality);
+      const down=(.22-.16*Math.min(0,aim))/Math.max(1,net);
+      u+=risk*mix(-down,.20,Math.max(0,aim));
+      vh=Math.min(vh,horizontal,cap/Math.hypot(1,u));
     }
     return {vx:(to.x-p.x)*vh/range,vy:vh*u,vz:(to.z-p.z)*vh/range,kAir};
   }
@@ -3967,6 +3990,7 @@ const Rally = (() => {
       this.reviewers=0;this.reservedShot=false;this.lastAim=null;
       if(this.arcade)this.activeCards=[];
       this.attack=false;this.rivalCombo=0;delete this.floated;
+      if(this.shotRisk===true){this.attackDrop=false;this.overhead=null}
       if(this.augmented&&this.cards.length<3&&this.rounds>=2*this.cards.length)
         this.draft=[this.draw(1,3),this.draw(-1,3)];
       this.phase='ready';this.done=false;this.wait=0;this.age=0;this.rally=0;this.ball=null;this.flight=this.origin=this.end=null;this.originAge=0;
@@ -4289,7 +4313,18 @@ const Rally = (() => {
       const power=this.autoRival?[.66,.88,1][this.level]:[.48,.69,.798][this.level];
       // A mistimed drop sits up for a counter. A defensive slice, a
       // short serve and a clean tight drop keep their own trajectories.
-      const loose=!this.legacy&&kind==='drop'&&shot==='drop'&&!defence?clamp((.69-q)/.47):0;
+      const attackingDrop=!this.legacy&&kind==='drop'&&shot==='drop'&&!defence;
+      const steep=overhead(this,shot,from,to);
+      const push=!!to.drive&&this.canPush(from);
+      const block=this.shotRisk===true&&this.overhead&&defence;
+      let threshold=.69;
+      if(this.shotRisk===true){
+        const rear=clamp((Math.abs(from.z)-3)/2.5),low=clamp((1.65-from.y)/.75);
+        threshold+=.14*rear+.12*low;
+        this.attackDrop=attackingDrop;
+        this.overhead=steep?{low:from.y<2.25,short:to.depthAim<-.3}:null;
+      }
+      const loose=attackingDrop?clamp((threshold-q)/.47):0;
       if(loose){
         const weight=loose*loose*(3-2*loose);
         to.z=-side*mix(Math.max(.8,Math.abs(to.z)),3.12,weight);
@@ -4307,7 +4342,7 @@ const Rally = (() => {
         vel.vx*=factor;vel.vy*=factor;vel.vz*=factor;
         vel.boltGravity=gravity*factor*factor;
       }
-      if(q<.37&&shot!=='clear'&&!defence&&(this.legacy||shot!=='drop'))vel.vy-=(.37-q)*1.83;
+      if(!steep&&q<.37&&shot!=='clear'&&!defence&&(this.legacy||shot!=='drop'))vel.vy-=(.37-q)*1.83;
       const speed=Math.round(3.6*Math.hypot(vel.vx,vel.vy,vel.vz));
 
       this.ball={x:from.x,y:from.y,z:from.z,...vel};
@@ -4337,6 +4372,12 @@ const Rally = (() => {
       else this.plan=intercept(this.flight.path,receiver,side===1&&!this.shared,this.level);
       a.swing={kind,time:0,point:{x:from.x,y:from.y,z:from.z},q,
         hand,velocity:[vel.vx,vel.vy,vel.vz],power:kind==='smash'&&from.y>1.82};
+      if(this.shotRisk===true){
+        a.swing.overhead=steep;
+        a.swing.shot=shot;
+        if(to.drive||to.flat)a.swing.drive=true;
+        if(block)a.swing.block=block;
+      }
       a.swing.contact=Rig.contactFrame(this,a);
       a.prep=null;
       const hard=this.attack||speed>=180;
@@ -4395,14 +4436,22 @@ const Rally = (() => {
       if(!trick)this.read=null;
       if(side===1||this.shared&&!this.network)this.fastest=Math.max(speed,this.fastest);
       this.emit({type:'hit',side,kind,q,speed,trick,p:{...from},rally:this.rally,
-        grip:defence||(hand>.5?'back':'fore'),defence,...(to.drive?{drive:true}:{}),
+        ...(this.shotRisk===true&&this.doubles?{slot:a.slot}:{}),
+        ...(this.shotRisk===true?{shot,...(push?{push:true}:{})}:{}),
+        grip:defence||(hand>.5?'back':'fore'),defence,...(to.drive||this.shotRisk===true&&to.flat?{drive:true}:{}),
         ...(to.body?{body:true}:{}),...(this.floated?{floated:true}:{}),
         jump:a.body.hop>.14&&kind==='smash'&&from.y>2.14});
     }
-    // Use the existing smash button to take a hard incoming shuttle
-    // flat past a rushing attacker. Below the hip it remains a lift.
+    // A player already at the tape can intercept an attacking drop early.
+    canPush(b){
+      if(this.shotRisk!==true||!this.attackDrop||b.y<1.65||b.y>=1.84)return false;
+      const p=this.doubles?this.receiver:this.last===1?this.ai:this.you;
+      const d=b.z*p.side;
+      return d>=.15&&d<=1.45&&fitness(p,b,true)>=.30;
+    }
+    // Existing low counters remain available against attacks and floaters.
     canDrive(b){
-      return b.y>=.79&&b.y<1.84&&(this.attack&&Math.abs(b.z)>1.52||!!this.floated&&Math.abs(b.z)>.62);
+      return this.canPush(b)||b.y>=.79&&b.y<1.84&&(this.attack&&Math.abs(b.z)>1.52||!!this.floated&&Math.abs(b.z)>.62);
     }
     target(kind,aim,b,q=1,depth=this.direction.z,allowBody=true){
       const p=this.receiver,s=p.side,other=s===1?this.ai:this.you;
@@ -4419,7 +4468,8 @@ const Rally = (() => {
         kind==='smash'?(b.y<1.67?4.85:3.84+.72*q*jump):6.17;
       // Once planted, the vertical direction changes the length within
       // each shot family. Aiming into the opponent's court sends it deeper.
-      if(this.held>.13&&this.plan&&dist(p,this.plan)<.81){
+      const planted=this.held>.13&&this.plan&&dist(p,this.plan)<.81;
+      if(planted){
         const drive=-depth*s;
         deep+=drive*(kind==='drop'?.45:kind==='smash'?.81:drive>0?.32:.93);
       }
@@ -4427,18 +4477,29 @@ const Rally = (() => {
       if(kind==='smash'&&this.canDrive(b)){
         to.drive=true;to.z=-s*(5.49+.63*q);to.x=straight?line:lane*(1.61+.49*q);
       }
+      const steep=overhead(this,kind,b,to);
       if(!this.legacy&&this.doubles){
         // Reward a clean contact with angle, keeping the speed limits intact.
         // A full-width lane lands 10 cm inside the doubles sideline.
         const place=clamp((q-.48)/.47);
         to.x+=lane*place*(to.drive?.70:.33);
-        if(kind==='smash'&&!to.drive&&b.y>1.81)to.z+=s*1.56*place*clamp((b.y-1.81)/.55);
+        if(!steep&&kind==='smash'&&!to.drive&&b.y>1.81)to.z+=s*1.56*place*clamp((b.y-1.81)/.55);
         if(kind==='drop')to.z=-s*Math.max(.66,Math.abs(to.z)-.39*place);
+      }
+      if(steep){
+        const d=Math.abs(b.z);
+        const a=to.depthAim=planted?clamp(-depth*s,-1,1):0;
+        // Taper before the 2.6 m response-window boundary. Pulling
+        // farther back makes the solver slow down a clean contact.
+        const pull=this.doubles?1.56*clamp((q-.48)/.47)*clamp((b.y-1.81)/.55)*clamp((2.6-d)/2):0;
+        to.z=-s*(3.84+a*(a>0?2.16:.8)-pull);
+        const edge=(this.doubles?3.05:half)-.16+.80*smashRisk(b,q);
+        to.x=mix(to.x,lane*edge,clamp((Math.abs(aim)-.65)/.35));
       }
       if(!this.network&&this.held>.13){
         // Commit the stick to a sideline. A hurried stroke has much less
         // margin for error than a planted one, even on the same bearing.
-        if(Math.abs(aim)>.82)to.x=lane*(this.doubles?2.88:2.455);
+        if(Math.abs(aim)>.82&&!steep)to.x=lane*(this.doubles?2.88:2.455);
         if(allowBody&&kind==='smash'&&b.y>1.92&&Math.abs(aim)<.22&&depth*s<-.82&&
             this.plan&&dist(p,this.plan)<.72&&p.speed<2.6){
           // Aim through the receiver's racket hip, taking a snapshot at
@@ -4463,7 +4524,8 @@ const Rally = (() => {
         const retry=this.doubles&&this.modern&&!this.whiffed;
         if(this.doubles&&this.modern)this.whiffed=true;
         this.cool=retry?.12:.26;this.read=null;
-        this.emit({type:'miss',early:b.y>2.68||this.plan?.t>this.age+.12,p:{...b}});
+        this.emit({type:'miss',early:b.y>2.68||this.plan?.t>this.age+.12,p:{...b},
+          ...(this.shotRisk===true&&this.doubles?{slot:p.slot}:{})});
         return;
       }
       const early=(this.plan?.t||this.age)-this.age;
@@ -4482,8 +4544,10 @@ const Rally = (() => {
       const trick=(this.read?.lock||this.read?.counter)&&
         ((this.read.explicit&&this.read.dir*to.x<0)||
         (this.read.expected!==kind&&Math.abs(this.read.depth+to.z)>1.88));
-      to.x+=(this.rng()-.5)*(line?.045+.95*(1-q):scatter*1.95);
-      to.z+=(this.rng()-.5)*scatter*2.05;
+      if(!overhead(this,kind,b,to)){
+        to.x+=(this.rng()-.5)*(line?.045+.95*(1-q):scatter*1.95);
+        to.z+=(this.rng()-.5)*scatter*2.05;
+      }
       if(this.shared&&!this.network&&this.held>.13&&p.swing.showing&&p.swing.showing!==kind)
         this.tricks++; // successful shot changes, not an inferred human reaction
       if(this.read){
@@ -4626,7 +4690,7 @@ const Rally = (() => {
           const roll=this.rng();
           const attack=this.floated?t.b.y>.83&&roll<[.38,.65,.84][this.level]:
             t.b.y>1.72&&roll<[.15,.41,.64][this.level];
-          const kind=attack?'smash':roll>.72?'drop':'clear';
+          const kind=attack||this.canPush(t.b)?'smash':roll>.72?'drop':'clear';
           const a=this.athlete(-p.side),b=this.athlete(-2*p.side);
           const lane=this.rng()<[.48,.67,.87][this.level]?Math.sign(-a.x-b.x)||1:this.rng()<.5?-1:1;
           this.decision={kind,lane};
@@ -4635,6 +4699,7 @@ const Rally = (() => {
         // Give a stretched receiver a few extra ticks for a low block.
         if(this.hold&&left<=this.windup()+h*.5){
           if(left>this.windup()-.045&&t.b.y<1.65&&dist(p,t)>.68)continue;
+          if(this.canPush(t.b))this.decision.kind='smash';
           this.decision.committed=true;
           this.setMove(this.decision.lane,0,p.slot);
           this.release(this.decision.kind,p.slot);
@@ -4681,6 +4746,7 @@ const Rally = (() => {
       return r<.43?'drop':'clear';
     }
     rivalShot(b,r){
+      if(this.canPush(b))return 'smash';
       if(this.rally===1&&this.service==='short'&&this.level>0)return this.receiveShort(r);
       if(b.y<.78)return 'clear';
       if(this.floated&&r<[.24,.64,.83][this.level])return 'smash';
@@ -4771,7 +4837,7 @@ const Rally = (() => {
           clearance:this.attackLine?.033:.052};
         this.launch(-1,b,short,kind,clamp(q+.15),false);return;
       }
-      if(contest&&kind==='smash'&&b.y>1.74&&f>.34){
+      if(contest&&kind==='smash'&&!this.canPush(b)&&b.y>1.74&&f>.34){
         const x=(this.rng()<(this.level===2?.94:.88)?wide:-wide)*(2.23+.25*this.rng());
         this.launch(-1,b,{x,z:4.38+this.rng()*1.46,flat:true},kind,clamp(q+.16),false);return;
       }
@@ -4795,6 +4861,21 @@ const Rally = (() => {
     }
     activate(id){
       if(!this.activeCards.includes(id))this.activeCards.push(id);
+    }
+    outcome(reason){
+      if(this.shotRisk!==true)return {};
+      if(reason==='네트'&&this.overhead){
+        const detail=this.overhead.short?'너무 가파르게 눌렀어요':
+          this.overhead.low?'타점이 낮았어요':'타점이 빗나갔어요';
+        return {detail};
+      }
+      if(reason==='아웃'){
+        const gap=gapToLine(this.ball,this.network,this.doubles);
+        const side=(this.doubles?3.05:half)+cork+(this.network?0:.021)-Math.abs(this.ball.x);
+        const line=side===gap?'옆선':'뒷선',cm=Math.round(-gap*100);
+        return {line,detail:line+' '+(cm?cm+'cm':'1cm 미만')+' 밖'};
+      }
+      return {};
     }
     finish(winner,reason) {
       this.rounds++;
@@ -4839,10 +4920,10 @@ const Rally = (() => {
       if(amount)this.server=winner;
       this.phase='point';this.wait=0;
       this.hold=null;this.lastAim=null;this.pending=null;for(const p of this.roster)p.prep=null;
-      this.end={winner,reason};
+      this.end={winner,reason,...this.outcome(reason)};
       const [a,b]=this.scores;
       this.done=this.zones?Math.max(a,b)>=7:this.arcade||this.tour?Math.max(a,b)>=5:Math.max(a,b)>=7&&(Math.abs(a-b)>=2||Math.max(a,b)>=11);
-      this.emit({type:'point',winner,reason,amount,rally:this.rally,done:this.done,p:{...this.ball}});
+      this.emit({type:'point',...this.end,amount,rally:this.rally,done:this.done,p:{...this.ball}});
     }
     step(h=dt) {
       if(this.draft)return;
@@ -4929,13 +5010,15 @@ const Rally = (() => {
       const crossingPoint=crossing(prev,b);
       if(crossingPoint){
         const {margin,x}=crossingPoint;
-        if(margin<.018&&!this.network)this.grazeX=x;
+        if(margin<.018&&(!this.network||this.shotRisk===true))this.grazeX=x;
         if(margin<-.016){
+          if(this.shotRisk===true){b.x=x;b.y=netHeight(x)+cork+margin}
           b.z=this.last*.035;b.vz*=-.09;b.vx*=.12;b.vy=-1;
           this.graze=.21;this.finish(-this.last,'네트');return;
         }else if(margin<.018){
           // A tape clip can carry over. Replan from the deflected velocity.
           this.graze=.21;
+          if(this.shotRisk===true)this.emit({type:'tape',rally:this.rally,side:this.last,p:{x,y:netHeight(x),z:0}});
           deflect(b,margin);
           this.skirt.wx+=this.last*28;
           this.origin={...b};this.originAge=this.age;
@@ -5031,6 +5114,7 @@ const Rally = (() => {
         if(this.age>t.t-.34){
           if(!this.decision)this.decision={kind:this.rivalShot(t.b,this.rng())};
           // Keep the defence open until the final racket preparation.
+          if(this.canPush(t.b)&&!c.swing?.attempt)this.decision.kind='smash';
           if(this.attack&&this.level>0&&!this.decision.committed&&t.t-this.age<.15){
             this.decision={kind:this.defence(t.b,this.rng()),committed:true};
           }
@@ -5075,12 +5159,13 @@ const Netplay=(()=>{
       m.mode==='three'?[1,-1,2]:m.mode==='four'?[1,-1,2,-2]:null;
     return {humans,level:[0,1,2].includes(m.level)?m.level:1,...(humans&&m.teamPlay===true?{teamPlay:true}:{})};
   }
-  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false}={}){
+  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false}={}){
     const g=new R.Match(emit);
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
     if(serveAim)g.serveAim=true;
     if(straightAim)g.straightAim=true;
+    if(shotRisk===true)g.shotRisk=true;
     g.reset(humans?'doubles':'duo');if(humans){g.humans=humans;g.level=level;g.teamPlay=teamPlay===true}g.server=server;g.ready();g.seed=seed;
     g.rng=()=>((g.seed=Math.imul(g.seed,1664525)+1013904223>>>0)/4294967296);
     return g;
@@ -5128,7 +5213,7 @@ const Netplay=(()=>{
     // Only a server event may confirm contact. Reconciliation can undo
     // a speculative swing, but cannot take back the sound of a smash.
     impact(e,round){
-      const key=round+'/'+e.rally+'/'+e.side;
+      const key=round+'/'+e.rally+'/'+e.side+'/'+(e.type||'hit');
       if(this.played.has(key))return false;
       this.played.add(key);return true;
     }
@@ -5197,8 +5282,12 @@ const Netplay=(()=>{
     return v;
   }
   function event(e,side){
+    const mine=e.slot===side;
     side=Math.sign(side);
     const out={...e,p:side===1?e.p:turn(e.p)};
+    // Like View.project, map my seat to 1, my partner to 2 and the
+    // opposing pair to -1/-2. The sign of side alone identifies a team.
+    if(e.slot)out.slot=mine?1:e.slot*side>0?2:e.slot*side;
     if(e.side)out.side*=side;
     if(e.winner)out.winner*=side;
     return out;
@@ -5219,10 +5308,23 @@ const Netplay=(()=>{
       if(g.phase!==confirmed.phase&&['point','over','ready'].includes(g.phase))
         g=restore(confirmed);
       const s=this.seat,flip=s===-1;
-      for(const k of ['clock','wait','age','rally','phase','held','cool','whiffed','service','serveAim','straightAim','course','driveServe','graze','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
+      for(const k of ['clock','wait','age','rally','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
         this[k]=g[k];
       this.doubles=g.doubles;
-      this.grazeX=g.grazeX==null?undefined:s*g.grazeX;
+      const actual=this.shotRisk===true?confirmed:g;
+      // A predicted swing may be rolled back. Defer feedback and net
+      // motion until the same contact exists in the server snapshot.
+      let ripple=Math.max(0,actual.graze-Math.max(0,g.clock-actual.clock));
+      // clock + graze is the expiry of this confirmed ripple. Rewinding
+      // the predicted clock must not restart it. Film seeks are reversible.
+      const expiry=actual.graze>0?Math.round((actual.clock+actual.graze)/R.dt):null;
+      if(this.shotRisk===true&&!this.replaying&&expiry!==null&&expiry===this.rippleEnd)
+        ripple=Math.min(this.graze,ripple);
+      this.rippleEnd=expiry;this.graze=ripple;
+      this.grazeX=actual.grazeX==null?undefined:s*actual.grazeX;
+      this.attackDrop=actual.attackDrop&&actual.rally===g.rally;
+      this.overhead=actual.rally===g.rally&&actual.overhead;
+      if(this.shotRisk===true)this.floated=actual.rally===g.rally&&actual.floated;
       this.court=s*g.court;
       if(g.doubles){
         this.mate??={};this.rivalMate??={};
@@ -5236,7 +5338,7 @@ const Netplay=(()=>{
           // Early snapshots can predate a collision. Do not carry the effect back through a seek.
           Object.assign(p,v,{slot:local(slot),bump:v.bump||0,dazed:v.dazed||0,stick:flip?turn(v.stick):v.stick,
             outfit:this.looks[g.humans.indexOf(slot)],label:this.names?.[g.humans.indexOf(slot)]});
-          if(v.swing)p.swing=sw&&sw.time<0&&v.swing.time<0?Object.assign(sw,v.swing):{...v.swing};
+          if(v.swing)p.swing=!this.replaying&&sw&&sw.time<0&&v.swing.time<0?Object.assign(sw,v.swing):{...v.swing};
         }
       }
       this.attack=g.attack;this.augmented=g.augmented;this.proc=g.proc;
@@ -5244,7 +5346,7 @@ const Netplay=(()=>{
       this.spent=flip?g.rivalSpent:g.spent;this.rivalSpent=flip?g.spent:g.rivalSpent;
       this.server=s*confirmed.server;this.last=g.last&&s*g.last;
       this.scores=flip?[...confirmed.scores].reverse():confirmed.scores;
-      this.end=g.end&&{...g.end,winner:g.end.winner*s};
+      this.end=actual.end&&{...actual.end,winner:actual.end.winner*s};
       this.ball=flip?turn(g.ball):g.ball;
       // A visual reference only. Do not write it into the authority
       // snapshot or the prediction state shared by both seats.
@@ -5265,7 +5367,15 @@ const Netplay=(()=>{
         // Keep identities stable for the audio engine between reconciliations.
         const sw=p.swing;
         Object.assign(p,v,{outfit:this.looks[i]});
-        if(v.swing)p.swing=sw&&sw.time<0&&v.swing.time<0?Object.assign(sw,v.swing):{...v.swing};
+        if(v.swing)p.swing=!this.replaying&&sw&&sw.time<0&&v.swing.time<0?Object.assign(sw,v.swing):{...v.swing};
+      }
+      if(this.shotRisk===true&&g.rally!==actual.rally){
+        this.proc=null;
+        const hitter=g.doubles?this.athlete(this.hitter):this.last===1?this.you:this.ai;
+        if(hitter?.swing){
+          delete hitter.swing.block;
+          delete hitter.swing.overhead;
+        }
       }
       return this;
     }
@@ -5309,6 +5419,7 @@ const MatchFilm=(()=>{
       this.current=null;
       const line={score:[...g.scores],winner:g.end.winner,rally:g.rally,reason:g.end.reason,
         hits:g.teamHits||0,covers:g.covers||0,fastest,ticks:tick-begin};
+      if(g.end.detail)line.detail=g.end.detail;
       this.lines.push(line);
       if(!this.full)this.points.push({state,actions,line});
     }
@@ -5392,6 +5503,7 @@ const MatchFilm=(()=>{
       if(g.phase!=='point')return;
       p.line={score:[...g.scores],winner:g.end.winner,rally:g.rally,reason:g.end.reason,
         hits:g.doubles?g.teamHits||0:0,covers:g.doubles?g.covers||0:0,fastest:p.fastest,ticks:this.tick};
+      if(g.end.detail)p.line.detail=g.end.detail;
       this.points.push(p);this.current=null;
       return p.line;
     }
@@ -5456,6 +5568,8 @@ const MatchFilm=(()=>{
         if(e.type==='hit'){
           const {kind,speed,drive,floated,p,q,side,rally}=e;
           this.lastHit={type:'hit',kind,speed,drive,floated,p:{...p},q,side,rally};
+          if(e.shot)Object.assign(this.lastHit,{shot:e.shot,push:e.push});
+          if(e.slot)this.lastHit.slot=e.slot;
         }
         if(emit)emit(e);
       };
@@ -5504,6 +5618,14 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.9',date:'2026.12.20',title:'타점과 코스의 승부',items:[
+    ['119-angle','스매시도 네트에 걸려요','낮거나 늦은 타점에서 짧게 누르면 네트에 걸리고, 깊게 밀거나 옆선을 노리면 밖으로 나갈 수 있어요. 노란 고리는 라켓이 닿는다는 뜻이에요.'],
+    ['119-rear','복식 후위 정타가 더 빨라졌어요','뒤에서 제대로 맞힌 스매시가 빗맞은 공보다 느려지던 문제를 고쳤어요. 최고 속도는 그대로예요.'],
+    ['119-push','드롭을 읽었다면 앞으로','뒤에서 급하게 치거나 낮게 받은 드롭은 높게 떠요. 앞에 미리 와 있다면 네트를 막 넘은 공을 스매시 버튼으로 밀어 보세요. 상대가 전진하면 깊은 클리어로 뒤를 노리세요.'],
+    ['119-lines','어디로 벗어났는지 확인하세요','득점 화면과 다시보기에 스매시가 네트에 걸린 이유와 셔틀이 선을 벗어난 거리가 나와요. 직전 타격을 돌려볼 때 건너뛴 소리가 섞이던 문제도 고쳤어요.'],
+    ['119-swing','강타와 블록의 손맛','스매시 정타는 허리까지 감아 내리며 반대팔로 균형을 잡아요. 몸쪽 강타를 막을 때는 팔이 짧게 튕겨요. 푸시와 스매시, 네트와 아웃도 각각 다른 소리가 나요.'],
+    ['119-room','친구와 새 규칙으로 즐기려면','모두 새로고침한 뒤 방을 만드세요. 이전 버전이 섞이면 함께 쓸 수 있는 규칙으로 진행해요. 새 규칙의 복식 타점 평가와 진동은 직접 친 선수에게만 전달돼요.']
+  ]},
   {version:'11.8.1',date:'2026.12.20',title:'고정 시점을 가깝게',items:[
     ['1181-still','PC 단식 고정 시점이 가까워졌어요','화면 전환을 끄거나 카메라 움직임 줄이기를 켠 가로 화면 단식에서 코트가 약 1.6배 크게 보여요.'],
     ['1181-caret','화면 위로 나간 셔틀 표시','고정 시점에서 아주 높은 클리어가 화면 위로 나가면 위쪽 화살표가 셔틀 위치를 알려줘요.'],
@@ -6587,8 +6709,8 @@ const Friend=(()=>{
         pred.sync(m,lastMessage);match.project(pred.g,m.game);
         restoreStats(m);album.sync(m.lines,side);
         for(const e of m.events){
-          if(e.type==='miss'&&e.side!==Math.sign(side))continue;
-          if(e.type==='hit'&&!pred.impact(e,m.game.rounds-Number(m.game.phase==='point')))continue;
+          if(e.type==='miss'&&(e.slot?e.slot!==side:e.side!==Math.sign(side)))continue;
+          if((e.type==='hit'||e.type==='tape'||e.type==='point')&&!pred.impact(e,m.game.rounds-Number(m.game.phase==='point')))continue;
           const local=Netplay.event(e,side);
           if(!m.summary)recap.record(local);
           hit(local);
@@ -6624,7 +6746,7 @@ const Friend=(()=>{
       lastMessage=performance.now();
       socket.onopen=()=>{
         if(socket!==ws)return;
-        send({v:Netplay.version,op,serveAim:true,straightAim:true,mode:roomMode.value,level:Number($('#botLevel').value),
+        send({v:Netplay.version,op,serveAim:true,straightAim:true,shotRisk:true,inputTiming:true,mode:roomMode.value,level:Number($('#botLevel').value),
           listed:op==='create'&&listed,pin:password,teamPlay:op==='create'&&roomMode.value!=='single'&&$('#teamPlay').checked===true,
           venue:SHUTTLEBEAT_EDITION,token:ticket?undefined:hub.token,
           augmented:op==='create'&&augmented,code:ticket?code:id,resume:ticket,look:outfit(),profile:me});
@@ -7888,6 +8010,19 @@ const Athlete=(()=>{
       ease((game.wait-.29)/.29)*(1-ease((game.wait-1.03)/.41)):0;
     const won=game.end?.winner===p.side;
     if(react)q.M={...q.M,look:mix(q.M.look,0,react),lookUp:mix(q.M.lookUp,won?.1:-.46,react)};
+    // Recoil belongs only to this draw. Pivot the chest at the waist
+    // and keep the support feet, contact frame and reach test untouched.
+    const modern=game.shotRisk===true;
+    const kick=modern&&q.sw?.block&&q.tau>0&&q.tau<.105?
+      Math.sin(Math.PI*q.tau/.105)**2:0;
+    const jam=q.sw?.block==='body'?kick:0;
+    if(jam){
+      const back=[0,0,q.s],spine=unit(mad(q.spine,back,.105*jam));
+      q.R=unit(cross(spine,q.B));q.B=cross(q.R,spine);
+      q.chest=frame(q.center,q.R,spine,q.B);
+      q.shoulder=mad(q.shoulder,sub(spine,q.spine),.448);
+      q.spine=spine;
+    }
     const {s,me,M,sw,tau,step,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,yaw,hipAngle,center,feet,R,B,chest,shoulder}=q;
     const {head,ink,arm}=Kit.dress(m,p,q,hinge);
     const servePos=serve?point(game.servePoint()):null;
@@ -7900,8 +8035,10 @@ const Athlete=(()=>{
     // The arms oppose the legs through a run. Keep the racket up but let
     // its weight lag behind a change of direction or a braking step.
     const pump=M.swingLeg*(.41+.59*M.drive);
-    const ready=handSpace(.123+.055*step-.035*M.support,-.175+.065*step-.122*pump,.38-.26*pump);
-    const neutral=unit([.31*s-M.vx*.021,.64-.104*pump,-.62*s+.23*s*pump]);
+    const guard=modern&&game.overhead&&game.last===-s&&game.phase==='play'?
+      ease(game.age/.085)*(1-anticipate):0;
+    const ready=handSpace(.123+.055*step-.035*M.support-.19*guard,-.175+.065*step-.122*pump+.136*guard,.38-.26*pump+.07*guard);
+    const neutral=unit([(.31-.26*guard)*s-M.vx*.021,.64-.104*pump+.26*guard,-.62*s+.23*s*pump]);
     // With the non-racket shoulder forward the elbow is raised first,
     // then the wrist folds behind it. The head is still lagging as the
     // hips open. A stretched block uses a much smaller preparation.
@@ -7925,6 +8062,12 @@ const Athlete=(()=>{
       // overhead preparations, so changing shot needs only the forearm.
       hand=lerp(hand,handSpace(.245-.103*lead,.344+.10*lead,-.19+.372*lead),lag);
       shaftDir=unit(lerp(shaftDir,[(.38-.71*lead)*s,-.41+.51*lead,.82*s],lag));
+    }
+    const remaining=sw?-tau:plan?plan.t-game.age:1;
+    const load=modern&&power&&remaining>0?high*ease((.16-remaining)/.071)*ease(remaining/.052):0;
+    if(load){
+      hand=mad(hand,front,-.071*load);
+      shaftDir=unit(mad(shaftDir,front,-.18*load));
     }
     // Start forearm rotation as the elbow leads, before release.
     const loaded=(1-2*backhand)*(soft?-.33:-1.18);
@@ -7966,7 +8109,9 @@ const Athlete=(()=>{
       const drive=1-ease((target[1]-1.17)/.72);
       const block=drive*ease((target[1]-.73)/.58)*(power||soft?1:.37);
       const nearTape=drive*ease((1.55-target[2]*s)/1.1);
-      const finish=mix(soft?.139:power?.19:.18,.102,nearTape);
+      const smash=modern&&sw.overhead;
+      const clean=smash?ease((sw.q-.38)/.49)*ease((target[1]-1.84)/.50):0;
+      const finish=smash?mix(.152,.222,clean):mix(soft?.139:power?.19:.18,.102,nearTape);
       const after=clamp(tau/finish);
       // The forearm starts to come back while the strings are still
       // finishing the stroke. Short blocks have very little lag.
@@ -7989,9 +8134,9 @@ const Athlete=(()=>{
       const tangent=unit(reject(service?mad(front,Y,soft?.19:.61):mad(steer,side,(2*backhand-1)*.26),hitDir));
       const angle=cut*powerArc*(.92+high*.91);
       const sweep=add(mul(hitDir,Math.cos(angle)),mul(tangent,Math.sin(angle)));
-      const cutAcross=soft?.17:power?.405:.32;
+      const cutAcross=smash?mix(.25,.48,clean):soft?.17:power?.405:.32;
       const lowEnd=handSpace((.22-.1*block)*(-1+2*lefty),.123-.215*block,.49);
-      const highEnd=handSpace(-cutAcross,soft?.062:power?-.253:-.138,.37);
+      const highEnd=handSpace(-cutAcross,smash?mix(-.11,-.35,clean):soft?.062:power?-.253:-.138,smash?.31:.37);
       const wrapped=service?handSpace(.13,soft?-.061:.018,soft?.42:.52):lerp(lerp(lowEnd,highEnd,high),handSpace(.19-.33*lefty,.062,.263),nearTape);
       const wrappedDir=service?unit([-.61*s,soft?-.27:.36,-.74*s]):unit(lerp([s*(1.53*lefty-.72),.68-.54*block,-s*.58],
         [-.72*s,soft?-.13:power?-.79:-.52,-(soft?.60:.29)*s],high));
@@ -8000,7 +8145,7 @@ const Athlete=(()=>{
       // leaving the simulated point and string orientation untouched.
       const lead=high*(service?0:soft?.58:1)*16*before**2*(1-before)**2;
       const entry=ease((before-.135)/.865);
-      const gripEntry=clamp(entry-.078*lead),racketEntry=clamp(entry+.065*lead);
+      const gripEntry=clamp(entry-(.078+.055*load)*lead),racketEntry=clamp(entry+(.065+.04*load)*lead);
       const exit=ease((after-.12)/.88);
       const pass=mad(strikeHand,tangent,cut*(.135+.049*high)*powerArc);
       hand=lerp(lerp(lerp(pass,hand,gripEntry),wrapped,exit),ready,armReturn);
@@ -8011,6 +8156,12 @@ const Athlete=(()=>{
       const roll=before?-ease(before/.87):ease(after/.51);
       const rollAngle=(1-2*backhand)*(roll*(soft?.62:1.18)+(soft?.29:0));
       pronation=mix(mix(rollAngle,pronation,entry),.22,recover);
+      pronation+=.33*clean*ease(tau/.054)*(1-ease((tau-.074)/.124));
+      if(kick){
+        hand=mad(hand,front,-.048*kick-.052*jam);
+        shaftDir=unit(mad(shaftDir,front,-.21*kick));
+        pronation-=.19*kick;
+      }
       if(service)pronation=mix(.09+.14*cut,.22,recover);
       if(exitVector){
         const square=ease(1-before)*reach;
@@ -8035,12 +8186,11 @@ const Athlete=(()=>{
       return elbow;
     }
     const rightPole=serve||service?add(mul(R,.92),mul(Y,-.58)):add(mul(R,.71-.45*backhand+.36*high),add(mul(B,.46+.27*anticipate),mul(Y,-.94+high*anticipate*.88)));
-    const elbow=armChain(1,shoulder,grip,rightPole);
+    const elbow=armChain(1,shoulder,grip,mad(rightPole,front,-.27*load-.18*jam));
     const other=chest(-.204,.447,0);
     let leftHand=chest(-.362-.02*step,.259+.175*pump,-.215-.381*pump);
     // The free arm sights the shuttle, then folds toward the ribs before
     // the hitting arm extends. Ease through both joins even when seeking.
-    const remaining=sw?-tau:plan?plan.t-game.age:1;
     const sight=settle((.56-remaining)/.29)*(1-settle((.24-remaining)/.19));
     const pointUp=high*Math.max(anticipate*(1-.43*cock),sight);
     leftHand=lerp(leftHand,chest(-.164,.886,-.439),pointUp);
@@ -8050,7 +8200,11 @@ const Athlete=(()=>{
     // Open the free arm outward as the torso unwinds. Return to its
     // running rhythm before the racket comes fully back to guard.
     const balance=sw&&!service?high*ease((tau-.07)/.15)*(1-ease((tau-.22)/.19)):0;
-    leftHand=lerp(leftHand,chest(-.083-.17*follow-.04*balance,.243-.066*follow,-.22-.092*balance),tuck);
+    // As the racket wraps across the body, open the free arm behind
+    // the shoulder. Start after contact and settle before returning to guard.
+    const counter=modern&&sw?.overhead?ease((sw.q-.48)/.44)*balance:0;
+    leftHand=lerp(leftHand,chest(-.083-.17*follow-.04*balance-.115*counter,
+      .243-.066*follow+.045*counter,-.22-.092*balance+.14*counter),tuck);
     if(game.portrait)leftHand=chest(-.212,.057,-.079);
     let pinch;
     if(serve){
@@ -8415,6 +8569,12 @@ const Visual=(()=>{
     }
     if(g.phase==='point'){
       const a=[b.x,.02,b.z];
+      if(g.end.line&&g.wait<.82){
+        const side=g.end.line==='옆선',limit=g.doubles?3.05:2.59;
+        const edge=[clamp(b.x,-limit,limit),.026,clamp(b.z,-6.7,6.7)];
+        const tangent=side?Z:X,span=.32*(1-smooth((g.wait-.45)/.37));
+        m.rod(mad(edge,tangent,-span),mad(edge,tangent,span),.021,.021,0xff795c,1);
+      }
       m.arc(a,X,Z,.14+smooth(g.wait*3)*.25,.028,0,TAU,g.end.winner===1?mint:0xff8568);
     }
     const venue=scene.world.venue;
@@ -8559,7 +8719,7 @@ const Visual=(()=>{
         const strength=(1-(now-next.t)/.098)*clamp((.24-sw.time)*6);
         c.beginPath();c.moveTo(...project(prev.a));c.lineTo(...project(prev.b));
         c.lineTo(...project(next.b));c.lineTo(...project(next.a));
-        c.fillStyle=sw.power?'rgba(255,171,65,'+strength*.27+')':'rgba(255,246,193,'+strength*.18+')';c.fill();
+        c.fillStyle=(g.shotRisk?sw.overhead:sw.power)?'rgba(255,171,65,'+strength*.27+')':'rgba(255,246,193,'+strength*.18+')';c.fill();
         c.beginPath();c.moveTo(...project(prev.a));c.lineTo(...project(next.a));
         c.strokeStyle='rgba(255,248,188,'+strength*.65+')';c.lineWidth=1.65;c.stroke();
       }
@@ -8575,7 +8735,8 @@ const Visual=(()=>{
         c.fillStyle=hand==='back'?'#ffbafa':hand==='body'?'#ffe490':'#89ffe0';
         c.fillText(hand==='back'?'백':hand==='body'?'몸쪽':'포',cx,cy+19);c.restore();
       }
-      const attack=(g.doubles?g.athlete(g.hitter):g.last===1?g.you:g.ai).swing?.power;
+      const swing=(g.doubles?g.athlete(g.hitter):g.last===1?g.you:g.ai).swing;
+      const attack=g.shotRisk?swing?.overhead:swing?.power;
       const proc=(g.arcade||g.augmented)&&!still?g.proc:'';
       // Tie the accent to the actual position and history of the cork.
       if(proc){
@@ -8644,8 +8805,8 @@ const Visual=(()=>{
         q:sw.power?.9:.68,time:now-g.age,drive:g.attack&&!sw.power};
     }
     if(event?.type!=='hit'||!event.p)return;
-    const hard=event.kind==='smash'&&!event.drive&&event.p.y>1.7;
-    const soft=event.kind==='drop'||event.rally===1;
+    const hard=(event.shot||event.kind)==='smash'&&!event.drive&&event.p.y>1.7;
+    const soft=(event.shot||event.kind)==='drop'||event.rally===1;
     const strong=event.q>.77&&!event.floated;
     const progress=(now-event.time)/(hard?.31:soft?.19:.24);
     if(!(progress>=0&&progress<1))return;
@@ -8770,6 +8931,11 @@ const Timbre=(()=>{
         a[i]=Math.sin(phase)*Math.exp(-t/.092)+.21*n*Math.exp(-t/.003);
       }else if(name==='hat')a[i]=(n-last+.66*air(n))*Math.exp(-t/.021);
       else if(name==='brush')a[i]=(.51*snare(n)+.13*n)*Math.exp(-t/.045);
+      else if(name==='mesh'){
+        // Cord tension followed by a second, softer ripple through the mesh.
+        a[i]=(.64*body(n)+.31*snare(n))*(Math.exp(-t/.025)+.22*Math.exp(-Math.abs(t-.039)/.011));
+      }else if(name==='tape')a[i]=(.49*air(n)+.16*snare(n))*Math.exp(-t/.018)*(1-Math.exp(-t/.003));
+      else if(name==='cork')a[i]=(.46*snare(n)+.23*n)*Math.exp(-t/.005);
       else if(name==='shoe')a[i]=(body(n)*.6+.17*snare(n))*Math.exp(-t/.019);
       else if(name==='squeak'){
         phase+=(1140+444*Math.sin(t*56)+92*Math.sin(t*230))*tau/rate;
@@ -8780,6 +8946,8 @@ const Timbre=(()=>{
       }
       last=n;
     }
+    if(name==='mesh'){ring(a,5,143,.035,.37);ring(a,87,238,.021,.19)}
+    if(name==='cork'){ring(a,2,396,.012,.39);ring(a,34,182,.021,.24)}
     if(name==='brush')ring(a,0,196,.039,.136);
     if(name==='shoe'){ring(a,7,114,.028,.7);ring(a,14,75,.035,.39)}
     return normalize(a);
@@ -9032,6 +9200,7 @@ class Sound {
   constructor(){
     this.enabled=true;this.venue=0;this.intensity=0;
     this.notes=new Set();this.effects=new Set();this.swings=new Set();this.contacts=new WeakMap();this.swishes=new WeakSet();
+    this.onlineCues=new WeakMap();
     this.duo=false;
     this.channels={music:true,crowd:true};
     this.levels={music:.49,effects:.93,crowd:.73};
@@ -9061,7 +9230,7 @@ class Sound {
       if(this.channels.music&&this.levels.music)todo.push('keys','bass','kick','hat','brush','pluck');
       if(this.channels.crowd)todo.push('fan0','fan1','fan2');
       // Graded contacts come last. Until then a hit plays its plain hit<kind>.
-      todo.push(...Sound.graded);
+      todo.push('mesh','tape','cork',...Sound.graded);
       const key=todo.find(k=>!this.samples[k]);
       if(!key){this.warming=false;return}
       if(key.startsWith('fan')){
@@ -9279,8 +9448,9 @@ class Sound {
   // A contact's sample and pitch depend only on the event, so a seek in a
   // replay hears the same stroke again.
   contact(e){
-    const hard=e.kind==='smash'&&e.p?.y>1.7;
-    const k=hard?3:e.kind==='drop'||e.kind==='short'?0:e.kind==='serve'?1:2;
+    const shot=e.shot||e.kind;
+    const hard=shot==='smash'&&!e.drive&&(e.shot?e.p?.y>=1.84:e.p?.y>1.7);
+    const k=hard?3:shot==='drop'||shot==='short'?0:shot==='serve'?1:2;
     const q=Number.isFinite(e.q)?e.q:.5;
     const grade=e.floated||q<.45?0:q>=.8?2:1;
     const at=v=>Math.round((Number(v)||0)*64)|0;
@@ -9317,13 +9487,19 @@ class Sound {
       }
       if(e.trick||e.jump||e.rally>=7&&e.rally%4===3)this.crowd(false,e.trick?.36:.22,.078);
     }else if(e.type==='miss'){
-      if(!this.swishes.has(e.swing))this.effect('swing',.29,x,.71);
+      const cues=this.onlineCues.get(e.actor);
+      if((!cues||cues.windup!==e.rally)&&!this.swishes.has(e.swing))this.effect('swing',.29,x,.71);
+      if(cues)cues.windup=null; // a genuine retry can sound on the same return
+    }else if(e.type==='tape'){
+      this.effect('tape',.34,x);
     }else if(e.type==='point'){
       if(e.amount===0){
         this.effect('bell',.13,0,1.5);this.effect('bell',.11,0,1.5,.125);return;
       }
       const gain=(e.done?.91:.48+.023*Math.min(10,e.rally??0))*(e.winner===1?1:.77);
-      this.effect('hit0',.19,x,.57);
+      if(e.reason==='네트'&&e.detail)this.effect('mesh',.53,x);
+      else if(e.reason==='아웃'&&e.detail)this.effect('cork',.47,x);
+      else this.effect('hit0',.19,x,.57);
       this.crowd(true,gain,.11);
       if(e.done||e.rally>7)this.crowd(true,.38,.48);
       const cadence=e.winner===1?[1,1.25,1.5]:[1.125,.84];
@@ -9339,8 +9515,24 @@ class Sound {
     if(m.impact>.8||p.speed>4&&this.rng()<.33)this.effect('squeak',.076*k,pan,.71+this.rng()*.38,.017);
   }
   syncFeet(g){
-    for(const p of g.roster||[g.you,g.ai])this.contacts.set(p,p.body.stepId);
+    for(const p of g.roster||[g.you,g.ai]){
+      this.contacts.set(p,p.body.stepId);
+      this.cues(g,p);
+    }
     this.tape=g.graze;
+  }
+  // Projected players survive a rewind. Swing objects and step counters
+  // do not. A scored point belongs to the rally that just ended.
+  cues(g,p){
+    if(!g.network||!g.shotRisk||g.replaying)return;
+    const round=g.rounds-Number(g.phase==='point'||g.phase==='over');
+    let cues=this.onlineCues.get(p);
+    if(cues?.round!==round){
+      cues={round,windup:null};
+      this.onlineCues.set(p,cues);
+      this.contacts.set(p,p.body.stepId);
+    }
+    return cues;
   }
   update(g,mode){
     if(!this.ctx||this.failed||!this.enabled||this.hidden)return;
@@ -9351,17 +9543,19 @@ class Sound {
     }
     if(this.channels.music&&this.levels.music)this.music.update();
     if(mode)return;
-    if(g.graze>0&&!(this.tape>0))this.effect('hit0',.36,(g.grazeX||0)*.24,.62);
+    if(g.shotRisk!==true&&g.graze>0&&!(this.tape>0))this.effect('hit0',.36,(g.grazeX||0)*.24,.62);
     this.tape=g.graze;
     for(const p of g.roster||[g.you,g.ai]){
       const swing=p.swing,m=p.body,x=p.x*.22,gain=p.side===1?1:.55;
-      if(swing&&swing.time<0&&!this.swishes.has(swing)){
+      const cues=this.cues(g,p);
+      if(swing&&swing.time< -1e-8&&!this.swishes.has(swing)&&(!cues||cues.windup!==g.rally)){
+        if(cues)cues.windup=g.rally;
         this.swishes.add(swing);
         const hard=swing.kind==='smash';
         const src=this.effect('swing',(hard?.37:.19)*gain,x,hard?1.49:1.09)?.source;
         if(src){src.side=p.side;this.swings.add(src)}
       }
-      if(this.contacts.get(p)===m.stepId)continue;
+      if(cues?this.contacts.get(p)>=m.stepId:this.contacts.get(p)===m.stepId)continue;
       this.contacts.set(p,m.stepId);
       this.foot(p);
     }
@@ -9387,17 +9581,18 @@ class Highlight {
   snapshot(g){
     const frame={network:g.network,format:g.format,seat:g.seat,clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,
       you:this.actor(g.you),ai:this.actor(g.ai),ball:g.ball&&{...g.ball},skirt:{...g.skirt},rally:g.rally,
-      graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],replaying:true,guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
+      shotRisk:g.shotRisk,overhead:g.overhead,graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],replaying:true,guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
     frame.serving=g.server===1?frame.you:frame.ai;
     if(g.doubles){
-      frame.doubles=true;frame.owner=g.owner;
+      frame.doubles=true;frame.owner=g.owner;frame.hitter=g.hitter;
+      frame.athlete=slot=>frame.roster.find(p=>p.slot===slot);
       frame.mate=this.actor(g.mate);frame.rivalMate=this.actor(g.rivalMate);
       frame.roster=[frame.you,frame.ai,frame.mate,frame.rivalMate];
       frame.serving=frame.roster.find(p=>p.slot===g.serviceSlot);
     }
     return frame;
   }
-  record(g,venue){
+  record(g,venue,event){
     if(!['service','play','point'].includes(g.phase))return;
     if(this.rally!==g.you){this.clear();this.rally=g.you}
     if(this.finished)return;
@@ -9417,9 +9612,13 @@ class Highlight {
         const {flight,emit,rng,...state}=g;
         this.feed=g.plan?JSON.stringify(state):null;
       }
-      frame.hit={slot:p.slot,q:p.swing.q,clock:g.clock,side:g.last,kind:p.swing.kind,count:g.rally,
+      frame.hit={shot:p.swing.shot,drive:p.swing.drive,slot:p.slot,q:p.swing.q,clock:g.clock,side:g.last,kind:p.swing.kind,count:g.rally,
         cameraSide:Math.abs(g.ball.x-p.x)>.14?Math.sign(g.ball.x-p.x):g.last,
         speed:Math.round(3.6*Math.hypot(g.ball.vx,g.ball.vy,g.ball.vz))};
+      if(g.shotRisk&&event?.type==='hit'&&event.rally===g.rally){
+        const {floated,grip,jump,trick}=event;
+        Object.assign(frame.hit,{floated,grip,jump,trick});
+      }
       if(g.last===-1)this.receive=this.feed?{hit:frame.hit,frames:this.lead.slice()}:null;
       if(g.doubles||g.duo||!this.focus||g.last===1){
         this.focus=frame.hit;this.clip=this.lead.slice();
@@ -9471,6 +9670,13 @@ class Highlight {
   }
   seek(value){
     this.cursor=Rally.clamp(value);this.playing=false;
+    // Play can resume before the next draw. Move the sound cursor now.
+    this.locate();
+  }
+  locate(){
+    const when=this.frames[this.first].clock+this.cursor*this.duration;
+    while(this.index<this.last&&this.frames[this.index+1].clock<=when+1e-6)this.index++;
+    while(this.index>this.first&&this.frames[this.index].clock>when+1e-6)this.index--;
   }
   nudge(direction){
     const idx=Rally.clamp(this.index+direction,this.first,this.last);
@@ -9483,9 +9689,7 @@ class Highlight {
       this.cursor=Math.min(1,this.cursor+dt*.35/this.duration);
       if(this.cursor===1)this.playing=false;
     }
-    const when=frames[this.first].clock+this.cursor*this.duration;
-    while(this.index<this.last&&frames[this.index+1].clock<=when+1e-6)this.index++;
-    while(this.index>this.first&&frames[this.index].clock>when+1e-6)this.index--;
+    this.locate();
     const frame=frames[this.index];
     const actor=f=>f.doubles?f.roster.find(p=>p.slot===focus.slot):focus.side===1?f.you:f.ai;
     const anchor=still?frames.find(f=>f.hit===focus):frame;
@@ -9564,6 +9768,7 @@ const ReturnCoach=(()=>{
     if(e.defence==='body')return '몸쪽 찬스볼';
     if(e.defence==='back')return '백핸드 블록';
     if(e.body)return '몸쪽 스매시';
+    if(e.push)return '전위 푸시';
     if(e.drive)return '역습 드라이브';
     if(e.jump)return '점프 스매시';
     if(e.kind==='smash'&&e.p.y<=1.7)return e.p.y<1.1?'리프트':'드라이브';
@@ -9572,6 +9777,10 @@ const ReturnCoach=(()=>{
   const spot=p=>({x:p.x,z:p.z});
   function advice(e,last,aim,miss,auto,action){
     if(e.reason==='서비스 폴트')return last===1?'대각선 서비스 칸을 노려요':'상대 서브가 서비스 칸을 벗어났어요';
+    if(last===1&&e.detail){
+      if(e.reason==='네트')return '늦었다면 클리어로 넘기고 높은 타점을 기다려요';
+      if(e.reason==='아웃')return e.line==='뒷선'?'앞으로 밀지 말고 코트 가운데를 노려요':'옆선에서 한 걸음 안쪽을 노려요';
+    }
     if(e.reason==='아웃')return last===1?'라인 안쪽을 노려요':'상대 샷이 라인 밖에 떨어졌어요';
     if(e.reason.startsWith('네트'))return last===1?'다음엔 클리어로 높게 넘겨요':'상대 샷이 네트를 넘지 못했어요';
     if(e.winner===1||last!==-1)return '';
@@ -9945,7 +10154,7 @@ const MatchAlbum=(()=>{
       lines.forEach((line,i)=>{
         const marked=marks.has(i),won=line.winner===Math.sign(side);
         const row=node('div','rallyLine'+(won?' won':''));
-        const cause=line.reason==='인'?(won?'득점':'실점'):line.reason;
+        const cause=line.reason==='인'?(won?'득점':'실점'):line.reason+(line.detail?' · '+line.detail:'');
         const detail=node('span','rallyFacts',cause),data=facts(line);
         if(data)detail.append(node('small','',data));
         const mark=node('button','star',marked?'★':'☆');
@@ -10178,28 +10387,32 @@ const MatchAlbum=(()=>{
         // A seek and Play can arrive before the same frame. Consume skipped
         // strokes silently even then, and emit only the newly played span.
         if(seeking){player.seek(player.atMs(cursor));seeking=false}
+        const advancing=running;
+        const audible=e=>{
+          if(e.type==='hit'||e.type==='tape'||e.type==='point'&&e.detail)
+            sound(player.local?e:Netplay.event(e,view.slot));
+        };
         if(running){
           cursor+=dt*1000*Number(speed.value);
           if(cursor>=segment()){
+            player.seek(player.duration,audible);
             if(looping){const excess=cursor-segment();select(order[position]);cursor=excess}
             else if(lastInList()){cursor=segment();play(false)}
             else{const excess=cursor-segment();select(order[position+1]);cursor=excess}
           }
         }
-        const g=player.seek(player.atMs(cursor),running?e=>{
-          if(e.type!=='hit')return;
-          sound(player.local?e:Netplay.event(e,view.seat));
-        }:null);
+        const g=player.seek(player.atMs(cursor),advancing?audible:null);
         const lastHit=player.lastHit;
         // A local match already uses the camera-side player's coordinates.
         // Keep display-only options off the simulated match.
         if(player.local)view=Object.assign(Object.create(g),{guide:false,replaying:true});
         else view.project(g,g);
         if(view.phase==='point'){
-          const result=view.end.winner===1?'득점':'실점',why=view.end.reason;
+          const result=view.end.winner===1?'득점':'실점';
+          const why=view.end.reason+(view.end.detail?' · '+view.end.detail:'');
           badge(why&&why!=='인'?result+' · '+why:result);
         }else if(lastHit){
-          const kind=lastHit.drive?'드라이브':({serve:'긴 서브',short:'짧은 서브',drop:'드롭',smash:'스매시',clear:'클리어'})[lastHit.kind];
+          const kind=lastHit.push?'푸시':lastHit.drive?'드라이브':({serve:'긴 서브',short:'짧은 서브',drop:'드롭',smash:'스매시',clear:'클리어'})[lastHit.shot||lastHit.kind];
           badge(lastHit.floated?'뜬 드롭 · 반격 기회':(kind||'타구')+'  '+Math.round(lastHit.speed)+' km/h');
         }else badge();
         const prefix=(demo?'예시 ':starsOnly?'★ ':'전체 ')+(position+1)+'/'+order.length;
@@ -10209,7 +10422,7 @@ const MatchAlbum=(()=>{
         range.value=String(Math.round(time/offsets.at(-1)*Number(range.max)));
         range.setAttribute('aria-valuetext',clock(time)+' / '+clock(offsets.at(-1))+' · '+(player.index+1)+'번째 랠리');
         const hit=lastHit&&view.phase==='play'&&view.age<.34?
-          {...(player.local?lastHit:Netplay.event(lastHit,view.seat)),time:view.clock-view.age}:null;
+          {...(player.local?lastHit:Netplay.event(lastHit,view.slot)),time:view.clock-view.age}:null;
         paint(view,camera,running?dt:0,hit);
       }catch(err){
         close();text(notice,'경기 기록을 재생하지 못했어요.');console.warn('경기 재생 중단',err.name);
@@ -10631,7 +10844,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
   const levels=all('[data-level]'),joy={x:0,z:0,pointer:null};
   const offline=new Rally.Match(event);
   // Unaimed strokes from people go straight; saved older states keep their pick.
-  offline.straightAim=true;
+  offline.straightAim=true;offline.shotRisk=true;
   let game=offline;
   const filmLog=new MatchFilm.LocalRecorder(offline);
   function localInput(op,...args){
@@ -10800,7 +11013,11 @@ if(typeof module!=='undefined')module.exports=Showcase;
     if(playing&&replay.index>prior){
       for(let i=prior+1;i<=replay.index;i++){
         const f=replay.frames[i];
-        if(f.hit)playSound({type:'hit',kind:f.hit.kind,p:f.ball,pan:pan(f.ball),q:f.hit.q,side:f.hit.side});
+        if(f.hit)playSound({type:'hit',...f.hit,rally:f.hit.count,p:f.ball,pan:pan(f.ball)});
+        if(f.shotRisk&&f.graze>0&&!replay.frames[i-1].graze&&f.phase==='play')
+          playSound({type:'tape',p:{x:f.grazeX}});
+        if(f.end?.detail&&!replay.frames[i-1].end)
+          playSound({type:'point',...f.end,p:f.ball,pan:pan(f.ball)});
         for(const k of f.doubles?['you','ai','mate','rivalMate']:['you','ai']){
           const p=f[k];
           if(p.body.stepId!==replay.frames[i-1][k].body.stepId)playSound({type:'step',p,pan:pan(p)});
@@ -10844,7 +11061,10 @@ if(typeof module!=='undefined')module.exports=Showcase;
   }
   function event(e,restored=false){
     if(!restored){
-      playSound(e.type==='miss'?{...e,swing:game.receiver.swing}:e);
+      if(e.type==='miss'){
+        const actor=e.slot?game.athlete(e.slot):game.receiver;
+        playSound({...e,actor,swing:actor.swing,rally:game.rally});
+      }else playSound(e);
       e.time=now;lastEvent=e;
     }
     if(game===offline){
@@ -10870,14 +11090,14 @@ if(typeof module!=='undefined')module.exports=Showcase;
     // A successful retry teaches the same return without changing the match.
     if(!lessonDone&&(game===offline||practice&&!practice.series)&&game.format==='single'&&e.type==='hit'&&e.side===1)
       lessonStep=Math.max(lessonStep,e.rally===1?1:2);
-    if(e.type==='hit'&&(e.side===1||game.duo)&&touch.matches&&!director.lowMotion){
-      try{window.navigator?.vibrate?.(12)}catch{}
-    }
     if(e.type==='hit'){
-      const smash=e.kind==='smash'&&e.p.y>1.7;
+      const mine=game.duo||(e.slot??e.side)===1;
+      if(mine&&touch.matches&&!director.lowMotion){
+        try{window.navigator?.vibrate?.(12)}catch{}
+      }
+      const smash=(e.shot||e.kind)==='smash'&&!e.drive&&e.p.y>1.7;
       if(!light&&!director.lowMotion&&e.rally>1&&(smash||e.speed>=180)){
         // A receiver must see the first frames of a fast return.
-        const mine=game.duo||e.side===1;
         if(mine&&director.transitions){
           director.kick=smash?.079:.046;
           // A short sideways push along the outgoing shuttle.
@@ -10886,19 +11106,19 @@ if(typeof module!=='undefined')module.exports=Showcase;
         freeze=mine&&!friend.active?(smash?.030:.021):0;
         needsRedraw=true;
       }
-      if((game.duo||e.side===1)&&e.rally>1){
+      if(mine&&e.rally>1){
         const name=e.floated?'뜬 드롭':ReturnCoach.label(e);
         text($('#grade strong'),e.trick?'페인트 성공':e.floated?'드롭이 떴어요':e.q>.79?'완벽한 타점':e.q>.5?'좋은 타점':'수비 성공');
         const skill=game.proc&&Club.cards[game.proc.split(' ')[0]]?.[0];
         text($('#grade span'),(game.duo?(e.side===1?'1P  ·  ':'2P  ·  '):skill?skill+'  ·  ':'')+name+'  ·  '+e.speed+' km/h');
         gradeUntil=now+1;
-      }else if(e.side===-1)gradeUntil=Math.min(gradeUntil,now+.13);
+      }else if(!mine)gradeUntil=Math.min(gradeUntil,now+.13);
     }else if(e.type==='point'){
       const finish=e.winner===1&&e.reason==='인'&&game.tactic?game.tactic:e.reason;
-      const close=game.lineCall;
+      const close=!e.detail&&game.lineCall;
       const call=close?(close.cm?close.cm+'cm ':'1cm 미만 ')+(close.inside?'안쪽':'바깥')+'  ·  ':'';
       const stroke=game===offline&&game.format==='single'&&book.lastStroke;
-      text($('#result small'),call+(stroke&&finish==='인'?stroke.name:finish)+'  ·  '+game.rally+'구 랠리');
+      text($('#result small'),call+(stroke&&finish==='인'?stroke.name:finish)+(e.detail?' · '+e.detail:'')+'  ·  '+game.rally+'구 랠리');
       text($('#result strong'),e.amount===0?'다시 서브':game.doubles?(e.winner===1?'우리 팀 득점':'상대 팀 득점'):game.duo?(e.winner===1?'1P 득점':'2P 득점'):e.winner===1?'내 득점':friend.active?'친구 득점':stageName()+' 득점');
       if(practice){
         if(practice.series)seriesResult(practice.series,e.reason);
@@ -12480,6 +12700,9 @@ if(typeof module!=='undefined')module.exports=Showcase;
         else if(grip==='back')hint='백핸드 · 각도 블록';
         else if(game.canDrive(game.plan.b))hint='드롭은 블록 · 스매시는 역습';
       }
+      if(game.shotRisk===true&&!canHit&&d<.81&&(!game.hold||game.hold==='drop')&&
+        game.roster.filter(p=>p.side!==game.receiver.side).every(p=>Math.abs(p.z)<2.6))
+        hint='상대가 앞에 있어요 · 뒤를 노리세요';
       if(game.floated&&!game.hold&&!canHit)hint='뜬 드롭  ·  푸시 기회';
       if(game.chance&&!game.hold&&!canHit)hint='짧은 리턴  ·  공격 기회';
       if(game.read?.counter&&game.hold&&!canHit)hint='상대가 전진 중  ·  뒤를 노리세요';
@@ -12499,6 +12722,9 @@ if(typeof module!=='undefined')module.exports=Showcase;
           hint=autoRunning()?'자동 이동  ·  코스 선택':travel.arrow+'  '+travel.lane+'  '+travel.gap.toFixed(1)+'m';
         }
       }
+      if(game.canPush(game.plan.b)&&!game.hold&&!canHit)hint='푸시 기회 · 스매시를 준비하세요';
+      if(canHit&&game.canPush(game.future(game.windup())))
+        hint=game.hold==='smash'?'푸시 기회 · 지금 놓기!':!game.hold?'푸시 기회 · 스매시!':hint;
       if(game.duo)hint=(game.last===1?'2P  ·  ':'1P  ·  ')+hint;
       if(suggest)hint='린이 뒤에 있어요 · 드롭 추천';
       if(game.doubles&&game.covered)hint='내가 커버!  ·  '+hint;
@@ -12576,7 +12802,7 @@ if(typeof module!=='undefined')module.exports=Showcase;
       armReturn();
       if(game.format==='single')(practice?.book??book).observe(game);
       if(assisted()&&game.hold)localInput('assist');
-      if(!practice)replay.record(game,venue);
+      if(!practice)replay.record(game,venue,lastEvent);
       if(stalled&&game.phase==='play'&&game.last===-1&&game.myTurn&&game.plan&&
          game.flight!==displayed&&game.plan.t-game.age<.45&&++sample%6===0&&readyCue()){
         budget=0;break;
