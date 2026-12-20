@@ -56,6 +56,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;font:800 13px 
 .center{top:0;height:100%;display:flex;align-items:center}
 .primary{color:#142037;background:var(--gold);height:50px;border-radius:32px;padding:0 24px;white-space:nowrap;font-weight:820;font-size:16px;gap:12px}
 #serve{box-shadow:inset 0 1px 0 #fff6b5,0 4px 0 #c38c39,0 6px 26px #18122659;min-width:184px;padding:0 17px 0 22px}
+/* Keep a single hit target even when the other hand changes the lane. */
+#serve>*{pointer-events:none}
 #serve svg{width:17px;stroke-width:2.7}
 #serve kbd{background:#ffffff38;color:inherit;height:23px;min-width:54px;font-size:11px;box-shadow:0 1px 0 #14203955;border-color:#14203966}
 #cue{white-space:nowrap;background:var(--glass);padding:10px 20px;border-radius:24px;font-size:14px;letter-spacing:.1px}
@@ -5929,6 +5931,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'11.15.1',date:'2026.12.21',title:'서브 버튼 입력 수정',items:[
+    ['11151-serve','글자 위를 눌러도 한 번에','복식에서 서브 버튼 가운데를 눌렀다가 떼면 가끔 서브가 나가지 않던 문제를 고쳤어요.'],
+    ['11151-lane','PC에서 코스 바꾸기','온라인 복식에서 서브 버튼을 누른 채 ← →로 중앙·외곽을 골라 보세요. 방향키를 유지하고 마우스 버튼을 떼면 선택한 코스로 한 번만 서브해요.'],
+    ['11151-touch','휴대폰에서 두 손으로','온라인 복식에서 왼손으로 코스를 잡고 오른손으로 서브 버튼을 눌렀다 떼세요. 서브를 취소하려면 버튼 밖으로 손가락을 옮겨 떼세요.'],
+    ['11151-saved','21점 복식 다시 보기','홈의 다시보기에서 21점 복식을 열고 원하는 점수를 눌러 보세요. 자동 보관을 켜면 이 브라우저에 최근 5경기가 남아요. 오래 두고 볼 경기는 계속 보관을 눌러 주세요.']
+  ]},
   {version:'11.15',date:'2026.12.21',title:'15점 승부와 한 점 더 연습',items:[
     ['1115-goal','기본 15점, 길게는 21점','싱글 플레이와 온라인 방 만들기에서 7·15·21점을 고르세요. 15점 경기는 14–14부터 두 점 차, 20–20에서는 다음 한 점으로 끝나요. 온라인은 방장이 정하고 방 목록에서 미리 볼 수 있어요.'],
     ['1115-cover','파트너가 놓쳐도 한 번 더','복식에서 내 차례가 오기 전부터 샷을 누르고 있어 보세요. 나란히 서 있어도 파트너가 헛치고 내가 닿는 공이면 이어받을 수 있어요. 내 차례에 맞춰 손을 떼세요.'],
@@ -13332,6 +13340,20 @@ const CourtUI=(()=>{
     draw(false);
     return ()=>selected;
   }
+  // Set only the final caption. In WebKit, replacing a pressed text
+  // node between mousedown and mouseup can cancel the native click.
+  function serveLabel(game,waiting,canAim,lane){
+    if(waiting)return game.serving.bot?'로봇 서브':game.server===1?'파트너 서브':'친구 서브 대기';
+    if(game.needsCard)return '증강 선택';
+    const player=game.duo?(game.server===1?'1P ':'2P '):'';
+    if(canAim){
+      if(lane&&(game.duo||game.server===1))return player+(lane>0?'외곽':'중앙')+' 서브';
+      if(game.aimDoubles)return '↔ 서브';
+      if(!game.duo&&game.server===-1&&Math.abs(game.you.z-3.66)>.4)
+        return game.you.z<3.66?'전진 리시브':'후방 리시브';
+    }
+    return game.duo||game.server===1?player+'서브':'리시브 준비';
+  }
   function mount({$,text,show,score,cue}){
     function choices(name,parked,offline,formats,inProgress){
       const solo=name==='solo';
@@ -13419,7 +13441,7 @@ const CourtUI=(()=>{
     }
     return {choices,profile,scoreboard,returnHint};
   }
-  return {mount,points};
+  return {mount,points,serveLabel};
 })();
 
 (()=>{
@@ -15000,7 +15022,9 @@ const CourtUI=(()=>{
     if(friend.active&&point&&game.reviewers&&!review.requested)text($('#matchInfo'),'친구가 다시 보는 중');
     show(result,point&&!(friend.active&&review.requested&&friend.reviewing));show(grade,now<gradeUntil&&playing);
     const waiting=game.doubles?!game.myTurn&&!game.needsCard:friend.active&&game.server===-1;
-    serve.disabled=waiting;
+    if(serve.disabled!==waiting)serve.disabled=waiting;
+    const serveControl=ready&&!waiting&&!game.needsCard&&(!friend.active||game.aimDoubles);
+    const lane=serveControl?game.serveLane():0;
     show($('#tourTip'),ready&&(game.tour||game.zones)&&!game.rounds);
     show($('#setup'),ready&&!friend.active);
     if(practice){
@@ -15022,23 +15046,13 @@ const CourtUI=(()=>{
       }
     }else{
       show(serve,ready);
-      if(ready)text($('#serve span'),waiting?(game.serving.bot?'로봇 서브':game.server===1?'파트너 서브':'친구 서브 대기'):
-        game.needsCard?'증강 선택':game.duo?(game.server===1?'1P 서브':'2P 서브'):game.server===1?'서브':'리시브 준비');
+      if(ready)text($('#serve span'),CourtUI.serveLabel(game,waiting,serveControl,lane));
     }
-    const serveControl=ready&&!waiting&&!game.needsCard&&(!friend.active||game.aimDoubles);
     const coach=serveControl&&game.guide&&!game.duo;
     show($('#serveHint'),coach);
     if(coach){
-      const lane=game.serveLane();
       text($('#serveHint'),autoRunning()?'↔ 코스 선택 · 직접 타격':game.server===-1?'↕ 앞뒤로 리시브 위치 조절':
         lane?'긴 서브  /  드롭으로 짧게':'↔ 좌우로 서브 코스 선택');
-    }
-    if(serveControl){
-      const lane=game.serveLane();
-      if(lane&&(game.duo||game.server===1))text($('#serve span'),(game.duo?(game.server===1?'1P ':'2P '):'')+(lane>0?'외곽':'중앙')+' 서브');
-      else if(game.aimDoubles)text($('#serve span'),'↔ 서브');
-      else if(!game.duo&&game.server===-1&&Math.abs(game.you.z-3.66)>.4)
-        text($('#serve span'),game.you.z<3.66?'전진 리시브':'후방 리시브');
     }
     buttons.forEach(b=>b.classList.toggle('active',(shotTouch.preview||game.myTurn&&game.hold||queued.get(1))===b.dataset.kind||game.myTurn&&game.pending?.kind===b.dataset.kind));
     const showCue=!waitingFeed&&inc&&game.plan&&game.guide&&!game.pending&&game.cool<=0&&
