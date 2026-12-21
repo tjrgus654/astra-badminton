@@ -1317,6 +1317,101 @@ article button,#clubDialog button{touch-action:pan-y}
 #waitingPlayers[hidden]{display:none}
 .waitingPlayer{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
 .waitingPlayer button{font-size:12px;padding:4px 10px}
+
+/* Spectators share the live court, never its input HUD. */
+#netPanel #filters button{padding-inline:3px}
+#netPanel #liveRooms{color:var(--mint)}
+#netPanel .openCourt.onCourt{border-color:#6dedd534;background:linear-gradient(105deg,#143b48,#173249)}
+#netPanel .openCourt.onCourt .courtNumber{background:#195361;color:#9dfff1}
+#netPanel .openCourt.onCourt .fineButton{background:#143e43;color:var(--mint);box-shadow:inset 0 0 0 1px #62f4d870}
+#netPanel .openCourt.onCourt .fineButton:disabled{opacity:.64}
+.liveTag,.watchTag{display:inline-block;vertical-align:2px;color:#82f6dd;font-weight:750;font-size:11px;font-style:normal}
+.liveTag{letter-spacing:.04em;margin-right:7px}
+.liveTag::before,#watchMeta i{content:"";display:inline-block;vertical-align:1px;width:6px;height:6px;background:var(--mint);border-radius:50%;margin-right:4px}
+.watchTag{margin-left:6px;font-size:10px}
+.watchPoints{display:block;font-size:16px;font-variant-numeric:tabular-nums;color:#fff}
+#spectator{--camera-a:var(--mint);--camera-b:var(--gold);position:absolute;inset:0;pointer-events:none;z-index:6;color:#fff}
+#spectator[data-team=b]{--camera-a:var(--gold);--camera-b:var(--mint)}
+#watchBoard,#watchExit,#watchControls{position:absolute;background:#07182de8;border:1px solid #c9faff30;border-radius:15px;box-shadow:0 4px 18px #0412232e}
+#watchBoard,#watchExit{top:max(14px,env(safe-area-inset-top))}
+#watchBoard{left:max(var(--side),env(safe-area-inset-left));padding:10px 14px;min-width:185px}
+#watchExit{right:max(var(--side),env(safe-area-inset-right));padding-inline:16px}
+#watchLine,#watchMeta,#watchControls{display:flex;align-items:center;justify-content:space-between}
+#watchLine{gap:8px;font-size:16px;font-weight:850;line-height:1}
+#watchLine strong{font-size:27px;font-variant-numeric:tabular-nums}
+#watchNear{color:var(--camera-a)}
+#watchFar{color:var(--camera-b)}
+#watchLine small{font-size:12px;color:#c1d3e1;font-weight:650}
+#watchMeta{font-size:12px;margin-top:8px}
+#watchMeta b{color:var(--mint)}
+#watchMeta span{margin-left:auto;padding-left:10px}
+#watchControls{right:max(var(--side),env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));padding:3px;gap:2px}
+#spectator button{min-height:44px;font-size:14px;font-weight:700}
+#watchControls button{border-radius:11px;padding:0 14px}
+#watchControls button:hover,#watchExit:hover{background:#1c4561}
+#watchControls #watchSwap{background:var(--camera-a);color:#0c253c}
+#watchSwap svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2;width:19px;height:19px;margin-right:6px}
+#watchChat{color:var(--mint)}
+#chatScope{font-size:12px;color:#b5d0e1;padding:8px 4px}
+#chatPanel{width:min(352px,93vw);max-height:min(75dvh,510px);background:#071b32f7}
+#chatLog{display:grid;gap:4px;align-content:start;min-height:52px;max-height:min(28dvh,192px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px 0;background:#0613267a;border-radius:9px}
+#chatLog:empty::after{content:"아직 대화가 없어요";color:#b7c9df;font-size:13px;margin:11px auto}
+.chatLine{display:flex;align-items:baseline;gap:8px;padding:5px 9px;font-size:15px;line-height:1.38;color:white;text-align:left;word-break:normal;overflow-wrap:anywhere}
+.chatLine b{color:#91d9ff;flex:none;font-size:13px;max-width:min(13ch,27vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatLine span{min-width:0;white-space:pre-wrap;unicode-bidi:plaintext}
+.chatLine.mine b{color:var(--mint)}
+.chatLine.viewer b{color:var(--gold)}
+#courtMessages{position:absolute;left:max(var(--side),env(safe-area-inset-left));top:max(calc(env(safe-area-inset-top) + 148px),19vh);pointer-events:none;z-index:13;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;max-width:min(355px,30vw);justify-items:start}
+#courtMessages .chatLine{background:#051629ed;border:1px solid #bae9ff33;border-radius:5px 13px 13px;padding:9px 13px;box-shadow:0 3px 12px #00102036;text-shadow:0 1px 3px #0008;max-width:100%}
+#courtMessages span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#online:not([hidden])~#courtMessages{top:auto;bottom:max(14px,env(safe-area-inset-bottom));max-width:min(380px,89vw)}
+#spectator:not([hidden])~#courtMessages{top:max(calc(env(safe-area-inset-top) + 110px),17vh)}
+#spectator:not([hidden])~#chatPanel{top:auto;left:auto;right:max(var(--side),env(safe-area-inset-right));bottom:max(72px,calc(env(safe-area-inset-bottom) + 58px))}
+@media(max-width:680px){
+  #watchBoard{min-width:145px;padding:8px 10px}
+  #watchLine strong{font-size:21px}
+  #watchMeta{font-size:11px}
+  #publicList .watchTag{display:block;margin:1px 0}
+  #courtMessages{max-width:61vw}
+  #watchControls button{padding-inline:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #watchBoard,#watchExit{top:max(6px,env(safe-area-inset-top))}
+  #watchBoard{min-width:141px;padding:6px 10px}
+  #watchLine strong{font-size:19px}
+  #watchMeta{font-size:11px;margin-top:4px}
+  #watchControls{bottom:max(5px,env(safe-area-inset-bottom))}
+  #spectator button{font-size:12px;min-height:37px}
+  #watchControls button{padding-inline:9px}
+  #chatPanel,#spectator:not([hidden])~#chatPanel{top:max(5px,env(safe-area-inset-top));bottom:auto;max-height:93dvh;width:min(343px,75vw)}
+  #chatLog{max-height:clamp(55px,calc(90dvh - 206px),127px)}
+  #courtMessages,#spectator:not([hidden])~#courtMessages{top:max(calc(env(safe-area-inset-top) + 72px),21vh);max-width:31vw}
+  #courtMessages .chatLine{font-size:13px;padding:5px 7px;gap:5px}
+  #courtMessages span{-webkit-line-clamp:2}
+  #courtMessages b{font-size:11px}
+}
+/* Measure from the player controls as a group. A new spectator, a bookmark
+   or a longer translation may wrap a button without covering a message. */
+#hud.online #courtActions:has(#liveChat:not([hidden])){
+  left:max(var(--side),env(safe-area-inset-left));top:max(calc(env(safe-area-inset-top) + 75px),12vh);
+  margin:0;gap:5px;display:flex;flex-flow:row wrap;align-items:center;max-width:min(47vw,410px)
+}
+#courtActions #liveChat{position:static;min-height:35px;background:#10273ef2;color:var(--mint);border:1px solid #83efdd54;font-size:13px;padding:7px 11px}
+#courtActions #courtMessages{left:0;top:calc(100% + 9px);width:max-content}
+@media(orientation:portrait){
+  #hud.online #courtActions:has(#liveChat:not([hidden])){top:calc(max(14px,env(safe-area-inset-top)) + 80px);max-width:calc(100vw - 40px)}
+  #courtActions #liveChat{font-size:12px;min-height:33px;padding:5px 9px}
+  #courtActions #courtMessages{max-width:min(385px,77vw)}
+  #courtActions #courtMessages span{-webkit-line-clamp:1}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #hud.online #courtActions:has(#liveChat:not([hidden])){top:max(55px,calc(env(safe-area-inset-top) + 50px));max-width:52vw}
+  #courtActions #liveChat{font-size:12px;padding:5px 9px;min-height:31px}
+  #courtActions #courtMessages{max-width:28vw}
+}
+#watchBoard,#watchExit,#courtMessages,#liveChat{transition:opacity .13s}
+#chatBubble.spokenOnly{width:1px;height:1px;clip-path:inset(50%);overflow:hidden;padding:0}
+#watchBoard.corkBehind,#watchExit.corkBehind,#courtMessages.corkBehind,#liveChat.corkBehind{opacity:.16;transition:none}
 /* Public rooms and the optional party rule */
 #online #roomPin{max-width:186px;height:39px;font-weight:600}
 #roomPin::placeholder,#joinPin::placeholder{color:#a9c1da;font-size:13px}
@@ -1927,12 +2022,6 @@ article button,#clubDialog button{touch-action:pan-y}
   #hud.waiting:has(#setup:not([hidden])) #matchInfo{display:none}
   #hud #setup{top:calc(var(--bar) + 48px);left:50%;transform:translateX(-50%)}
   #hud:not(.online) #courtActions{top:calc(var(--bar) + 92px);left:max(10px,3.4vw);margin:0}
-  #hud.online #liveChat,#hud.online #courtActions:has(#netPrefs:not([hidden])){
-    top:calc(var(--bar) + 80px);margin:0
-  }
-  #hud.online #courtActions:has(#netPrefs:not([hidden])){
-    left:calc(max(var(--side),var(--safe-left)) + 63px);flex-direction:row
-  }
   #hud.teaching #lesson{
     display:flex;align-items:center;justify-content:space-around;gap:5px;
     top:calc(var(--bar) + 92px);right:max(10px,3.4vw);padding:0 7px 0 3px;
@@ -2301,6 +2390,7 @@ article button,#clubDialog button{touch-action:pan-y}
     </div>
     <div id="tourTip" hidden></div>
     <div id="courtActions">
+      <button id="liveChat" aria-controls="chatPanel" hidden>채팅</button>
       <button id="netPrefs" hidden aria-label="온라인 내 설정">내 설정</button>
       <button id="bookmark" hidden aria-label="직전 랠리를 명장면으로 표시"></button>
       <button id="warmup" hidden title="긴 서브와 짧은 서브를 받아 상대 코트 안에 넣어요">
@@ -2351,6 +2441,22 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
     </footer>
   </div>
+  <section id="spectator" aria-label="실시간 관전" hidden>
+    <div id="watchBoard">
+      <div id="watchLine" aria-label="관전 점수" aria-live="polite">
+        <span id="watchNear">A</span><strong id="watchUs">0</strong>
+        <small id="watchGoal"></small>
+        <strong id="watchThem">0</strong><span id="watchFar">B</span>
+      </div>
+      <div id="watchMeta"><i aria-hidden="true"></i><b id="watchTotal"></b><span id="watchPhase"></span></div>
+    </div>
+    <button id="watchExit">관전 종료</button>
+    <div id="watchControls">
+      <button id="watchSwap" title="코트 반대편에서 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg><span id="watchSide">A팀 시점</span></button>
+      <button id="watchAngle" title="카메라 거리 바꾸기">표준</button>
+      <button id="watchChat" aria-controls="chatPanel">채팅</button>
+    </div>
+  </section>
   <section id="showcase" aria-label="조작 시범" hidden>
     <div id="showHead">
       <strong><i aria-hidden="true"></i><span id="showTopic"></span></strong>
@@ -2429,6 +2535,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <small id="teamHint" hidden>입장 순서로 1·3번과 2·4번이 한 팀입니다.</small>
         <label class="roomOption" id="teamOption" hidden><span>팀 충돌 <em class="labTag">실험</em><small>서로 밀리고 팀 스매시에 맞으면 잠깐 그로기</small></span><input id="teamPlay" type="checkbox" aria-label="팀 충돌 실험"></label>
         <label class="roomOption" id="publicSetting"><span>게임방 목록에 공개<small id="visibilityHint">초대 링크나 코드로만 입장</small></span><input id="publicRoom" type="checkbox" aria-label="게임방 목록에 공개"></label>
+        <label class="roomOption" id="watchOption" hidden><span>관전과 채팅 허용<small>최대 4명 · 잠긴 방은 관전할 때도 비밀번호 필요</small></span><input id="allowWatch" type="checkbox" checked aria-label="관전과 채팅 허용"></label>
         <label class="roomOption" id="lockOption" hidden>방 비밀번호<input id="roomPin" type="password" autocomplete="off" inputmode="numeric" placeholder="선택 · 숫자 4~8자리" maxlength="8" aria-label="공개방 비밀번호"></label>
         <button id="roomCreate" class="primary">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="makeLabel">방 만들기</span>
@@ -2464,7 +2571,7 @@ article button,#clubDialog button{touch-action:pan-y}
             <b id="listCount" aria-live="polite">모집 중인 방</b>
             <button class="fineButton" id="reloadRooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a8 8 0 1 0 0 6m0-12v6h-6"/></svg>새로고침</button>
           </div>
-          <div id="filters" role="group" aria-label="공개방 필터"><button id="allRooms">전체</button><button id="oneRooms">단식</button><button id="twoRooms">복식</button><button id="openRooms">잠금 없음</button></div>
+          <div id="filters" role="group" aria-label="공개방 필터"><button id="allRooms">전체</button><button id="oneRooms">단식</button><button id="twoRooms">복식</button><button id="liveRooms">관전</button><button id="openRooms">잠금 없음</button></div>
           <div id="listStatus" class="socialStatus" role="status"></div>
           <div id="publicList"></div>
         </div>
@@ -2770,9 +2877,11 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
     </div>
   </section>
-  <button id="liveChat" hidden>채팅</button>
+  <div id="courtMessages" aria-hidden="true" hidden></div>
   <aside id="chatPanel" aria-label="방 채팅" hidden>
     <div><button id="chatMute" aria-pressed="false">상대 채팅 끄기</button><button id="chatClose">닫기</button></div>
+    <div id="chatScope"></div>
+    <div id="chatLog" role="log" aria-label="이 방의 최근 대화" tabindex="0"></div>
     <div id="quickChat">
       <button>안녕하세요</button><button>감사합니다</button><button>나이스!</button>
       <button>한 판 더?</button><button>잘했어요</button><button>잠깐만요</button>
@@ -3740,11 +3849,20 @@ const Rally = (function rules(hypot) {
   function resistance(kind) {
     return kind==='drop'?.228:kind==='short'?.218:drag;
   }
+  // Game tuning for clears. Use the same smooth high-speed drag curve for
+  // every player and every lane. Below 16 m/s (including the entire fall)
+  // the original drag applies. No target or elapsed-time correction in flight.
+  function clearDrag(speed2){
+    const t=clamp((speed2-16*16)/(38*38-16*16));
+    return drag*(1-.32*t*t*(3-2*t));
+  }
   function fly(b,h=dt) {
     const kAir=b.kAir??drag,fall=b.boltGravity??gravity;
-    const k=.5*h*kAir*hypot(b.vx,b.vy,b.vz);
+    const v0=hypot(b.vx,b.vy,b.vz);
+    const k=.5*h*(b.clearFlight?clearDrag(v0*v0):kAir)*v0;
     const x=b.vx*(1-k), y=b.vy*(1-k)-h*fall*.5, z=b.vz*(1-k);
-    const m=h*kAir*hypot(x,y,z);
+    const vm=hypot(x,y,z);
+    const m=h*(b.clearFlight?clearDrag(vm*vm):kAir)*vm;
     b.x+=h*x; b.y+=h*y; b.z+=h*z;
     b.vx-=x*m; b.vy-=y*m+h*fall; b.vz-=z*m;
     return b;
@@ -3771,16 +3889,20 @@ const Rally = (function rules(hypot) {
   function solve(p,to,kind,quality=1,power=1,rules={}) {
     const range=dist(p,to), net=range*Math.abs(p.z/(to.z-p.z));
     const steps=60,ds=range/steps,kAir=resistance(kind);
+    const clearFlight=rules.clearFlight===true&&kind==='clear';
     let crossing;
     function height(u,speed) {
       let y=p.y, w=gravity/(speed*speed);
       crossing=0;
       for(let i=0;i<steps;i++) {
-        const q=ds*kAir*Math.sqrt(1+u*u);
+        // w = g / vh². Match both samples in fly(), including the midpoint.
+        const start=clearFlight?clearDrag(gravity*(1+u*u)/w):kAir;
+        const q=ds*start*Math.sqrt(1+u*u);
         const v=u-w*ds*.5, mid=w*(1+q);
         if(i*ds<=net) crossing=y+v*(net-i*ds);
         y+=ds*v; u-=ds*mid;
-        w+=2*ds*kAir*Math.sqrt(1+v*v)*mid;
+        const air=clearFlight?clearDrag(gravity*(1+v*v)/mid):kAir;
+        w+=2*ds*air*Math.sqrt(1+v*v)*mid;
         if(y<-.1||w>1e5)return -1;
       }
       return y;
@@ -3842,7 +3964,12 @@ const Rally = (function rules(hypot) {
     }
     // With insufficient room to lift, the target may be unreachable.
     // Limit impulse rather than producing an arbitrarily fast return.
-    const cap=drop?(rules.legacy||kind==='short'?28:36):clear?43+25*quality:Math.min(79,max);
+    // Above 38 m/s the new drag is 0.68 of the old one. Match distance
+    // lost before slowing to 16 m/s: a fit to equal integrals of 1/(k*v)
+    // across contact qualities. The old cap with lower drag gave a late
+    // low return up to 0.84 m of unintended depth in CPU doubles.
+    const cap=drop?(rules.legacy||kind==='short'?28:36):clearFlight?Math.min(51,38+quality*(15-quality)):
+      clear?43+25*quality:Math.min(79,max);
     vh=Math.min(vh,horizontal,cap/hypot(1,u));
     if(!rules.legacy&&kind==='drop'){
       // A very low pickup can exhaust the angle bracket; a diagonal drop
@@ -3891,7 +4018,9 @@ const Rally = (function rules(hypot) {
       u+=risk*mix(-down,.20,Math.max(0,aim));
       vh=Math.min(vh,horizontal,cap/hypot(1,u));
     }
-    return {vx:(to.x-p.x)*vh/range,vy:vh*u,vz:(to.z-p.z)*vh/range,kAir};
+    const velocity={vx:(to.x-p.x)*vh/range,vy:vh*u,vz:(to.z-p.z)*vh/range,kAir};
+    if(clearFlight)velocity.clearFlight=true;
+    return velocity;
   }
   // Angular spring about the cork. Inertia survives a hit. The skirt
   // overturns, overshoots and settles into the airstream, even at the apex.
@@ -4081,7 +4210,7 @@ const Rally = (function rules(hypot) {
   // Absence is the original 7/11 format. A stored chapter always owns its
   // format, even after the local preference or the room host changes.
   function configureOffline(g,points=15){
-    g.straightAim=true;g.shotRisk=true;g.frontPush=true;g.adaptiveRival=true;
+    g.straightAim=true;g.shotRisk=true;g.frontPush=true;g.adaptiveRival=true;g.clearFlight=true;
     g.targetPoints=matchLengths.includes(points)?points:15;
     return g;
   }
@@ -4148,6 +4277,7 @@ const Rally = (function rules(hypot) {
     }
     ready(){
       delete this.boltServe;delete this.driveServe;delete this.whiffed;
+      delete this.clearTempo;
       if(this.network)delete this.course;
       if(this.adaptiveRival)delete this.straightRun;
       if(this.doubles){this.covered=this.teamShot=false;this.coverCheck=this.teamHits=this.covers=0}
@@ -4514,6 +4644,17 @@ const Rally = (function rules(hypot) {
       if(!steep&&q<.37&&shot!=='clear'&&!defence&&(this.legacy||shot!=='drop'))vel.vy-=(.37-q)*1.83;
       const speed=Math.round(3.6*hypot(vel.vx,vel.vy,vel.vz));
 
+      // Capture the incoming assist before replacing the receiver and plan.
+      // Only ease out of an actual slowdown, never slow an unassisted stroke.
+      // Local films use this same simulation clock. Online ticks stay fixed.
+      if(this.clearFlight===true&&!this.network){
+        const rate=this.rate();
+        delete this.clearTempo;
+        if(shot==='clear'&&this.rally&&this.guide){
+          const strength=clamp((hypot(vel.vx,vel.vy,vel.vz)-16)/12);
+          if(strength)this.clearTempo={rate,horizontal:hypot(vel.vx,vel.vz),weight:strength*strength*(3-2*strength)};
+        }
+      }
       this.ball={x:from.x,y:from.y,z:from.z,...vel};
       this.skirt.wx+=side*(kind==='drop'?19:5);
       this.skirt.wz+=.46*vel.vx;
@@ -4550,7 +4691,7 @@ const Rally = (function rules(hypot) {
       }
       a.swing.contact=Rig.contactFrame(this,a);
       a.prep=null;
-      const hard=this.attack||speed>=180;
+      const hard=this.attack||speed>=180&&!(this.clearFlight&&shot==='clear');
       a.brake=hard?.195:.125;
       a.cancelAfter=hard?.16:kind==='drop'?.025:.055;
       this.react=[.285,.232,.157][this.level]+(trick?[.23,.18,.14][this.level]:0);
@@ -5344,11 +5485,25 @@ const Rally = (function rules(hypot) {
       const slow=this.has('focus')&&this.scores[0]<=this.scores[1];
       if(!this.guide&&!slow)return 1;
       const pace=this.doubles?.84:this.shared?.93:this.level===0?.74:this.level===1?.859:1;
-      if((!this.shared&&this.last===1)||!this.plan)return pace;
+      let limit=pace;
+      const recovery=this.clearTempo;
+      if(recovery&&this.guide&&this.ball&&recovery.rate<pace){
+        // Ease out as the shuttle sheds horizontal speed, not after a
+        // fixed number of milliseconds. In log space smoothstep's slope
+        // is at most 1.5. The clock can recover at most 75% of the loss,
+        // so the visible horizontal speed cannot climb during recovery.
+        const depth=Math.log(pace/recovery.rate)*recovery.weight;
+        const horizontal=hypot(this.ball.vx,this.ball.vz);
+        if(depth>0&&horizontal>0){
+          const t=clamp(Math.log(recovery.horizontal/horizontal)/(2*depth));
+          limit=pace*Math.exp(-depth*(1-t*t*(3-2*t)));
+        }
+      }
+      if((!this.shared&&this.last===1)||!this.plan)return limit;
       const delta=this.plan.t-this.age;
       const focus=clamp((.39-Math.abs(delta))/ .25);
       const assist=this.doubles?.32:this.shared?.27:this.level===0?.47:this.level===1?.381:.17;
-      return pace*(1-focus*(slow?Math.min(.54,assist+.115):assist));
+      return Math.min(limit,pace*(1-focus*(slow?Math.min(.54,assist+.115):assist)));
     }
   }
   // A clip recorded on another JS engine may disagree in the last bits of
@@ -5372,7 +5527,7 @@ const Netplay=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
   const version=11, tickMs=5, leadLimit=48;
-  const capabilities=Object.freeze({serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,scoreChoice:true});
+  const capabilities=Object.freeze({serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,scoreChoice:true,clearFlight:true});
   const strokes=['clear','drop','smash'];
   const codePattern=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
   function clean(value,max=40){
@@ -5389,7 +5544,7 @@ const Netplay=(()=>{
     const length=m.scoreChoice===true&&R.matchLengths.includes(m.targetPoints)?{targetPoints:m.targetPoints}:{};
     return {humans,...length,level:[0,1,2].includes(m.level)?m.level:1,...(humans&&m.teamPlay===true?{teamPlay:true}:{})};
   }
-  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false,targetPoints}={}){
+  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false,targetPoints,clearFlight=false}={}){
     const g=new R.Match(emit);
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
@@ -5398,6 +5553,7 @@ const Netplay=(()=>{
     if(straightAim)g.straightAim=true;
     if(shotRisk===true)g.shotRisk=true;
     if(shotRisk===true&&frontPush===true)g.frontPush=true;
+    if(clearFlight===true)g.clearFlight=true;
     g.reset(humans?'doubles':'duo');if(humans){g.humans=humans;g.level=level;g.teamPlay=teamPlay===true}g.server=server;g.ready();g.seed=seed;
     g.rng=()=>((g.seed=Math.imul(g.seed,1664525)+1013904223>>>0)/4294967296);
     return g;
@@ -5435,6 +5591,61 @@ const Netplay=(()=>{
     const g=Object.assign(create(data.seed),JSON.parse(JSON.stringify(data)));
     if(rules!==R)Object.setPrototypeOf(g,rules.Match.prototype);
     if(g.ball)g.flight={...rules.predict(g.origin||g.ball),offset:g.originAge||0};
+    return g;
+  }
+
+  // Render-only wire format. Do not hand spectators a seat frame: it also
+  // contains the random stream, input queue, draft offers and private intent.
+  // Share the field order with the reader and round only the visual copy.
+  const fields={
+    game:'clock wait age phase rounds rally server last owner hitter serviceSlot targetPoints doubles shotRisk clearFlight graze grazeX attack done',
+    body:'support swingLeg drive sway hip torso look lookUp vx vz load coil low extend dx dz backhand bounce down air hop landing landTime split',
+    foot:'k x z yaw lift pitch solePitch',
+    player:'side slot x z vx vz run stride charge bot dazed bump',
+    swing:'kind time q hand power wind overhead push block shot drive',
+    skirt:'x y z wx wy wz spin rate',
+    ball:'x y z vx vy vz kAir clearFlight',
+    point:'x y z'
+  };
+  for(const k in fields)fields[k]=fields[k].split(' ');
+  function picture(g){
+    const number=v=>Math.round(v*1000)/1000;
+    const pick=(keys,p)=>p&&keys.map(k=>{
+      const v=p[k];
+      return typeof v==='number'?number(v):typeof v==='string'||typeof v==='boolean'?v:null;
+    });
+    const xyz=p=>pick(fields.point,p);
+    const actor=p=>{
+      const b=p.body,s=p.swing,c=s?.contact;
+      return [pick(fields.player,p),pick(fields.body,b),b.feet.map(f=>[...pick(fields.foot,f),!!f.step]),
+        b.flight&&[number(b.flight.height),!!b.flight.directed],
+        s&&[pick(fields.swing,s),xyz(s.point),s.velocity?.map(number),
+          c&&[c.origin.map(number),c.head.map(number)]]];
+    };
+    return {pose:pick(fields.game,g),scores:g.scores.slice(),right:g.right?.slice(),
+      actors:g.roster.map(actor),skirt:pick(fields.skirt,g.skirt),ball:pick(fields.ball,g.ball),
+      plan:g.plan&&[number(g.plan.t),xyz(g.plan.b)],winner:g.end?.winner};
+  }
+  function readPicture(data,seats){
+    const read=(keys,values)=>{
+      const out={};
+      keys.forEach((key,i)=>{if(values[i]!=null)out[key]=values[i]});
+      return out;
+    };
+    const actor=([p,b,feet,jump,sw])=>{
+      const body=read(fields.body,b);
+      body.feet=feet.map(row=>({...read(fields.foot,row),step:row[fields.foot.length]}));
+      if(jump)body.flight={height:jump[0],directed:jump[1]};
+      const swing=sw&&{...read(fields.swing,sw[0]),point:read(fields.point,sw[1]),velocity:sw[2],
+        contact:sw[3]&&{origin:sw[3][0],head:sw[3][1]}};
+      return {prep:null,...read(fields.player,p),body,swing,stick:{x:0,z:0}};
+    };
+    const g=Object.assign(Object.create(R.Match.prototype),read(fields.game,data.pose));
+    [g.you,g.ai,g.mate,g.rivalMate]=data.actors.map(actor);
+    Object.assign(g,{humans:seats,right:data.right,scores:data.scores,skirt:read(fields.skirt,data.skirt),
+      ball:data.ball&&read(fields.ball,data.ball),plan:data.plan&&{t:data.plan[0],b:read(fields.point,data.plan[1])},
+      end:data.winner?{winner:data.winner}:null,history:[],input:{x:0,z:0},second:{x:0,z:0},
+      format:g.doubles?'doubles':'duo',network:true,cards:[],rivalCards:[],court:1});
     return g;
   }
   const order=(a,b)=>a.t-b.t||b.side-a.side||a.n-b.n;
@@ -5541,7 +5752,7 @@ const Netplay=(()=>{
       if(g.phase!==confirmed.phase&&['point','over','ready'].includes(g.phase))
         g=restore(confirmed);
       const s=this.seat,flip=s===-1;
-      for(const k of ['clock','wait','age','rally','targetPoints','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','frontPush','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
+      for(const k of ['clock','wait','age','rally','targetPoints','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','frontPush','clearFlight','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
         this[k]=g[k];
       this.doubles=g.doubles;
       const actual=this.shotRisk===true?confirmed:g;
@@ -5614,7 +5825,7 @@ const Netplay=(()=>{
       return this;
     }
   }
-  return {inRally,clean,profile,layout,create,augment,pick,apply,neutral,pack,restore,Prediction,View,event,order,version,capabilities,codePattern,tickMs,leadLimit,strokes};
+  return {inRally,clean,profile,layout,create,augment,pick,apply,neutral,pack,restore,picture,readPicture,Prediction,View,event,order,version,capabilities,codePattern,tickMs,leadLimit,strokes};
 })();
 if(typeof module!=='undefined')module.exports=Netplay;
 
@@ -5946,6 +6157,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'12.1',date:'2026.12.22',title:'더 읽기 쉬운 클리어와 실시간 관전',items:[
+    ['121-clear','뒷선까지 부드럽게','깊은 대각선 클리어의 출발을 부드럽게 다듬었어요. 늦게 빗맞으면 정타보다 짧게 떨어져요. 타격 보조도 공이 느려지는 만큼 풀려요. 위의 클리어 시범에서 팔과 라켓이 함께 내려오는 모습을 보세요.'],
+    ['121-arc','복식 코트와 높은 궤적','PC에서는 반대편 선수도 더 가깝게 보여요. PC와 가로 휴대폰에서 높이 뜬 셔틀이 화면 위쪽에 납작하게 붙는 느낌을 줄였어요. 이전 경기의 비행과 점수는 그대로예요.'],
+    ['121-watch','코트 양쪽에서 실시간 관전','멀티플레이 → 게임방 → 관전에서 진행 중인 경기를 골라 보세요. A팀과 B팀 시점을 바꾸고 카메라 거리를 조절할 수 있어요. 방마다 최대 4명이며 잠긴 방에는 비밀번호가 필요해요.'],
+    ['121-chat','함께 보는 응원 채팅','관전을 허용한 공개방에서는 선수와 관전자가 함께 대화해요. 최근 두 줄은 코트 옆에 표시돼요. 채팅을 누르면 입장 후 대화를 최대 40개까지 보고 상대 채팅을 끌 수 있어요.']
+  ]},
   {version:'12.0',date:'2026.12.21',title:'팔꿈치가 이끄는 포핸드 클리어',items:[
     ['120-swing','팔꿈치부터 라켓까지','위의 클리어 시범에서 주황색 팔꿈치와 하늘색 그립을 따라가 보세요. 몸통이 열리고 팔꿈치가 먼저 나간 뒤 손과 라켓이 따라와요.'],
     ['120-reach','타점에 맞춰 뻗는 팔','뒤에서 자리를 잡았을 때는 크게 휘두르고, 달리면서 멀리 뻗거나 낮은 공을 받을 때는 준비 동작을 줄여요. 타이밍과 판정은 그대로예요.'],
@@ -6337,6 +6554,7 @@ const CommunityUI=(()=>{
     function visibility(listed){
       $('#publicRoom').checked=listed;
       show($('#lockOption'),listed);
+      show($('#watchOption'),listed);
       if(!listed)$('#roomPin').value='';
       notice('visibilityHint',listed?'목록에 표시 · 비밀번호 선택 가능':'초대 링크나 코드로만 입장');
       notice('makeLabel',listed?'공개방 만들기':'방 만들기');
@@ -6356,13 +6574,13 @@ const CommunityUI=(()=>{
       $('#netPanel').classList.toggle('wideClub',tab==='log'||tab==='list'||tab==='saved');
       $('#netPanel').scrollTop=$('#clubPages').scrollTop=0;
       const copy={
-        list:['멀티플레이','공개 게임방 · 인원이 다 모이면 자동으로 시작해요.'],
+        list:['멀티플레이','모집 중인 방에 참가하거나 진행 중인 경기를 관전하세요.'],
         saved:['경기 다시보기','한 판을 처음부터 보거나 원하는 점수로 이동하세요.'],
         log:['패치노트','기능별로 반응을 남기고 의견을 전해 주세요.'],
         player:[player?'내 계정':'선수 계정',player?'현재 탭에서 로그인 중이에요.':'게스트로도 모든 경기를 즐길 수 있어요.']
       }[tab];
       if(copy){notice('roomTitle',copy[0]);notice('roomHint',copy[1])}
-      notice('roomNotice',tab==='invite'?note:'');
+      notice('roomNotice',tab==='invite'||tab==='list'?note:'');
       if(tab==='invite')visibility(listed);
       if(tab==='saved')library();
       if(tab==='list'){
@@ -6392,7 +6610,7 @@ const CommunityUI=(()=>{
     // A refresh keeps the same buttons if nothing changed, so a tap or
     // keyboard selection cannot move to a different court mid-gesture.
     let previousRooms='',rooms=null,filter='all',presence=null;
-    const kinds=['all','one','two','open'];
+    const kinds=['all','one','two','live','open'];
     function filters(){
       for(const id of kinds)pressed($('#'+id+'Rooms'),filter===id);
     }
@@ -6404,7 +6622,7 @@ const CommunityUI=(()=>{
       const sent=epoch;loading=true;
       $('#reloadRooms').disabled=true;
       if(!quiet)notice('listStatus','빈 코트를 찾는 중…');
-      const r=await request('rooms');
+      const r=await request('rooms',{includeLive:true});
       if(sent!==epoch)return;
       loading=false;$('#reloadRooms').disabled=false;
       const list=$('#publicList');
@@ -6413,14 +6631,14 @@ const CommunityUI=(()=>{
         notice('listStatus',message(r));return;
       }
       notice('listStatus','');
-      presence=r;rooms=r.rooms||[];drawRooms();
+      presence=r;rooms=[...(r.rooms||[]),...(r.courts||[])];drawRooms();
     }
     const quick=$('#quickJoin');
     let fastSeat,pressedSeat;
     function filterQuick(shown){
       // Prefer a room that can start right away. The same filter and
       // password policy applies to this button and the visible rows.
-      const free=shown.filter(r=>!r.locked&&r.size<r.count);
+      const free=shown.filter(r=>!r.live&&!r.locked&&r.size<r.count);
       free.sort((a,b)=>(a.count-a.size)-(b.count-b.size)||
         Number(!!(a.teamPlay||a.augmented))-Number(!!(b.teamPlay||b.augmented)));
       fastSeat=free[0];show(quick,!!fastSeat);
@@ -6439,20 +6657,34 @@ const CommunityUI=(()=>{
     };
     function drawRooms(){
       const list=$('#publicList');
-      const shown=rooms.filter(r=>filter==='all'||(filter==='one'?r.mode==='single':filter==='two'?r.mode!=='single':!r.locked));
+      const shown=rooms.filter(r=>filter==='all'||(filter==='one'?r.mode==='single':filter==='two'?
+        r.mode!=='single':filter==='live'?r.live:!r.locked));
       filterQuick(shown);
-      const key=filter+JSON.stringify(shown);
+      // A new point must not replace a button while a finger is on it.
+      const key=filter+JSON.stringify(shown,(k,v)=>k==='scores'||k==='viewers'?undefined:v);
       // Hide small numbers: a lone visitor should not read "1명 접속".
       const people=presence?.online>=2?' · 최근 5분 '+presence.online+'개 브라우저':'';
-      const courts=presence?.matches>0?' · '+presence.matches+'경기 진행 중':'';
-      notice('listCount','모집 중인 방 '+shown.length+'개'+people+courts);
-      if(key===previousRooms&&list.children.length)return;
+      const live=shown.filter(r=>r.live).length;
+      notice('listCount',live?'모집 '+(shown.length-live)+'개 · 관전 '+live+'개':'모집 중인 방 '+shown.length+'개'+people+
+        (presence?.matches>0?' · '+presence.matches+'경기 진행 중':''));
+      function score(row,r){
+        if(!r.live)return;
+        const full=r.viewers>=r.capacity;
+        text(row.querySelector('.watchPoints'),r.scores?r.scores.join(' – '):'진행 중');
+        text(row.querySelector('.occupancy'),'관전 '+r.viewers+'/'+r.capacity);
+        const button=row.querySelector('button');
+        button.disabled=full;text(button,full?'만석':'관전');
+      }
+      if(key===previousRooms&&list.children.length){
+        shown.forEach((r,i)=>score(list.children[i],r));return;
+      }
       previousRooms=key;list.replaceChildren();
       if(!shown.length){
         const empty=node('div','emptyCourt');
         const drawing=node('div','courtDrawing');drawing.setAttribute('aria-hidden','true');
-        empty.append(drawing,node('strong','',rooms.length?'조건에 맞는 방이 없어요':'첫 번째 방을 만들어 보세요'),
-          node('small','',rooms.length?'다른 필터를 선택해 보세요.':'친구와 함께라면 비밀번호도 설정할 수 있어요.'));
+        empty.append(drawing,node('strong','',filter==='live'?'관전할 경기가 아직 없어요':rooms.length?'조건에 맞는 방이 없어요':'첫 번째 방을 만들어 보세요'),
+          node('small','',filter==='live'?'관전을 허용한 공개방에서 경기가 시작되면 여기에 보여요.':
+            rooms.length?'다른 필터를 선택해 보세요.':'친구와 함께라면 비밀번호도 설정할 수 있어요.'));
         list.append(empty);
       }
       shown.forEach((room,i)=>{
@@ -6461,17 +6693,20 @@ const CommunityUI=(()=>{
         const bot=['pairs','three','team'].includes(room.mode)?' · 로봇 '+['입문','표준','도전'][room.level]:'';
         const rules=Rally.targetOf(room)+'점'+(room.augmented?' 증강전':' 일반전');
         if(room.locked)title.append(node('em','pinTag','잠금'));
+        if(room.live)title.prepend(node('em','liveTag','LIVE'));
+        else if(room.watchable)title.append(node('em','watchTag','관전 허용'));
         details.append(title,node('small','',venue+' · '+rules+bot+(room.teamPlay?' · 팀 충돌':'')));
         const number=node('b','courtNumber',String(i+1).padStart(2,'0'));
         row.dataset.format=room.mode==='single'?'single':'doubles';
         const seats=node('div','roomSeats');
         const icons=node('div','seatIcons');icons.setAttribute('aria-hidden','true');
         for(let n=0;n<room.count;n++)icons.append(node('i',n<room.size?'occupied':''));
-        seats.append(icons,node('b','occupancy',room.size+' / '+room.count));
+        seats.append(room.live?node('b','watchPoints'):icons,node('b','occupancy',room.size+' / '+room.count));
         const button=node('button','fineButton','입장');
-        button.setAttribute('aria-label',(i+1)+'번 '+title.textContent+' '+rules+' 입장');
-        button.onclick=()=>{if(tab==='list')join(room.code,room.augmented,room.locked)};
+        button.setAttribute('aria-label',(i+1)+'번 '+title.textContent+' '+rules+(room.live?' 관전':' 입장'));
+        button.onclick=()=>{if(tab==='list')join(room.code,room.augmented,room.locked,room.live)};
         row.append(number,details,seats,button);
+        if(room.live){row.classList.add('onCourt');score(row,room)}
         list.append(row);
       });
     }
@@ -6583,7 +6818,7 @@ const CommunityUI=(()=>{
       version.value=String(release);
       const r=Updates[release];
       show($('#patchMotion'),r.version==='10.0');
-      const clear=r.items.some(([id])=>id==='120-swing');
+      const clear=r.items.some(([id])=>id==='120-swing'||id==='121-clear');
       show($('#patchPreview'),clear||r.version.startsWith('11.'));
       show($('#sampleClear'),clear);
       notice('releaseTitle',r.title);notice('releaseDate',r.date);
@@ -6687,6 +6922,8 @@ const Friend=(()=>{
     pinInvalid:'방 비밀번호는 숫자 4~8자리로 정해 주세요.',
     pinWait:'입장 시도가 많아요. 1분 뒤 다시 시도해 주세요.',
     full:'빈자리가 없습니다.',missing:'방을 찾지 못했습니다. 코드를 다시 확인하세요.',
+    watchEnded:'관전이 끝났어요. 다른 경기를 선택해 주세요.',
+    watchFull:'관전석이 모두 찼어요. 잠시 후 다시 확인해 주세요.',
     away:'친구가 다시 접속 중입니다. 잠시 뒤에 입장하세요.',
     invalid:'연결을 유지할 수 없습니다. 다시 입장하세요.',expired:'재접속 시간이 지났습니다. 새 방을 만들어 주세요.',
     idle:'10분간 활동이 없어 방이 닫혔습니다.',left:'친구가 방을 나갔습니다.',
@@ -6706,11 +6943,12 @@ const Friend=(()=>{
     const id=String(value).trim().split(/#room=/i).pop().replace(/[\s-]/g,'').toUpperCase();
     return Netplay.codePattern.test(id)?id:'';
   }
-  function lobby({roomLength,$,text,show,menu,back,enter,leave,sound,hit,outfit,album,closePrefs,askExit,homeOrigin,updateProfile,previewShot}){
+  function lobby({roomLength,$,text,show,menu,back,enter,leave,sound,hit,outfit,album,closePrefs,askExit,homeOrigin,updateProfile,previewShot,spectator,watchMode}){
     const dialog=$('#online'),field=$('#roomInput'),notice=$('#roomNotice'),resume=$('#roomResume');
     let ws,timer,pulse,code='',ticket='',side,match,pred,screen='',link='',lastMessage,probe,latency=null;
     let recap,augmented=false,count=2,listed=false,joinId='',locked=false,teamPlay=false;
     let pauses=2,nextPause=0,roomTarget=7;
+    let watching=false,viewer=0,watchable=false,audience=0;
     const pin=$('#roomPin'),joinPin=$('#joinPin');
     const validPin=value=>/^[0-9]{4,8}$/.test(value);
     function quota(info){
@@ -6738,10 +6976,16 @@ const Friend=(()=>{
     const send=m=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))};
     const key='shuttlebeat.social.1',previousKey='astra.social.1',nick=$('#nickname'),add=$('#addFriend');
     const panel=$('#chatPanel'),inputBox=$('#chatInput'),bubble=$('#chatBubble');
+    const log=$('#chatLog'),recentChat=$('#courtMessages');
+    const messageHome=recentChat.parentElement;
+    let chatTimer;
     let me,opponent,inviting='',friends=[],recent=[],muted=false,bubbleTimer;
     const hub=CommunityUI.mount({$,show,text,endpoint,updateProfile,previewShot,
       library:()=>album.library(),outfit,
-      join(id,draft,required){augmented=draft;if(required)unlock(id);else connect('join',id)},
+      join(id,draft,required,live=false){
+        augmented=draft;watching=live===true;
+        if(required)unlock(id);else connect(watching?'watch':'join',id);
+      },
       accountChanged(forgotten){
         if(forgotten)try{localStorage.removeItem(key+'.'+forgotten)}catch{}
         me=null;friends=[];recent=[];muted=false;
@@ -6850,20 +7094,34 @@ const Friend=(()=>{
     function closeChat(){
       show(panel,false);inputBox.blur();
     }
+    function hideMessages(){
+      clearTimeout(chatTimer);show(recentChat,false);recentChat.replaceChildren();
+      recentChat.classList.toggle('corkBehind',false);
+    }
+    function chatLabel(){
+      const count=watchable?'관전 '+audience+'명':'';
+      text($('#watchTotal'),count);
+      text($('#liveChat'),count&&audience?'채팅 · '+count:'채팅');
+      text($('#chatScope'),watchable&&(match||viewer)?'선수와 관전자가 함께 보는 채팅':'이 방의 선수만 보는 채팅');
+    }
+    function toggleChat(){
+      if(!panel.hidden){closeChat();return}
+      hideMessages();chatLabel();show(panel,true);log.scrollTop=log.scrollHeight;
+    }
     function muteLabel(){
       text($('#chatMute'),muted?'상대 채팅 켜기':'상대 채팅 끄기');
       $('#chatMute').setAttribute('aria-pressed',String(muted));
     }
     $('#chatMute').onclick=()=>{
-      muted=!muted;muteLabel();save();show(bubble,false);
+      muted=!muted;muteLabel();save();hideMessages();show(bubble,false);
     };
-    $('#roomChat').onclick=$('#liveChat').onclick=()=>show(panel,panel.hidden);
+    $('#roomChat').onclick=$('#liveChat').onclick=$('#watchChat').onclick=toggleChat;
     $('#chatClose').onclick=closeChat;
     function say(value){
       const message=Netplay.clean(value);
       if(!message)return;
       if(ws?.readyState!==1){flash('연결을 확인해 주세요.');return}
-      send({op:'chat',text:message});
+      send({op:'chat',text:message,...(watchable&&match?{audience:true}:{})});
       if(value===inputBox.value)inputBox.value='';
       closeChat();
     }
@@ -6873,10 +7131,30 @@ const Friend=(()=>{
       if(!e.isComposing)inputBox.value=Array.from(inputBox.value).slice(0,40).join('');
     };
     function chat(m){
-      if(m.side!==side&&muted)return;
-      flash((m.side===side?'나':match?.names?.[match?.humans?.indexOf(m.side)]||opponent?.name||'상대')+' · '+m.text);
+      const guest=Number.isInteger(m.viewer),mine=guest?viewer===m.viewer:!viewer&&m.side===side;
+      if(!mine&&muted)return;
+      const author=guest?'관전 '+m.viewer:viewer?(m.side>0?'A':'B')+'팀 '+Math.abs(m.side)+'번':
+        match?.names?.[match?.humans?.indexOf(m.side)]||opponent?.name||'상대';
+      const label=mine?(guest?'나 · 관전':'나'):author,value=Netplay.clean(m.text);
+      function line(){
+        const row=document.createElement('div'),tag=document.createElement('b'),content=document.createElement('span');
+        row.className='chatLine '+(mine?'mine':guest?'viewer':'player');
+        tag.textContent=label;content.textContent=value;row.append(tag,content);
+        return row;
+      }
+      const bottom=log.scrollHeight-log.scrollTop-log.clientHeight<24;
+      log.append(line());if(log.children.length>40)log.firstElementChild.remove();
+      if(bottom||mine)log.scrollTop=log.scrollHeight;
+      if(!panel.hidden)return;
+      // Announce only the new line, not both messages in the visual stack.
+      flash(label+' · '+value,true);
+      recentChat.append(line());
+      while(recentChat.children.length>2)recentChat.firstElementChild.remove();
+      show(recentChat,true);clearTimeout(chatTimer);
+      chatTimer=setTimeout(hideMessages,5500);
     }
-    function flash(message){
+    function flash(message,spoken=false){
+      bubble.classList.toggle('spokenOnly',spoken);
       text(bubble,message);show(bubble,true);clearTimeout(bubbleTimer);
       bubbleTimer=setTimeout(()=>show(bubble,false),2400);
     }
@@ -6884,6 +7162,7 @@ const Friend=(()=>{
     const refresh=$('#roomRefresh'),reloadKey='shuttlebeat.reload.'+Netplay.version;
     refresh.onclick=()=>location.reload();
     function display(page,title,hint,note=''){
+      if(recentChat.parentElement!==messageHome)messageHome.append(recentChat);
       closePrefs();
       if(!$('#matchViewer').hidden)album.close();
       hub.hide();
@@ -6914,7 +7193,10 @@ const Friend=(()=>{
     function clear(){
       if(!$('#matchViewer').hidden)album.close();
       opponent=null;closeChat();show($('#liveChat'),false);show(bubble,false);
-      clearTimeout(bubbleTimer);inputBox.value='';
+      clearTimeout(bubbleTimer);text(bubble,'');inputBox.value='';
+      if(viewer)spectator.stop();
+      watching=watchable=false;viewer=audience=0;chatLabel();
+      hideMessages();log.replaceChildren();joinPin.value='';
       series=[0,0];counted=false;stop();latency=null;failedAt=attempt=0;ticket=code='';move=null;previousMove='';
       if(match){match=pred=null;leave()}
     }
@@ -6924,22 +7206,28 @@ const Friend=(()=>{
       clearTimeout(refreshTimer);send({op:'leave'});clear();screen='';show(dialog,false);back(fromCourt);
     }
     function close(){
+      if(watching){endWatch();return}
       if(screen==='form'||match){exit();return}
       send({op:'leave'});clear();form();
     }
     function unlock(id,error=false){
       stop();joinId=id;
-      display('unlock','잠긴 게임방','방장이 정한 숫자 4~8자리를 입력하세요.',error?'비밀번호가 맞지 않아요. 다시 입력해 주세요.':'');
+      display('unlock',watching?'잠긴 경기 관전':'잠긴 게임방','방장이 정한 숫자 4~8자리를 입력하세요.',error?'비밀번호가 맞지 않아요. 다시 입력해 주세요.':'');
       joinPin.focus();
     }
     $('#roomUnlock').onsubmit=e=>{
       e.preventDefault();
       if(!validPin(joinPin.value)){text(notice,notices.pinInvalid);joinPin.focus();return}
-      connect('join',joinId,joinPin.value);
+      connect(watching?'watch':'join',joinId,joinPin.value);
     };
+    function endWatch(note=''){
+      send({op:'leave'});clear();form(note,'list');
+    }
+    $('#watchExit').onclick=()=>endWatch();
     function fail(reason){
       if((reason==='locked'||reason==='pinWrong')&&joinId&&!ticket){unlock(joinId,reason==='pinWrong');return}
       if(reason==='accountExpired')hub.expire();
+      if(watching){endWatch(notices[reason]||notices.failed);return}
       clear();form(notices[reason]||notices.failed);
       if(reason==='version'){
         hub.hide();
@@ -6959,7 +7247,7 @@ const Friend=(()=>{
         (listed?'게임방 목록에 공개됐어요. ':'초대 링크나 아래 코드를 보내세요. ')+count+'명이 모이면 코트가 열립니다.');
       text($('#waitingCount'),'입장 '+size+' / '+count+'명');
       if(inviting)text($('#roomHint'),inviting+'님에게 공유하거나 링크 또는 코드를 복사해 보내세요.');
-      text($('#roomRuleNote'),[roomTarget+'점 경기',locked?'비밀번호 잠금':'',teamPlay?'팀 충돌 실험':''].filter(Boolean).join(' · '));
+      text($('#roomRuleNote'),[roomTarget+'점 경기',locked?'비밀번호 잠금':'',watchable?'관전·채팅 허용':'',teamPlay?'팀 충돌 실험':''].filter(Boolean).join(' · '));
       text($('#roomCode'),code);
       link='';
       if(/^https?:$/.test(location.protocol)){
@@ -7047,6 +7335,7 @@ const Friend=(()=>{
         }).join('');
       }else{
         if(screen==='live'&&Netplay.inRally(m.frame.game))return;
+        if(recentChat.parentElement!==$('#courtActions'))$('#courtActions').append(recentChat);
         closeChat();show($('#liveChat'),true);screen='live';show(dialog,false);enter(match);
         if(match.phase==='point'&&m.frame.point)hit(Netplay.event(m.frame.point,side),true);
         // Only an explicit request uses one of this seat's pauses.
@@ -7061,6 +7350,12 @@ const Friend=(()=>{
     function receive(m){
       lastMessage=performance.now();
       if(m.type==='error'){fail(m.reason);return}
+      if(m.type==='audience'){audience=m.count;chatLabel();return}
+      if(m.type==='watch'&&watching){
+        viewer=m.viewer;watchable=true;screen='watch';show(dialog,false);show($('#roomChat'),false);
+        spectator.start(m);watchMode();chatLabel();return;
+      }
+      if(m.type==='picture'&&viewer){spectator.receive(m,lastMessage);return}
       if(m.type==='pauseLimit'){
         quota(m);flash(m.left?'정지까지 '+allowance().wait+'초 남았어요.':'이번 경기의 정지를 모두 사용했어요.');return;
       }
@@ -7079,7 +7374,7 @@ const Friend=(()=>{
         code=m.code;ticket=m.resume;side=m.side;count=m.count||2;attempt=failedAt=0;
         // A live reconnect keeps the court epoch. Drop unacknowledged
         // local actions and restart numbering from the next server frame.
-        listed=m.listed===true;locked=!!m.locked;teamPlay=!!m.teamPlay;
+        listed=m.listed===true;locked=!!m.locked;teamPlay=!!m.teamPlay;watchable=!!m.watchable;chatLabel();
         if(!match)wait(m.size||1);
         else pred=new Netplay.Prediction(side);
         probe=performance.now();send({op:'ping'});
@@ -7132,7 +7427,7 @@ const Friend=(()=>{
       timer=setTimeout(()=>connect('resume'),Math.min(3000,400*2**attempt++));
     }
     function connect(op,id,password){
-      stop();joinId=op==='join'?id:'';
+      stop();watching=op==='watch';joinId=op==='join'||watching?id:'';
       if(op==='create'){
         listed=!inviting&&$('#publicRoom').checked===true;
         if(listed&&pin.value){
@@ -7151,7 +7446,12 @@ const Friend=(()=>{
       lastMessage=performance.now();
       socket.onopen=()=>{
         if(socket!==ws)return;
+        if(watching){
+          send({v:Netplay.version,op:'watch',scoreChoice:true,code:id,pin:password,token:hub.token});
+          password=undefined;return;
+        }
         send({v:Netplay.version,op,...Netplay.capabilities,targetPoints:op==='create'?roomLength():undefined,mode:roomMode.value,level:Number($('#botLevel').value),
+          allowWatch:op==='create'&&listed&&$('#allowWatch').checked,
           listed:op==='create'&&listed,pin:password,teamPlay:op==='create'&&roomMode.value!=='single'&&$('#teamPlay').checked===true,
           venue:SHUTTLEBEAT_EDITION,token:ticket?undefined:hub.token,
           augmented:op==='create'&&augmented,code:ticket?code:id,resume:ticket,look:outfit(),profile:me});
@@ -7165,7 +7465,7 @@ const Friend=(()=>{
       socket.onclose=()=>{if(socket===ws)retry()};
       pulse=setInterval(()=>{
         if(performance.now()-lastMessage>7500){retry();return}
-        if(ticket){probe=performance.now();send({op:'ping'})}
+        if(ticket||viewer){probe=performance.now();send({op:'ping'})}
       },2000);
     }
     function input(op,fields){
@@ -9760,6 +10060,14 @@ const Athlete=(()=>{
     const plant=spring(q,p,game);
     const jump=jumpPose(q,game,strength);
     const clear=clearStep(q,p,game);
+    // Give the hand and racket one shared follow-through clock. The online
+    // clock never slows at contact. A local assist already stretches this
+    // part of a clear, so don't stretch it twice. Only the drawing copy moves.
+    // Both the offset and its derivative vanish at contact and recovery.
+    if(clear&&game.clearFlight&&q.tau>0&&q.tau<.27){
+      const t=q.tau,fast=ease(((game.clearTempo?.rate??1)-.61)/.21);
+      q.tau-=clear*fast*.021*(1-Math.exp(-(t*t)/.003136))*(1-ease((t-.07)/.20));
+    }
     const motion=clearMotion(q,p,game,clear);
     if(game.portrait)portraitPose(q);
     const {s,me,M,sw,tau,step,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,yaw,hipAngle,center,feet,R,B,chest,shoulder}=q;
@@ -10063,15 +10371,14 @@ const Visual=(()=>{
   // A vertical, wide-angle lens in the air above the players. The
   // perspective at reachable heights is exact. Bend only the clear's
   // upper arc, continuously, leaving the field and the contact unmoved.
-  const roof=3.05;
-  function overhead(h,focus){
+  function overhead(h,focus,knee,roof){
     if(!focus||h<=roof)return h;
     const rise=h-roof;
-    return roof+rise*(1-focus)+focus*.21*(1-Math.exp(-rise/.21));
+    return roof+rise*(1-focus)+focus*knee*(1-Math.exp(-rise/knee));
   }
-  function highCourt(cam,focus){
+  function highCourt(cam,displayed,roof){
     const project=cam.project;
-    cam.lensPoint=p=>p[1]<=roof?p:[p[0],overhead(p[1],focus),p[2]];
+    cam.lensPoint=p=>p[1]<=roof?p:[p[0],displayed(p[1]),p[2]];
     cam.project=p=>project(cam.lensPoint(p));
   }
   class Director {
@@ -10126,6 +10433,9 @@ const Visual=(()=>{
       const intro=courtside&&!g.doubles&&!fixed&&!close&&!tactical?
         smooth((room-.82)/.49)*(1-smooth(this.zoom)):0;
       const seat=courtside?smooth((room-.77)/.56):0;
+      // Move the horizon down without letting a long clear change the
+      // player scale abruptly. Share the same seat in singles and doubles.
+      if(!tactical&&!close)base+=.010*seat;
       // Widening a window should give the court more of that width.
       // Lower the eye progressively, keeping portrait and tactical framing intact.
       const wide=pairs&&!stage&&!g.duo&&!tactical?smooth(clamp((room-1)/.65)):0;
@@ -10136,8 +10446,8 @@ const Visual=(()=>{
         // A narrower desktop can keep the near edge without pitching
         // down at the floor. Lengthen the lens as we step back.
         const distance=1+.64*smooth((1.665-room)/.395);
-        y=mix(y,(close?3.45:tactical?5.89:3.77)*distance,seat);
-        z=mix(z,(close?18.23:tactical?17.74:16.64)*distance,seat);
+        y=mix(y,(close?3.10:tactical?5.89:3.32)*distance,seat);
+        z=mix(z,(close?18.72:tactical?17.74:18.56)*distance,seat);
         // Keep the singles serve close, then join the same rally lens
         // as a four-seat game. A static view never takes this detour.
         y=mix(y,2.79,intro);
@@ -10154,7 +10464,7 @@ const Visual=(()=>{
         // Size a 1.70 m player four metres behind the tape. Keep the
         // near line on its anchor even on an ultra-wide monitor.
         const player=(1.7*cos-4*sin)/depth(1.7,4)+4*sin/depth(0,4);
-        const goal=close?.312:tactical?.223:.274;
+        const goal=close?.312:tactical?.223:mix(.272,.281,smooth((room-1.45)/.23));
         full=mix(full,goal/player,seat);
       }
       // Frame the rear doubles corners between the actual tap targets.
@@ -10171,7 +10481,7 @@ const Visual=(()=>{
       const usable=2*Math.min(cx-left/width,1-right/width-cx);
       // Reserve a head and a half at each rear corner. A teammate can
       // chase the tramline without forcing an extra mid-stroke zoom.
-      const edges=courtside?room*depth(1.9,7.19)*(close?.493:tactical?.418:.464)/3.44:1;
+      const edges=courtside?room*depth(1.9,7.19)*(close?.493:tactical?.418:.454)/3.44:1;
       let size=Math.min(edges,full,between,(tactical?.89:.974)*room*usable*depth(0,6.7)/(courtside||pairs?6.1:5.18));
       if(intro){
         const r=g.you.z;
@@ -10185,11 +10495,18 @@ const Visual=(()=>{
         return Math.min((base-head)/Math.max(.01,near+(h*cos-r*sin)/w),
           .472*usable*room*w/(Math.abs(x)+pad));
       };
-      const focus=(courtside?.78+.22*seat:0)*(fixed?(close?.951:tactical?.869:.921):close?.859:tactical?.759:.813);
+      // A landscape phone used to zoom out for the entire height of a
+      // clear. Keep more of the court, but never bend a reachable shot.
+      const phone=this.mobile&&!stage&&!g.duo?smooth((room-1.15)/.6):0;
+      const focus=courtside?(.78+.22*seat)*(fixed?(close?.951:tactical?.869:.921):close?.83:tactical?.71:.76):
+        phone*(close?.52:tactical?.32:.46);
+      const knee=phone?.65:fixed?.29:.36;
+      const roof=phone?3.3:3.05;
+      const displayed=h=>overhead(h,focus,knee,roof);
       let scale;
       if(fixed){
         // A stationary lens must also cover the near edge of a lift.
-        const high=overhead(12.65,focus);
+        const high=displayed(12.65);
         const peak=Math.min(limit(0,high,6.7*seat),limit(0,high,-6.7*seat));
         scale=Math.min(size,peak,limit(courtside||pairs?3.05:2.59,1.9,6.7,.36));
         this.resetLens();this.kick=this.push=0;
@@ -10201,7 +10518,7 @@ const Visual=(()=>{
         for(const p of g.roster||[g.you,g.ai]){
           if(p)safe=Math.min(safe,limit(p.x,1.9,p.z,.35));
         }
-        if(b)safe=Math.min(safe,limit(b.x,overhead(b.y,focus),b.z,.12));
+        if(b)safe=Math.min(safe,limit(b.x,displayed(b.y),b.z,.12));
         // Reserve headroom once per flight. Don't zoom back in on the
         // descent, only to pull back again on the opponent's next clear.
         const flight=b&&g.phase==='play'?g.flight:null;
@@ -10210,7 +10527,7 @@ const Visual=(()=>{
           const path=flight?.path;
           if(path)for(let i=0;i<path.length;i+=5){
             const q=path[i];
-            this.reserve=Math.min(this.reserve,limit(q.x,overhead(q.y,focus)+.09,q.z,.14)/size);
+            this.reserve=Math.min(this.reserve,limit(q.x,displayed(q.y)+.09,q.z,.14)/size);
           }
         }
         const delta=Math.min(dt,1/24);
@@ -10230,7 +10547,7 @@ const Visual=(()=>{
       const side=fixed?0:this.lateral(dt)/aspect;
       const cam=camera([0,y,z],[0,0,0],2*Math.atan(.5/(d*scale)),aspect,cx+side,base-near*scale+shake);
       cam.courtside=courtside;
-      if(focus)highCourt(cam,focus);
+      if(focus)highCourt(cam,displayed,roof);
       cam.still=fixed;cam.phone=!!this.mobile;return cam;
     }
     track(g,y,z,pitch,fov,dt){
@@ -11733,7 +12050,8 @@ class Highlight {
   snapshot(g){
     const frame={network:g.network,format:g.format,seat:g.seat,clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,
       you:this.actor(g.you),ai:this.actor(g.ai),ball:g.ball&&{...g.ball},skirt:{...g.skirt},rally:g.rally,
-      shotRisk:g.shotRisk,frontPush:g.frontPush,overhead:g.overhead,graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],replaying:true,guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
+      shotRisk:g.shotRisk,frontPush:g.frontPush,clearFlight:g.clearFlight,clearTempo:g.clearTempo,
+      overhead:g.overhead,graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],replaying:true,guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
     frame.serving=g.server===1?frame.you:frame.ai;
     if(g.doubles){
       frame.doubles=true;frame.owner=g.owner;frame.hitter=g.hitter;
@@ -12180,7 +12498,7 @@ const MatchMoments=(()=>{
     if(!plan)return null;
     Object.assign(practice,{you,ai,ball,plan,origin:{...ball},age:0,clock:v.clock,phase:'play',
       last:-1,rally:v.rally,server:v.server,attack:v.attack,skirt:v.skirt,history:[{...ball,t:0}],
-      straightAim:true,shotRisk:true,frontPush:true});
+      straightAim:true,shotRisk:true,frontPush:true,clearFlight:v.clearFlight===true});
     const {rng,emit,flight,...state}=practice;
     return {feed:JSON.stringify(state),number:index+1,kind:ai.swing?.kind||'clear',covered:!!v.covered};
   }
@@ -13166,6 +13484,188 @@ const Showcase=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=Showcase;
 
+// A read-only court. Draw between confirmed samples instead of predicting
+// other people's input, playing shots, or starting a local match recorder.
+const Spectator=(()=>{
+  'use strict';
+  const N=typeof Netplay==='undefined'?require('./netplay.js'):Netplay;
+  const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function blend(a,b,t){
+    const out={...a};
+    for(const key in a)if(typeof a[key]==='number'&&typeof b[key]==='number')out[key]=mix(a[key],b[key],t);
+    return out;
+  }
+  function actor(p,q,t,dt){
+    const a=blend(p,q,t),b=a.body=blend(p.body,q.body,t);
+    b.feet=p.body.feet.map((foot,i)=>blend(foot,q.body.feet[i],t));
+    if(p.body.flight&&q.body.flight)b.flight=blend(p.body.flight,q.body.flight,t);
+    if(p.swing)a.swing={...p.swing,time:p.swing.time+t*dt};
+    // A fast wind-up can fit entirely between two network packets.
+    else if(q.swing&&q.swing.time<=dt){
+      const time=q.swing.time-(1-t)*dt;
+      if(time>=-(q.swing.wind||.1))a.swing={...q.swing,time};
+    }
+    return a;
+  }
+  function advance(ball,seconds){
+    const ticks=seconds/R.dt;
+    for(let i=0;i<Math.floor(ticks);i++)R.fly(ball);
+    R.fly(ball,(ticks%1)*R.dt);
+    return ball;
+  }
+  function between(a,b,t,dt){
+    if(t<=0)return a;
+    if(t>=1)return b;
+    // A forced hit packet can include a few more ticks. Reconstruct the
+    // fraction already played from that confirmed shot, not the next pose.
+    const since=Math.round(b.age/R.dt)*R.dt-(1-t)*dt;
+    const hit=b.phase==='play'&&a.rally!==b.rally&&since>=-1e-9;
+    if(!hit&&a.phase!==b.phase&&a.phase!=='play')return a;
+    const g=Object.assign(Object.create(R.Match.prototype),hit?b:a);
+    g.clock=mix(a.clock,b.clock,t);g.age=hit?Math.max(0,since):a.age+dt*t;
+    g.wait=mix(a.wait,b.wait,t);
+    [g.you,g.ai,g.mate,g.rivalMate]=a.roster.map((p,i)=>actor(p,b.roster[i],t,dt));
+    const same=a.phase===b.phase&&a.rally===b.rally;
+    if(same){
+      g.skirt=blend(a.skirt,b.skirt,t);
+      const s=g.skirt,l=Math.hypot(s.x,s.y,s.z);
+      if(l>.01){s.x/=l;s.y/=l;s.z/=l}else g.skirt=a.skirt;
+    }
+    if(hit){
+      const slot=b.doubles?b.hitter:b.last,s=b.athlete(slot).swing;
+      if(!s?.point||!s.velocity||!b.ball)return b;
+      const [vx,vy,vz]=s.velocity;
+      g.ball=advance({...b.ball,...s.point,vx,vy,vz},g.age);
+      g.athlete(slot).swing={...s,time:g.age};
+    }else if(a.ball&&a.phase==='play'){
+      g.ball=advance({...a.ball},dt*t);
+      if(g.ball.y<.019)g.ball.y=.019;
+    }
+    return g;
+  }
+  class Stream{
+    constructor(seats){this.seats=seats;this.queue=[]}
+    receive(m,ms){
+      const q=this.queue,prev=q.at(-1);
+      const g=N.readPicture(m.court,this.seats),arrival=ms-m.tick*N.tickMs;
+      if(!prev||m.epoch!==prev.epoch||m.tick<prev.tick||ms-prev.ms>1000||m.wait||prev.wait){
+        q.length=0;this.offset=this.floor=this.latest=arrival;this.cursor=m.tick;
+      }else if(m.tick===prev.tick)q.pop();
+      else{
+        // Absorb variable transit times without stepping the court back.
+        // Reserve up to 120 ms more, drift at most 3 ms per regular packet.
+        this.floor=Math.min(arrival,this.floor+1);
+        this.latest=Math.min(this.floor+120,Math.max(this.latest-.5,arrival-20));
+        const drift=Math.max(this.floor,this.latest)-this.offset;
+        // Discard excess delay if a whole backlog arrives together.
+        this.offset=Math.min(this.floor+120,this.offset+Math.max(-3,Math.min(3,drift)));
+      }
+      // Reuse the framing path through the descent, just like a seat.
+      if(g.phase==='play'&&g.ball)g.flight=q.length&&prev.g.rally===g.rally&&prev.g.rounds===g.rounds&&prev.g.flight||
+        R.predict(g.ball);
+      q.push({g,tick:m.tick,epoch:m.epoch,wait:m.wait,ms});
+      if(q.length>20)q.shift();
+    }
+    sample(ms){
+      const q=this.queue;
+      if(!q.length)return null;
+      // The initial 140 ms buffer spans the regular 100 ms pictures. Hold the
+      // last one on a stall. Never infer another score, service or hit.
+      this.cursor=Math.max(this.cursor,(ms-this.offset-140)/N.tickMs);
+      while(q.length>1&&q[1].tick<=this.cursor)q.shift();
+      const [a,b]=q;
+      if(!b)return a;
+      const steps=b.tick-a.tick;
+      const g=between(a.g,b.g,(this.cursor-a.tick)/steps,steps*R.dt);
+      return {g,wait:a.wait,epoch:a.epoch};
+    }
+  }
+  function mount({$,text,show,playSound}){
+    const panel=$('#spectator'),swap=$('#watchSwap'),angle=$('#watchAngle');
+    const lenses=['standard','close','tactical'],labels=['표준','가까이','넓게'];
+    let stream,looks,cam,view,side,previous,lastHit,viewport,announced;
+    function setSide(s){
+      side=s;
+      view=new N.View(s,s===-1&&!stream.doubles?[...looks].reverse():looks);
+      view.humans=stream.seats;view.replaying=true;view.guide=false;
+      cam.resetLens();lastHit=null;
+      text($('#watchSide'),s===1?'A팀 시점':'B팀 시점');
+      text($('#watchNear'),s===1?'A':'B');text($('#watchFar'),s===1?'B':'A');
+      panel.dataset.team=s===1?'a':'b';
+    }
+    swap.onclick=()=>{if(stream)setSide(-side)};
+    angle.onclick=()=>{
+      if(!stream)return;
+      const i=(lenses.indexOf(cam.preset)+1)%lenses.length;
+      cam.preset=lenses[i];cam.resetLens();text(angle,labels[i]);
+    };
+    function start(m){
+      stream=new Stream(m.seats);
+      looks=m.looks.map(o=>{
+        const look=Club.style(Club.look(o));
+        for(const [key,,choices] of Club.wardrobe)look[key]??=choices[0];
+        return look;
+      });
+      cam=new Visual.Director();previous=lastHit=viewport=null;announced=false;
+      text(angle,labels[0]);text($('#watchPhase'),'코트 연결 중');
+      show(panel,true);
+    }
+    function receive(m,now){
+      if(!stream)return;
+      stream.receive(m,now);
+      if(!announced){
+        stream.doubles=stream.queue[0].g.doubles;setSide(1);announced=true;
+      }
+    }
+    function status(g,wait){
+      const who=n=>n*side>0?'A팀':'B팀';
+      if(wait==='draft')return '증강 선택 중';
+      if(wait==='paused')return '일시정지';
+      if(wait==='offline')return '선수 재접속 대기';
+      if(g.phase==='over')return who(g.scores[0]>g.scores[1]?1:-1)+' 승리';
+      if(g.phase==='point')return (g.end?who(g.end.winner)+' 득점':'랠리 종료')+' · '+g.rally+'구';
+      if(g.phase!=='play')return who(g.server)+' 서브';
+      return g.rally+'구 랠리';
+    }
+    function draw(ms,dt,{director,width,height,scene,ctx,renderer,light}){
+      const sample=stream?.sample(ms);
+      if(!sample)return;
+      const {g,wait,epoch}=sample;
+      view.project(g,g);
+      const identity=epoch+'/'+g.rounds+'/'+g.rally;
+      if(previous!==identity)lastHit=null;
+      if(previous&&previous!==identity&&g.phase==='play'&&g.rally>0&&g.age<.15){
+        const a=view.doubles?view.athlete(view.hitter):view.last>0?view.you:view.ai,s=a.swing;
+        if(s){
+          lastHit={type:'hit',side:view.last,kind:s.kind,shot:s.shot,p:s.point,time:view.clock-view.age,
+            drive:s.drive,push:s.push,block:s.block,
+            q:s.q,speed:Math.round(3.6*Math.hypot(...(s.velocity||[0]))),rally:view.rally};
+          playSound(lastHit);
+        }
+      }
+      previous=identity;
+      text($('#watchUs'),String(view.scores[0]));text($('#watchThem'),String(view.scores[1]));
+      text($('#watchGoal'),R.targetOf(view)+'점');
+      text($('#watchPhase'),status(view,wait));
+      cam.lowMotion=director.lowMotion;cam.transitions=director.transitions;cam.desktop=director.desktop;
+      if(viewport!==director.mobile){
+        viewport=director.mobile;cam.mobile=viewport&&{...viewport,lanes:null,lift:0};cam.resetLens();
+      }
+      const camera=cam.view(view,width/height,dt);
+      if(light)camera.still=true;
+      const {o,poses}=Visual.fill(scene,view,camera,view.clock);
+      renderer.render(scene,camera,view.clock,Shape.point(view.you),Shape.point(view.ai),o);
+      Visual.overlay(ctx,width,height,view,camera,view.clock,lastHit,director.lowMotion||light,poses,false);
+      return view.phase==='play'?camera.project(o):null;
+    }
+    function stop(){stream=view=cam=looks=viewport=null;show(panel,false)}
+    return {start,receive,draw,stop};
+  }
+  return {Stream,mount};
+})();
+if(typeof module!=='undefined')module.exports=Spectator;
+
 // The court decides who can hit. Only retain intent while the player holds a
 // key or a captured pointer. Releasing before a handoff must never hit later.
 const ReturnHold=(()=>{
@@ -13926,7 +14426,8 @@ const CourtUI=(()=>{
         try{window.navigator?.vibrate?.(12)}catch{}
       }
       const smash=(e.shot||e.kind)==='smash'&&!e.drive&&e.p.y>1.7;
-      if(!light&&!director.lowMotion&&e.rally>1&&(smash||e.speed>=180)){
+      const clear=game.clearFlight&&(e.shot||e.kind)==='clear';
+      if(!light&&!director.lowMotion&&e.rally>1&&!clear&&(smash||e.speed>=180)){
         // A receiver must see the first frames of a fast return.
         if(mine&&director.transitions){
           director.kick=smash?.079:.046;
@@ -14720,7 +15221,34 @@ const CourtUI=(()=>{
     text($('#roomLimit'),'듀스 상한 '+Rally.scoreCap({targetPoints:n})+'점');
     if(changed)save({roomTarget:n});
   });
-  const friend=Friend.lobby({roomLength,
+  // Keep the cork legible even under long chat lines and at the corners
+  // of a portrait court. Read the rectangles only on a layout change.
+  const messages=$('#courtMessages'),chatKey=$('#liveChat');
+  const watchCorners=[$('#watchBoard'),$('#watchExit')];
+  const bounds=new Map();
+  if(typeof ResizeObserver!=='undefined'){
+    const observer=new ResizeObserver(()=>bounds.clear());
+    for(const el of [messages,chatKey,$('#courtActions'),...watchCorners])observer.observe(el);
+  }
+  function keepCorkVisible(el,position){
+    let covered=false;
+    if(position&&!el.hidden){
+      let rect=bounds.get(el);
+      if(!rect||rect.widthIn!==width||rect.heightIn!==height){
+        const {left,right,top,bottom}=el.getBoundingClientRect();
+        rect={left,right,top,bottom,widthIn:width,heightIn:height};bounds.set(el,rect);
+      }
+      const x=position[0]*width,y=position[1]*height;
+      covered=x>=rect.left-19&&x<=rect.right+19&&y>=rect.top-21&&y<=rect.bottom+21;
+    }
+    el.classList.toggle('corkBehind',covered);
+  }
+  const spectator=Spectator.mount({$,text,show,playSound});
+  const friend=Friend.lobby({roomLength,spectator,
+    watchMode(){
+      clearInput();mode='watch';previous=0;needsRedraw=true;
+      show($('#hud'),false);show(dialog,false);
+    },
     album,closePrefs,askExit,homeOrigin:()=>fromHome,updateProfile,previewShot,
     $,text,show,sound:()=>audio.start(),outfit:()=>look,hit:event,
     menu(){
@@ -15050,7 +15578,7 @@ const CourtUI=(()=>{
       if(k==='Escape'){e.preventDefault();friend.escape()}
       return;
     }
-    if(mode==='net'){
+    if(mode==='net'||mode==='watch'){
       if(k==='Escape'&&!e.repeat){e.preventDefault();friend.escape()}
       return;
     }
@@ -15398,6 +15926,10 @@ const CourtUI=(()=>{
         if(needsRedraw&&!document.hidden)renderHome();
       }else if(mode==='locker'){
         if(needsRedraw)fitting(dt);
+      }else if(mode==='watch'){
+        const cork=spectator.draw(performance.now(),dt,{director,width,height,scene,ctx,renderer,light});
+        for(const el of watchCorners)keepCorkVisible(el,cork);
+        keepCorkVisible(messages,cork);
       }else if(mode==='showcase'){
         drawExample(dt);
       }else if(mode==='lab'){
@@ -15439,6 +15971,10 @@ const CourtUI=(()=>{
         if(friend.active&&!mode)review.capture(game,cam,now,replay);
         const {o,poses}=Visual.fill(scene,game,cam,now,selectedShot(),canHit);
         const [x,y]=cam.project(o);
+        if(friend.active){
+          const cork=game.phase==='play'?[x,y]:null;
+          keepCorkVisible(messages,cork);keepCorkVisible(chatKey,cork);
+        }
         let overlap=game.phase==='play'&&Math.abs(x-.5)*width<145&&y*height<151;
         if(mobile&&game.phase==='play'&&!practice){
           // Landscape scores sit beside Home. Cache the layout on entry
