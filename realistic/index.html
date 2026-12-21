@@ -3048,7 +3048,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <label id="venueOption">코트 배경<select id="sceneChoice"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option><option value="3">설산 체육관</option></select></label>
         <label>타점 설명과 시간·이동 보정<input type="checkbox" id="guide" checked></label>
         <label id="teamOptionLocal" hidden><span>팀 충돌 <small>실험 · 밀림과 그로기</small></span><input type="checkbox" id="teamLocal"></label>
-        <label id="moveOption"><span>자동 이동 <small>단식 전용 · 코스 선택과 타격은 직접</small></span><input type="checkbox" id="autoMove"></label>
+        <label id="moveOption"><span>자동 이동 <small>단식 · 코스 선택과 타격은 직접</small></span><input type="checkbox" id="autoMove"></label>
         <label id="reserveOption"><span>샷 예약 <small>직접 이동하면 예약한 샷을 자동 타격</small></span><input type="checkbox" id="reserveShot"></label>
         <label>화면 전환<input type="checkbox" id="viewSwitch" checked></label>
         <label>친 뒤 중앙 복귀<input type="checkbox" id="autoBase" checked></label>
@@ -3856,6 +3856,14 @@ const Rally = (function rules(hypot) {
     const t=clamp((speed2-16*16)/(38*38-16*16));
     return drag*(1-.32*t*t*(3-2*t));
   }
+  // A low defensive pickup needs more lift than an overhead taken early.
+  // Keep authored blocks, attacking clears and special opponent shots intact.
+  function liftSlope(p,to,quality){
+    const low=clamp((2.22-p.y)/1.62),lift=low*low*(3-2*low);
+    const base=to.slope??.75;
+    const extra=to.slope==null?.085+.215*lift:base===1.07?.15*lift:base===.57?.09*lift:0;
+    return base+.085*(1-quality)+extra;
+  }
   function fly(b,h=dt) {
     const kAir=b.kAir??drag,fall=b.boltGravity??gravity;
     const v0=hypot(b.vx,b.vy,b.vz);
@@ -3971,6 +3979,26 @@ const Rally = (function rules(hypot) {
     const cap=drop?(rules.legacy||kind==='short'?28:36):clearFlight?Math.min(51,38+quality*(15-quality)):
       clear?43+25*quality:Math.min(79,max);
     vh=Math.min(vh,horizontal,cap/hypot(1,u));
+    if(clearFlight&&rules.clearLoft===true){
+      // Begin with the reachable v12.1 solution. Trade spare power for
+      // height, never force the previous landing point by breaking the cap.
+      // The net geometry already supplies the lower bound on steep pickups.
+      const launch=vh*hypot(1,u),room=clamp((cap-launch)/10);
+      const extra=Math.max(0,liftSlope(p,to,quality)-u)*room*room*(3-2*room);
+      if(extra>.00001){
+        const ceiling=Math.min(cap,launch*1.08),maxHorizontal=vh*1.025;
+        let low=u,high=u+extra;
+        // A long diagonal can run out of power before the higher arc
+        // reaches the target. Try the full lift once, then interpolate.
+        for(let i=0;i<5;i++){
+          const slope=i?(low+high)*.5:high,forward=speed(slope);
+          if(forward<=maxHorizontal&&forward*hypot(1,slope)<=ceiling&&crossing>=tape){
+            low=u=slope;vh=forward;
+            if(!i)break;
+          }else high=slope;
+        }
+      }
+    }
     if(!rules.legacy&&kind==='drop'){
       // A very low pickup can exhaust the angle bracket; a diagonal drop
       // can hit the speed cap. Recheck the net using the actual impulse,
@@ -4024,10 +4052,36 @@ const Rally = (function rules(hypot) {
   }
   // Angular spring about the cork. Inertia survives a hit. The skirt
   // overturns, overshoots and settles into the airstream, even at the apex.
+  // Reduced Shuttle Lab v7.1 attitude model. In this renderer the skirt
+  // vector points opposite to the cork nose. Never feed a pose back into
+  // the launch or the landing prediction. Bound the high-speed extrapolation.
+  function turnFeathers(q,x,y,z,v,h){
+    const speed=Math.min(v,24),damping=Math.exp(-2.875*speed*h);
+    const torque=(21.25/2.875)*speed*(1-damping);
+    const wx=q.wx*damping+(q.y*z-q.z*y)*torque;
+    const wy=q.wy*damping+(q.z*x-q.x*z)*torque;
+    const wz=q.wz*damping+(q.x*y-q.y*x)*torque;
+    const along=wx*q.x+wy*q.y+wz*q.z;
+    q.wx=wx-along*q.x;q.wy=wy-along*q.y;q.wz=wz-along*q.z;
+    const dx=q.x+h*(q.wy*q.z-q.wz*q.y),dy=q.y+h*(q.wz*q.x-q.wx*q.z),dz=q.z+h*(q.wx*q.y-q.wy*q.x);
+    const norm=hypot(dx,dy,dz);
+    q.x=dx/norm;q.y=dy/norm;q.z=dz/norm;
+    // The incoming spin survives contact. Backward flow damps the seam
+    // until the nose turns forward. Relax with distance, not frame count.
+    const forward=speed*clamp(q.x*x+q.y*y+q.z*z);
+    const old=q.rate;
+    q.rate=mix(old,-6*forward,1-Math.exp(-.5*speed*h));
+    q.spin+=(old+q.rate)*h*.5;
+  }
   function feathers(g,h){
     const {ball:b,skirt:q}=g;
     const v=hypot(b.vx,b.vy,b.vz)||.001;
     const x=-b.vx/v,y=-b.vy/v,z=-b.vz/v;
+    if(g.clearLoft===true&&!g.arcade&&!g.augmented){
+      turnFeathers(q,x,y,z,v,h);
+      if(!g.network)q.axis=transport(q,q.axis);
+      return;
+    }
     let ax=q.y*z-q.z*y,ay=q.z*x-q.x*z,az=q.x*y-q.y*x;
     let a=hypot(ax,ay,az);
     const dot=q.x*x+q.y*y+q.z*z;
@@ -4211,6 +4265,7 @@ const Rally = (function rules(hypot) {
   // format, even after the local preference or the room host changes.
   function configureOffline(g,points=15){
     g.straightAim=true;g.shotRisk=true;g.frontPush=true;g.adaptiveRival=true;g.clearFlight=true;
+    g.pairTactics=true;g.clearLoft=true;
     g.targetPoints=matchLengths.includes(points)?points:15;
     return g;
   }
@@ -4229,6 +4284,14 @@ const Rally = (function rules(hypot) {
     // Auto movement covers every approach immediately. The singles rival
     // responds with placement and recovery, never by changing player reach.
     get autoRival(){return this.format==='single'&&this.autoMove&&!this.network}
+    // In solo doubles the selector controls the opposition. Keep the
+    // partner's movement, reaction and shot choices on the same setting.
+    get soloPair(){
+      return this.pairTactics===true&&!this.network&&this.format==='doubles'&&
+        this.humans?.length===1&&this.humans[0]===1;
+    }
+    get autoPair(){return this.pairMove===true&&this.soloPair}
+    pairLevel(p){return p.slot===2&&this.soloPair?1:this.level}
     get adapts(){return this.adaptiveRival===true&&this.autoRival&&this.level>0}
     get duo(){return this.format==='duo'}
     get shared(){return this.duo||this.doubles}
@@ -4393,7 +4456,8 @@ const Rally = (function rules(hypot) {
     }
     prepareSmash(){
       if(!this.network)this.loadOverhead();
-      if(!this.receiver.bot)Steps.jumpSmash(this.receiver,this,this.direction);
+      // In assisted pairs the stick aims the shot, never the jump.
+      if(!this.receiver.bot&&!this.autoPair)Steps.jumpSmash(this.receiver,this,this.direction);
     }
     playReservation(){
       if(!this.hold||this.network||this.shared||!this.plan)return;
@@ -4472,6 +4536,13 @@ const Rally = (function rules(hypot) {
       const {plan:t,ball:b}=this,{x,z}=p.stick||(p.side===1?this.input:this.second);
       const dash=incoming&&this.age<.52&&(p.side===1?this.cards:this.rivalCards).includes('dash');
       const top=dash?6.65:runSpeed,accel=dash?31:runAccel,force=hypot(x,z);
+      if(this.autoPair&&p.slot===1){
+        // Only approach our assigned shot. The pair controller handles
+        // recovery. Keep the same turn, acceleration and landing costs.
+        if(incoming&&t&&this.age>=.135)toward(p,t,top,accel,h);
+        else move(p,0,0,0,34,h);
+        return;
+      }
       // A solo player can assign the stick to aim. Use the same finite
       // acceleration, turn, lunge and landing costs as a manual approach.
       if(this.autoMove&&this.format==='single'&&!this.network&&p.side===1){
@@ -4517,7 +4588,7 @@ const Rally = (function rules(hypot) {
       const body={...m,flight:m.flight&&{...m.flight},
         feet:m.feet.map(f=>({...f,step:f.step&&{...f.step,to:{...f.step.to}}}))};
       const p={...active,body,prep:kind,swing:{kind,point:goal,time:-wind,wind,showing:active.prep}};
-      const g={clock:this.clock,network:this.network,age:this.age,plan:this.plan,format:this.format,autoMove:this.autoMove,
+      const g={clock:this.clock,network:this.network,age:this.age,plan:this.plan,format:this.format,autoMove:this.autoMove,autoPair:this.autoPair,
         doubles:this.doubles,owner:this.owner,hitter:this.hitter,athlete:id=>this.athlete(id),phase:'play',guide:this.guide,
         last:this.last,rally:this.rally,input:this.input,second:this.second,cards:this.cards,rivalCards:this.rivalCards,ball:{...this.ball},
         you:active.side===1?p:this.you,ai:active.side===1?this.ai:p};
@@ -4694,7 +4765,8 @@ const Rally = (function rules(hypot) {
       const hard=this.attack||speed>=180&&!(this.clearFlight&&shot==='clear');
       a.brake=hard?.195:.125;
       a.cancelAfter=hard?.16:kind==='drop'?.025:.055;
-      this.react=[.285,.232,.157][this.level]+(trick?[.23,.18,.14][this.level]:0);
+      const level=this.doubles?this.pairLevel(this.receiver):this.level;
+      this.react=[.285,.232,.157][level]+(trick?[.23,.18,.14][level]:0);
       if(!this.shared&&side===1&&this.level===2&&kind!=='serve'&&kind!=='short'){
         const wrongWay=(to.x-receiver.x)*receiver.vx+(to.z-receiver.z)*receiver.vz< -1.4;
         this.react+=(wrongWay?.044:0)+.027*this.rng();
@@ -4841,6 +4913,9 @@ const Rally = (function rules(hypot) {
         if(kind==='clear'&&Math.abs(depth)>.42&&this.plan&&dist(p,this.plan)<.81)
           to.slope=depth*s<0?.57:1.07;
       }
+      // Commit to the gap seen while preparing. Do not track a player
+      // who has already moved to close it by the time the racket arrives.
+      if(p.bot&&this.soloPair&&Number.isFinite(this.decision?.inside))to.x=this.decision.inside;
       return to;
     }
     strike(){
@@ -4912,7 +4987,7 @@ const Rally = (function rules(hypot) {
       this.plan=null;
       for(const p of players){
         if(p.side===this.last||this.rally===1&&p.slot!==this.owner)continue;
-        const t=intercept(this.flight.path,p,p.bot,this.level);
+        const t=intercept(this.flight.path,p,p.bot,this.pairLevel(p));
         if(!t)continue;
         const backhand=(t.b.x-p.x)*p.side<-.12;
         const delay=Math.max(0,(p.dazed||0)-t.t+.11);
@@ -4986,6 +5061,29 @@ const Rally = (function rules(hypot) {
       mate.vx*=.18;mate.vz*=.18;
       this.teamHits=(this.teamHits||0)+1;
     }
+    pairCourse(p,t,kind,level){
+      const a=this.athlete(-p.side),b=this.athlete(-2*p.side);
+      if(!this.soloPair){
+        const lane=this.rng()<[.48,.67,.87][level]?Math.sign(-a.x-b.x)||1:this.rng()<.5?-1:1;
+        return {kind,lane};
+      }
+      // Decide from visible positions, not the other player's inputs or
+      // the score. Earlier levels lead less and play with more margin.
+      const lead=[0,.09,.16][level],ax=a.x+lead*a.vx,bx=b.x+lead*b.vx;
+      const centre=clamp((ax+bx)*.5,-2.4,2.4),roll=this.rng();
+      const gap=Math.abs(ax-bx);
+      const seam=[.30,.22,.16][level]+.11*clamp((gap-2.45)/1.8);
+      const straight=seam+[.32,.25,.17][level];
+      if(roll<straight){
+        const inside=roll<seam?centre*.75:clamp(t.b.x,-2.48,2.48);
+        return {kind,lane:inside<0?-.5:.5,inside};
+      }
+      const depth=kind==='clear'?5.95:kind==='drop'?1.22:3.50;
+      const room=(d,u,lane)=>hypot(2.56*lane-u,depth+p.side*(d.z+lead*d.vz));
+      const space=lane=>Math.min(room(a,ax,lane),room(b,bx,lane));
+      const favour=clamp((space(1)-space(-1))*.55,-1,1)*[.12,.31,.45][level];
+      return {kind,lane:(roll-straight)/(1-straight)<.5+favour?1:-1};
+    }
     movePairs(h){
       this.coverPair();
       const t=this.plan;
@@ -4996,7 +5094,7 @@ const Rally = (function rules(hypot) {
           move(p,0,0,0,32,h);continue;
         }
         const taking=p===this.receiver;
-        if(!p.bot&&(taking||p.stick.x||p.stick.z||!this.autoBase)){
+        if(!p.bot&&(taking||!this.autoBase||!this.autoPair&&(p.stick.x||p.stick.z))){
           this.movePlayer(taking,h,p);continue;
         }
         if(!taking){
@@ -5008,24 +5106,23 @@ const Rally = (function rules(hypot) {
         }
         // As exchanges lengthen, robots need longer to recover their
         // footing. Both teams follow the same curve. Humans keep control.
+        const level=this.pairLevel(p);
         const tired=this.legacy?0:clamp((this.rally-6)/16);
         const delay=this.legacy?0:.03+.19*tired;
         if(!t||this.age<this.react+delay)move(p,0,0,0,19,h);
         else{
           const dash=this.age<.52&&this.has('dash',p.side);
           const pace=this.legacy?1-.14*clamp((this.rally-18)/24):1-.39*tired;
-          toward(p,t,pairSpeed[this.level]*pace*(dash?1.15:1),pairAccel[this.level]*pace,h,!!this.hold);
+          toward(p,t,pairSpeed[level]*pace*(dash?1.15:1),pairAccel[level]*pace,h,!!this.hold);
         }
         if(!t||this.decision?.committed)continue;
         const left=t.t-this.age;
         if(left<.32&&!this.decision){
           const roll=this.rng();
-          const attack=this.floated?t.b.y>.83&&roll<[.38,.65,.84][this.level]:
-            t.b.y>1.72&&roll<[.15,.41,.64][this.level];
+          const attack=this.floated?t.b.y>.83&&roll<[.38,.65,.84][level]:
+            t.b.y>1.72&&roll<[.15,.41,.64][level];
           const kind=attack||this.canAttackDrop(t.b)?'smash':roll>.72?'drop':'clear';
-          const a=this.athlete(-p.side),b=this.athlete(-2*p.side);
-          const lane=this.rng()<[.48,.67,.87][this.level]?Math.sign(-a.x-b.x)||1:this.rng()<.5?-1:1;
-          this.decision={kind,lane};
+          this.decision=this.pairCourse(p,t,kind,level);
           this.press(kind,p.slot);
         }
         // Give a stretched receiver a few extra ticks for a low block.
@@ -5376,7 +5473,8 @@ const Rally = (function rules(hypot) {
           this.origin={...b};this.originAge=this.age;
           this.flight=predict(b);
           if(!this.network)this.leaveOut=false;
-          const next=intercept(this.flight.path,this.doubles?this.receiver:incoming?p:c,this.doubles?this.receiver.bot:!incoming&&!this.shared,this.level);
+          const next=intercept(this.flight.path,this.doubles?this.receiver:incoming?p:c,this.doubles?this.receiver.bot:!incoming&&!this.shared,
+            this.doubles?this.pairLevel(this.receiver):this.level);
           if(next)next.t+=this.age;
           this.plan=next;
           this.flight.offset=this.age;
@@ -5527,7 +5625,7 @@ const Netplay=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
   const version=11, tickMs=5, leadLimit=48;
-  const capabilities=Object.freeze({serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,scoreChoice:true,clearFlight:true});
+  const capabilities=Object.freeze({serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,scoreChoice:true,clearFlight:true,clearLoft:true});
   const strokes=['clear','drop','smash'];
   const codePattern=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
   function clean(value,max=40){
@@ -5544,7 +5642,7 @@ const Netplay=(()=>{
     const length=m.scoreChoice===true&&R.matchLengths.includes(m.targetPoints)?{targetPoints:m.targetPoints}:{};
     return {humans,...length,level:[0,1,2].includes(m.level)?m.level:1,...(humans&&m.teamPlay===true?{teamPlay:true}:{})};
   }
-  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false,targetPoints,clearFlight=false}={}){
+  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false,targetPoints,clearFlight=false,clearLoft=false}={}){
     const g=new R.Match(emit);
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
@@ -5554,6 +5652,7 @@ const Netplay=(()=>{
     if(shotRisk===true)g.shotRisk=true;
     if(shotRisk===true&&frontPush===true)g.frontPush=true;
     if(clearFlight===true)g.clearFlight=true;
+    if(clearFlight===true&&clearLoft===true)g.clearLoft=true;
     g.reset(humans?'doubles':'duo');if(humans){g.humans=humans;g.level=level;g.teamPlay=teamPlay===true}g.server=server;g.ready();g.seed=seed;
     g.rng=()=>((g.seed=Math.imul(g.seed,1664525)+1013904223>>>0)/4294967296);
     return g;
@@ -5598,7 +5697,7 @@ const Netplay=(()=>{
   // contains the random stream, input queue, draft offers and private intent.
   // Share the field order with the reader and round only the visual copy.
   const fields={
-    game:'clock wait age phase rounds rally server last owner hitter serviceSlot targetPoints doubles shotRisk clearFlight graze grazeX attack done',
+    game:'clock wait age phase rounds rally server last owner hitter serviceSlot targetPoints doubles shotRisk clearFlight graze grazeX attack done clearLoft',
     body:'support swingLeg drive sway hip torso look lookUp vx vz load coil low extend dx dz backhand bounce down air hop landing landTime split',
     foot:'k x z yaw lift pitch solePitch',
     player:'side slot x z vx vz run stride charge bot dazed bump',
@@ -5752,7 +5851,7 @@ const Netplay=(()=>{
       if(g.phase!==confirmed.phase&&['point','over','ready'].includes(g.phase))
         g=restore(confirmed);
       const s=this.seat,flip=s===-1;
-      for(const k of ['clock','wait','age','rally','targetPoints','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','frontPush','clearFlight','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
+      for(const k of ['clock','wait','age','rally','targetPoints','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','frontPush','clearFlight','clearLoft','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
         this[k]=g[k];
       this.doubles=g.doubles;
       const actual=this.shotRisk===true?confirmed:g;
@@ -5906,7 +6005,8 @@ const MatchFilm=(()=>{
   // Keep a service snapshot, real input changes and the draws actually
   // consumed by the simulation. Do not run a second game during play.
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
-  const settings=['level','guide','autoBase','autoMove','teamPlay','outfit'];
+  // Append only. Older option events have no doubles assistance field.
+  const settings=['level','guide','autoBase','autoMove','teamPlay','outfit','pairMove'];
   function localInput(g,op,a,b,c){
     switch(op){
       case 'move':g.setMove(a,b,c);break;
@@ -5916,7 +6016,7 @@ const MatchFilm=(()=>{
       case 'assist':g.playReservation();break;
       case 'cancel':g.hold=g.receiver.prep=null;if(a)g.read=null;break;
       case 'options':
-        for(let i=0;i<settings.length;i++){
+        for(let i=0;i<settings.length&&i<a.length;i++){
           if(settings[i]==='outfit')g.equip(a[i]);else g[settings[i]]=a[i];
         }
         break;
@@ -6157,6 +6257,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'12.2',date:'2026.12.22',title:'낮은 공은 높게, 복식은 내 코스로',items:[
+    ['122-clear','낮은 공은 높게 걷어 올려요','낮게 떨어지는 공에 맞춰 클리어를 놓아 보세요. 여유가 있으면 공을 높이 띄워 상대 뒷선으로 보내요. 타이밍 고리 윗부분이 열리면 네트보다 낮아지는 공이에요.'],
+    ['122-turn','깃이 돌아서고 콕이 먼저 내려와요','타격 직후에는 직전 회전이 남고 진행 방향이 바뀌면서 깃이 따라 돌아요. PC에서는 높게 뜬 공이 정점에 다가가고 내려오는 구간을 더 길게 보여줘요.'],
+    ['122-move','1인 복식에서 자동 이동','싱글 플레이 → 복식에서 서브 전에 자동 이동을 켜 보세요. 내 차례에 선수가 이동하고, 나는 방향으로 코스를 고른 뒤 노란 고리에 맞춰 직접 쳐요. 단식과 따로 기억해요.'],
+    ['122-pair','상대가 두 선수 사이를 노려요','1인 복식의 내 파트너는 표준 실력을 유지해요. 상대 난이도를 올리면 상대가 움직임을 읽고 빈 곳을 더 자주 노려요.']
+  ]},
   {version:'12.1',date:'2026.12.22',title:'더 읽기 쉬운 클리어와 실시간 관전',items:[
     ['121-clear','뒷선까지 부드럽게','깊은 대각선 클리어의 출발을 부드럽게 다듬었어요. 늦게 빗맞으면 정타보다 짧게 떨어져요. 타격 보조도 공이 느려지는 만큼 풀려요. 위의 클리어 시범에서 팔과 라켓이 함께 내려오는 모습을 보세요.'],
     ['121-arc','복식 코트와 높은 궤적','PC에서는 반대편 선수도 더 가깝게 보여요. PC와 가로 휴대폰에서 높이 뜬 셔틀이 화면 위쪽에 납작하게 붙는 느낌을 줄였어요. 이전 경기의 비행과 점수는 그대로예요.'],
@@ -10376,6 +10482,23 @@ const Visual=(()=>{
     const rise=h-roof;
     return roof+rise*(1-focus)+focus*knee*(1-Math.exp(-rise/knee));
   }
+  // Match the original ceiling, preserving the stationary camera's scale.
+  // A log curve spends more of that height between 4 and 6 metres, where
+  // the previous lens was nearly flat. Both slopes start at exactly one.
+  function arcLens(focus,knee,roof,weight){
+    const edge=12.65-roof,height=overhead(12.65,focus,knee,roof)-roof;
+    let lo=.001,hi=64;
+    for(let i=0;i<30;i++){
+      const k=(lo+hi)*.5;
+      if(k*Math.log1p(edge/k)<height)lo=k;else hi=k;
+    }
+    return h=>{
+      if(h<=roof)return h;
+      const normal=overhead(h,focus,knee,roof);
+      const curved=roof+lo*Math.log1p((h-roof)/lo);
+      return mix(normal,curved,weight);
+    };
+  }
   function highCourt(cam,displayed,roof){
     const project=cam.project;
     cam.lensPoint=p=>p[1]<=roof?p:[p[0],displayed(p[1]),p[2]];
@@ -10502,7 +10625,13 @@ const Visual=(()=>{
         phone*(close?.52:tactical?.32:.46);
       const knee=phone?.65:fixed?.29:.36;
       const roof=phone?3.3:3.05;
-      const displayed=h=>overhead(h,focus,knee,roof);
+      const loft=g.clearLoft===true&&courtside;
+      if(loft&&(this.arc?.focus!==focus||this.arc?.fixed!==fixed)){
+        // The dynamic camera already follows the shuttle, so keep its
+        // extra reserve modest. No change to phone or portrait framing.
+        this.arc={focus,fixed,project:arcLens(focus,knee,roof,fixed?.86:.18)};
+      }
+      const displayed=loft?this.arc.project:h=>overhead(h,focus,knee,roof);
       let scale;
       if(fixed){
         // A stationary lens must also cover the near edge of a lift.
@@ -10836,7 +10965,7 @@ const Visual=(()=>{
         }
         m.arc(marker,X,Z,.063,.062,0,TAU,ink,1,12);
       }
-      if(!inPlace){
+      if(!inPlace&&!g.autoPair){
         const start=point(g.receiver),d=unit(sub(spot,start)),r=unit(cross(Y,d));
         for(let i=.56;i<dist(plan,g.receiver)-.59;i+=.32){
           const q=mad(mad(start,Y,.021),d,i);
@@ -11112,10 +11241,16 @@ const Visual=(()=>{
         const remaining=g.plan.t-g.age;
         const radius=(13+clamp((remaining-.055)/.62)*21)*clamp(Math.min(w,h)/580,.77,1);
         const style=ok?'#ffed67':dist(g.receiver,g.plan)<.75?'#99ffe5':'#fff7ce';
+        // Open the top of the timing ring as a descending cork drops below
+        // the tape. No extra HUD at the point of contact. Yellow still
+        // means reach, never an automatic shot or a guaranteed winner.
+        const low=g.clearLoft&&g.guide&&b.vy<0&&b.z*g.receiver.side>0?
+          smooth((Rally.netHeight(b.x)+.12-b.y)/.35):0;
         for(let j=0;j<4;j++){
-          const a=TAU*j/4+.27;
-          ring(x,y,radius,'rgba(10,28,51,.56)',4.5,a,a+1.03);
-          ring(x,y,radius,style,ok?3:1.8,a,a+1.03);
+          const trim=j>=2?.86*low:0;
+          const a=TAU*j/4+.27+(j===3?trim:0),end=a+1.03-trim;
+          ring(x,y,radius,'rgba(10,28,51,.56)',4.5,a,end);
+          ring(x,y,radius,style,ok?3:1.8,a,end);
         }
       }
     }
@@ -12050,7 +12185,7 @@ class Highlight {
   snapshot(g){
     const frame={network:g.network,format:g.format,seat:g.seat,clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,
       you:this.actor(g.you),ai:this.actor(g.ai),ball:g.ball&&{...g.ball},skirt:{...g.skirt},rally:g.rally,
-      shotRisk:g.shotRisk,frontPush:g.frontPush,clearFlight:g.clearFlight,clearTempo:g.clearTempo,
+      shotRisk:g.shotRisk,frontPush:g.frontPush,clearFlight:g.clearFlight,clearLoft:g.clearLoft,clearTempo:g.clearTempo,
       overhead:g.overhead,graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],replaying:true,guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
     frame.serving=g.server===1?frame.you:frame.ai;
     if(g.doubles){
@@ -12498,7 +12633,7 @@ const MatchMoments=(()=>{
     if(!plan)return null;
     Object.assign(practice,{you,ai,ball,plan,origin:{...ball},age:0,clock:v.clock,phase:'play',
       last:-1,rally:v.rally,server:v.server,attack:v.attack,skirt:v.skirt,history:[{...ball,t:0}],
-      straightAim:true,shotRisk:true,frontPush:true,clearFlight:v.clearFlight===true});
+      straightAim:true,shotRisk:true,frontPush:true,clearFlight:v.clearFlight===true,clearLoft:v.clearLoft===true});
     const {rng,emit,flight,...state}=practice;
     return {feed:JSON.stringify(state),number:index+1,kind:ai.swing?.kind||'clear',covered:!!v.covered};
   }
@@ -14126,17 +14261,19 @@ const CourtUI=(()=>{
       if(canHit){
         const drive=(grip==='fore'||game.floated)&&game.canDrive(game.ball)&&(selected||game.hold)==='smash';
         hint=drive?'역습 드라이브 · 지금 놓기!':game.hold?'지금 놓기!':'지금 타격!';
+        if(game.clearLoft&&game.hold==='clear'&&!game.attack&&game.ball.vy<0&&game.ball.y<Rally.netHeight(game.ball.x))
+          hint='낮은 공 · 지금 놓아 올리기';
       }
       if(reserved)hint=!game.hold?'샷을 눌러 예약':labels[game.hold]+' 예약  ·  '+(d>.73?'원으로 이동':game.read?.lock?'다른 샷으로 속이기':'방향 선택');
       if(game.hold==='smash'&&game.held>.13&&!game.network&&
          game.target('smash',stick.x,game.plan.b,1,stick.z).body)
         hint=canHit?'몸쪽 스매시 · 지금 놓기!':'몸쪽 스매시 조준';
-      if(solo||game.doubles&&game.network){
+      if(solo||game.doubles&&(game.network||game.soloPair)){
         const progress=canHit?1:Math.min(.99,game.age/Math.max(.01,game.plan.t));
         if(solo)cue.style.setProperty?.('--progress',Math.round(progress*100)+'%');
         if(!canHit&&d>.73&&!reserved){
           const travel=ReturnCoach.direction(game.receiver,game.plan);
-          hint=solo&&autoMove?'자동 이동  ·  코스 선택':travel.arrow+'  '+travel.lane+'  '+travel.gap.toFixed(1)+'m';
+          hint=autoMove?'자동 이동  ·  코스 선택':travel.arrow+'  '+travel.lane+'  '+travel.gap.toFixed(1)+'m';
         }
       }
       if(!game.hold&&!canHit&&pushCue)hint='푸시 기회 · 스매시를 준비하세요';
@@ -14196,8 +14333,9 @@ const CourtUI=(()=>{
   }
   motion.addEventListener?.('change',applyMotion);
   offline.autoMove=$('#autoMove').checked=saved.autoMove===true;
+  offline.pairMove=saved.pairMove===true;
   let reservation=$('#reserveShot').checked=saved.reservation===true&&!offline.autoMove;
-  const autoRunning=()=>game.format==='single'&&!game.network&&game.autoMove;
+  const autoRunning=()=>game.autoPair===true||game.format==='single'&&!game.network&&game.autoMove;
   const assisted=()=>reservation&&!autoRunning()&&!game.doubles&&!game.duo&&!game.network;
   let mode='',canHit=false,now=0,lastEvent,gradeUntil=0,freeze=0,needsRedraw=false;
   Prints.faces?.addEventListener('load',()=>{needsRedraw=true},{once:true});
@@ -14633,7 +14771,9 @@ const CourtUI=(()=>{
       '자동 이동 · 린이 같은 샷을 읽어요. 공격과 드롭을 섞어 보세요.',
       '자동 이동 · 린이 빈 곳을 노려요. 상대가 먼저 움직일 때 코스를 바꿔 보세요.'
     ];
-    text($('#levelHint'),game.autoRival?autoHints[i]:game.tour?Tour.stops[game.stage][2]:game.doubles?'로봇 세 명의 반응 속도와 이동, 샷 선택이 바뀝니다.':game.duo?formats.duo[1]:['린이 중앙 쪽으로 길게 보냅니다. 스윙할 여유가 많습니다.','린이 드롭과 강타를 섞습니다. 가이드를 켜면 타점 부근에서 느려집니다.','린이 내 이동 방향을 읽고 빈 곳을 노립니다. 가이드의 감속 효과가 작습니다.'][i]);
+    const pairs=['상대가 중앙으로 자주 보내요.','상대가 직선과 두 선수 사이를 번갈아 노려요.','상대가 이동 방향을 보고 빈 곳을 노려요.'];
+    text($('#levelHint'),game.soloPair?'내 파트너는 표준 고정 · '+pairs[i]:
+      game.autoRival?autoHints[i]:game.tour?Tour.stops[game.stage][2]:game.doubles?'로봇 세 명의 반응 속도와 이동, 샷 선택이 바뀝니다.':game.duo?formats.duo[1]:['린이 중앙 쪽으로 길게 보냅니다. 스윙할 여유가 많습니다.','린이 드롭과 강타를 섞습니다. 가이드를 켜면 타점 부근에서 느려집니다.','린이 내 이동 방향을 읽고 빈 곳을 노립니다. 가이드의 감속 효과가 작습니다.'][i]);
   }
   // A single optional follow-up. Leave the explicit rematch action
   // and the user's saved difficulty alone until a choice is made.
@@ -14678,7 +14818,9 @@ const CourtUI=(()=>{
     mode=next;show(dialog,mode);show($('#hud'),!mode);
     if(!mode){document.activeElement?.blur();return}
     show($('#switchFormat'),!practice);show($('#reserveOption'),!game.duo&&!game.doubles);
-    show($('#moveOption'),game.format==='single');
+    show($('#moveOption'),game.format==='single'||!!game.soloPair);
+    $('#autoMove').checked=!!autoRunning();
+    text($('#moveOption small'),game.soloPair?'1인 복식 · 내 차례에 코스와 타격은 직접':'단식 · 코스 선택과 타격은 직접');
     show($('#teamOptionLocal'),game.doubles&&!practice);
     show($('#difficulty'),!practice&&!game.tour&&!game.duo);
     show($('#venueOption'),!practice&&!game.tour);
@@ -14749,7 +14891,7 @@ const CourtUI=(()=>{
   const formats={
     single:['단식','린의 빈 곳을 노려 클리어와 드롭을 섞어 보세요.','1인 · 15점','#80f4d0','M4 4h16v16H4zM4 9h16M4 15h16M12 4v5m0 6v5M2 12h20'],
     arcade:['증강전','세 장 중 한 장씩 고르세요. 두 랠리마다 새 능력이 더해집니다.','1인 · 5점','#ffdb74','M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8zM4 3v4M2 5h4M20 17v4m-2-2h4'],
-    doubles:['복식','민트색 발밑 표시가 나예요. 노란 ▼ 이름표가 뜬 선수가 먼저 받아요.','1인 · 15점','#aaf3ff','M3 3h18v18H3zM3 12h18M12 3v18M3 8h18M3 16h18'],
+    doubles:['복식','민트색이 나, 노란 ▼가 받을 선수예요. 자동 이동을 켜면 코스와 타이밍을 직접 골라요.','1인 · 15점','#aaf3ff','M3 3h18v18H3zM3 12h18M12 3v18M3 8h18M3 16h18'],
     pairsArcade:['복식 증강전','팀 증강을 골라 로봇 파트너와 함께 사용하세요.','1인 · 5점','#d4caff','M4 2v20M20 2v20M2 12h20M12 4l3 4-3 4-3-4zM12 12l3 4-3 4-3-4z'],
     online:['온라인 대전','초대 링크나 방 코드로 친구와 각자의 기기에서 맞붙으세요.','온라인 · 2~4인','#92caff','M12 2a10 10 0 1 0 .01 0M2 12h20M12 2c-6 6-6 14 0 20M12 2c6 6 6 14 0 20'],
     duo:['둘이서',matchMedia('(pointer:coarse)').matches?'한 화면으로 실시간 대결! 가로로 놓고 왼쪽은 1P, 오른쪽은 2P를 맡으세요.':'키보드 하나로 실시간 대결! 아래는 WASD와 FGH, 위는 방향키와 JKL을 씁니다.','로컬 · 2인','#ffac99','M8 4a3 3 0 1 0 .01 0M17 4a3 3 0 1 0 .01 0M2 20v-2a6 6 0 0 1 12 0v2zM16 12q6 0 6 6v2h-5']
@@ -15433,9 +15575,14 @@ const CourtUI=(()=>{
     if(friend.active)return;
     cancelStroke();guideSample=null;
     if(practice)practice.followingDemo=false;
-    game.autoMove=offline.autoMove=$('#autoMove').checked=autoMove;
-    reservation=$('#reserveShot').checked=reserve&&!autoMove;
-    save({autoMove,reservation});
+    if(game.soloPair){
+      game.pairMove=$('#autoMove').checked=autoMove;
+      save({pairMove:autoMove});
+    }else{
+      game.autoMove=offline.autoMove=$('#autoMove').checked=autoMove;
+      reservation=$('#reserveShot').checked=reserve&&!autoMove;
+      save({autoMove,reservation});
+    }
     difficulty(game.level);
     if(!mode)hud();
   }
@@ -15447,7 +15594,7 @@ const CourtUI=(()=>{
   $('#autoMove').onchange=e=>assistance(e.target.checked,reservation);
   $('#reserveShot').onchange=e=>assistance(offline.autoMove&&!e.target.checked,e.target.checked);
   $('#moveToggle').onclick=()=>{
-    if(!mode&&game.format==='single'&&(game.phase==='ready'||waitingFeed))
+    if(!mode&&(game.format==='single'||game.soloPair)&&(game.phase==='ready'||waitingFeed))
       assistance(!autoRunning(),reservation);
   };
   $('#autoBase').onchange=e=>{game.autoBase=offline.autoBase=e.target.checked;save({autoBase:game.autoBase})};
@@ -15742,7 +15889,7 @@ const CourtUI=(()=>{
     show($('#pointMap'),!!detail);
     show($('#warmMarks'),point&&series);
     show($('#warmRecord'),point&&series?.first);
-    show($('#moveToggle'),solo&&(ready||waitingFeed));
+    show($('#moveToggle'),(solo||game.soloPair&&!friend.active)&&(ready||waitingFeed));
     show($('#viewCycle'),ready&&!practice&&!game.duo);
     pressed($('#moveToggle'),autoRunning());
     text($('#moveLabel'),autoRunning()?'코스':'이동');
