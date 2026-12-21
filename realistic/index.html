@@ -6331,6 +6331,11 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'12.3.2',date:'2026.12.22',title:'라켓을 감싸는 손끝',items:[
+    ['1232-fingers','손가락이 그립을 따라 움직여요','위의 시점 비교에서 1인칭으로 서브를 보세요. 라켓이 기울어도 손가락이 손잡이를 따라 감기고, 타격 순간엔 그립을 더 단단히 쥐어요.'],
+    ['1232-kit','큰 걸음에도 깔끔한 유니폼','옆으로 길게 디디거나 클리어를 친 뒤 자세를 낮출 때 다리가 반바지를 뚫고 보이던 부분을 고쳤어요.'],
+    ['1232-arena','랠리 중에는 셔틀에 집중해요','대회장 관중석의 색과 자세를 다듬었어요. 공을 주고받는 동안 관중은 가만히 지켜보고, 점수가 나면 몸을 움직여 응원해요.']
+  ]},
   {version:'12.3.1',date:'2026.12.22',title:'콕을 보면서 코트도 더 오래',items:[
     ['1231-gaze','1인칭에서 코트를 더 오래 봐요','올라가는 콕을 화면 위쪽에 두고 필요한 만큼 고개를 들어요. 타점이 머리 위로 오면 라켓까지 따라가요. 위의 시점 비교에서 잠시 정지하고 높게 보기로 바꿔 보세요.'],
     ['1231-pair','등 뒤의 파트너가 받을 공인가요?','복식 1인칭에서 타점 안내를 쓰면 오른쪽 미니 코트에 노란 테두리가 떠요. 민트색 점은 나, 파란 점은 파트너예요. 테두리가 먼저 받을 선수를 알려 줘요.'],
@@ -7011,7 +7016,7 @@ const CommunityUI=(()=>{
       version.value=String(release);
       const r=Updates[release];
       show($('#patchMotion'),r.version==='10.0');
-      const views=r.items.some(([id])=>id==='123-eye'||id==='1231-gaze');
+      const views=r.items.some(([id])=>id==='123-eye'||id==='1231-gaze'||id==='1232-fingers');
       const clear=views||r.items.some(([id])=>id==='120-swing'||id==='121-clear');
       show($('#patchPreview'),clear||r.version.startsWith('11.'));
       show($('#sampleView'),views);
@@ -8132,11 +8137,11 @@ const Glass=(()=>{
       return;
     }
     vec3 q=pos;
-    if(M>=30){
+    if(M>=30&&cheer>0.){
       float phase=float(M)*23.719;
-      float wave=sin(time*2.51+phase);
-      q.y+=.021*wave+cheer*(.21+.16*sin(phase+time*10.));
-      q.x+=.041*wave+cheer*.067*sin(time*12.+phase);
+      float rise=tint.z*cheer;
+      q.y+=rise*(.056+.035*sin(phase+time*10.));
+      q.x+=rise*.054*sin(time*11.+phase);
     }
     if(flex>0. && abs(q.z)<.001 && abs(q.x)<3.03 && q.y>.74 && q.y<1.56){
       float x=q.x/3.05;
@@ -8158,7 +8163,7 @@ const Glass=(()=>{
   uniform int pass,venue;
   uniform float time;
   uniform bool lite,online,pairs,faces,portrait,eyeLevel;
-  uniform sampler2D shadows,mirror,atlas,hall,hallDepth;
+  uniform sampler2D shadows,mirror,atlas,hall,hallDepth,gallery;
   float sat(float x){return clamp(x,0.,1.);}
   float hash(vec2 p){
     vec3 s=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -8359,7 +8364,6 @@ const Glass=(()=>{
       vec3 enamel=rgb*(.49+.38*vert+.39*sat(NL));
       return enamel+vec3(.76,.88,1.)*(.37*shine+.085*fres);
     }
-    if(M>=30)return rgb*(.28+.253*hash(vec2(float(M),4.))+.119*sin(P.x*24.+P.z*25.));
     if(M==17)rgb*=.78+.22*noise(P.xz*21.);
     if(M==18||M==19){
       float u=abs(P.z)>11.?P.x:P.z;
@@ -8458,7 +8462,12 @@ const Glass=(()=>{
       if(eyeLevel)mesh*=.54;
       outColor=vec4(C,mesh);return;
     }else if(M==7)col=glass(V);
-    else if(M!=1)col=lit(n,V);
+    else if(M>=30){
+      // Keep the stand below the value of the cork and the far kits.
+      vec4 fan=texture(gallery,C.xy);
+      if(fan.a<.38)discard;
+      col=fan.rgb*(.34+.16*hash(vec2(float(M),4.)));
+    }else if(M!=1)col=lit(n,V);
     if(pass!=1){
       float farAway=smoothstep(7.,27.,length(P-eye));
       vec3 fog=venue==0?vec3(.68,.786,.823):vec3(.163,.214,.397);
@@ -8496,7 +8505,7 @@ const Glass=(()=>{
       if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
       gl.useProgram(pr);
       this.u={};
-      for(const name of ['vp','eye','time','pass','lite','online','pairs','faces','portrait','eyeLevel','venue','cheer','flex','netX','shoeA','shoeB','shoeC','shoeD','shoeE','shoeF','shoeG','shoeH','size','shadows','mirror','atlas','hall','hallDepth','nearP','farP','ball'])
+      for(const name of ['vp','eye','time','pass','lite','online','pairs','faces','portrait','eyeLevel','venue','cheer','flex','netX','shoeA','shoeB','shoeC','shoeD','shoeE','shoeF','shoeG','shoeH','size','shadows','mirror','atlas','hall','hallDepth','gallery','nearP','farP','ball'])
         this.u[name]=gl.getUniformLocation(pr,name);
       gl.uniform1i(this.u.shadows,0);gl.uniform1i(this.u.mirror,1);
       // Use a complete, separate sampler binding while writing to each
@@ -8504,6 +8513,7 @@ const Glass=(()=>{
       this.empty=this.target(1,1,false).tex;
       Shape.targets(this,light,true);
       gl.uniform1i(this.u.atlas,2);gl.uniform1i(this.u.hall,3);gl.uniform1i(this.u.hallDepth,4);
+      gl.uniform1i(this.u.gallery,5);
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D,this.atlas=gl.createTexture());
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -8596,6 +8606,14 @@ const Glass=(()=>{
         gl.bindFramebuffer(gl.FRAMEBUFFER,target?.fb||null);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       };
+      if(world.venue===2&&!this.gallery){
+        bind(5,this.gallery=gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,3);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,Venues.gallery());
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
+      bind(5,this.gallery||this.empty);
       bind(0,this.empty);bind(1,this.empty);bind(3,this.empty);bind(4,this.empty);
       const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
       if(this.light||this.hall?.w!==w||this.hall.h!==h){
@@ -8635,6 +8653,71 @@ const Glass=(()=>{
 const Venues=(()=>{
   'use strict';
   const mint=0xb6ffea,pink=0xff8c62,steel=0x46545d,black=0x131e28;
+  // One locally painted sheet per renderer. These small silhouettes stay
+  // low-contrast against the far players, especially at eye level.
+  function gallery(){
+    const sheet=document.createElement('canvas');sheet.width=sheet.height=512;
+    const g=sheet.getContext('2d');
+    g.lineCap=g.lineJoin='round';
+    const oval=(x,y,w,h,fill)=>{
+      g.fillStyle=fill;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill();
+    };
+    const stroke=(x,y,u,v,r,c)=>{
+      g.strokeStyle=c;g.lineWidth=r;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();
+    };
+    const ramp=(a,b,c)=>{
+      const l=g.createLinearGradient(0,a,0,b);
+      l.addColorStop(0,c);l.addColorStop(1,'#17263d');return l;
+    };
+    for(let i=0;i<32;i++){
+      g.save();g.translate((i%8)*64+32,Math.floor(i/8)*128);
+      g.beginPath();g.rect(-28,4,56,120);g.clip();
+      const ink=['#304568','#376b7a','#9e5851','#4a7291','#79a2a7','#267373','#c6bbae','#424862'][i%8];
+      const face=['#c58b69','#edbe97','#945844','#dda37e'][(i*3+Math.floor(i/8))%4];
+      const hair=['#181d2a','#301e23','#54332a','#231c27'][(i+Math.floor(i/5))%4];
+      const slim=i%3===0,lean=i%7-3,long=i%6===1||i%6===4;
+      const top=ramp(42,95,ink),cloth=ramp(85,117,'#384764');
+      for(const s of [-1,1]){
+        stroke(s*8,84,s*11,118,15,cloth);
+        stroke(s*11,119,s*13,119,8,'#1b2636');
+      }
+      if(long)oval(lean,38,11,18,hair);
+      // Collar, shoulder folds and the lit edge of a sleeve.
+      const w=slim?14:17;
+      g.fillStyle=top;g.beginPath();g.moveTo(-w+2,89);
+      g.quadraticCurveTo(-w+3,75,lean-w-1,54);
+      g.quadraticCurveTo(lean-w-1,45,lean,44);
+      g.quadraticCurveTo(lean+w+1,45,lean+w+1,54);
+      g.quadraticCurveTo(w-3,75,w-2,89);g.closePath();g.fill();
+      oval(lean,45,8,4,'#08192b83');
+      oval(lean,42,5,5,ramp(38,52,face));
+      stroke(lean-w+4,50,lean-8,47,1.3,'#f5fffb6b');
+      if(i%4===1)stroke(lean-11,56,lean+11,62,3,'#90c7dd72');
+      if(i%4===3)stroke(lean+8,56,lean+10,56,3,'#bdeee47a');
+      for(const s of [-1,1]){
+        const cheer=i>=25&&(i>=29||s===1),clap=i%6===0&&!cheer;
+        const a=lean+(w-3)*s,b=s*(cheer?23:w+4);
+        const e=cheer?34:clap?65:71,f=cheer?11:clap?53:76-(i%3)*3;
+        const c=s*(cheer?19+(i%4):clap?4:6)+(!clap&&!cheer?lean:0);
+        stroke(b,e,c,f,7.2,ramp(Math.min(e,f)-5,Math.max(e,f)+19,face));
+        stroke(a,52,b,e,10,top);
+        stroke(a,50,b,e-2,2,'#daebff24');
+        oval(c,f,4.2,4.8,ramp(f-5,f+19,face));
+      }
+      // A few profiles and hairstyles break up neighbouring rows.
+      const side=i%3-1;
+      g.translate(lean,31);g.rotate(lean*.046);
+      oval(0,-2,9.8,11,hair);
+      if(i%5===3)oval(-6,-11,4.8,4.8,hair);
+      oval(0,1,8.4,10.5,ramp(-5,22,face));
+      oval(0,-6,9.6,i%4===2?7.6:5.8,hair);
+      stroke(-8,-6,side-6,-1,3,hair);
+      for(const s of [-1,1])stroke(side+3*s,.8,side+4*s,.6,1.5,'#261e2a99');
+      stroke(side-1,6,side+1,6,1,'#532a327a');
+      g.restore();
+    }
+    return sheet;
+  }
   function build(m,id,rnd,pick){
     const day=!id||id===3,tour=id===2;
     function wall(end,s){
@@ -8702,30 +8785,16 @@ const Venues=(()=>{
           for(let j=-15;j<=15;j++){
             if(Math.abs(j)===8||rnd()<.042)continue;
             const x=j*.461+rnd()*.096,y=h+.78+rnd()*.166,k=30+Math.floor(24*rnd());
-            const tee=pick([0x345074,0xc35139,0x1f526e,0xc4bfac,0x323441,0x7b878b,0x398f89,0x385691]);
-            const tone=pick([0xd89e71,0xbb835c,0xf0bb97,0x975842]);
-            const cap=pick([0x282126,0x15191f,0x201c22,0x503a2d,0xaf7541]);
-            const part=(a,b,c,e,f,t,ink,front)=>{
-              m.quad(p(x+a-c,y+b,d+front),p(x+a+c,y+b,d+front),
-                p(x+e+t,y+f,d+front),p(x+e-t,y+f,d+front),ink,k);
-            };
-            const lean=(rnd()-.5)*.085;
-            part(0,-.54,.159,lean*.67,-.227,.21,tee,.045);
-            part(lean*.67,-.227,.21,lean,-.148,.102,tee,.045);
-            part(lean,-.162,.047,lean,-.071,.064,tone,.049);
-            part(lean,-.111,.04,lean,-.05,.078,tone,.05);
-            part(lean,-.05,.078,lean,.046,.09,tone,.05);
-            part(lean,.022,.094,lean,.08,.084,cap,.055);
-            part(lean,.08,.084,lean,.116,.042,cap,.055);
-            const up=rnd()<.197;
-            for(let t of [-1,1]){
-              const a=lean*.67+.175*t,b=a+.061*t;
-              const c=up?.305*t:.056*t,e=up?.165:-.42;
-              part(a,-.194,.029,b,up?-.077:-.36,.047,tee,.052);
-              part(b,up?-.077:-.36,.034,c,e,.024,tone,.062);
-              part(c,e-.016,.03,c,e+.043,.023,tone,.062);
-              part(t*.107,-.77,.059,t*.105,-.51,.091,0x2c3849,.084);
-            }
+            const person=Math.floor(32*rnd()),w=.237+.036*rnd();
+            const a=person%8*64,b=Math.floor(person/8)*128;
+            const near=d+.04+.052*rnd();
+            // Two triangles per spectator. Upper corners carry the wave,
+            // feet stay on the step. Inset the UVs around each cell.
+            const n=end?[0,0,-s]:[-s,0,0],flip=rnd()<.5?1:-1;
+            const corner=(dir,top)=>m.vertex(p(x+w*dir,top?y+.261:h-.049,near),n,
+              [(a+32+dir*flip*28)/512,(b+(top?4:124))/512,top],k);
+            corner(-1,0);corner(1,0);corner(1,1);
+            corner(-1,0);corner(1,1);corner(-1,1);
           }
         }
         for(const y of [1.16,4.11,4.26,6.98]){
@@ -8802,7 +8871,7 @@ const Venues=(()=>{
       }
     }
   }
-  return {build,scoreboard};
+  return {build,scoreboard,gallery};
 })();
 
 const Coast=(()=>{
@@ -8934,12 +9003,39 @@ const Studio=(()=>{
     v[i+6]=(second?.75:.5)+.25*(u+88)/176;
     v[i+7]=.5+(90+d)/440;v[i+8]=colour(dye,a);v[i+9]=20;
   }
+  const lengths=HAIR_GUIDES.hand.map(j=>j.slice(1).map((p,i)=>Shape.len(sub(p,j[i]))));
+  // Tint joints in bind space once per skin and mesh, before the fingers
+  // bend. A soft shadow separates adjacent fingers.
+  function fingerTint(v,i,bone){
+    if(!bone)return;
+    const f=Math.floor((bone-1)/3),j=(bone-1)%3;
+    const joints=HAIR_GUIDES.hand[f],a=joints[j],b=joints[j+1];
+    const axis=unit(sub(b,a));
+    const along=dot(sub([v[i],v[i+1],v[i+2]],a),axis);
+    const len=lengths[f][j],t=along/len;
+    const dorsal=f?axis[2]*v[i+4]-axis[1]*v[i+5]:v[i+3];
+    const edge=1-smooth(.05,.92,Math.abs(dorsal));
+    const fold=smooth(6,0,Math.abs(along))+
+      (j<2?smooth(6,0,Math.abs(along-len)):0);
+    const nail=j===2?smooth(.33,.68,dorsal)*smooth(.21,.49,t)*smooth(.99,.81,t):0;
+    const warmth=[1,.8,.72];
+    for(let k=0;k<3;k++){
+      const c=v[i+6+k]*(1-.095*edge-.115*fold);
+      v[i+6+k]=c+(warmth[k]-c)*.195*nail;
+    }
+  }
   function prepare(model,id,dye){
     const v=new Float32Array(model.size*10),src=model.pos;
     for(let i=0,j=0;i<v.length;i+=10,j+=9){
       const x=src[j],y=src[j+1],z=src[j+2],a=src[j+8];
       v[i]=x;v[i+1]=y;v[i+2]=z;
       v[i+3]=src[j+3];v[i+4]=src[j+4];v[i+5]=src[j+5];
+      if(id===7&&y>-216){
+        // Leave the hidden edge of the thigh inside the split hem as the
+        // hip rotates. Only taper the covered end, in bind coordinates.
+        const inset=.76+.24*smooth(-146,-216,y);
+        v[i]*=inset;v[i+2]*=inset;
+      }
       if(id<=2)tintFace(v,i,x,y,z,a,dye,id===2);
       if(id===3)jersey(v,i,x,y,z,a,dye,model.panel[i/10]);
       if(id>=6&&id<=8){
@@ -8954,6 +9050,8 @@ const Studio=(()=>{
             const skin=v[i+6+k],warm=[1,.73,.62][k];
             v[i+6+k]=(skin+(warm-skin)*(.13*palm+.043*side))*(1-.17*crease);
           }
+          const pair=Math.round(src[j+7]*255);
+          fingerTint(v,i,src[j+6]<.5?pair>>4:pair&15);
         }
         v[i+9]=10;
       }
@@ -9166,7 +9264,37 @@ const Studio=(()=>{
     }
     return {x,y,z,wrist,dir:unit(sub(wrist,elbow)),shaft};
   }
-  const curls=[[1.04,2.13,2.9],[1.13,2.21,3.19],[1.18,2.23,3.21],[1.2,2.04,2.68]];
+  // Millimetres along the handle, with room between the index and middle
+  // fingers for the thumb. The little finger lies over the flared end.
+  const lanes=[0,38,5,-15,-33],pads=[0,8.45,8.9,8,6.7];
+  function wrapFinger(frame,f,tension){
+    // Project the knuckle onto the handle's cross section in palm space.
+    // (-4,71,30) is the grasp point used by grasp() and bevel().
+    const u=dot(frame.shaft,frame.x),v=dot(frame.shaft,frame.y);
+    const [x,y,z]=HAIR_GUIDES.hand[f][0],bones=lengths[f];
+    const along=(x+4)*u+(y-71)*v;
+    const slope=(lanes[f]-along)/(bones[0]+bones[1]+bones[2]);
+    const radial=Math.sqrt(Math.max(0,1-slope*slope));
+    let q=(y-71)*u-(x+4)*v,h=z-30,r=Math.hypot(q,h);
+
+    // A straight phalanx spans a chord. Fit its middle to the tape,
+    // then curl the thinner tip around the same handle at full length.
+    const tape=(f===4?18.7:18.2)+.96*(1-clamp(tension));
+    const mid=Math.hypot(tape+pads[f],bones[1]*radial*.5);
+    const tip=tape+pads[f]*.81;
+    const run=bones[2]*radial-Math.sqrt(mid*mid-tip*tip);
+    const end=Math.hypot(tip,Math.max(0,run));
+    return bones.map((len,i)=>{
+      const reach=len*radial;
+      const next=Math.max(Math.abs(r-reach),Math.min(r+reach,i===2?end:mid));
+      const cos=Math.max(-1,Math.min(1,(r*r+next*next-reach*reach)/(2*r*next)));
+      const sin=Math.sqrt(Math.max(0,1-cos*cos));
+      const a=(q*cos-h*sin)*next/r,b=(q*sin+h*cos)*next/r;
+      const side=(a-q)/len,up=(b-h)/len;
+      q=a;h=b;r=next;
+      return [slope*u-side*v,slope*v+side*u,up];
+    });
+  }
   const thumb=[[.55,-.12,.82],[.08,.60,.77],[-.76,.65,-.065]];
   // The backhand thumb rests along a bevel, not a fixed direction in
   // the palm. Solve the two proximal bones with the pad on the grip.
@@ -9175,7 +9303,7 @@ const Studio=(()=>{
     const u=dot(shaft,x),v=dot(shaft,y);
     const tip=[-4+76*u+21*v,71+76*v-21*u,42.5];
     const distal=unit([u-.12*v,v+.12*u,-.075]);
-    const [a,b,c]=joints.slice(1).map((p,i)=>Shape.len(sub(p,joints[i])));
+    const [a,b,c]=lengths[0];
     const gap=sub(mad(tip,distal,-c),joints[0]),d=Shape.len(gap),axis=unit(gap);
     const pole=[.17,-1,.19],out=unit(mad(pole,axis,-dot(pole,axis)));
     const run=(a*a-b*b+d*d)/(2*d);
@@ -9184,21 +9312,21 @@ const Studio=(()=>{
   }
   // Two opposed, bent fingers meet the feather rim. Precompute their
   // bends in palm space, keeping all three phalanges at bind length.
-  function fingerPose(joints,tip,pole){
-    const lengths=joints.slice(1).map((p,i)=>Shape.len(sub(p,joints[i])));
+  function fingerPose(f,tip,pole){
+    const joints=HAIR_GUIDES.hand[f];
     function joint(origin,l,r){
       const v=sub(tip,origin),d=Shape.len(v),axis=unit(v);
       const reach=(l*l-r*r+d*d)/(2*d);
       const bend=unit(mad(pole,axis,-dot(pole,axis)));
       return mad(mad(origin,axis,reach),bend,Math.sqrt(Math.max(0,l*l-reach*reach)));
     }
-    const [a,b,c]=lengths;
+    const [a,b,c]=lengths[f];
     const first=joint(joints[0],a,Math.sqrt(b*b+c*c+b*c));
     const second=joint(first,b,c);
     return [sub(first,joints[0]),sub(second,first),sub(tip,second)].map(unit);
   }
-  const holding=[fingerPose(HAIR_GUIDES.hand[0],[24,104,34],[1,0,.7]),
-    fingerPose(HAIR_GUIDES.hand[1],[24,122,34],[0,1,0])];
+  const holding=[fingerPose(0,[24,104,34],[1,0,.7]),
+    fingerPose(1,[24,122,34],[0,1,0])];
   function hand(m,q,k,frame,pinch,thumbGrip,tension,tone){
     const {wrist,x,y,z}=frame;
     const world=([a,b,c])=>mad(mad(mul(x,a),y,b),z,c);
@@ -9209,15 +9337,16 @@ const Studio=(()=>{
       const joints=HAIR_GUIDES.hand[f];
       let p=mad(wrist,world(joints[0]),.001);
       const pin=weight&&holding[f];
+      const wrap=f&&k>0?wrapFinger(frame,f,tension):null;
       for(let i=0;i<3;i++){
-        const a=joints[i],d=sub(joints[i+1],a),len=Math.sqrt(dot(d,d)),u=mul(d,1/len);
+        const a=joints[i],len=lengths[f][i],u=mul(sub(joints[i+1],a),1/len);
         let v;
         if(f===0){
           v=k<0?unit(mad(u,[0,0,1],.035*i)):unit(pad?Shape.lerp(thumb[i],pad[i],thumbGrip):thumb[i]);
-        }else{
-          const t=k>0?curls[f-1][i]+(tension-.31)*[.14,.23,.31][i]:
-            .135+(f-1)*.111+i*.343+weight*(.69+.4*i);
-          const spread=k>0?.054*(2-f):.082*(2-f);
+        }else if(wrap)v=wrap[i];
+        else{
+          const t=.135+(f-1)*.111+i*.343+weight*(.69+.4*i);
+          const spread=.082*(2-f);
           v=unit([spread,Math.cos(t),Math.sin(t)]);
         }
         // Join thumb and index at the skirt only until the release.
