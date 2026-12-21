@@ -414,6 +414,18 @@ article button,#clubDialog button{touch-action:pan-y}
 #swatches button{background:var(--tone);width:clamp(26px,3.6vw,34px);aspect-ratio:1;border-radius:50%;border:2px solid #122036;box-shadow:0 0 0 1px #ffffff47,inset 0 -4px 0 #0002;position:relative;touch-action:pan-y}
 #swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--mint)}
 #swatches button[aria-pressed=true]:after{content:"";position:absolute;width:10px;height:5px;border:solid white;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg);filter:drop-shadow(0 0 2px #000)}
+#swatches [data-cut]{padding:0;background:linear-gradient(#354963,#243551);border-radius:26%}
+#swatches [data-cut]::before{
+  content:"";position:absolute;inset:6% 2%;pointer-events:none;
+  clip-path:polygon(34% 0,42% 9%,58% 9%,66% 0,86% 10%,100% 37%,81% 48%,77% 39%,78% 100%,22% 100%,23% 39%,19% 48%,0 37%,14% 10%);
+  background:linear-gradient(72deg,var(--ink) 21%,transparent 22%),
+    linear-gradient(-72deg,var(--ink) 21%,transparent 22%),var(--print),var(--tone)
+}
+#swatches [data-cut=sash]{--print:linear-gradient(145deg,transparent 46%,var(--edge) 47% 58%,var(--ink) 59% 64%,transparent 65%)}
+#swatches [data-cut=sides]{--print:linear-gradient(77deg,var(--edge) 30%,transparent 31%),linear-gradient(-77deg,var(--edge) 30%,transparent 31%)}
+#swatches [data-cut=chevron]{--print:linear-gradient(26deg,transparent 43%,var(--edge) 44% 55%,transparent 56%) left/51% 100% no-repeat,
+  linear-gradient(-26deg,transparent 43%,var(--edge) 44% 55%,transparent 56%) right/51% 100% no-repeat}
+#swatches [data-cut][aria-pressed=true]:after{right:-2px;bottom:1px;width:8px;height:4px;border-color:var(--mint);filter:drop-shadow(0 1px 1px #061b2a)}
 #lookCancel{background:#ffffff17;border-radius:22px}
 #hud.duo .movement,#hud.duo .shots,#hud.duo #pad{display:none}
 .duoHelp{display:flex;gap:10px;align-items:center;background:#0c1835db;border-radius:14px;padding:10px 14px;font-size:14px;white-space:nowrap}
@@ -6319,6 +6331,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'12.3.1',date:'2026.12.22',title:'콕을 보면서 코트도 더 오래',items:[
+    ['1231-gaze','1인칭에서 코트를 더 오래 봐요','올라가는 콕을 화면 위쪽에 두고 필요한 만큼 고개를 들어요. 타점이 머리 위로 오면 라켓까지 따라가요. 위의 시점 비교에서 잠시 정지하고 높게 보기로 바꿔 보세요.'],
+    ['1231-pair','등 뒤의 파트너가 받을 공인가요?','복식 1인칭에서 타점 안내를 쓰면 오른쪽 미니 코트에 노란 테두리가 떠요. 민트색 점은 나, 파란 점은 파트너예요. 테두리가 먼저 받을 선수를 알려 줘요.'],
+    ['1231-gallery','높게 봐도 선수는 조금 더 가까이','가로 화면의 높게 시점을 코트 쪽으로 옮겼어요. 양쪽 뒷선과 네 선수를 함께 보면서 높은 클리어가 내려오는 길을 읽어 보세요.'],
+    ['1231-shirt','라커룸에 유니폼이 한눈에','색을 고르기 전에 셔츠 모양으로 사선 띠, 옆선, V자 패턴을 비교할 수 있어요.']
+  ]},
   {version:'12.3',date:'2026.12.22',title:'내 눈높이에서, 코트 위에서',items:[
     ['123-eye','라켓을 든 선수의 눈으로','위의 시점 비교에서 서브와 리턴을 보세요. 잠시 정지한 뒤 높게 보기를 누르면 같은 순간을 위에서 볼 수 있어요. 실제 경기에서는 서브 전 시점 버튼이나 내 설정에서 골라요.'],
     ['123-map','등 뒤의 파트너도 보여요','1인칭 오른쪽 작은 코트에서 민트는 나, 파랑은 파트너, 주황은 상대, 노랑은 셔틀이에요. 화면 밖의 콕은 화살표가 가리켜요. 시선이 돌아가도 이동과 코스 방향은 그대로예요.'],
@@ -6993,7 +7011,7 @@ const CommunityUI=(()=>{
       version.value=String(release);
       const r=Updates[release];
       show($('#patchMotion'),r.version==='10.0');
-      const views=r.items.some(([id])=>id==='123-eye');
+      const views=r.items.some(([id])=>id==='123-eye'||id==='1231-gaze');
       const clear=views||r.items.some(([id])=>id==='120-swing'||id==='121-clear');
       show($('#patchPreview'),clear||r.version.startsWith('11.'));
       show($('#sampleView'),views);
@@ -7781,6 +7799,9 @@ const Club=(()=>{
       ['묶음',0x211c2b],['골드',0xe9b755]
     ]]
   ];
+  // Keep the printed jersey and its locker-room swatch on the same cut.
+  const shirtCuts=['sash','sides','chevron','sides','chevron','sash'];
+  function shirtCut(index){return shirtCuts[index]||'sash'}
   function look(saved={}){
     const result={};
     for(const [k,,choices] of wardrobe){
@@ -7817,7 +7838,7 @@ const Club=(()=>{
     for(let i=0;i<16;i+=4){a[i]+=x*a[i+3];a[i+1]+=y*a[i+3]}
     return cam;
   }
-  return {cards,deal,reserve,pick,wardrobe,look,style,hex,fitting};
+  return {cards,deal,reserve,pick,wardrobe,shirtCut,look,style,hex,fitting};
 })();
 if(typeof module!=='undefined')module.exports=Club;
 
@@ -7997,10 +8018,10 @@ const Prints=(()=>{
       }
       // The same six saved colours now have three cuts. Use large printed
       // blocks for distant players, keeping the back number on plain cloth.
-      const cut=custom?[0,1,2,1,2,0][Math.max(0,Club.wardrobe[0][2].findIndex(v=>v[1]===shirt[1]))]:away?1:0;
+      const cut=custom?Club.shirtCut(Club.wardrobe[0][2].findIndex(v=>v[1]===shirt[1])):away?'sides':'sash';
       c.save();
       if(!front){c.translate(512,0);c.scale(-1,1)}
-      if(cut===0){
+      if(cut==='sash'){
         // An enamel sash wraps down from the right armhole to the hip.
         const y=front?150:244;
         panel([512,y-26,[0,435],[0,512],[93,512],[512,y+70]],ink);
@@ -8011,7 +8032,7 @@ const Prints=(()=>{
           const x=340+13*i;
           panel([x,y+165-12*i,[x+6,y+155-12*i],[x-1,y+186-13*i],[x-6,y+193-13*i]],white,.6);
         }
-      }else if(cut===1){
+      }else if(cut==='sides'){
         // The red and yellow kits have a high-contrast split at the side.
         for(const s of [-1,1]){
           c.save();c.translate(256,0);c.scale(s,1);
@@ -10720,8 +10741,8 @@ const CourtCameras=(()=>{
     const {width,height,left,right,top,bottom,stage,lift=0,lanes}=display(d,aspect);
     const fixed=d.lowMotion||!d.transitions;
     const room=aspect/(stage||1),portrait=smooth((1.12-room)/.59);
-    const y=mix(7.36,12.8,portrait),z=mix(15.83,17.8,portrait);
-    const aim=mix(5.18,1.4,portrait),length=Math.hypot(y-aim,z);
+    const y=mix(6.27,12.8,portrait),z=mix(14.86,17.8,portrait);
+    const aim=mix(5.53,1.4,portrait),length=Math.hypot(y-aim,z);
     const c=z/length,s=(y-aim)/length;
     const depth=(h,r)=>(z-r)*c+(y-h)*s;
     const up=(h,r)=>((h-y)*c+(z-r)*s)/depth(h,r);
@@ -10739,7 +10760,9 @@ const CourtCameras=(()=>{
     }
     const across=side*room*depth(1.88,7.06)/half;
     const fit=(h,r,margin)=>(base-upper-margin)/Math.max(.1,bottomLine+up(h,r));
-    const cap=fixed?12.65:mix(5.21,6.75,portrait);
+    // Leave headroom for routine clears in the resting frame. Only
+    // a higher projected arc should ask the lens to move further back.
+    const cap=fixed?12.65:mix(6.09,6.75,portrait);
     const size=Math.min(across,fit(cap,-6.7,0),fit(cap,6.7,0));
     if(!fixed){
       const flight=g.phase==='play'?g.flight:null;
@@ -10770,6 +10793,8 @@ const CourtCameras=(()=>{
     const p=g.you,m=p.body;
     const portrait=smooth((1.1-aspect)/.61);
     const ready=g.phase==='ready'||g.phase==='service';
+    const cy=stage?.5:.5-.065*portrait+(top-bottom)*.32/height;
+    const fov=mix(fixed?71:75,94,portrait)*rad;
     const serve=ready&&g.serving===p;
     const receiving=ready&&g.server===-1;
     const h=fixed?1.64:clamp(1.64+.3*m.hop-.16*m.extend-.09*m.low-.17*m.down+
@@ -10791,7 +10816,26 @@ const CourtCameras=(()=>{
       }
       const forward=smooth((dz+.64)/.9);
       const close=1-smooth((range-.3)/1.15);
-      pitch=clamp(elevation*(.72+.08*close),-26*rad,52*rad);
+      pitch=elevation*(.72+.08*close);
+      if(elevation>0&&g.phase==='play'&&Number.isFinite(b.vy)){
+        // Leave the shuttle in the upper third. Aim higher only when
+        // necessary to keep the cork away from the edge of the display.
+        const inward=smooth((5-range)/3.4);
+        const margin=Math.min(.31,.142+top/height+.073*inward);
+        const sight=Math.atan(2*Math.tan(fov*.5)*Math.max(.12,cy-margin));
+        // Estimate the change of viewing angle from current motion only.
+        // Moving with the player matters when chasing a deep clear.
+        const along=(dx*(b.vx-p.vx)-dz*(b.vz-p.vz))/Math.max(.18,range);
+        const climb=(range*b.vy-dy*along)/Math.max(.27,range*range+dy*dy);
+        const lead=Number.isFinite(climb)?clamp(climb,0,1.48)*.125:0;
+        const level=elevation*.33;
+        const extra=elevation-sight-level+lead;
+        const guard=level+.5*(extra+Math.hypot(extra,.065));
+        // Avoid pitching through the current aim as a rising shot
+        // passes eye height. Stay close to the old gaze for low drives.
+        pitch=mix(pitch,guard,smooth((elevation-.055)/.29));
+      }
+      pitch=clamp(pitch,-26*rad,52*rad);
       // Let a high lob pass overhead without turning the player around.
       // For drives and passes behind the shoulder, ease back towards goal.
       pitch*=Math.max(forward,smooth((dy-.16)/.85));
@@ -10817,8 +10861,7 @@ const CourtCameras=(()=>{
     const forward=[flat*Math.sin(a.yaw),Math.sin(a.pitch),-flat*Math.cos(a.yaw)];
     const side=unit(cross(forward,Y)),up=cross(side,forward);
     const cx=.5+(left-right)*.5/width;
-    const cy=stage?.5:.5-.065*portrait+(top-bottom)*.32/height;
-    const cam=camera(eye,add(eye,forward),mix(71,94,portrait)*rad,aspect,cx,cy);
+    const cam=camera(eye,add(eye,forward),fov,aspect,cx,cy);
     // Bring the near clipping plane from 8 to 5 cm only for this lens.
     // A label under or behind the eye has no useful HUD coordinates.
     cam.matrix[14]+=.06;
@@ -10839,7 +10882,7 @@ const CourtCameras=(()=>{
 
   // A straight court plan remains stable when the player looks overhead.
   // All positions are current. No trajectory samples or predicted targets.
-  function map(c,w,h,cam,g){
+  function map(c,w,h,cam,g,pose){
     const {top,right,bottom,stage}=cam.safe;
     const short=cam.phone&&h<w;
     const size=short?clamp(h*.173,56,83):clamp(h*(cam.phone?.127:.178),82,146);
@@ -10847,9 +10890,18 @@ const CourtCameras=(()=>{
     const x=w-right-side-(cam.phone?22:36);
     const y=short&&!stage?top+(h-top-bottom)*.334:(h+top-bottom)*.5;
     const scale=size/13.4;
-    const ball=g.ball&&cam.project(Shape.point(g.ball));
-    const cross=ball&&ball[2]>.05&&Math.abs(ball[0]*w-x)<side+32&&Math.abs(ball[1]*h-y)<half+32;
-    c.save();c.translate(x,y);c.globalAlpha=cross?.18:1;
+    // The map stays still; fade the ink as the string bed, hand or
+    // cork passes it. Depth rejects a grip behind the camera.
+    function hideAt(world,pad){
+      if(!world)return 0;
+      const [u,v,d]=cam.project(world);
+      if(d<=.05)return 0;
+      const gap=Math.max(Math.abs(u*w-x)-side,Math.abs(v*h-y)-half);
+      return 1-smooth((gap-pad)/22);
+    }
+    const overlap=Math.max(hideAt(g.ball&&Shape.point(g.ball),27),
+      hideAt(pose?.tip,24)*.82,hideAt(pose?.grip,18)*.65);
+    c.save();c.translate(x,y);c.globalAlpha=1-.86*overlap;
     c.lineCap=c.lineJoin='round';
     const pad=short?6:9;
     c.fillStyle='#061e32bc';
@@ -10874,6 +10926,19 @@ const CourtCameras=(()=>{
       dot(g.mate,r,'#368caa','#aff2ff');
     }
     dot(g.you,r+.96,'#77ffe2','#f5fffd');
+    // Mirror the court's gold receiver mark even if the partner is
+    // behind the viewer. A hollow arc keeps the two team colours distinct.
+    if(g.doubles&&!g.replaying&&g.guide&&g.phase==='play'&&g.last===-1){
+      const p=g.receiver;
+      if(p&&!(p.dazed>0||p.bump>0)){
+        const u=clamp(p.x*scale,-side,side),v=clamp(p.z*scale,-half,half);
+        for(const start of [0,Math.PI]){
+          c.beginPath();c.arc(u,v,r+3.3,start+.12*Math.PI,start+.88*Math.PI);
+          c.strokeStyle='#13253b';c.lineWidth=3.6;c.stroke();
+          c.strokeStyle='#ffdf62';c.lineWidth=2;c.stroke();
+        }
+      }
+    }
     const shuttle=g.ball||(g.phase==='ready'||g.phase==='service'?g.servePoint():null);
     if(shuttle)dot(shuttle,r*.71,'#ffdf62');
     c.restore();
@@ -11483,7 +11548,7 @@ const Visual=(()=>{
       c.fillStyle=grad;c.fillRect(x-r,y-r,r*2,r*2);
     };
     const b=g.ball,occupied=g.doubles?[]:null;
-    if(cam.firstPerson)CourtCameras.map(c,w,h,cam,g);
+    if(cam.firstPerson)CourtCameras.map(c,w,h,cam,g,poses?.[0]);
     // Project the service targets onto the floor but keep both rings
     // legible through the tape and the mesh from the low baseline lens.
     if(!b&&(!g.doubles||g.myTurn)&&(!g.network||g.aimDoubles&&g.guide&&!g.replaying)&&(g.duo||g.server===1)){
@@ -15532,11 +15597,17 @@ const CourtUI=(()=>{
   $('#lookBody').onclick=()=>focusPlayer(false);
   function swatches(){
     model.equip(Club.style(draft));
+    const swatch=(key,name,[label,c,trim,ink],i)=>{
+      const hex=Club.hex;
+      const tone=key==='shirt'?hex(c)+';--edge:'+hex(trim)+';--ink:'+hex(ink):
+        trim&&key!=='tone'?'linear-gradient(136deg,'+hex(c)+' 65%,'+hex(trim)+' 66%)':hex(c);
+      const pattern=key==='shirt'?' data-cut="'+Club.shirtCut(i)+'"':'';
+      return '<button style="--tone:'+tone+'" aria-pressed="'+(draft[key]===i)+'" aria-label="'+name+' '+label+
+        '" data-slot="'+key+'" data-n="'+i+'"'+pattern+'></button>';
+    };
     $('#swatches').innerHTML=Club.wardrobe.map(([key,name,items])=>
       '<section><strong>'+name+'<small>'+items[draft[key]][0]+'</small></strong>'+
-      items.map(([label,c,trim],i)=>'<button style="--tone:'+(trim&&key!=='tone'?
-        'linear-gradient(136deg,'+Club.hex(c)+' 65%,'+Club.hex(trim)+' 66%)':Club.hex(c))+
-        '" aria-pressed="'+(draft[key]===i)+'" aria-label="'+name+' '+label+'" data-slot="'+key+'" data-n="'+i+'"></button>').join('')+'</section>').join('');
+      items.map((item,i)=>swatch(key,name,item,i)).join('')+'</section>').join('');
     needsRedraw=true;
   }
   $('#locker').onclick=()=>{
