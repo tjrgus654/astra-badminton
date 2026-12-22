@@ -1602,6 +1602,8 @@ article button,#clubDialog button{touch-action:pan-y}
   #filmHeader{top:max(7px,env(safe-area-inset-top))}
   #filmHeader strong,#filmHeader button{font-size:12px;min-height:32px;padding:7px 12px}
 }
+#matchViewer.scoreOnly{background:#091b30}
+#filmRematch{position:absolute;right:0;top:calc(100% + 6px);padding:6px 10px;border-radius:15px;font-weight:700;font-size:12px;background:#091b30ef;color:#a2ffe5;white-space:nowrap;pointer-events:none}
 #filmBadge{font-size:12px;line-height:1.4;font-weight:800;white-space:nowrap;color:var(--gold);background:#091b30e6;padding:7px 12px;border-radius:18px;margin-right:auto}
 .watchChoices{display:flex;gap:6px;margin-top:7px}
 #netPanel .watchChoices .fineButton{flex:1;min-height:35px;background:#a4e9ff12;color:#c5e9f7;padding:6px 3px;font-size:13px}
@@ -1703,6 +1705,14 @@ article button,#clubDialog button{touch-action:pan-y}
 /* Match result. The centre line is a tie, the dots jump to actual rallies. */
 .moments{display:grid;grid-template-columns:minmax(68px,1.08fr) 1fr 1fr;align-items:stretch;gap:6px;margin:8px 0}
 .moments[hidden]{display:none}
+.moments.withFinal{grid-template-columns:minmax(58px,1.08fr) repeat(3,minmax(0,1fr))}
+.moments .leadGraph span:last-child{display:block;width:100%}
+.moments .moment:disabled:after{display:none}
+.moments .moment:disabled strong{font-size:11px;color:#bcd0e2}
+@media(max-width:430px){
+  .moments.withFinal{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .moments.withFinal .leadGraph{grid-column:1/-1}
+}
 .moments button.leadGraph,#netPanel .moments button.leadGraph{
   display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:4px 8px;background:#08172dc2;
   border-radius:11px;min-width:0;width:100%;margin:0;min-height:44px;cursor:pointer;gap:1px
@@ -1845,7 +1855,7 @@ article button,#clubDialog button{touch-action:pan-y}
 #home .brand svg{width:1.56em;height:1.5em}
 #home .brand small{font-size:.3em;letter-spacing:.42em}
 #homeTools{gap:10px;min-width:0}
-#homeTools button,#homeCourt,#homeDock,#homeResume,#chooseGame,#courtHome{
+#homeTools button,#homeCourt,#homeDock,#homeResume,#homeRejoin,#chooseGame,#courtHome{
   background:var(--night,#0d1c32e8);box-shadow:inset 0 0 0 1px #e0f4ff42,0 5px 21px #08122640;
   color:white;border-radius:18px
 }
@@ -1865,7 +1875,7 @@ article button,#clubDialog button{touch-action:pan-y}
 #homeVenue{min-width:85px;text-align:center}
 #homeMenu{align-self:center;max-height:100%;display:flex;flex-direction:column;gap:var(--space);min-width:0}
 #mainChoices{display:grid;gap:var(--space);width:100%}
-#homeResume{min-height:44px;gap:8px;color:var(--gold);font-size:15px}
+#homeResume,#homeRejoin{min-height:44px;gap:8px;color:var(--gold);font-size:15px}
 #resumeScore{margin-right:5px;color:white;font-size:14px}
 #home .gameChoice{
   width:100%;overflow:hidden;position:relative;justify-content:space-between;padding:0 0 0 7.2%;text-align:left;
@@ -1902,6 +1912,9 @@ article button,#clubDialog button{touch-action:pan-y}
 #chooseGame small{font-size:12px;color:#deefff}
 #chooseGame b,#chooseGame button:not(#homeBack) svg{font:950 italic 23px/1 Arial;color:var(--mint);margin-bottom:6px}
 #chooseGame i{font-size:15px}
+#startChoice{text-align:center}
+#startChoice button{margin:8px 4px 0;min-height:40px;padding:6px 15px;border:1px solid #ffffff50;border-radius:11px;color:white;background:#143047;font-weight:750}
+#startChoice #startResume{background:var(--mint);color:#08202b}
 #startWarning{color:var(--gold);margin:12px 0 0;font-size:13px;text-align:center;word-break:keep-all}
 #home button:focus-visible{outline-offset:-4px}
 #courtHome,#dialogHome{font-size:14px;gap:5px;height:40px;padding-inline:14px;border-radius:24px}
@@ -1973,12 +1986,12 @@ article button,#clubDialog button{touch-action:pan-y}
   #chooseGame b,#chooseGame button:not(#homeBack) svg{margin-bottom:2px;font-size:17px}
   #chooseGame strong{font-size:14px}#chooseGame small{font-size:11px}
   #soloChoices,#practiceChoices{gap:6px}
-  #homeMenu:has(#homeResume:not([hidden])) #mainChoices .gameChoice{min-height:clamp(44px,15vh,80px)}
+  #homeMenu:has(:is(#homeResume,#homeRejoin):not([hidden])) #mainChoices .gameChoice{min-height:clamp(44px,15vh,80px)}
 }
 @media(max-width:650px) and (orientation:landscape),(max-width:360px){#homeDock svg{display:none}}
 @media(max-height:345px) and (orientation:landscape){
   #home #mainChoices .gameChoice{min-height:17.7vh}
-  #home:has(#chooseGame:not([hidden])) #homeDock,#homeMenu:has(#homeResume:not([hidden])) small{display:none}
+  #home:has(#chooseGame:not([hidden])) #homeDock,#homeMenu:has(:is(#homeResume,#homeRejoin):not([hidden])) small{display:none}
 }
 @media(max-width:389px){#profileCount{display:none}}
 @media(max-width:346px){
@@ -2272,6 +2285,7 @@ article button,#clubDialog button{touch-action:pan-y}
     </div>
     <div id="homeMenu">
       <div id="mainChoices">
+        <button id="homeRejoin" hidden>온라인 경기로 돌아가기</button>
         <button id="homeResume" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4z"/></svg><span id="resumeScore"></span> 이어하기</button>
         <button id="homeSolo" class="gameChoice">
           <span><strong>싱글 플레이</strong><small>단식 · 복식 · 라이벌 투어</small></span>
@@ -2335,7 +2349,10 @@ article button,#clubDialog button{touch-action:pan-y}
           <button id="homeCover"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="m5 13 4 5m1-5v6H4M19 11l-4-5m-1 5V5h6"/></svg><strong>복식 커버</strong><small>파트너 뒤 받치기</small></button>
           <button id="homeTeam"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg><strong>팀 플레이</strong><small>충돌 · 팀 스매시</small></button>
         </div>
-        <p id="startWarning" hidden></p>
+        <section id="startChoice" role="group" aria-labelledby="startWarning" hidden>
+          <p id="startWarning" role="status" hidden></p>
+          <button id="startResume">이어하기</button><button id="startNew">새 경기</button>
+        </section>
       </section>
       <div id="homeDock">
         <button id="homeLocker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3c-1 5-7 5-8 0Z"/></svg>라커룸</button>
@@ -2610,7 +2627,7 @@ article button,#clubDialog button{touch-action:pan-y}
             <div class="tallies"><span>단식 <b id="singleTally"></b></span><span>복식 <b id="doublesTally"></b></span></div>
             <div class="tallies" id="myRatings" hidden><span>단식 <b id="singleRating"></b></span><span>복식 <b id="doublesRating"></b></span></div>
           </div>
-          <div class="finePrint">v11부터 로그인하고 끝낸 온라인 대전만 집계해요. 같은 팀으로 AI와 겨룬 경기는 제외해요. 전적은 계정에, 의상과 다시보기는 이 기기에 저장돼요. 레이팅은 나에게만 보이고, 모든 자리가 서로 다른 계정인 경기만 반영해요.</div>
+          <div class="finePrint">v11부터 로그인하고 끝낸 온라인 대전만 집계해요. 같은 팀으로 AI와 겨룬 경기는 제외해요. 전적은 계정에, 의상과 다시보기는 이 기기에 저장돼요. 레이팅은 나에게만 보이고, 모든 자리에 서로 다른 계정이 있을 때 같은 조합은 최근 1시간에 최대 3경기까지 반영해요.</div>
           <section id="friendPanel" aria-labelledby="friendTitle">
             <b id="friendTitle">친구</b>
             <form id="friendForm">
@@ -2620,11 +2637,15 @@ article button,#clubDialog button{touch-action:pan-y}
             <div id="friendRequests"></div>
             <div id="friendList"></div>
             <div class="socialStatus" role="status" id="friendStatus"></div>
+            <div id="friendConfirm" role="group" aria-labelledby="friendStatus" hidden>
+              <button id="friendCancel" class="fineButton" type="button">취소</button>
+              <button id="friendProceed" class="fineButton caution" type="button">삭제 확인</button>
+            </div>
             <div class="finePrint">서로 추가하면 친구가 돼요. 최근 2분 안에 접속했거나 게임방에 있는 친구에게 방금 접속이 표시돼요.</div>
           </section>
           <div id="opsPanel" hidden><b>운영 통계 · 한국 시간 기준</b><small id="opsLive"></small>
             <div class="opsScroll"><table id="opsTable"></table></div>
-            <small class="finePrint">방문은 하루에 브라우저당 한 번 세요. 방 안 인원에는 대기 중인 사람도 포함돼요. 판수는 완료한 경기만 세고, 배포 확인용 경기는 제외해요.</small></div>
+            <small class="finePrint">방문은 하루에 브라우저당 한 번 세요. 방 안 인원에는 대기 중인 사람도 포함돼요. 완료한 경기에는 게스트와 AI 협동전도 포함해요. 배포 확인용 경기는 제외해요.</small></div>
           <div id="memberActions"><button id="changePass" class="fineButton">비밀번호 변경</button><button id="removePlayer" class="fineButton caution">계정 삭제</button></div>
           <form id="manageForm" method="post" hidden>
             <div id="manageExplain" class="finePrint"></div>
@@ -2893,6 +2914,7 @@ article button,#clubDialog button{touch-action:pan-y}
       <label>최근 5경기 자동 보관<input id="keepRecent" type="checkbox" checked></label>
       <label>코트 배경<select id="prefsVenue"></select></label>
       <label>타점 안내 표시<input id="prefsGuide" type="checkbox"></label>
+      <label id="prefsAssistRow">시간·이동 보정<small>오프라인에서 공을 받을 여유를 늘려요</small><input id="prefsAssist" type="checkbox"></label>
       <label>화면 전환<input id="prefsCamera" type="checkbox"></label>
       <label>카메라 움직임 줄이기<input id="prefsStill" type="checkbox"></label>
       <label>저사양 모드<input id="prefsLite" type="checkbox"></label>
@@ -2907,7 +2929,7 @@ article button,#clubDialog button{touch-action:pan-y}
     </article>
   </section>
   <section id="matchViewer" hidden aria-label="저장한 경기 다시보기">
-    <div id="filmHeader"><strong id="filmLive"></strong><span id="filmBadge" hidden></span>
+    <div id="filmHeader"><span id="filmRematch" role="status" hidden></span><strong id="filmLive"></strong><span id="filmBadge" hidden></span>
       <button id="filmRetry" hidden aria-label="이 랠리에서 내가 받을 공을 혼자 연습">리턴 연습</button>
       <button id="filmLoop" aria-pressed="false" aria-label="선택한 한 점 반복" title="지금 보는 랠리만 서브부터 반복해요">한 점 반복</button>
       <button id="leaveMatchFilm">닫기</button></div>
@@ -3120,7 +3142,8 @@ article button,#clubDialog button{touch-action:pan-y}
 </div>
 
         <label id="venueOption">코트 배경<select id="sceneChoice"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option><option value="3">설산 체육관</option></select></label>
-        <label>타점 설명과 시간·이동 보정<input type="checkbox" id="guide" checked></label>
+        <label>타점 안내 표시<input type="checkbox" id="cueDisplay" checked></label>
+        <label>시간·이동 보정<input type="checkbox" id="guide" checked></label>
         <label id="teamOptionLocal" hidden><span>팀 충돌 <small>실험 · 밀림과 그로기</small></span><input type="checkbox" id="teamLocal"></label>
         <label id="moveOption"><span>자동 이동 <small>단식 · 코스 선택과 타격은 직접</small></span><input type="checkbox" id="autoMove"></label>
         <label id="reserveOption"><span>샷 예약 <small>직접 이동하면 예약한 샷을 자동 타격</small></span><input type="checkbox" id="reserveShot"></label>
@@ -3137,6 +3160,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <div class="channel"><label for="effects">타구와 발소리</label><input id="effects" type="range" min="0" max="100" value="93"><b id="effectsText">93</b></div>
         <div class="channel"><label for="crowd">관중 환호</label><input id="crowd" type="range" min="0" max="100" value="73"><b id="crowdText">73</b><input id="crowdOn" type="checkbox" role="switch" aria-label="관중 환호" checked></div>
         <div class="listen"><button id="hearHit">스매시 듣기</button><button id="hearCrowd">응원 듣기</button></div>
+        <small id="listenHint" role="status"></small>
       </div>
       <div class="actions">
         <button id="secondary">플레이 방법</button><button id="resume" class="primary">계속하기</button>
@@ -4226,6 +4250,21 @@ const Rally = (function rules(hypot) {
   const runSpeed=5.85,runAccel=25,turnDuration=6;
   const botSpeed=[3.92,4.56,5.3],pairSpeed=[4.1,4.95,5.68];
   const botAccel=[15,17.2,20.1],pairAccel=[16,20,25];
+  // Use the same fatigue curve when estimating and running a cover.
+  function partnerMotion(g,p){
+    const tired=clamp((g.rally-6)/16),scale=1-.39*tired,level=g.pairLevel(p);
+    const top=pairSpeed[level]*scale;
+    return {top,accel:pairAccel[level]*scale,delay:.03+.19*tired};
+  }
+  function timeToStation(p,s,speed,accel){
+    const d=Math.max(0,dist(p,s)-.25);
+    if(!d)return 0;
+    const [x,z]=norm(s.x-p.x,s.z-p.z);
+    const turn=p.turnTicks||(reversing(p,x,z)?turnDuration:0);
+    const delay=Math.max(turn*dt,p.recovery||0,p.brake||0,p.body?.landing||0);
+    const v=clamp(p.vx*x+p.vz*z,-speed,speed),run=(speed*speed-v*v)/(2*accel);
+    return delay+(d<=run?(Math.sqrt(v*v+2*accel*d)-v)/accel:(speed-v)/accel+(d-run)/speed);
+  }
   const reversing=(p,x,z)=>p.speed>1.6&&x*p.vx+z*p.vz<-.72*p.speed;
   function intercept(path,p,cpu,level) {
     let best=null,rank=1e9;
@@ -4339,7 +4378,7 @@ const Rally = (function rules(hypot) {
   // format, even after the local preference or the room host changes.
   function configureOffline(g,points=15){
     g.straightAim=true;g.shotRisk=true;g.frontPush=true;g.adaptiveRival=true;g.clearFlight=true;
-    g.pairTactics=true;g.clearLoft=true;
+    g.pairTactics=true;g.clearLoft=true;g.pairPace=true;g.pairCover=true;g.aimOnly=true;
     g.targetPoints=matchLengths.includes(points)?points:15;
     return g;
   }
@@ -4414,7 +4453,7 @@ const Rally = (function rules(hypot) {
     }
     ready(){
       delete this.boltServe;delete this.driveServe;delete this.whiffed;
-      delete this.clearTempo;
+      delete this.clearTempo;delete this.pairClock;
       if(this.network)delete this.course;
       if(this.adaptiveRival)delete this.straightRun;
       if(this.doubles){this.covered=this.teamShot=false;this.coverCheck=this.teamHits=this.covers=0}
@@ -4531,7 +4570,7 @@ const Rally = (function rules(hypot) {
     prepareSmash(){
       if(!this.network)this.loadOverhead();
       // In assisted pairs the stick aims the shot, never the jump.
-      if(!this.receiver.bot&&!this.autoPair)Steps.jumpSmash(this.receiver,this,this.direction);
+      if(!this.receiver.bot&&!this.autoPair&&!(this.aimOnly&&this.autoRival))Steps.jumpSmash(this.receiver,this,this.direction);
     }
     playReservation(){
       if(!this.hold||this.network||this.shared||!this.plan)return;
@@ -5005,6 +5044,11 @@ const Rally = (function rules(hypot) {
         this.cool=retry?.12:.26;this.read=null;
         this.emit({type:'miss',early:b.y>2.68||this.plan?.t>this.age+.12,p:{...b},
           ...(this.shotRisk===true&&this.doubles?{slot:p.slot}:{})});
+        if(retry&&this.pairCover){
+          const next=this.coverWindow(p,false);
+          if(next){this.plan=next;this.decision=null}
+          this.coverCheck=0;
+        }
         return;
       }
       const early=(this.plan?.t||this.age)-this.age;
@@ -5078,10 +5122,65 @@ const Rally = (function rules(hypot) {
           {x:left?-1.48:1.48,z:p.side*3.76};
       }
     }
+    // A candidate must have time to recover, reach a useful position and
+    // start a real stroke. This only assigns a receiver. Strike still checks
+    // the live racket and cork, and no input is created for a person.
+    coverWindow(p,transfer){
+      const notice=this.pairPace&&this.soloPair&&this.guide?.19:.25;
+      const offset=this.flight.offset||0;
+      const {top,accel,delay}=p.bot?partnerMotion(this,p):{top:runSpeed,accel:runAccel,delay:0};
+      // A missed swing prevents another press, not footwork. Run these
+      // clocks in parallel just as movePairs and movePlayer do.
+      const moveReady=Math.max(p.dazed||0,
+        p.bot?transfer?delay:Math.max(0,this.react+delay-this.age):transfer&&!this.autoPair?notice:0);
+      const ready=Math.max(moveReady,transfer?(p.bot?0:notice):this.cool);
+      const wind=transfer?14*dt:this.windup();
+      let best=null,rank=Infinity,spare=0;
+      for(const sample of this.flight.path){
+        const at=sample.t+offset,left=at-this.age;
+        if(left<ready+wind||sample.y>2.58||sample.y<.28||sample.z*p.side<.075||sample.vy>1.3)continue;
+        const pos=station(sample,p);
+        const slack=left-moveReady-timeToStation(p,pos,top,accel);
+        if(slack<(transfer?.018:0))continue;
+        spare=Math.max(spare,Math.min(slack-(transfer?.018:0),left-ready-wind));
+        const cost=left*.21+dist(p,pos)*.08+Math.abs(sample.y-1.65)*.12;
+        if(cost<rank){best={...pos,b:sample,t:at,slack};rank=cost}
+      }
+      if(best&&transfer)best.spare=spare;
+      return best;
+    }
+    findCover(deflected){
+      const p=this.receiver,b=this.ball,s=p.side,mate=this.athlete(3*s-p.slot);
+      if(!b||b.vz*s<=0||mate.dazed>0||!deflected&&(b.z*s<.075||this.age<this.coverCheck))return;
+      const passed=(b.z-p.z)*s>.12&&(b.y>=2.69||fitness(p,b,true)<=.18);
+      if(!deflected&&!this.whiffed&&!passed&&!p.dazed)return;
+      this.coverCheck=this.age+.025;
+      // Do not take away an attainable second swing, a player's first
+      // overhead, or the first player's chance to follow a tape change.
+      const own=this.coverWindow(p,false);
+      if(own){
+        // A person who is still running, lining up a stroke or in reach
+        // keeps the shot. Only rescue a missed, unattended shuttle when
+        // waiting another turn would cost the partner their last chance.
+        if(deflected||p.bot||!this.whiffed||this.hold||this.autoPair||
+           p.stick.x||p.stick.z||this.cool>(this.pairPace&&this.soloPair&&this.guide?-.07:-.13)||
+           this.canHit()||this.canHit('smash'))return;
+      }
+      const plan=this.coverWindow(mate,true);
+      if(!plan||own&&plan.spare>.06)return;
+      this.handover(mate,plan);
+      if(mate.bot)this.react=this.age;
+    }
+    handover(mate,plan){
+      this.receiver.prep=null;this.hold=this.lastAim=this.decision=null;
+      this.held=this.cool=this.react=0;this.owner=mate.slot;this.plan=plan;
+      this.covered=true;if(this.whiffed)delete this.whiffed;
+    }
     // Give the nominated receiver the first swing. After a miss or a
     // pass, the teammate can play the remaining flight exactly once.
-    coverPair(){
+    coverPair(deflected=false){
       if(this.rally<2||this.covered||this.pending||this.phase!=='play')return;
+      if(this.pairCover===true)return this.findCover(deflected);
       const p=this.receiver,s=p.side,b=this.ball,mate=this.athlete(3*s-p.slot);
       if(!b||b.z*s<.075||b.vz*s<=0||mate.dazed>0||this.age<(this.coverCheck||0))return;
       const passed=(b.z-p.z)*s>.12&&(mate.z-p.z)*s>.14;
@@ -5100,9 +5199,7 @@ const Rally = (function rules(hypot) {
         if(rank<best){plan={...pos,b:sample,t:at,slack};best=rank}
       }
       if(!plan)return;
-      p.prep=null;this.hold=this.lastAim=this.decision=null;
-      this.held=this.cool=this.react=0;this.owner=mate.slot;this.plan=plan;
-      this.covered=true;if(this.whiffed)delete this.whiffed;
+      this.handover(mate,plan);
     }
     // The optional party rule uses the same deterministic, fixed-step
     // positions on the relay, both predictions and the saved match.
@@ -5176,20 +5273,25 @@ const Rally = (function rules(hypot) {
           let base=p.base;
           if(mate===this.receiver&&t&&dist(base,t)<1.42)
             base={x:t.x>0?-1.52:1.52,z:base.z};
-          toward(p,base,3.9,18,h);continue;
+          if(this.pairCover===true&&p.bot){
+            const motion=partnerMotion(this,p);
+            toward(p,base,Math.min(3.9,motion.top),Math.min(18,motion.accel),h);
+          }else toward(p,base,3.9,18,h);
+          continue;
         }
         // As exchanges lengthen, robots need longer to recover their
         // footing. Both teams follow the same curve. Humans keep control.
         const level=this.pairLevel(p);
-        const tired=this.legacy?0:clamp((this.rally-6)/16);
-        const delay=this.legacy?0:.03+.19*tired;
+        const motion=partnerMotion(this,p);
+        const delay=this.legacy?0:motion.delay;
         if(!t||this.age<this.react+delay)move(p,0,0,0,19,h);
         else{
           const dash=this.age<.52&&this.has('dash',p.side);
-          const pace=this.legacy?1-.14*clamp((this.rally-18)/24):1-.39*tired;
-          toward(p,t,pairSpeed[level]*pace*(dash?1.15:1),pairAccel[level]*pace,h,!!this.hold);
+          const pace=1-.14*clamp((this.rally-18)/24);
+          const speed=this.legacy?pairSpeed[level]*pace:motion.top;
+          toward(p,t,speed*(dash?1.15:1),this.legacy?pairAccel[level]*pace:motion.accel,h,!!this.hold);
         }
-        if(!t||this.decision?.committed)continue;
+        if(!t||this.decision?.committed||this.pairCover&&this.cool>0)continue;
         const left=t.t-this.age;
         if(left<.32&&!this.decision){
           const roll=this.rng();
@@ -5450,7 +5552,12 @@ const Rally = (function rules(hypot) {
     }
     step(h=dt) {
       if(this.draft)return;
+      // A hit, a net deflection or a new receiver can replace plan in one
+      // tick. Bound recovery once per simulation step, never per render.
+      const paced=this.pairPace&&this.soloPair&&this.guide&&this.phase==='play';
+      const prior=paced?this.rate():1;
       this.advance(h);
+      if(this.pairPace)this.recoverClock(prior,h);
       // Keep the support state identical for adjudication and the
       // contact frame. The next tick starts the follow-through.
       for(const p of this.roster)if(p.swing?.time!==0)Steps.update(p,this,h);
@@ -5552,6 +5659,7 @@ const Rally = (function rules(hypot) {
           if(next)next.t+=this.age;
           this.plan=next;
           this.flight.offset=this.age;
+          if(this.doubles&&this.pairCover)this.coverPair(true);
           // The opponent may already have committed to the old contact.
           // Steer toward a tape deflection over the remaining swing.
           if(!this.shared&&!incoming&&next&&c.swing?.time<0){
@@ -5652,11 +5760,16 @@ const Rally = (function rules(hypot) {
         }
       }
     }
+    recoverClock(prior,h){
+      if(this.phase==='play'&&prior+.60*h<.78)this.pairClock=prior+.60*h;
+      else if(this.pairClock!==undefined)delete this.pairClock;
+    }
     rate(){
       if(this.phase!=='play')return 1;
       const slow=this.has('focus')&&this.scores[0]<=this.scores[1];
       if(!this.guide&&!slow)return 1;
-      const pace=this.doubles?.84:this.shared?.93:this.level===0?.74:this.level===1?.859:1;
+      const paced=this.pairPace===true&&this.soloPair&&this.guide;
+      const pace=paced?.78:this.doubles?.84:this.shared?.93:this.level===0?.74:this.level===1?.859:1;
       let limit=pace;
       const recovery=this.clearTempo;
       if(recovery&&this.guide&&this.ball&&recovery.rate<pace){
@@ -5671,8 +5784,18 @@ const Rally = (function rules(hypot) {
           limit=pace*Math.exp(-depth*(1-t*t*(3-2*t)));
         }
       }
+      if(paced&&this.pairClock!==undefined)limit=Math.min(limit,this.pairClock);
       if((!this.shared&&this.last===1)||!this.plan)return limit;
       const delta=this.plan.t-this.age;
+      // Keep the old contact floor (.84 × .68), including a second
+      // attempt after the nominal contact. No late rush on the same shot.
+      if(paced){
+        // Start reading a fast clear earlier on the way down. A short
+        // lift gets only the extra time its actual launch speed warrants.
+        const start=.42+.10*(recovery?.weight||0);
+        const focus=clamp((start-delta)/.28);
+        return Math.min(limit,mix(pace,.5712,focus*focus*(3-2*focus)));
+      }
       const focus=clamp((.39-Math.abs(delta))/ .25);
       const assist=this.doubles?.32:this.shared?.27:this.level===0?.47:this.level===1?.381:.17;
       return Math.min(limit,pace*(1-focus*(slow?Math.min(.54,assist+.115):assist)));
@@ -5699,7 +5822,7 @@ const Netplay=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
   const version=11, tickMs=5, leadLimit=48;
-  const capabilities=Object.freeze({serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,scoreChoice:true,clearFlight:true,clearLoft:true});
+  const capabilities=Object.freeze({serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,scoreChoice:true,clearFlight:true,clearLoft:true,pairCover:true});
   const strokes=['clear','drop','smash'];
   const codePattern=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
   function clean(value,max=40){
@@ -5716,7 +5839,7 @@ const Netplay=(()=>{
     const length=m.scoreChoice===true&&R.matchLengths.includes(m.targetPoints)?{targetPoints:m.targetPoints}:{};
     return {humans,...length,level:[0,1,2].includes(m.level)?m.level:1,...(humans&&m.teamPlay===true?{teamPlay:true}:{})};
   }
-  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false,targetPoints,clearFlight=false,clearLoft=false}={}){
+  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false,targetPoints,clearFlight=false,clearLoft=false,pairCover=false}={}){
     const g=new R.Match(emit);
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
@@ -5725,6 +5848,7 @@ const Netplay=(()=>{
     if(straightAim)g.straightAim=true;
     if(shotRisk===true)g.shotRisk=true;
     if(shotRisk===true&&frontPush===true)g.frontPush=true;
+    if(pairCover===true&&straightAim===true&&humans)g.pairCover=true;
     if(clearFlight===true)g.clearFlight=true;
     if(clearFlight===true&&clearLoft===true)g.clearLoft=true;
     g.reset(humans?'doubles':'duo');if(humans){g.humans=humans;g.level=level;g.teamPlay=teamPlay===true}g.server=server;g.ready();g.seed=seed;
@@ -6124,7 +6248,11 @@ const MatchFilm=(()=>{
       const g=this.game;
       for(let i=0;i<settings.length;i++)if(g[settings[i]]!==this.last[i]){
         this.last=settings.map(k=>g[k]);
-        if(this.room())this.current.actions.push([this.tick+1,'options',copy(this.last)]);
+        // Preserve absent optional settings on older formats. JSON would
+        // otherwise turn an undefined trailing value into an explicit null.
+        const values=this.last.slice();
+        while(values.length&&values.at(-1)===undefined)values.pop();
+        if(this.room())this.current.actions.push([this.tick+1,'options',copy(values)]);
         break;
       }
     }
@@ -6190,14 +6318,15 @@ const MatchFilm=(()=>{
       g.end.reason===line.reason&&g.scores[0]===line.score[0]&&g.scores[1]===line.score[1];
   }
   class Player{
-    constructor(tape){
+    constructor(tape,{defer=false}={}){
       if(![10,Net.version].includes(tape?.v)||!Array.isArray(tape.points)||!tape.points.length)throw Error('version');
       this.legacy=tape.v===10;this.local=!this.legacy&&tape.local===true;
-      this.points=tape.points;this.select(0);
+      this.points=tape.points;if(!defer)this.select(0);
     }
     select(index){
       const p=this.points[index];
-      if(!p?.state||p.state.phase!=='service'||!Number.isSafeInteger(p.line?.ticks)||p.line.ticks<1)throw Error('point');
+      if(!p?.state||p.state.phase!=='service'||!Number.isSafeInteger(p.line?.ticks)||p.line.ticks<1||
+        !Array.isArray(p.actions)||this.durationMs(index)<=0)throw Object.assign(Error('point'),{code:'badPoint'});
       this.index=index;this.duration=p.line.ticks;this.rules=R;
       this.anchors=Array.isArray(p.anchors)?p.anchors:[];
       this.resetPoint();
@@ -6216,7 +6345,8 @@ const MatchFilm=(()=>{
     }
     durationMs(index=this.index){
       const p=this.points[index];
-      return this.local?p.timing.at(-1):p.line.ticks*Net.tickMs;
+      const ms=this.local?p.timing?.at?.(-1):p.line.ticks*Net.tickMs;
+      return Number.isFinite(ms)&&ms>0?ms:0;
     }
     // Sparse wall-clock samples preserve offline coaching slowdowns.
     atMs(ms){
@@ -6297,7 +6427,7 @@ const MatchFilm=(()=>{
   }
   function incoming(tape,index,slot){
     if(![1,-1,2,-2].includes(slot)||tape.v!==Net.version)return null;
-    const player=new Player(tape);
+    const player=new Player(tape,{defer:true});
     player.select(index);player.watch=slot;
     player.seek(player.duration);
     return player.inbound;
@@ -6331,42 +6461,50 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
-  {version:'12.3.3',date:'2026.12.22',title:'높은 클리어가 내려오는 길',items:[
+  {version:'12.4',preview:'views',date:'2026.12.22',title:'한 번 더 받아내는 복식',items:[
+    ['124-pace','타점 표시만 따로 끌 수 있어요','내 설정이나 일시정지에서 타점 안내와 시간·이동 보정을 따로 고르세요. 혼자 하는 복식은 헛스윙이나 타격 직후에 공이 갑자기 빨라지지 않도록 했어요.'],
+    ['124-cover','파트너가 닿는 공을 이어 받아요','앞사람이 다시 칠 수 있으면 차례를 유지해요. 공이 넘어가거나 네트를 맞고 방향이 바뀌면 남은 거리와 파트너의 움직임을 보고 커버를 맡겨요.'],
+    ['124-film','친구가 다시 하기를 눌러도 계속 봐요','전원이 동의해야 새 경기가 시작돼요. 일부만 저장된 경기는 전체 점수와 재생 가능한 랠리를 나눠 보여 줘요. 점수 그래프에서 방향키와 엔터도 써 보세요.'],
+    ['124-room','같은 탭에서 경기로 돌아가기','통신이 잠깐 끊기거나 새로고침하면 기존 자리로 돌아가요. 서버가 연결 종료를 감지한 뒤 30초 동안 자리를 남겨 둬요. 브라우저 저장이 차단되면 새로고침 복귀는 어려워요.'],
+    ['124-clear','높은 공의 낙하를 더 일찍 읽어요','표준 시점에서 높은 클리어가 내려오는 속도를 더 고르게 보여 줘요. 1인칭으로 플레이할 때 화면 위로 넘어간 공도 가장자리 안내를 따라가 보세요.'],
+    ['124-club','홈과 온라인에서 하던 일 이어가기','연습이 끝나면 시작한 메뉴로 돌아가요. 친구를 거절하거나 삭제하기 전에 다시 요청할 수 있는 시점을 알려 드려요.']
+  ]},
+  {version:'12.3.3',preview:'views',date:'2026.12.22',title:'높은 클리어가 내려오는 길',items:[
     ['1233-arc','정점부터 라켓까지','PC 표준 시점에서 높은 클리어를 덜 눌러 그려요. 콕이 내려오는 길을 조금 더 일찍 읽을 수 있어요. 타격 타이밍과 실제로 날아가는 시간은 같아요.'],
     ['1233-sight','조명 앞에서도 또렷한 깃','높이 뜬 콕의 외곽선을 또렷하게 하고 대회장 전광판 위 흰 글씨를 차분한 청록색으로 바꿨어요.'],
     ['1233-view','높게와 1인칭을 비교해 보세요','위의 시점 비교를 잠시 멈추고 각도를 바꿔 보세요. 두 시점은 모두 셔틀의 높이를 그대로 보여 줘요. 내 설정에서 세로와 가로 시점을 따로 고를 수 있어요.']
   ]},
-  {version:'12.3.2',date:'2026.12.22',title:'라켓을 감싸는 손끝',items:[
+  {version:'12.3.2',preview:'views',date:'2026.12.22',title:'라켓을 감싸는 손끝',items:[
     ['1232-fingers','손가락이 그립을 따라 움직여요','위의 시점 비교에서 1인칭으로 서브를 보세요. 라켓이 기울어도 손가락이 손잡이를 따라 감기고, 타격 순간엔 그립을 더 단단히 쥐어요.'],
     ['1232-kit','큰 걸음에도 깔끔한 유니폼','옆으로 길게 디디거나 클리어를 친 뒤 자세를 낮출 때 다리가 반바지를 뚫고 보이던 부분을 고쳤어요.'],
     ['1232-arena','랠리 중에는 셔틀에 집중해요','대회장 관중석의 색과 자세를 다듬었어요. 공을 주고받는 동안 관중은 가만히 지켜보고, 점수가 나면 몸을 움직여 응원해요.']
   ]},
-  {version:'12.3.1',date:'2026.12.22',title:'콕을 보면서 코트도 더 오래',items:[
+  {version:'12.3.1',preview:'views',date:'2026.12.22',title:'콕을 보면서 코트도 더 오래',items:[
     ['1231-gaze','1인칭에서 코트를 더 오래 봐요','올라가는 콕을 화면 위쪽에 두고 필요한 만큼 고개를 들어요. 타점이 머리 위로 오면 라켓까지 따라가요. 위의 시점 비교에서 잠시 정지하고 높게 보기로 바꿔 보세요.'],
     ['1231-pair','등 뒤의 파트너가 받을 공인가요?','복식 1인칭에서 타점 안내를 쓰면 오른쪽 미니 코트에 노란 테두리가 떠요. 민트색 점은 나, 파란 점은 파트너예요. 테두리가 먼저 받을 선수를 알려 줘요.'],
     ['1231-gallery','높게 봐도 선수는 조금 더 가까이','가로 화면의 높게 시점을 코트 쪽으로 옮겼어요. 양쪽 뒷선과 네 선수를 함께 보면서 높은 클리어가 내려오는 길을 읽어 보세요.'],
     ['1231-shirt','라커룸에 유니폼이 한눈에','색을 고르기 전에 셔츠 모양으로 사선 띠, 옆선, V자 패턴을 비교할 수 있어요.']
   ]},
-  {version:'12.3',date:'2026.12.22',title:'내 눈높이에서, 코트 위에서',items:[
+  {version:'12.3',preview:'views',date:'2026.12.22',title:'내 눈높이에서, 코트 위에서',items:[
     ['123-eye','라켓을 든 선수의 눈으로','위의 시점 비교에서 서브와 리턴을 보세요. 잠시 정지한 뒤 높게 보기를 누르면 같은 순간을 위에서 볼 수 있어요. 실제 경기에서는 서브 전 시점 버튼이나 내 설정에서 골라요.'],
     ['123-map','등 뒤의 파트너도 보여요','1인칭 오른쪽 작은 코트에서 민트는 나, 파랑은 파트너, 주황은 상대, 노랑은 셔틀이에요. 화면 밖의 콕은 화살표가 가리켜요. 시선이 돌아가도 이동과 코스 방향은 그대로예요.'],
     ['123-high','높은 클리어를 끝까지','높게 시점은 양쪽 뒷선이 함께 보여요. 높게와 1인칭은 높은 공도 실제 높이로 그려요. 기존 시점은 셔틀이 화면 위에서 갑자기 멈춰 보이는 느낌을 줄였어요.'],
     ['123-ready','전위는 라켓을 들고, 후위는 몸을 돌려요','파트너와의 거리에 맞춰 준비 자세가 달라져요. 클리어는 미리 몸을 돌려 힘을 싣고 친 뒤 라켓이 따라 돌아와요.'],
     ['123-kit','세 가지 유니폼 패턴과 새 라켓','라커룸에서 색을 바꿔 보세요. 사선 띠, 옆선과 V자 패턴에 손목 밴드를 맞췄어요. 1인칭에서는 그립 테이프와 손가락까지 가까이 보여요.']
   ]},
-  {version:'12.2',date:'2026.12.22',title:'낮은 공은 높게, 복식은 내 코스로',items:[
+  {version:'12.2',preview:'clear',date:'2026.12.22',title:'낮은 공은 높게, 복식은 내 코스로',items:[
     ['122-clear','낮은 공은 높게 걷어 올려요','낮게 떨어지는 공에 맞춰 클리어를 놓아 보세요. 여유가 있으면 공을 높이 띄워 상대 뒷선으로 보내요. 타이밍 고리 윗부분이 열리면 네트보다 낮아지는 공이에요.'],
     ['122-turn','깃이 돌아서고 콕이 먼저 내려와요','타격 직후에는 직전 회전이 남고 진행 방향이 바뀌면서 깃이 따라 돌아요. PC에서는 높게 뜬 공이 정점에 다가가고 내려오는 구간을 더 길게 보여줘요.'],
     ['122-move','1인 복식에서 자동 이동','싱글 플레이 → 복식에서 서브 전에 자동 이동을 켜 보세요. 내 차례에 선수가 이동하고, 나는 방향으로 코스를 고른 뒤 노란 고리에 맞춰 직접 쳐요. 단식과 따로 기억해요.'],
     ['122-pair','상대가 두 선수 사이를 노려요','1인 복식의 내 파트너는 표준 실력을 유지해요. 상대 난이도를 올리면 상대가 움직임을 읽고 빈 곳을 더 자주 노려요.']
   ]},
-  {version:'12.1',date:'2026.12.22',title:'더 읽기 쉬운 클리어와 실시간 관전',items:[
+  {version:'12.1',preview:'clear',date:'2026.12.22',title:'더 읽기 쉬운 클리어와 실시간 관전',items:[
     ['121-clear','뒷선까지 부드럽게','깊은 대각선 클리어의 출발을 부드럽게 다듬었어요. 늦게 빗맞으면 정타보다 짧게 떨어져요. 타격 보조도 공이 느려지는 만큼 풀려요. 위의 클리어 시범에서 팔과 라켓이 함께 내려오는 모습을 보세요.'],
     ['121-arc','복식 코트와 높은 궤적','PC에서는 반대편 선수도 더 가깝게 보여요. PC와 가로 휴대폰에서 높이 뜬 셔틀이 화면 위쪽에 납작하게 붙는 느낌을 줄였어요. 이전 경기의 비행과 점수는 그대로예요.'],
     ['121-watch','코트 양쪽에서 실시간 관전','멀티플레이 → 게임방 → 관전에서 진행 중인 경기를 골라 보세요. A팀과 B팀 시점을 바꾸고 카메라 거리를 조절할 수 있어요. 방마다 최대 4명이며 잠긴 방에는 비밀번호가 필요해요.'],
     ['121-chat','함께 보는 응원 채팅','관전을 허용한 공개방에서는 선수와 관전자가 함께 대화해요. 최근 두 줄은 코트 옆에 표시돼요. 채팅을 누르면 입장 후 대화를 최대 40개까지 보고 상대 채팅을 끌 수 있어요.']
   ]},
-  {version:'12.0',date:'2026.12.21',title:'팔꿈치가 이끄는 포핸드 클리어',items:[
+  {version:'12.0',preview:'clear',date:'2026.12.21',title:'팔꿈치가 이끄는 포핸드 클리어',items:[
     ['120-swing','팔꿈치부터 라켓까지','위의 클리어 시범에서 주황색 팔꿈치와 하늘색 그립을 따라가 보세요. 몸통이 열리고 팔꿈치가 먼저 나간 뒤 손과 라켓이 따라와요.'],
     ['120-reach','타점에 맞춰 뻗는 팔','뒤에서 자리를 잡았을 때는 크게 휘두르고, 달리면서 멀리 뻗거나 낮은 공을 받을 때는 준비 동작을 줄여요. 타이밍과 판정은 그대로예요.'],
     ['120-switch','샷을 바꿔도 이어지는 준비 자세','높은 클리어를 준비하다가 드롭이나 스매시로 바꿀 때 라켓이 갑자기 튀던 현상을 줄였어요.'],
@@ -6518,7 +6656,36 @@ if(typeof module!=='undefined')module.exports=Updates;
 // returning to the court or reading the local patch notes never joins a room.
 const CommunityUI=(()=>{
   'use strict';
-  const trafficHead=['날짜','방문 브라우저','전체 판수','혼자·로컬','온라인','단식','복식','투어','2인','기타','온라인 단식','온라인 복식'];
+  const trafficHead=['날짜','방문 브라우저','전체 판수','혼자·로컬','온라인','혼자 단식','혼자 복식','투어','로컬 2인','기타','온라인 단식','온라인 복식'];
+  function winRate(wins,losses){
+    if(wins+losses===0)return 0;
+    return 100*wins/(wins+losses);
+  }
+  function rateLabel(rate){
+    if(rate>0&&rate<1)return '1% 미만';
+    if(rate>99&&rate<100)return '99% 초과';
+    return Math.round(rate)+'%';
+  }
+  // Keep an expired player's unsent edits in this tab's memory only.
+  // A different signed-in account, explicit logout or deletion discards them.
+  function draftBox(){
+    const drafts=new Map();
+    let held;
+    return {
+      drafts,
+      hold(id){
+        if(!id)return;
+        held=drafts.size?{id,notes:new Map(drafts)}:null;
+        drafts.clear();
+      },
+      resume(id){
+        if(held&&held.id===id)for(const [key,value] of held.notes)if(!drafts.has(key))drafts.set(key,value);
+        held=null;
+      },
+      clear(){held=null;drafts.clear()},
+      get pending(){return !!held}
+    };
+  }
   function trafficRow(d){
     const solo=['single','doubles','tour','duo','other'].map(k=>d['solo-'+k]||0);
     const net=['single','doubles'].map(k=>d['online-'+k]||0);
@@ -6533,7 +6700,7 @@ const CommunityUI=(()=>{
     incorrect:'별명이나 비밀번호를 확인해 주세요.',
     expired:'로그인이 만료됐어요. 다시 로그인해 주세요.',
     limit:'잠시 쉬었다 다시 시도해 주세요.',busy:'다른 요청을 처리 중이에요. 잠시 후 다시 시도하세요.',
-    note:'의견은 180자까지 쓸 수 있어요. 특수 제어 문자는 빼 주세요.',
+    note:'의견은 180자까지 쓸 수 있어요. 조합 이모지와 특수 제어 문자는 빼 주세요.',
     version:'게임을 새로고침한 뒤 다시 시도해 주세요.',
     invalid:'입력한 내용을 확인해 주세요.',
     insecure:'계정은 안전하게 연결된 공개판에서 이용해 주세요.',
@@ -6541,7 +6708,7 @@ const CommunityUI=(()=>{
   };
   const friendMessages={
     unknown:'그 별명의 선수를 찾지 못했어요.',self:'내 별명은 추가할 수 없어요.',
-    full:'친구는 50명까지 추가할 수 있어요.',wait:'친구를 끊은 뒤 24시간이 지나야 다시 추가할 수 있어요.'
+    full:'보낸 요청과 친구를 합쳐 50명까지예요.',wait:'거절·취소·삭제 후에는 두 사람 모두 24시간 뒤에 다시 요청할 수 있어요.'
   };
   // Shown to the signed-in player only. Under 10 games it is provisional.
   const ratingLabel=r=>!r?'–':r.games<10?'임시 레이팅 '+r.value+' · '+r.games+'/10경기':'레이팅 '+r.value;
@@ -6556,7 +6723,8 @@ const CommunityUI=(()=>{
     let player=null,token='',tab='',epoch=0,timer,busy=false,loading=false;
     let registration=false,manage='',afterLogin='',release=0,topic='general';
     let board=null,stats=null,revision=0,friendsFor='',friendBusy=false,friendButtons=[];
-    const drafts=new Map(),rows=new Map();
+    const box=draftBox(),drafts=box.drafts,rows=new Map();
+    let statsError=false,pendingFriend;
     const passwordFields=['memberPass','memberConfirm','currentPass','newPass','newConfirm','roomPin','joinPin'];
     const nav={invite:$('#tabInvite'),list:$('#tabList'),log:$('#tabLog'),saved:$('#tabSaved'),player:$('#tabPlayer')};
     const panels={invite:$('#roomForm'),list:$('#roomListPanel'),log:$('#logPanel'),saved:$('#savedPanel'),player:$('#playerPanel')};
@@ -6624,10 +6792,24 @@ const CommunityUI=(()=>{
     function wipe(){
       for(const id of passwordFields)$('#'+id).value='';
     }
-    function account(result,removed=false){
+    function expireAccount(){
+      if(!player)return;
+      box.hold(player.id);
+      account(null,false,true);
+      if(tab==='log'){
+        paintUpdate();guestStatus(messages.expired);
+        notice('noteStatus',box.pending?'같은 계정으로 다시 로그인하면 이 탭에서 작성하던 의견을 이어 쓸 수 있어요.':messages.expired);
+      }
+    }
+    function account(result,removed=false,expired=false){
+      statsError=false;clearConfirmation();
+      if(result?.player){
+        if(player&&player.id!==result.player.id)box.clear();
+        box.resume(result.player.id);
+      }else if(!expired)box.clear();
       const forgotten=removed?player?.id:null;
       token=result?.token||'';player=result?.player||null;stats=result?.stats||null;revision++;
-      if(!player){drafts.clear();feedback.value='';$('#memberName').value='';show($('#opsPanel'),false)}
+      if(!player){feedback.value='';$('#memberName').value='';show($('#opsPanel'),false)}
       board=null;rows.clear();
       $('#changeItems').replaceChildren();wipe();
       friendsFor='';$('#friendName').value='';paintFriends(null);
@@ -6640,19 +6822,31 @@ const CommunityUI=(()=>{
       $('#myKit').style.setProperty?.('--accent',Club.hex(shirt[2]));
       notice('myOutfit',shirt[0]+' 유니폼');
       const total=stats?stats.wins+stats.losses:0;
-      const rate=total?Math.round(100*stats.wins/total):0;
+      const rate=total?winRate(stats.wins,stats.losses):0;
       $('#winRing').style.setProperty?.('--rate',rate+'%');
-      notice('myRate',total?rate+'%':'–');
-      notice('myResults',!stats?'기록을 불러오는 중':total?total+'전  '+stats.wins+'승  '+stats.losses+'패':'첫 경기를 기다리고 있어요');
+      notice('myRate',total?rateLabel(rate):'–');
+      notice('myResults',!stats?(statsError?'전적을 불러오지 못했어요.':'기록을 불러오는 중'):total?total+'전  '+stats.wins+'승  '+stats.losses+'패':'첫 경기를 기다리고 있어요');
       notice('myBest',total?'최장 랠리 '+stats.best+'구':'');
       for(const format of ['single','doubles']){
         const [w,l]=stats?.[format]||[0,0];
-        notice(format+'Tally',w+'승 '+l+'패');
+        notice(format+'Tally',stats?w+'승 '+l+'패':'–');
         notice(format+'Rating',ratingLabel(stats?.rating?.[format]));
       }
       show($('#myRatings'),!!stats?.rating);
     }
     // Friends: what I added, and who added me. "방금 접속" only for mutual friends.
+    function clearConfirmation(){
+      pendingFriend=null;show($('#friendConfirm'),false);
+    }
+    $('#friendCancel').onclick=()=>{
+      const source=pendingFriend?.source;
+      clearConfirmation();notice('friendStatus','변경하지 않았어요.');source?.focus?.();
+    };
+    $('#friendProceed').onclick=()=>{
+      if(!pendingFriend||pendingFriend.owner!==player?.id||tab!=='player'||friendBusy)return;
+      const {name,done}=pendingFriend;
+      clearConfirmation();friendAction('unfriend',name,done);
+    };
     function friendRow(name,status,cls,buttons){
       const row=node('div','friendRow');
       row.append(node('strong','',name));
@@ -6661,7 +6855,13 @@ const CommunityUI=(()=>{
         const b=node('button','fineButton'+(caution?' caution':''),label);
         b.type='button';b.disabled=friendBusy;
         b.setAttribute('aria-label',name+' '+label);
-        b.onclick=()=>friendAction(action,name,done);
+        b.onclick=()=>{
+          if(!caution){friendAction(action,name,done);return}
+          if(!player||friendBusy)return;
+          pendingFriend={name,done,owner:player.id,source:b};
+          notice('friendStatus',name+' 님을 '+label+'하면 두 사람 모두 24시간 동안 다시 요청할 수 없어요.');
+          notice('friendProceed',label+' 확인');show($('#friendConfirm'),true);$('#friendCancel').focus();
+        };
         row.append(b);friendButtons.push(b);
       }
       return row;
@@ -6682,23 +6882,24 @@ const CommunityUI=(()=>{
       const r=await request('friends');
       if(sent!==epoch||player?.id!==who||friendBusy)return;
       if(r.ok){friendsFor=player.id;paintFriends(r)}
-      else if(r.reason==='expired'){account(null);open('player',messages.expired)}
+      else if(r.reason==='expired'){expireAccount();open('player',messages.expired)}
       else if(!friendsFor)notice('friendStatus','친구 목록을 불러오지 못했어요.');
     }
     async function friendAction(action,name,done){
       if(!player||friendBusy||!name)return;
       const who=player.id;
-      friendBusy=true;
+      clearConfirmation();friendBusy=true;
       for(const b of [$('#friendAdd'),...friendButtons])b.disabled=true;
       notice('friendStatus','처리 중…');
       const r=await request(action,{name});
       friendBusy=false;$('#friendAdd').disabled=false;
       if(player?.id!==who)return;
-      if(r.reason==='expired'){account(null);if(tab==='player')open('player',messages.expired);return}
+      if(r.reason==='expired'){expireAccount();if(tab==='player')open('player',messages.expired);return}
       if(r.ok){
         paintFriends(r);friendsFor=player.id;
         if(action==='befriend'&&$('#friendName').value.trim()===name)$('#friendName').value='';
-        notice('friendStatus',name+' '+done);
+        const mutual=r.friends?.some(f=>f.name===name&&f.mutual);
+        notice('friendStatus',name+(action==='befriend'&&!mutual?' 님에게 친구 요청을 보냈어요.':' '+done));
       }else{
         for(const b of friendButtons)b.disabled=false;
         notice('friendStatus',friendMessages[r.reason]||message(r));
@@ -6716,13 +6917,15 @@ const CommunityUI=(()=>{
       const r=await request('stats');
       if(current!==revision)return;
       if(r.ok){
-        stats=r.stats;updateProfile();
+        statsError=false;stats=r.stats;updateProfile();
         if(tab==='player')profile();
         traffic(current);
       }else if(r.reason==='expired'){
-        account(null);
+        expireAccount();
         if(tab==='player')open('player',messages.expired);
-      }else if(tab==='player')notice('memberStatus','전적을 새로 불러오지 못했어요.');
+      }else if(tab==='player'){
+        statsError=true;profile();notice('memberStatus','전적을 새로 불러오지 못했어요.');
+      }
     }
     // Only the operator account gets an answer; everyone else sees nothing.
     async function traffic(current){
@@ -6750,7 +6953,7 @@ const CommunityUI=(()=>{
       $('#netPanel').setAttribute('aria-busy',String(on));
     }
     function hide(){
-      clearInterval(timer);tab='';epoch++;loading=false;afterLogin='';
+      clearConfirmation();clearInterval(timer);tab='';epoch++;loading=false;afterLogin='';
       wipe();show($('#roomNav'),false);
       for(const el of Object.values(panels))show(el,false);
     }
@@ -6769,7 +6972,7 @@ const CommunityUI=(()=>{
     $('#publicRoom').onchange=e=>visibility(e.target.checked);
     function open(next='invite',note='',listed=false){
       if(busy)return;
-      clearInterval(timer);epoch++;loading=false;tab=next;
+      clearConfirmation();clearInterval(timer);epoch++;loading=false;tab=next;
       wipe();show($('#roomNav'),true);
       for(const id of Object.keys(panels)){
         show(panels[id],id===tab);pressed(nav[id],id===tab);
@@ -6868,7 +7071,7 @@ const CommunityUI=(()=>{
       // Hide small numbers: a lone visitor should not read "1명 접속".
       const people=presence?.online>=2?' · 최근 5분 '+presence.online+'개 브라우저':'';
       const live=shown.filter(r=>r.live).length;
-      notice('listCount',live?'모집 '+(shown.length-live)+'개 · 관전 '+live+'개':'모집 중인 방 '+shown.length+'개'+people+
+      notice('listCount',filter==='live'?'관전 경기 '+live+'개 · 전체 '+rooms.length+'개':live?'모집 '+(shown.length-live)+'개 · 관전 '+live+'개':'모집 중인 방 '+shown.length+'개'+people+
         (presence?.matches>0?' · '+presence.matches+'경기 진행 중':''));
       function score(row,r){
         if(!r.live)return;
@@ -6877,6 +7080,7 @@ const CommunityUI=(()=>{
         text(row.querySelector('.occupancy'),'관전 '+r.viewers+'/'+r.capacity);
         const button=row.querySelector('button');
         button.disabled=full;text(button,full?'만석':'관전');
+        button.setAttribute('aria-label',button.dataset.watchName+(full?' 관전 만석':' 관전'));
       }
       if(key===previousRooms&&list.children.length){
         shown.forEach((r,i)=>score(list.children[i],r));return;
@@ -6906,7 +7110,8 @@ const CommunityUI=(()=>{
         for(let n=0;n<room.count;n++)icons.append(node('i',n<room.size?'occupied':''));
         seats.append(room.live?node('b','watchPoints'):icons,node('b','occupancy',room.size+' / '+room.count));
         const button=node('button','fineButton','입장');
-        button.setAttribute('aria-label',(i+1)+'번 '+title.textContent+' '+rules+(room.live?' 관전':' 입장'));
+        button.dataset.watchName=(i+1)+'번 '+title.textContent+' '+rules;
+        button.setAttribute('aria-label',button.dataset.watchName+(room.live?' 관전':' 입장'));
         button.onclick=()=>{if(tab==='list')join(room.code,room.augmented,room.locked,room.live)};
         row.append(number,details,seats,button);
         if(room.live){row.classList.add('onCourt');score(row,room)}
@@ -6923,7 +7128,7 @@ const CommunityUI=(()=>{
       notice('memberSubmit',register?'등록하고 시작하기':'로그인');
       notice('memberDetails',register?
         '상대에게 보일 별명을 정하세요. 개인 정보는 쓰지 마세요. 서버에는 별명과 비밀번호 확인값을 저장합니다. 이메일을 받지 않아 분실한 비밀번호는 찾을 수 없어요.':
-        '다른 코트에서도 같은 별명을 쓸 수 있어요. 새로고침하거나 탭을 닫으면 다시 로그인해야 해요.');
+        '로그인은 최대 8시간 유지돼요. 새로고침하거나 탭을 닫으면 다시 로그인해야 해요.');
     }
     $('#modeRegister').onclick=()=>switchMode(true);
     $('#modeLogin').onclick=()=>switchMode(false);
@@ -6931,7 +7136,7 @@ const CommunityUI=(()=>{
       manage=mode;wipe();
       show($('#memberActions'),!mode);show($('#manageForm'),!!mode);
       show($('#newPassField'),mode==='change');$('#newPass').required=$('#newConfirm').required=mode==='change';
-      notice('manageExplain',mode==='remove'?'계정과 전적, 남긴 의견과 반응이 즉시 삭제됩니다. 되돌릴 수 없어요.':'변경하면 다른 기기에서 다시 로그인해야 해요.');
+      notice('manageExplain',mode==='remove'?'계정과 친구 관계, 전적·레이팅, 남긴 의견과 반응이 즉시 삭제됩니다. 되돌릴 수 없어요.':'변경하면 다른 기기에서 다시 로그인해야 해요.');
       notice('doManage',mode==='remove'?'계정 영구 삭제':'변경 저장');
       $('#doManage').classList.toggle('caution',mode==='remove');
     }
@@ -6949,7 +7154,8 @@ const CommunityUI=(()=>{
       const r=await request(action,fields);
       block(false);
       if(action==='logout'||r.reason==='expired'||r.ok){
-        account(r.player?r:null,action==='remove'&&r.ok);
+        if(r.reason==='expired'&&action!=='logout')expireAccount();
+        else account(r.player?r:null,action==='remove'&&r.ok);
         afterLogin='';
         const label=r.reason==='expired'?messages.expired:action==='logout'?'로그아웃했어요.':
           action==='remove'?'계정을 삭제했어요.':action==='change'?'비밀번호를 변경했어요.':
@@ -6977,7 +7183,9 @@ const CommunityUI=(()=>{
       const n=Array.from(feedback.value).length;
       notice('noteCount',n+' / 180');
       $('#noteCount').classList.toggle('overLimit',n>180);
-      $('#sendNote').disabled=busy||n>180||!feedback.value.trim();
+      const recover=!player&&box.pending&&!feedback.value.trim();
+      $('#sendNote').disabled=busy||n>180||!recover&&!feedback.value.trim();
+      if(!player)notice('sendNote',recover?'로그인하고 이어 쓰기':'로그인하고 보내기');
     }
     function chooseTopic(next){
       topic=next;noteTopic.value=topic;
@@ -7021,8 +7229,8 @@ const CommunityUI=(()=>{
       version.value=String(release);
       const r=Updates[release];
       show($('#patchMotion'),r.version==='10.0');
-      const views=r.items.some(([id])=>['123-eye','1231-gaze','1232-fingers','1233-arc'].includes(id));
-      const clear=views||r.items.some(([id])=>id==='120-swing'||id==='121-clear');
+      // A release chooses its demonstrations independently of the voting topics.
+      const views=r.preview==='views',clear=views||r.preview==='clear';
       show($('#patchPreview'),clear||r.version.startsWith('11.'));
       show($('#sampleView'),views);
       show($('#sampleDrop'),!views);
@@ -7065,7 +7273,7 @@ const CommunityUI=(()=>{
       const r=await request('board');
       if(sent!==epoch)return;
       loading=false;
-      if(r.reason==='expired'){account(null);paintUpdate()}
+      if(r.reason==='expired')expireAccount();
       if(!r.ok){guestStatus(message(r));return}
       board=r;paintVotes();guestStatus();
       chooseTopic(topic);
@@ -7077,17 +7285,17 @@ const CommunityUI=(()=>{
         notice('noteStatus',loading?'기록을 불러온 후 다시 눌러 주세요.':'패치노트를 다시 열어 내 기록을 확인해 주세요.');
         return;
       }
-      const sent=epoch,note=action==='note';
+      const sent=epoch,note=action==='note',author=player.id;
       const status=note?'noteStatus':'reactionStatus';
       block(true);paintVotes();
       feedback.readOnly=true;noteTopic.disabled=version.disabled=true;
       notice(status,'저장 중…');
       const r=await request(action,fields);
       block(false);feedback.readOnly=false;noteTopic.disabled=version.disabled=false;
+      if(author!==player?.id)return;
+      if(r.reason==='expired'){expireAccount();return}
+      if(note&&r.ok&&drafts.get(fields.topic)?.trim()===fields.note)drafts.delete(fields.topic);
       if(sent!==epoch)return;
-      if(r.reason==='expired'){
-        account(null);paintUpdate();guestStatus(message(r));return;
-      }
       if(r.ok){
         board=r;
         if(note){drafts.delete(fields.topic);chooseTopic(fields.topic)}
@@ -7103,6 +7311,7 @@ const CommunityUI=(()=>{
     $('#feedbackForm').onsubmit=e=>{
       e.preventDefault();
       const note=feedback.value.trim();
+      if(!note&&!player&&box.pending){signForFeedback();return}
       if(!note||Array.from(note).length>180){notice('noteStatus',messages.note);return}
       drafts.set(topic,feedback.value);change('note',{topic,note});
     };
@@ -7114,10 +7323,72 @@ const CommunityUI=(()=>{
       $('#feedbackForm').scrollIntoView?.({block:'nearest'});
     }
     return {open,hide,feedbackFor,refreshStats,played,get stats(){return stats},get player(){return player},get token(){return token||undefined},
-      get busy(){return busy},expire(){account(null)}};
+      get busy(){return busy},expire:expireAccount};
   }
-  return {mount,trafficHead,trafficRow};
+  return {mount,trafficHead,trafficRow,draftBox,winRate,rateLabel};
 })();
+
+// A short lease for a reload in this tab. The relay still decides whether a
+// seat exists. No room or player data is written to the profile or to a URL.
+const SeatReturn=(()=>{
+  'use strict';
+  const ttl=38000;
+  function create(host,version,codePattern,now=Date.now){
+    const key='shuttlebeat.rejoin.'+version;
+    let held='',release,serial=0,lastWrite=0;
+    const remove=()=>{try{host.sessionStorage.removeItem(key)}catch{}};
+    function forget(){
+      serial++;remove();release?.();release=null;held='';lastWrite=0;
+    }
+    function read(){
+      try{
+        const raw=host.sessionStorage.getItem(key);
+        if(!raw)return;
+        const data=JSON.parse(raw),ms=data.until-now();
+        if(ms>0&&ms<=ttl&&codePattern.test(data.code)&&/^[A-Za-z0-9_-]{32}$/.test(data.ticket)&&
+          /^[a-f0-9]{24}$/.test(data.tab))return data;
+      }catch{}
+      remove();
+    }
+    // A duplicate tab can inherit sessionStorage. Hold a lock unrelated to
+    // the room code or seat grant. Servers also reject replacing a live seat.
+    function acquire(tab,done){
+      const id=++serial;
+      const accept=status=>{
+        if(id!==serial)return;
+        if(status!=='busy')held=tab;
+        done(status);
+      };
+      try{
+        const locks=host.navigator?.locks;
+        if(!locks)return accept('manual');
+        locks.request('shuttlebeat-tab-'+tab,{ifAvailable:true},lock=>{
+          if(id!==serial)return;
+          if(!lock){accept('busy');return}
+          return new Promise(resolve=>{
+            release=resolve;accept('held');
+          });
+        }).catch(()=>{if(!held)accept('manual')});
+      }catch{if(!held)accept('manual')}
+    }
+    function write(data,force=false){
+      if(!held||!data.ticket||(!force&&now()-lastWrite<3500))return;
+      try{
+        lastWrite=now();
+        host.sessionStorage.setItem(key,JSON.stringify({...data,tab:held,until:lastWrite+ttl}));
+      }catch{}
+    }
+    function seat(data){
+      if(held){write(data,true);return}
+      forget();
+      const tab=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
+      acquire(tab,()=>write(data,true));
+    }
+    return {forget,read,acquire,seat,write};
+  }
+  return {create,ttl};
+})();
+if(typeof module!=='undefined')module.exports=SeatReturn;
 
 // Reading an invitation never starts a socket.
 const Friend=(()=>{
@@ -7130,6 +7401,7 @@ const Friend=(()=>{
     full:'빈자리가 없습니다.',missing:'방을 찾지 못했습니다. 코드를 다시 확인하세요.',
     watchEnded:'관전이 끝났어요. 다른 경기를 선택해 주세요.',
     watchFull:'관전석이 모두 찼어요. 잠시 후 다시 확인해 주세요.',
+    occupied:'다른 탭에서 이 자리를 사용 중이에요. 먼저 연 탭에서 계속해 주세요.',
     away:'친구가 다시 접속 중입니다. 잠시 뒤에 입장하세요.',
     invalid:'연결을 유지할 수 없습니다. 다시 입장하세요.',expired:'재접속 시간이 지났습니다. 새 방을 만들어 주세요.',
     idle:'10분간 활동이 없어 방이 닫혔습니다.',left:'친구가 방을 나갔습니다.',
@@ -7177,8 +7449,42 @@ const Friend=(()=>{
       const id=e.target.closest('[data-pick]')?.dataset.pick;
       if(id&&pred&&screen==='match')send({op:'pick',id,epoch:pred.frame.epoch});
     };
-    let series=[0,0],counted=false;
+    let series=[0,0],counted=false,matchId='',rematchVote='',detached=false;
     let failedAt=0,attempt=0,move,previousMove='',lastMove=0,paused=false,oldState;
+    const lease=SeatReturn.create(window,Netplay.version,Netplay.codePattern);
+    const returnButton=$('#homeRejoin');
+    let restoring,returnTimer;
+    const seatState=()=>({ticket,code,matchId,rematchVote,stars:matchId?album.stars:[],series,counted,wasSaved:!!matchId&&album.wasSaved});
+    album.onSeatEdit?.(()=>{if(ticket&&!restoring&&matchId)lease.write(seatState(),true)});
+    function forgetSeat(){
+      restoring=null;lease.forget();clearTimeout(returnTimer);show(returnButton,false);
+    }
+    function recover(ready,invite=''){
+      const data=lease.read();
+      if(!data||invite&&data.code!==invite)return false;
+      const navigation=performance.getEntriesByType?.('navigation')?.[0]?.type;
+      const reload=navigation==='reload'||document.wasDiscarded;
+      const offer=()=>{
+        if(!lease.read()||ticket)return;
+        show(returnButton,true);
+        clearTimeout(returnTimer);returnTimer=setTimeout(()=>{if(!ticket)forgetSeat()},Math.max(0,data.until-Date.now()));
+      };
+      function claim(manual){
+        lease.acquire(data.tab,status=>{
+          if(status==='busy'){forgetSeat();return}
+          if(!manual&&status==='manual'){offer();return}
+          if(ticket||!lease.read()||!ready()){if(!ticket)forgetSeat();return}
+          fromCourt=true;load();contacts();
+          restoring=data;code=data.code;ticket=data.ticket;
+          clearTimeout(returnTimer);show(returnButton,false);
+          display('retry','경기로 돌아가는 중','기존 자리를 확인하고 있어요.');
+          connect('resume');
+        });
+      }
+      returnButton.onclick=()=>claim(true);
+      if(reload)claim(false);else offer();
+      return reload;
+    }
     const send=m=>{if(ws?.readyState===1)ws.send(JSON.stringify(m))};
     const key='shuttlebeat.social.1',previousKey='astra.social.1',nick=$('#nickname'),add=$('#addFriend');
     const panel=$('#chatPanel'),inputBox=$('#chatInput'),bubble=$('#chatBubble');
@@ -7193,6 +7499,7 @@ const Friend=(()=>{
         if(required)unlock(id);else connect(watching?'watch':'join',id);
       },
       accountChanged(forgotten){
+        if(forgotten&&!ticket)forgetSeat();
         if(forgotten)try{localStorage.removeItem(key+'.'+forgotten)}catch{}
         me=null;friends=[];recent=[];muted=false;
         load();contacts();updateProfile();
@@ -7368,23 +7675,30 @@ const Friend=(()=>{
     const refresh=$('#roomRefresh'),reloadKey='shuttlebeat.reload.'+Netplay.version;
     refresh.onclick=()=>location.reload();
     function display(page,title,hint,note=''){
+      if(page==='match'&&screen==='match'&&pred?.frame?.game.phase==='over'){
+        text($('#roomTitle'),title);text($('#roomHint'),hint);text(notice,note);
+        return;
+      }
       if(recentChat.parentElement!==messageHome)messageHome.append(recentChat);
       closePrefs();
-      if(!$('#matchViewer').hidden)album.close();
+      // Results, retry and vote messages can arrive while the viewer owns
+      // the canvas. Update the dialog underneath it without moving focus.
+      const reviewing=album.viewing&&(page==='match'||page==='retry');
+      if(!reviewing&&album.viewing)album.close();
       hub.hide();
       $('#netPanel').classList.toggle('wideClub',false);
-      $('#netPanel').scrollTop=0;
+      if(!reviewing&&screen!==page)$('#netPanel').scrollTop=0;
       closeChat();show($('#liveChat'),false);
       show($('#roomChat'),page==='invite'||page==='match');
       clearTimeout(refreshTimer);show(refresh,false);
-      screen=page;menu();show(dialog,true);
+      screen=page;if(!reviewing){menu();show(dialog,true)}
       text($('#roomTitle'),title);text($('#roomHint'),hint);text(notice,note);
       show($('#roomForm'),page==='form');show($('#roomInvite'),page==='invite');
       show($('#roomUnlock'),page==='unlock');
       show($('#roomMatch'),page==='match');show($('#roomURL'),false);
       show($('#roomClose'),page!=='match');show($('#roomBack'),page!=='match');
       text($('#roomBack'),page==='form'?(homeOrigin()?'홈으로':fromCourt?'코트로':'경기 모드로'):match?'방 나가기':'취소');
-      document.activeElement?.blur();
+      if(!reviewing)document.activeElement?.blur();
     }
     function form(note='',tab='invite'){
       load();contacts();inviting='';
@@ -7403,7 +7717,7 @@ const Friend=(()=>{
       if(viewer)spectator.stop();
       watching=watchable=false;viewer=audience=0;chatLabel();
       hideMessages();log.replaceChildren();joinPin.value='';
-      series=[0,0];counted=false;stop();latency=null;failedAt=attempt=0;ticket=code='';move=null;previousMove='';
+      forgetSeat();roster({});series=[0,0];counted=detached=false;matchId=rematchVote='';stop();latency=null;failedAt=attempt=0;ticket=code='';move=null;previousMove='';
       if(match){match=pred=null;leave()}
     }
     function exit(){
@@ -7431,9 +7745,17 @@ const Friend=(()=>{
     }
     $('#watchExit').onclick=()=>endWatch();
     function fail(reason){
+      // A discarded tab can leave its old socket alive until the relay's
+      // 15 s heartbeat expires. Never replace it or extend the original lease.
+      if(reason==='occupied'&&restoring&&Date.now()<restoring.until){retry();return}
       if((reason==='locked'||reason==='pinWrong')&&joinId&&!ticket){unlock(joinId,reason==='pinWrong');return}
       if(reason==='accountExpired')hub.expire();
       if(watching){endWatch(notices[reason]||notices.failed);return}
+      if(match&&pred?.frame?.game?.done){
+        // A completed match can be reviewed and saved after the room ends.
+        stop();forgetSeat();ticket=code=rematchVote='';detached=true;closeChat();album.unavailable();stateOverlay();
+        show($('#roomChat'),false);return;
+      }
       clear();form(notices[reason]||notices.failed);
       if(reason==='version'){
         hub.hide();
@@ -7449,6 +7771,7 @@ const Friend=(()=>{
       }
     }
     function wait(size){
+      roster({});
       display('invite',listed?'공개 게임방 · 모집 중':augmented?'증강전 · 친구 대기 중':'친구를 기다리는 중',
         (listed?'게임방 목록에 공개됐어요. ':'초대 링크나 아래 코드를 보내세요. ')+count+'명이 모이면 코트가 열립니다.');
       text($('#waitingCount'),'입장 '+size+' / '+count+'명');
@@ -7498,13 +7821,14 @@ const Friend=(()=>{
       catch(e){if(e.name!=='AbortError'&&screen==='invite')copy(link)}
     };
     function prompt(title,hint,action,disabled=false){
+      const keep=screen==='match'&&pred.frame.game.phase==='over';
       display('match',title,hint);text($('#roomScore'),(match.doubles?'우리  ':'나  ')+match.scores.join(' – ')+(match.doubles?'  상대':'  친구'));
       text(resume,action);resume.disabled=disabled;
-      if(!disabled)resume.focus({preventScroll:true});
+      if(!disabled&&!keep&&!album.viewing)resume.focus({preventScroll:true});
     }
     function stateOverlay(){
       const m=oldState,i=pred.frame.game.humans?.indexOf(side)??(side===1?0:1);
-      const over=pred.frame.game.phase==='over';
+      const over=detached||pred.frame.game.phase==='over';
       const hasPeers=$('#matchFriends').children.length>0;
       show($('#matchFriends'),over&&hasPeers);show(add,over&&hasPeers);
       show($('#roomRecap'),over);
@@ -7512,6 +7836,7 @@ const Friend=(()=>{
       show($('#roomCamera'),!over);
       text($('#pauseStatus'),'정지 '+pauses+'/2회 남음 · 재개 후 30초 대기');
       album.results(over);
+      album.rematch?.(over&&!detached?m.again.filter(Boolean).length:0,m.again.length);
       if(over)text($('#roomRecap'),match.rounds+'랠리 · 최장 '+match.best+'구\n'+recap.summary());
       text($('#roomExit'),homeOrigin()?'홈으로 나가기':'방 나가기');
       if(!over)counted=false;
@@ -7519,11 +7844,14 @@ const Friend=(()=>{
         counted=true;series[match.scores[0]>match.scores[1]?0:1]++;
       }
       show(draft,false);show(resume,true);
-      if(m.offline.some(Boolean)&&!Netplay.inRally(pred.frame.game)){
+      if(detached){
+        prompt(match.scores[0]>match.scores[1]?'승리':'패배','방이 닫혔어요. 이 경기의 결과는 계속 볼 수 있어요.','재경기 종료',true);
+      }else if(m.offline.some(Boolean)&&!Netplay.inRally(pred.frame.game)){
         prompt('친구와 연결이 끊겼어요','경기를 멈췄습니다. 30초 동안 친구의 자리를 유지합니다.','재접속 대기',true);
       }else if(pred.frame.game.phase==='over'){
         prompt(match.scores[0]>match.scores[1]?'승리':'패배',
-          '이 방 전적 '+series[0]+'승 '+series[1]+'패'+(m.again.some((yes,j)=>yes&&j!==i)?' · 친구가 재경기를 신청했습니다.':''),
+          '이 방 전적 '+series[0]+'승 '+series[1]+'패'+(m.again.some((yes,j)=>yes&&j!==i)?' · 친구가 재경기를 신청했습니다.':'')+
+          (m.again.some(Boolean)?' · 동의 '+m.again.filter(Boolean).length+'/'+m.again.length:''),
           m.again[i]?'친구 응답 대기':'다시 하기',m.again[i]);
       }else if(m.paused.some(Boolean)){
         prompt(m.paused[i]?'일시정지':'친구가 잠시 멈췄어요','모두 준비되면 이어서 진행합니다.',
@@ -7565,7 +7893,10 @@ const Friend=(()=>{
       if(m.type==='pauseLimit'){
         quota(m);flash(m.left?'정지까지 '+allowance().wait+'초 남았어요.':'이번 경기의 정지를 모두 사용했어요.');return;
       }
-      if(m.type==='recording'&&match){hub.refreshStats();album.receive(m.tape,side,oldState.looks);return}
+      if(m.type==='recording'&&match){
+        if(m.matchId&&m.matchId!==matchId)return;
+        hub.refreshStats();album.receive(m.tape,side,oldState.looks,matchId);return;
+      }
       if(m.type==='chatLimited'){
         if(!inputBox.value)inputBox.value=m.text;
         flash('전송하지 못했어요. 1초 뒤 다시 보내세요.');
@@ -7573,6 +7904,7 @@ const Friend=(()=>{
       }
       if(m.type==='chat'){chat(m);return}
       if(m.type==='waiting'){
+        if(restoring){restoring=null;lease.seat(seatState())}
         text($('#waitingCount'),'입장 '+m.size+' / '+m.count+'명');roster(m);return;
       }
       if(m.type==='seat'){
@@ -7580,18 +7912,34 @@ const Friend=(()=>{
         code=m.code;ticket=m.resume;side=m.side;count=m.count||2;attempt=failedAt=0;
         // A live reconnect keeps the court epoch. Drop unacknowledged
         // local actions and restart numbering from the next server frame.
+        if(!restoring)lease.seat(seatState());
         listed=m.listed===true;locked=!!m.locked;teamPlay=!!m.teamPlay;watchable=!!m.watchable;chatLabel();
-        if(!match)wait(m.size||1);
+        if(!match){
+          wait(m.size||1);
+          if(restoring&&m.waiting){restoring=null;lease.seat(seatState())}
+        }
         else pred=new Netplay.Prediction(side);
         probe=performance.now();send({op:'ping'});
       }else if(m.type==='pong'){
+        if(ticket&&!restoring)lease.write(seatState());
         latency=Math.max(1,Math.round(lastMessage-probe));
         if(pred)pred.rtt=Math.min(500,latency);
       }else if(m.type==='state'){
-        oldState=m;
+        const newGame=!match||(m.matchId?m.matchId!==matchId:counted&&m.frame.game.rounds===0);
+        oldState=m;matchId=m.matchId||'';
         const humans=m.frame.game.humans;
         if(!match)matchFriends(m.profiles,humans||[1,-1]);
-        if(!match||(counted&&m.frame.game.rounds===0)){recap=new Recap();album.reset()}
+        if(newGame){
+          if(album.viewing)album.close();
+          const same=matchId&&restoring?.matchId===matchId;
+          const stars=same&&Array.isArray(restoring.stars)?restoring.stars.filter(i=>Number.isInteger(i)&&i>=0&&i<m.frame.game.rounds):[];
+          recap=new Recap();album.reset(stars,!!(same&&restoring.wasSaved));counted=!!(same&&restoring.counted);
+          if(restoring?.series?.length===2&&restoring.series.every?.(n=>Number.isSafeInteger(n)&&n>=0))series=restoring.series;
+          rematchVote=same&&restoring.rematchVote===matchId?matchId:'';
+        }
+        if(restoring){
+          restoring=null;lease.seat(seatState());
+        }
         quota(m.allowance?.[humans?.indexOf(side)??(side===1?0:1)]);
         album.sync(m.frame.lines,side);
         if(!match){
@@ -7610,7 +7958,12 @@ const Friend=(()=>{
         move=null;previousMove='';
         pred.sync(m.frame,lastMessage);match.project(pred.g,m.frame.game);
         restoreStats(m.frame);
+        if(rematchVote&&rematchVote===matchId&&m.frame.game.phase==='over'){
+          if(m.again[humans?.indexOf(side)??(side===1?0:1)])rematchVote='';
+          else send({op:'again',matchId});
+        }
         stateOverlay();
+        if(ticket)lease.write(seatState(),true);
       }else if(m.type==='frame'&&pred){
         pred.sync(m,lastMessage);match.project(pred.g,m.game);
         restoreStats(m);album.sync(m.lines,side);
@@ -7621,18 +7974,34 @@ const Friend=(()=>{
           if(!m.summary)recap.record(local);
           hit(local);
         }
-        if(m.game.phase==='over')stateOverlay();
+        if(m.game.phase==='over'){stateOverlay();if(ticket)lease.write(seatState(),true)}
       }else if(m.type==='action'&&pred)pred.accept(m.a);
     }
     function retry(){
       stop();
       if(!ticket){fail('failed');return}
       failedAt||=Date.now();
-      if(Date.now()-failedAt>28000){fail('expired');return}
-      display('retry','다시 연결하는 중','잠시만 기다려 주세요. 같은 방으로 돌아갑니다.');
-      timer=setTimeout(()=>connect('resume'),Math.min(3000,400*2**attempt++));
+      const delay=Math.min(3000,400*2**attempt++);
+      if(Date.now()-failedAt>31000||restoring&&Date.now()+delay>=restoring.until){fail('expired');return}
+      display('retry','다시 연결하는 중','탭을 그대로 두세요. 연결이 끊기면 서버가 30초 동안 자리를 남겨 둬요.');
+      timer=setTimeout(()=>connect('resume'),delay);
     }
+    window.addEventListener('pagehide',()=>{
+      if(ticket){
+        if(!restoring)lease.write(seatState(),true);
+        stop();
+      }
+    });
+    function wake(){
+      if(ticket&&!document.hidden&&(!ws||screen==='retry'||performance.now()-lastMessage>7500)){
+        connect('resume');
+      }
+    }
+    window.addEventListener('online',wake);
+    window.addEventListener('pageshow',wake);
+    document.addEventListener('visibilitychange',wake);
     function connect(op,id,password){
+      if(op!=='resume')forgetSeat();
       stop();watching=op==='watch';joinId=op==='join'||watching?id:'';
       if(op==='create'){
         listed=!inviting&&$('#publicRoom').checked===true;
@@ -7656,7 +8025,7 @@ const Friend=(()=>{
           send({v:Netplay.version,op:'watch',scoreChoice:true,code:id,pin:password,token:hub.token});
           password=undefined;return;
         }
-        send({v:Netplay.version,op,...Netplay.capabilities,targetPoints:op==='create'?roomLength():undefined,mode:roomMode.value,level:Number($('#botLevel').value),
+        send({v:Netplay.version,op,...Netplay.capabilities,restore:!!restoring,targetPoints:op==='create'?roomLength():undefined,mode:roomMode.value,level:Number($('#botLevel').value),
           allowWatch:op==='create'&&listed&&$('#allowWatch').checked,
           listed:op==='create'&&listed,pin:password,teamPlay:op==='create'&&roomMode.value!=='single'&&$('#teamPlay').checked===true,
           venue:SHUTTLEBEAT_EDITION,token:ticket?undefined:hub.token,
@@ -7696,7 +8065,7 @@ const Friend=(()=>{
       flush(true);send({op:'pause'});
     }
     $('#roomClose').onclick=$('#roomBack').onclick=close;
-    $('#roomExit').onclick=()=>match&&pred.frame.game.phase!=='over'?askExit(homeOrigin()):exit();
+    $('#roomExit').onclick=()=>match&&!detached&&pred.frame.game.phase!=='over'?askExit(homeOrigin()):exit();
     $('#roomCreate').onclick=()=>{augmented=false;connect('create')};
     $('#roomAugment').onclick=()=>{augmented=true;connect('create')};
     $('#codeForm').onsubmit=e=>{
@@ -7712,9 +8081,13 @@ const Friend=(()=>{
     };
     resume.onclick=()=>{
       sound();
-      if(!resume.disabled)send({op:pred.frame.game.phase==='over'?'again':'continue'});
+      if(resume.disabled||detached)return;
+      if(pred.frame.game.phase==='over'){
+        rematchVote=matchId;lease.write(seatState(),true);send({op:'again',matchId:matchId||undefined});
+      }else send({op:'continue'});
     };
     return {
+      recover,
       open(invite='',direct=false,tab='invite'){
         fromCourt=direct;field.value=invite;$('#listCode').value='';
         form(invite?'초대를 받았습니다. 입장하기를 눌러 주세요.':'',tab);
@@ -8364,7 +8737,7 @@ const Glass=(()=>{
     if(M==16){
       // Dim only the bright print on the sign above the tournament scoreboard.
       // A steady value avoids a pulse behind each passing shuttle.
-      if(venue==2&&P.y>5.)return mix(rgb,rgb*vec3(.42,.61,.68),smoothstep(.26,.78,max(rgb.r,rgb.g)));
+      if(venue==2&&P.y>5.)return mix(rgb,rgb*vec3(.31,.45,.52),smoothstep(.26,.78,max(rgb.r,rgb.g)));
       return rgb*(venue==0?.915:1.);
     }
     if(M==22){
@@ -8818,7 +9191,7 @@ const Venues=(()=>{
           print(0,5.122,2.49,4.17,1.042,[0,768,1024,256]);
           for(const k of [-1,1]){
             for(let i=0;i<6;i++)for(let j=0;j<2;j++)
-              face(k*(3.58+i*.313),5.187+.267*j,2.11,.222,.191,0xecf8ff,1);
+              face(k*(3.58+i*.313),5.187+.267*j,2.11,.222,.191,0x92bcc8,1);
           }
         }
       }
@@ -8869,7 +9242,7 @@ const Venues=(()=>{
   function scoreboard(m,scores){
     const masks=[63,6,91,79,102,109,125,7,127,111];
     for(let side of [1,-1])for(let team of [-1,1]){
-      const value=String(scores[team===1?1:0]),color=team===1?pink:mint;
+      const value=String(scores[team===1?1:0]),color=team===1?0xe57e67:0x50c8af;
       for(let j=0;j<value.length;j++){
         const x=(team*1.56+(j-(value.length-1)/2)*.89)*side;
         const points=[[0,1],[1,.5],[1,-.5],[0,-1],[-1,-.5],[-1,.5],[0,0]];
@@ -10349,6 +10722,9 @@ const Athlete=(()=>{
       const turn=j?.78-.57*step-.23*plant:.19-.49*plant-.36*shift;
       const pitch=j?.29*plant*(1-ease((time+.033)/.224)):
         .29*ease((time+.147)/.142)*(1-ease(time/.123));
+      // Keep the original ball of the foot when pivoting. The stride
+      // controller owns take-off and landing, including replay seeks.
+      const contact=mad(f.foot,f.heel,.092*f.sole[1]-.176*f.up[1]);
       const theta=mix(Math.asin(clamp(f.sole[1],-1,1)),pitch,t);
       f.out=unit(lerp(f.out,right(turn),t));f.heel=cross(f.out,Y);
       f.sole=mad(mul(f.heel,Math.cos(theta)),Y,Math.sin(theta));
@@ -10363,9 +10739,10 @@ const Athlete=(()=>{
       const hold=drift*(1-(j?step:shift));
       const x=p.x-clamp(M.vx,-.16,.16)*hold;
       const z=p.z-clamp(M.vz,-.32,.32)*hold;
-      const target=mad([x+s*dx,floor+lift,z+s*dz],f.heel,toe);
-      const ankle=lerp(f.foot,target,t);
-      ankle[1]=Math.max(ankle[1],floor);
+      const air=M.feet[j].lift;
+      const free=t*ease(air/.04);
+      const ankle=mad([mix(contact[0],x+s*dx,free),floor+mix(air,Math.max(air,lift),free),
+        mix(contact[2],z+s*dz,free)],f.heel,toe);
       const v=sub(ankle,hip),r=Math.hypot(v[0],v[2]);
       const span=Math.sqrt(Math.max(.001,.868**2-v[1]**2));
       if(r>span){ankle[0]=hip[0]+v[0]*span/r;ankle[2]=hip[2]+v[2]*span/r}
@@ -10792,7 +11169,7 @@ const Athlete=(()=>{
     // Follow the shoulder's continuous preparation on the way up.
     const sight=(1-(1-clamp(anticipate/.62))**1.4)*(1-settle((.24-remaining)/.19));
     const pointUp=high*Math.max(anticipate*(1-.43*cock),sight);
-    leftHand=lerp(leftHand,chest(-.164,.886,-.439),pointUp);
+    leftHand=lerp(leftHand,chest(-.164,.947,-.422),pointUp);
     leftHand=lerp(leftHand,chest(-.544,.291,.43),M.extend);
     const gather=settle((.245-remaining)/.195)*(1-settle((-remaining-.16)/.26));
     const tuck=high*(sw&&tau>0?1-ease((tau-.152)/.269):Math.max(gather,clamp(.5*cock+reach+follow)));
@@ -10818,7 +11195,7 @@ const Athlete=(()=>{
       const sight=settle((.48-remaining)/.215),fold=settle((.265-remaining)/.211);
       const brace=settle((.081-remaining)/.126);
       const carry=1-settle((-remaining-.057)/.147);
-      const raise=add(other,[.185*s,.386,-.316*s]);
+      const raise=add(other,[.185*s,.433,-.316*s]);
       const balance=chest(-.138,.356-.166*brace,-.283+.083*brace);
       leftHand=lerp(leftHand,lerp(raise,balance,fold),clear*sight*carry);
     }
@@ -10915,7 +11292,11 @@ const CourtCameras=(()=>{
         d.gallery={flight,size,target};
       }
       const goal=d.gallery.target/size,elapsed=clamp(dt,0,.07);
-      d.fit=dt===0&&stage?goal:mix(d.fit,goal,1-Math.exp(-elapsed*(goal<d.fit?6:1.7)));
+      const wanted=mix(d.fit,goal,1-Math.exp(-elapsed*(goal<d.fit?6:1.7)));
+      // Limit the net's travel, even when a lift needs much more headroom.
+      // An actual shuttle reaching the top still takes precedence below.
+      const retreat=.48*elapsed/(size*(bottomLine+up(1.55,0)));
+      d.fit=d.snap?goal:Math.max(d.fit-retreat,wanted);
       if(g.ball)d.fit=Math.min(d.fit,fit(g.ball.y,g.ball.z,0)/size);
     }else d.fit=1;
     const scale=size*d.fit;
@@ -10984,7 +11365,7 @@ const CourtCameras=(()=>{
     }
     const time=g.clock;
     const reset=!d.gaze||d.gaze.fixed!==fixed||time<d.gaze.time-.05||time>d.gaze.time+.42||
-      (stage&&dt===0&&time!==d.gaze.time);
+      d.snap;
     if(reset)d.gaze={pitch,yaw,time,fixed,height:h};
     const a=d.gaze,elapsed=clamp(dt,0,.067);
     function follow(value,want,limit,lag,dead){
@@ -11040,10 +11421,14 @@ const CourtCameras=(()=>{
     }
     const overlap=Math.max(hideAt(g.ball&&Shape.point(g.ball),27),
       hideAt(pose?.tip,24)*.82,hideAt(pose?.grip,18)*.65);
+    const mid=pose?.grip&&pose.elbow&&Shape.lerp(pose.grip,pose.elbow,.5);
+    const arm=Math.max(hideAt(mid,14),hideAt(pose?.elbow,13));
     c.save();c.translate(x,y);c.globalAlpha=1-.86*overlap;
     c.lineCap=c.lineJoin='round';
     const pad=short?6:9;
-    c.fillStyle='#061e32bc';
+    // Deepen the background only over a forearm. The racket and the
+    // shuttle still take visual precedence over the small court.
+    c.fillStyle='rgba(6,30,50,'+(.737+.16*arm).toFixed(3)+')';
     c.beginPath();
     if(c.roundRect)c.roundRect(-side-pad,-half-pad,2*(side+pad),size+2*pad,pad);
     else c.rect(-side-pad,-half-pad,2*(side+pad),size+2*pad);
@@ -11067,7 +11452,7 @@ const CourtCameras=(()=>{
     dot(g.you,r+.96,'#77ffe2','#f5fffd');
     // Mirror the court's gold receiver mark even if the partner is
     // behind the viewer. A hollow arc keeps the two team colours distinct.
-    if(g.doubles&&!g.replaying&&g.guide&&g.phase==='play'&&g.last===-1){
+    if(g.doubles&&!g.replaying&&(g.cues??g.guide)&&g.phase==='play'&&g.last===-1){
       const p=g.receiver;
       if(p&&!(p.dazed>0||p.bump>0)){
         const u=clamp(p.x*scale,-side,side),v=clamp(p.z*scale,-half,half);
@@ -11091,6 +11476,7 @@ const Visual=(()=>{
   const {clamp,mix,dist}=Rally;
   const smooth=t=>clamp(t)**2*(3-2*clamp(t));
   const gold=0xffdf62, mint=0x7affdb;
+  const showRing=g=>g.cues??(!g.network||g.guide);
   // A vertical, wide-angle lens in the air above the players. The
   // perspective at reachable heights is exact. Bend only the clear's
   // upper arc, continuously, leaving the field and the contact unmoved.
@@ -11102,9 +11488,9 @@ const Visual=(()=>{
   // At the end of the reachable region, both speed and acceleration must
   // join the true projection. A sudden bend there reads as a collision.
   // Use one transfer function per lens, never one per predicted peak.
-  function arcLens(focus,knee,roof,fixed){
-    if(!fixed){
-      const span=roof>3.1?.86:.68;
+  function arcLens(focus,knee,roof,fixed,span){
+    if(span||!fixed){
+      span||=roof>3.1?.86:.68;
       return h=>{
         if(h<=roof)return h;
         const u=h-roof,r=u/span;
@@ -11133,8 +11519,18 @@ const Visual=(()=>{
       this.mobile=null;this.preset='standard';this.resetLens();
     }
     resetLens(){
-      this.fit=1;this.flight=null;this.reserve=1;
+      this.fit=1;this.flight=null;this.reserve=1;this.servingLens=false;
       this.gaze=null;this.gallery=null;
+    }
+    // Mark a discontinuity explicitly. A paused frame is not a seek.
+    cut(){
+      this.reframe();this.pendingCut=true;
+    }
+    // A rotation changes the available court but not the time elapsed
+    // in a serve. Only a timeline jump may reset the service transition.
+    reframe(){
+      this.resetLens();this.height=this.kick=this.push=this.pushAge=0;
+      this.pan=.25;this.pendingFrame=true;
     }
     // Recoil along the shot: a signed fraction of screen height that eases
     // back to centre within 85 ms. Off with reduced motion.
@@ -11176,6 +11572,10 @@ const Visual=(()=>{
       // four-seat online room. Shared keyboards and phone controls keep
       // their own safe areas.
       const courtside=(desktopPairs||this.desktop&&!this.mobile)&&!stage&&!g.duo;
+      // A longer lens at the same player scale places the eye nearer
+      // the displayed apex. Reduce the difference between a high lift
+      // towards us and the identical lift away from us.
+      const balanced=courtside&&g.clearLoft===true;
       const intro=courtside&&!g.doubles&&!fixed&&!close&&!tactical?
         smooth((room-.82)/.49)*(1-smooth(this.zoom)):0;
       const seat=courtside?smooth((room-.77)/.56):0;
@@ -11192,13 +11592,23 @@ const Visual=(()=>{
         // A narrower desktop can keep the near edge without pitching
         // down at the floor. Lengthen the lens as we step back.
         const distance=1+.64*smooth((1.665-room)/.395);
-        y=mix(y,(close?3.10:tactical?5.89:3.32)*distance,seat);
-        z=mix(z,(close?18.72:tactical?17.74:18.56)*distance,seat);
+        const eye=balanced?(close?4.25:tactical?5.8:4.7):(close?3.10:tactical?5.89:3.32);
+        const range=balanced?(close?31:tactical?20.4:26.4):(close?18.72:tactical?17.74:18.56);
+        y=mix(y,eye*distance,seat);
+        z=mix(z,range*distance,seat);
         // Keep the singles serve close, then join the same rally lens
         // as a four-seat game. A static view never takes this detour.
-        y=mix(y,2.79,intro);
-        z=mix(z,13.45,intro);
+        // Start closer to the rally lens. A long sweep during the apex
+        // made a high serve appear to dip, then climb a second time.
+        y=mix(y,balanced?3.9:2.79,intro);
+        z=mix(z,balanced?21:13.45,intro);
       }
+      // On near-square screens the old landscape curve switched off.
+      // A high defensive lift could then appear to dip and climb again.
+      // Blend the tablet and landscape framing continuously from portrait.
+      const followPhone=!!this.mobile&&!fixed&&!g.duo&&g.clearLoft===true;
+      const acrossPhone=followPhone?smooth((aspect-.58)/.62):0;
+      if(followPhone&&!close&&!tactical)y-=.35*(1-tall);
       const d=Math.hypot(y,z),sin=y/d,cos=z/d;
       const depth=(h,r)=>1-(sin*h+cos*r)/d;
       const near=6.7*sin/depth(0,6.7),far=6.7*sin/depth(0,-6.7);
@@ -11210,7 +11620,9 @@ const Visual=(()=>{
         // Size a 1.70 m player four metres behind the tape. Keep the
         // near line on its anchor even on an ultra-wide monitor.
         const player=(1.7*cos-4*sin)/depth(1.7,4)+4*sin/depth(0,4);
-        const goal=close?.312:tactical?.223:mix(.272,.281,smooth((room-1.45)/.23));
+        const extra=smooth((room-1.45)/.23);
+        const goal=balanced?(close?.300:tactical?.215:mix(.267,.273,extra)):
+          close?.312:tactical?.223:mix(.272,.281,extra);
         full=mix(full,goal/player,seat);
       }
       // Frame the rear doubles corners between the actual tap targets.
@@ -11229,11 +11641,14 @@ const Visual=(()=>{
       // chase the tramline without forcing an extra mid-stroke zoom.
       const edges=courtside?room*depth(1.9,7.19)*(close?.493:tactical?.418:.454)/3.44:1;
       let size=Math.min(edges,full,between,(tactical?.89:.974)*room*usable*depth(0,6.7)/(courtside||pairs?6.1:5.18));
+      // Reserve part of the overhead room before a shot. This leaves
+      // a smaller, steadier correction when the high arc starts.
+      if(followPhone)size*=mix(.94,close||tactical?.91:.94,1-tall);
       if(intro){
         const r=g.you.z;
         const foot=r*sin/depth(0,r);
         const player=(1.7*cos-r*sin)/depth(1.7,r)+foot;
-        size=mix(size,.39/player,intro);
+        size=mix(size,(balanced?.335:.39)/player,intro);
         base+=intro*(near-foot)*size;
       }
       const limit=(x,h,r,pad=0,margin=0)=>{
@@ -11243,31 +11658,39 @@ const Visual=(()=>{
       };
       // A landscape phone used to zoom out for the entire height of a
       // clear. Keep more of the court, but never bend a reachable shot.
-      const phone=this.mobile&&!stage&&!g.duo?smooth((room-1.15)/.6):0;
-      const focus=courtside?(.78+.22*seat)*(fixed?(close?.951:tactical?.869:.921):close?.83:tactical?.71:.76):
+      // Replay and demonstration timelines inset the final picture. The
+      // vertical transfer itself still belongs to this device and preset.
+      const desktopArc=this.desktop&&!g.duo;
+      const phone=this.mobile&&!g.duo?smooth((aspect-1.15)/.6):0;
+      const optical=desktopArc?smooth((aspect-.77)/.56):seat;
+      const wideLens=(desktopArc||courtside)&&g.clearLoft===true;
+      // For a stationary phone lens reserve the entire legal upper
+      // envelope once. A portrait phone used to budget 12.65 m at full
+      // scale, making the players half the size of the tracking view.
+      const fixedPhone=this.mobile&&fixed&&!g.duo&&g.clearLoft===true;
+      const phoneFocus=mix(close?.69:tactical?.51:.60,close?.906:tactical?.826:.88,phone);
+      const wideFocus=fixed?(close?.972:tactical?.925:.96):balanced?(close?.952:tactical?.826:.945):(close?.913:tactical?.814:.89);
+      const focus=followPhone?acrossPhone*(close?.75:tactical?.60:.70):
+        fixedPhone?phoneFocus:wideLens?(.78+.22*optical)*wideFocus:
+        courtside?(.78+.22*seat)*(fixed?(close?.951:tactical?.869:.921):close?.83:tactical?.71:.76):
         phone*(close?.52:tactical?.32:.46);
       const knee=phone?.65:fixed?.29:.36;
-      const roof=phone?3.3:3.05;
+      const roof=fixedPhone||phone?3.3:3.05;
       const loft=g.clearLoft===true&&focus>0;
-      if(loft&&(this.arc?.focus!==focus||this.arc?.fixed!==fixed||this.arc?.roof!==roof)){
-        this.arc={focus,fixed,roof,project:arcLens(focus,knee,roof,fixed)};
+      // Both bends have unit slope and zero curvature at reachable height.
+      // Use a longer transition so the falling shuttle gains speed gradually.
+      const span=followPhone?(tactical?2.2:1.6):
+        fixedPhone?mix(2,1.5,phone):wideLens?(fixed?(close?1.29:tactical?1.61:1.41):balanced?(close?1.55:tactical?1.93:1.80):(close?1.71:tactical?1.94:1.82)):phone&&!fixed?1.14:0;
+      if(loft&&(this.arc?.focus!==focus||this.arc?.fixed!==fixed||this.arc?.roof!==roof||this.arc?.span!==span)){
+        this.arc={focus,fixed,roof,span,project:arcLens(focus,knee,roof,fixed,span)};
       }
-      const framed=loft?this.arc.project:h=>overhead(h,focus,knee,roof);
-      // Restore some of the fall that the desktop lens compresses before
-      // contact. Use the headroom of the original composition, with a
-      // smooth limit on the extra height of a very deep lift. Both joins
-      // preserve position, speed and acceleration. No per-shot rescaling.
-      const reveal=loft&&!fixed&&!close&&!tactical?.095*seat:0;
-      const displayed=!reveal?framed:h=>{
-        if(h<=roof)return h;
-        const y=framed(h),extra=(h-y)*reveal;
-        return y+(extra<=.24?extra:.24+.05*Math.tanh((extra-.24)/.05));
-      };
+      const displayed=loft?this.arc.project:h=>overhead(h,focus,knee,roof);
       let scale;
       if(fixed){
         // A stationary lens must also cover the near edge of a lift.
         const high=displayed(12.65);
-        const peak=Math.min(limit(0,high,6.7*seat),limit(0,high,-6.7*seat));
+        const reach=fixedPhone?2.93:seat*(wideLens?2.93:6.7);
+        const peak=Math.min(limit(0,high,reach),limit(0,high,-reach));
         scale=Math.min(size,peak,limit(courtside||pairs?3.05:2.59,1.9,6.7,.36));
         this.resetLens();this.kick=this.push=0;
       }else{
@@ -11282,7 +11705,8 @@ const Visual=(()=>{
         // Reserve headroom once per flight. Don't zoom back in on the
         // descent, only to pull back again on the opponent's next clear.
         const flight=b&&g.phase==='play'?g.flight:null;
-        if(flight!==this.flight||stage&&dt===0){
+        if(flight!==this.flight||this.snap||flight&&(intro||this.servingLens)){
+          this.servingLens=!!intro;
           this.flight=flight;this.reserve=1;
           const path=flight?.path;
           if(path)for(let i=0;i<path.length;i+=5){
@@ -11290,23 +11714,24 @@ const Visual=(()=>{
             // A shuttle coming towards the lens reaches its highest pixel
             // *after* the physical apex. Reserve space over the entire arc,
             // so the hard frame boundary is only a last resort on seeks.
-            const room=loft?.045*smooth((q.y-roof)/1.6):0;
-            this.reserve=Math.min(this.reserve,limit(q.x,framed(q.y)+.09,q.z,.14,room)/size);
-            // The desktop inset already protects at least 21 pixels.
-            // Keep that border on a steep lift too, accounting for the rim.
-            if(reveal)this.reserve=Math.min(this.reserve,limit(q.x,displayed(q.y)+.07,q.z,.14)/size);
+            const margin=loft?(wideLens?.016:.045)*smooth((q.y-roof)/1.6):0;
+            this.reserve=Math.min(this.reserve,limit(q.x,displayed(q.y)+.09,q.z,.14,margin)/size);
           }
         }
         const delta=Math.min(dt,1/24);
-        const target=Math.min(safe/size,this.reserve);
-        const pull=seat?(loft?5.35:3.7):4.9+(desktopPairs?1.1*wide:0)+clamp((.74-this.reserve)*7)*2.3;
+        // Reserve a little of the known long serve during the wind-up.
+        // Otherwise the first flight frame applies two zooms at once.
+        const serving=balanced&&intro&&g.phase==='service'&&g.service==='serve';
+        const target=Math.min(safe/size,this.reserve,serving?.932:1);
+        const pull=seat?(balanced?11:loft?5.35:3.7):4.9+(desktopPairs?1.1*wide:0)+clamp((.74-this.reserve)*7)*2.3;
         const change=(target-this.fit)*(1-Math.exp(-delta*(target<this.fit?pull:flight?1.65:3.4)));
         // Keep a regular desktop clear below half a screen of tape travel
         // per second using the projected distance from baseline to net tape.
-        const retreat=seat?.152/(size*(near+1.55*cos/depth(1.55,0))):
+        const retreat=seat?(balanced?(close?.33:.27):.152)/(size*(near+1.55*cos/depth(1.55,0))):
+          followPhone?Math.min(1.1,.48/(size*(near+1.55*cos/depth(1.55,0)))):
           desktopPairs&&wide&&!close?
           .48/(size*(near+1.55*cos/depth(1.55,0))):desktopPairs&&!close&&!tactical?.92+.34*clamp((.60-this.reserve)*16):1.55;
-        this.fit=stage&&dt===0?target:Math.min(safe/size,this.fit+clamp(change,-delta*retreat,delta*(flight?.19:.47)));
+        this.fit=this.snap?target:Math.min(safe/size,this.fit+clamp(change,-delta*retreat,delta*(flight?.19:.47)));
         scale=size*this.fit;
         this.kick=Math.max(0,this.kick-dt);
       }
@@ -11343,9 +11768,15 @@ const Visual=(()=>{
       const live=g.phase==='play'||g.phase==='point'||g.phase==='over';
       // Begin the move during the wind-up. Bound catch-up after a slow
       // frame so contact never has to carry the entire lens change.
-      const opening=g.phase==='service'||g.phase==='play'&&g.rally===1;
-      const elapsed=opening?Math.min(dt,1/24):dt,ease=1-Math.exp(-elapsed*6);
-      this.zoom=clamp(this.zoom+elapsed*(live||g.phase==='service'?1/.94:-1/.66));
+      this.snap=!!this.pendingFrame;
+      if(this.pendingCut)this.zoom=live?1:0;
+      this.pendingCut=this.pendingFrame=false;
+      const opening=g.clearLoft?(live||g.phase==='service')&&this.zoom<1:
+        g.phase==='service'||g.phase==='play'&&g.rally===1;
+      const limit=g.clearLoft&&this.zoom>0?1/12:1/24;
+      const elapsed=this.snap?0:opening?Math.min(dt,limit):dt,ease=1-Math.exp(-elapsed*6);
+      const approach=g.clearLoft&&this.desktop&&!g.doubles&&!g.duo&&this.preset==='standard'?.77:.94;
+      this.zoom=clamp(this.zoom+elapsed*(live||g.phase==='service'?1/approach:-1/.66));
       if(this.preset==='first'&&(!g.duo||g.network))return CourtCameras.first(this,g,aspect,dt);
       if(this.preset==='high'||this.preset==='first')return CourtCameras.high(this,g,aspect,dt);
       // Doubles has a near seat even online. Only a shared keyboard needs
@@ -11453,7 +11884,7 @@ const Visual=(()=>{
     const h=16*side,d=Math.abs(tilt),r=6.7;
     c.save();c.translate(x,y);c.rotate(Math.atan2(tx-x,y-ty));c.scale(scale,scale);
     c.lineJoin=c.lineCap='round';
-    const ink='#0a2038eb',seam='rgba(108,148,174,'+(.2+.6*detail)+')';
+    const ink='#081a30f7',seam='rgba(108,148,174,'+(.2+.6*detail)+')';
     // Separate the white feathers from ceiling lamps and the score sign.
     const edge=1.55+.8*smooth((o[1]-3.05)/1.5);
     function paint(fill,width=0){
@@ -11590,7 +12021,7 @@ const Visual=(()=>{
       }
     }
     const plan=g.plan;
-    if(g.phase==='play'&&!g.replaying&&(!g.network||g.guide)&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&plan) {
+    if(g.phase==='play'&&!g.replaying&&showRing(g)&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&plan) {
       const remain=plan.t-g.age;
       const inPlace=dist(plan,g.receiver)<.68;
       const c=ready?gold:inPlace?mint:0xfff6aa;
@@ -11727,13 +12158,26 @@ const Visual=(()=>{
       c.save();c.textAlign='center';c.font=font;
       const active=g.phase==='play'?g.receiver:g.phase==='ready'||g.phase==='service'?g.serving:null;
       const cork=b&&g.phase==='play'?project(point(b)):null;
-      const seated=cam.courtside&&poses.length===4;
+      const seated=(cam.courtside||g.phase==='play'&&(cam.phone||cam.firstPerson))&&poses.length===4;
+      if(seated&&cam.firstPerson){
+        for(const q of [poses[0].tip,poses[0].center,poses[0].grip]){
+          if(!q)continue;
+          const [u,v,z]=cam.project(q);
+          if(z>.05)occupied.push({x:u*w,y:v*h,width:clamp(110/z,32,94),height:clamp(60/z,24,70),priority:540});
+        }
+      }
       if(cork)occupied.push({x:cork[0],y:cork[1]+4,width:seated?64:25,height:seated?43:23,priority:2000});
-      const heads=seated&&poses.map(({head})=>{
+      const heads=seated&&poses.map(({head,feet},i)=>{
+        if(cam.firstPerson&&(!i||cam.project(head)[2]<.36))return null;
         const [x,y]=project(head);
         const r=Math.max(8,project(mad(head,X,.145))[0]-x);
         occupied.push({x,y:y+4,width:2*r,height:r+14,priority:900});
         occupied.push({x,y:y+3.7*r,width:3.3*r,height:2.8*r+9,priority:72});
+        if(feet?.length){
+          const sole=project(lerp(feet[0].foot,feet[1].foot,.5));
+          if(sole[1]>y)occupied.push({x:(sole[0]+x)/2,y:(sole[1]+y)/2,
+            width:Math.max(13,2.7*r),height:(sole[1]-y)/2+10,priority:95});
+        }
         return {x,y,r};
       });
       // Follow the local seat, including a server change or a move across
@@ -11749,7 +12193,7 @@ const Visual=(()=>{
         }
         // The mint arc stays at my feet. A second short, fixed gold arc
         // follows the receiver, so a handoff needs no reading or flashing.
-        if(g.phase==='play'&&g.last===-1&&g.rally>=2&&g.guide&&!(active.dazed>0)){
+        if(g.phase==='play'&&g.last===-1&&g.rally>=2&&(g.cues??g.guide)&&!(active.dazed>0)){
           const [ax,ay]=project([active.x,.012,active.z]);
           const size=clamp(project([active.x+.49,0,active.z])[0]-ax,small?14:18,small?29:41);
           if((active===p||Math.hypot(ax-x,ay-y)>size+rx+2)&&
@@ -11847,11 +12291,12 @@ const Visual=(()=>{
       if(cam.firstPerson){
         const bearing=cam.bearing(point(b));
         if(bearing[2]<.105||x<6||x>w-6||y<7||y>h-7){
-          edgeCue(c,w,h,cam,bearing,ok);
+          const marked=!g.replaying&&showRing(g)&&g.last===-1&&g.myTurn&&g.plan;
+          edgeCue(c,w,h,cam,bearing,!!marked&&ok,marked?g.plan.t-g.age:null);
           return;
         }
       }
-      if(!cam.firstPerson&&!g.replaying&&(!g.network||g.guide)&&g.plan&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)){
+      if(!cam.firstPerson&&!g.replaying&&showRing(g)&&g.plan&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)){
         const p=g.receiver,contact=p.swing?.time<0?p.swing.point:g.age>=g.plan.t?b:g.plan.b;
         const hand=g.attack&&contact.y<1.84?Rally.grip(p,contact):p.body.backhand>.5?'back':'fore';
         const [cx,cy]=project([p.x,.04,p.z]);
@@ -11872,7 +12317,7 @@ const Visual=(()=>{
           ring(x,y,10,tone,1.65,t,t+1.87);
         }
       }
-      if(!cam.firstPerson&&!still&&g.last===-1&&g.has('dash')&&g.age<.52&&g.you.speed>2.4){
+      if(!cam.firstPerson&&!still&&!g.replaying&&g.last===-1&&g.has('dash')&&g.age<.52&&g.you.speed>2.4){
         c.strokeStyle='#99ffde91';c.lineWidth=2;
         for(const f of poses[0].feet){
           const start=f.foot,s=g.you;
@@ -11903,14 +12348,14 @@ const Visual=(()=>{
         c.lineJoin='round';c.lineWidth=5;c.strokeStyle='rgba(33,29,47,.85)';c.stroke();
         c.lineWidth=2.4;c.strokeStyle='#fffbd1';c.stroke();
       }
-      if(!g.replaying&&(!g.network||g.guide)&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&g.plan){
+      if(!g.replaying&&showRing(g)&&(!g.doubles||g.myTurn)&&(g.duo||g.last===-1)&&g.plan){
         const remaining=g.plan.t-g.age;
         const radius=(13+clamp((remaining-.055)/.62)*21)*clamp(Math.min(w,h)/580,.77,1);
         const style=ok?'#ffed67':dist(g.receiver,g.plan)<.75?'#99ffe5':'#fff7ce';
         // Open the top of the timing ring as a descending cork drops below
         // the tape. No extra HUD at the point of contact. Yellow still
         // means reach, never an automatic shot or a guaranteed winner.
-        const low=g.clearLoft&&g.guide&&b.vy<0&&b.z*g.receiver.side>0?
+        const low=g.clearLoft&&(g.cues??g.guide)&&b.vy<0&&b.z*g.receiver.side>0?
           smooth((Rally.netHeight(b.x)+.12-b.y)/.35):0;
         for(let j=0;j<4;j++){
           const trim=j>=2?.86*low:0;
@@ -11927,7 +12372,7 @@ const Visual=(()=>{
 
   // Screen-space ratios flip sign for points behind the eye. Instead use
   // signed distances along the lens axes, even directly over the shoulder.
-  function edgeCue(c,w,h,cam,[dx,dy,z],ok){
+  function edgeCue(c,w,h,cam,[dx,dy,z],ok,remaining){
     if(z<0&&Math.abs(dx)<.12&&Math.abs(dy)<.12)dy=-1;
     const angle=Math.atan2(dy,dx),u=Math.cos(angle),v=Math.sin(angle);
     const {top,left,right,bottom}=cam.safe;
@@ -11938,6 +12383,13 @@ const Visual=(()=>{
     c.save();c.translate(w*.5+t*u,h*.5+t*v);c.rotate(angle);
     c.beginPath();c.arc(0,0,16,0,TAU);c.fillStyle='#081a31e6';c.fill();
     c.lineWidth=1.5;c.strokeStyle='#92eedea8';c.stroke();
+    // Keep the same countdown and ready colour at the edge of a locked
+    // first-person view. Leave the aiming arrow visible without coaching.
+    if(remaining!==null){
+      const t=clamp((remaining-.055)/.62),radius=16.5+3*t;
+      c.beginPath();c.arc(0,0,radius,-Math.PI*.5-angle,TAU*(1-.91*t)-Math.PI*.5-angle);
+      c.lineWidth=ok?3:2;c.strokeStyle=ok?'#ffed67':'#99ffe5';c.stroke();
+    }
     c.beginPath();c.moveTo(3,-7);c.lineTo(10,0);c.lineTo(3,7);
     c.strokeStyle=color;c.lineWidth=2.5;c.lineCap=c.lineJoin='round';c.stroke();
     c.beginPath();c.moveTo(-9,-5);c.lineTo(-1,-2);c.lineTo(-1,2);c.lineTo(-9,5);
@@ -12498,17 +12950,20 @@ class Sound {
     this.warming=true;
     // Synthesize the two stands in small slices outside the render loop.
     const next=()=>{
-      if(!this.enabled||this.hidden||this.failed){this.warming=false;return}
+      if(!this.enabled||this.hidden||this.failed){this.previewPending=this.warming=false;return}
       const todo=['hit1','hit2','hit3','hit0','swing','shoe','squeak','bell'];
-      if(this.foley)todo.push('hit4','shoeAlt');
-      if(this.channels.music&&this.levels.music)todo.push('keys','bass','kick','hat','brush','pluck');
+      if(this.foley)todo.push('hit4','shoeAlt',...Sound.driveGrades);
+      if(this.channels.music&&this.levels.music)todo.push(...Sound.instruments);
       if(this.channels.crowd)todo.push('fan0','fan1','fan2');
       // A cold recorded contact can also be expanded synchronously on the first hit.
       todo.push('mesh','tape','cork',...Sound.graded);
       const key=todo.find(k=>!this.samples[k]);
       if(!key){this.warming=false;return}
       if(key.startsWith('fan')){
-        const task=this.voices??={parts:[],iter:null};
+        // A direct preview or resume can finish the current sample
+        // between slices. Do not splice those voices into the next stand.
+        if(this.voices?.key!==key)this.voices={key,parts:[],iter:null};
+        const task=this.voices;
         const until=performance.now()+3;
         do{
           task.iter??=Timbre.voices(+key.at(-1),task.parts.length);
@@ -12581,7 +13036,7 @@ class Sound {
         this.far=a.createGain();this.far.gain.value=this.levels.effects*Sound.farSend;this.far.connect(room);
         this.setVenue(this.venue);
         this.preload();this.ambience();
-        this.mix();if(this.channels.music&&this.levels.music)this.music.update();
+        this.mix();this.updateMusic();
       }
       if(!this.hidden&&['suspended','interrupted'].includes(this.ctx.state)&&this.ctx.resume)this.ctx.resume().catch(()=>{});
     }catch(error){this.unavailable(error)}
@@ -12638,6 +13093,8 @@ class Sound {
   setVolume(bus,n){
     this.levels[bus]=Rally.clamp(n);
     if(bus==='music'&&!this.levels.music)this.silenceMusic();
+    if(bus==='crowd'&&!this.levels.crowd)this.previewPending=false;
+    if(bus==='music'&&this.levels.music&&this.channels.music&&this.ctx)this.preload();
     if(bus==='effects'&&!this.levels.effects)this.duckUntil=this.crowdUntil=0;
     this.mix();
   }
@@ -12824,6 +13281,13 @@ class Sound {
     }
     return cues;
   }
+  updateMusic(){
+    if(!this.channels.music||!this.levels.music||this.hidden||!this.enabled)return;
+    // A music toggle must not synthesize several instruments on the next
+    // animation frame. Start the score as soon as its own batch is ready.
+    if(this.warming&&!Sound.instruments.every(key=>this.samples[key]))return;
+    this.music.update();
+  }
   update(g,mode){
     if(!this.ctx||this.failed||!this.enabled||this.hidden)return;
     const state=mode||g.phase;
@@ -12831,7 +13295,7 @@ class Sound {
     if(this.state!==state||this.intensity!==heat){
       this.intensity=heat;this.state=state;this.mix();
     }
-    if(this.channels.music&&this.levels.music)this.music.update();
+    this.updateMusic();
     if(mode)return;
     if(g.shotRisk!==true&&g.graze>0&&!(this.tape>0))this.effect('hit0',.36,(g.grazeX||0)*.24,.62);
     this.tape=g.graze;
@@ -12854,6 +13318,8 @@ class Sound {
 }
 // Graded contact samples, preloaded after everything else. Mixer constants
 // for the far player's contact and the one-shot voice limit.
+Sound.instruments=['bell','keys','bass','kick','hat','brush','pluck'];
+Sound.driveGrades=[2,1,0].flatMap(g=>[0,1,2].map(v=>'hit4'+g+v)).filter(k=>!k.endsWith('10'));
 Sound.graded=[2,1,0].flatMap(g=>[0,1,2].flatMap(v=>[1,2,3,0].map(k=>'hit'+k+g+v))).filter(k=>!k.endsWith('10'));
 Sound.farCutoff=5600;Sound.farSend=.45;Sound.voices=8;
 
@@ -12946,6 +13412,7 @@ class Highlight {
       JSON.parse(feed));
     g.flight=Rally.predict(g.ball);
     if(current){
+      Object.defineProperty(g,'cues',{writable:true,value:current.cues??current.guide});
       g.guide=current.guide;g.autoBase=current.autoBase;g.level=current.level;
       g.autoMove=g.format==='single'&&current.autoMove===true;
       g.equip(current.outfit);g.ai.outfit=current.ai.outfit;
@@ -13013,7 +13480,7 @@ class PointReview {
   constructor(){this.clear()}
   clear(){
     this.frames=[];this.requested=false;this.start=null;this.used=false;
-    this.round=null;this.epoch=null;
+    this.round=null;this.epoch=null;this.rotated=null;
   }
   sync(g,epoch){
     // A background tab can miss ready, service and even a whole rally.
@@ -13022,12 +13489,27 @@ class PointReview {
     if(round===this.round&&epoch===this.epoch)return;
     this.clear();this.round=round;this.epoch=epoch;
   }
-  capture(g,cam,time,clip){
+  capture(g,cam,time,clip,aspect){
     if(g.phase!=='play')return;
     const last=this.frames.at(-1);
     if(last&&time-last.time<.032)return;
     while(this.frames.length&&time-this.frames[0].time>1.5)this.frames.shift();
-    this.frames.push({frame:clip.snapshot(g),cam,time});
+    // Flight paths are immutable during a shot. Share one path for the
+    // short buffer so a rotated view can frame the same arc immediately.
+    this.frames.push({frame:{...clip.snapshot(g),flight:g.flight},cam,time,aspect});
+  }
+  camera(sample,aspect,live,dt){
+    if(!sample.aspect||Math.abs(sample.aspect-aspect)<.001){this.rotated=null;return sample.cam}
+    // Reframe an instant replay after a rotation using the recorded bodies,
+    // with its own camera so it cannot alter the next live service.
+    if(this.rotated?.aspect!==aspect||this.rotated.mobile!==live.mobile||this.rotated.preset!==live.preset){
+      this.rotated=new Visual.Director();
+      this.rotated.aspect=aspect;this.rotated.cut();
+    }
+    const d=this.rotated;
+    d.mobile=live.mobile;d.desktop=live.desktop;d.transitions=live.transitions;
+    d.lowMotion=live.lowMotion;d.preset=live.preset;
+    return d.view(sample.frame,aspect,dt);
   }
   get available(){return !this.used&&this.frames.length>1}
   toggle(friend){
@@ -13210,12 +13692,12 @@ const ReturnCoach=(()=>{
       if(e.type!=='hit'&&e.type!=='point')return;
       this.flight=null;
       if(e.type==='hit'&&e.side===-1&&!this.used&&g.format==='single'&&!g.network&&
-        g.guide&&g.plan&&g.lastAttack==='clear'&&g.runLength>=2&&g.ai.z < -4.5&&
+        (g.cues??g.guide)&&g.plan&&g.lastAttack==='clear'&&g.runLength>=2&&g.ai.z < -4.5&&
         !g.attack&&!g.chance&&!g.hold)this.flight=g.flight;
     }
     show(g,canHit){
       if(!this.flight||this.flight!==g.flight)return false;
-      if(!g.guide||g.hold||g.pending||canHit||g.phase!=='play'||g.last!==-1){
+      if(!(g.cues??g.guide)||g.hold||g.pending||canHit||g.phase!=='play'||g.last!==-1){
         this.flight=null;return false;
       }
       this.used=true;
@@ -13258,6 +13740,16 @@ const MatchMoments=(()=>{
     }
     return {diff,key,covers,lead};
   }
+  function scorecard(tape,slot){
+    const recorded=tape.points.length;
+    const lines=tape.partial&&tape.lines?.length>recorded?tape.lines:tape.points.map(p=>p.line);
+    const {diff,key}=review(lines,slot,R.targetOf(tape.points[0].state));
+    const last=lines.length-1,final=key.find(k=>k.index===last);
+    if(!final)key.push({index:last,label:'마지막 점'});
+    else if(final.label!=='마지막 점')final.label+=' · 마지막';
+    const playable=lines.slice(0,recorded).reduce((a,b,i)=>b.rally>lines[a].rally?i:a,0);
+    return {recorded,lines,diff,key,playable};
+  }
   // The first coordinate is the score before service. Link every other
   // coordinate to the point that produced it, including both endpoints.
   function pointAt(ratio,count){
@@ -13280,24 +13772,42 @@ const MatchMoments=(()=>{
   function render(el,tape,slot,open){
     el.replaceChildren();el.hidden=!tape?.points.length;
     if(el.hidden)return;
-    const lines=tape.points.map(p=>p.line),goal=R.targetOf(tape.points[0].state);
-    const {diff,key}=review(lines,slot,goal);
+    const {lines,diff,key,recorded,playable}=scorecard(tape,slot);
+    el.classList.toggle('withFinal',key.length>2);
     const graph=document.createElement('button');
     graph.className='leadGraph';graph.type='button';
-    graph.innerHTML='<span>점수 흐름</span>'+chart(diff,key);
-    graph.title='그래프를 누르면 그 랠리부터 재생해요';
+    const caption=document.createElement('span');caption.textContent='점수 흐름';
+    const drawing=document.createElement('span');drawing.innerHTML=chart(diff,key);graph.append(caption,drawing);
+    graph.title='그래프를 눌러 재생하거나 방향키로 점수를 골라요';
     graph.setAttribute('aria-label','점수 흐름. 최대 리드 '+Math.max(...diff)+'점, 최대 열세 '+Math.abs(Math.min(...diff))+'점. 엔터로 최장 랠리 재생');
+    let selected=playable;
+    function choose(i,run){
+      selected=Math.max(0,Math.min(lines.length-1,i));
+      const ok=selected<recorded;
+      if(run&&ok){open(selected);return}
+      const s=lines[selected].score;
+      const label=(slot<0?[...s].reverse():s).join('–');
+      caption.textContent=label+(ok?' ▶':' 기록만');
+      graph.setAttribute('aria-label',(selected+1)+'번째 랠리 '+label+(ok?' 엔터로 재생':' 점수만 기록됨'));
+    }
+    graph.onkeydown=e=>{
+      const to={ArrowLeft:selected-1,ArrowRight:selected+1,Home:0,End:lines.length-1}[e.key];
+      if(to!==undefined){e.preventDefault();choose(to,false)}
+    };
     graph.onclick=e=>{
-      if(!e?.detail){open(key[0].index);return}
+      if(!e?.detail){choose(selected,true);return}
       const rect=graph.querySelector('svg').getBoundingClientRect();
-      open(pointAt(((e.clientX-rect.left)/Math.max(1,rect.width)*118-3)/112,lines.length));
+      choose(pointAt(((e.clientX-rect.left)/Math.max(1,rect.width)*118-3)/112,lines.length),true);
     };
     el.append(graph);
     for(const {index,label} of key){
       const b=document.createElement('button'),name=document.createElement('small'),score=document.createElement('strong');
       name.textContent=label;score.textContent=(slot<0?[...lines[index].score].reverse():lines[index].score).join(' – ');
-      b.setAttribute('aria-label',label+' '+score.textContent+' 재생');
-      b.className='moment';b.append(name,score);b.onclick=()=>open(index);el.append(b);
+      b.disabled=index>=recorded;
+      b.title=label+' '+score.textContent+(b.disabled?' · 점수만 기록됨':' 재생');
+      b.setAttribute('aria-label',b.title);
+      if(b.disabled)score.textContent+=' · 기록만';
+      b.className='moment';b.append(name,score);b.onclick=()=>choose(index,true);el.append(b);
     }
   }
   // Convert just one inbound flight, including the selected seat's position
@@ -13321,10 +13831,11 @@ const MatchMoments=(()=>{
     Object.assign(practice,{you,ai,ball,plan,origin:{...ball},age:0,clock:v.clock,phase:'play',
       last:-1,rally:v.rally,server:v.server,attack:v.attack,skirt:v.skirt,history:[{...ball,t:0}],
       straightAim:true,shotRisk:true,frontPush:true,clearFlight:v.clearFlight===true,clearLoft:v.clearLoft===true});
+    if(source.clearTempo)practice.clearTempo={...source.clearTempo};
     const {rng,emit,flight,...state}=practice;
     return {feed:JSON.stringify(state),number:index+1,kind:ai.swing?.kind||'clear',covered:!!v.covered};
   }
-  return {review,chart,render,drill,pointAt};
+  return {review,chart,render,drill,pointAt,scorecard};
 })();
 if(typeof module!=='undefined')module.exports=MatchMoments;
 
@@ -13364,24 +13875,38 @@ const MatchAlbum=(()=>{
   function mount({$,text,show,start,stop,paint,getVenue,notify,sound,autoSave,pointIndex,canTrain,train}){
     const bookmark=$('#bookmark'),saveGame=$('#saveGame'),status=$('#saveStatus');
     const saved=$('#savedList'),notice=$('#savedNotice'),table=$('#matchLines');
-    let marks,lines,side,current,offline,last,tooLong,revision=0;
+    let marks,lines,side,current,offline,last,tooLong,interrupted=false,revision=0;
+    let unrecorded=[],votes='',wasSaved=false,seatEdit;
+    const failed=new Map();
+    function voteStatus(){
+      const tag=$('#filmRematch');
+      text(tag,votes);show(tag,!!votes&&!!current&&source===current.film);
+    }
+    function rematch(count,total){
+      votes=count?'재경기 동의 '+count+'/'+total:'';
+      voteStatus();
+    }
     const holdMs=850;
     const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
-    function itemFor(tape,slot,looks,mode,venue,stars=[]){
+    function itemFor(tape,slot,looks,mode,venue,stars=[],matchId=''){
       const data=tape.points.map(p=>p.line);
       const longest=data.reduce((a,b,i)=>b.rally>data[a].rally?i:a,0);
-      const date=Date.now(),id=String(date)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+      const shared=/^[0-9a-f-]{36}$/.test(matchId);
+      const date=Date.now(),id=shared?'court-'+matchId+'-'+slot:String(date)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
       const complete=tape.partial&&tape.lines?.length>data.length?tape.lines:data;
       const meta={id,date,mode,target:Rally.targetOf(tape.points[0].state),score:score(complete.at(-1),slot),fastest:Math.max(...complete.map(l=>l.fastest||0)),
         marks:stars,length:data.length,longest,best:data[longest].rally};
-      if(complete!==data)meta.total=complete.length;
+      if(complete!==data){
+        meta.total=complete.length;meta.recordedBest=meta.best;
+        meta.best=Math.max(...complete.map(l=>l.rally));
+      }
       const result=complete.at(-1).score;
       meta.won=(result[0]-result[1])*Math.sign(slot)>0;
       meta.duration=tape.points.reduce((total,p)=>total+holdMs+
         (tape.local?p.timing.at(-1):p.line.ticks*Netplay.tickMs),0);
       meta.scores=data.map(line=>[score(line,slot),line.winner===Math.sign(slot)]);
       const film={id,side:slot,tape,looks:looks.map(o=>Club.look(o)),venue};
-      const item=last={meta,film,stored:false};
+      const item=last={meta,film,stored:false,shared};
       if(!stars.length&&autoSave())meta.recent=true;
       return item;
     }
@@ -13419,13 +13944,14 @@ const MatchAlbum=(()=>{
     }
     function keep(item){
       if(!item)return;
-      delete item.meta.recent;persist(item);
+      item.pinPending=true;delete item.meta.recent;persist(item);
     }
     $('#playFull').onclick=()=>openLocal(0);
     $('#watchPoint').onclick=()=>openLocal(pointIndex());
     $('#keepFull').onclick=()=>keep(offline);
-    function reset(){
-      marks=new Set();lines=[];current=null;tooLong=false;
+    function reset(saved=[],stored=false){
+      marks=new Set(saved);lines=[];current=null;tooLong=interrupted=false;
+      votes='';unrecorded=[];wasSaved=stored;
       show($('#matchAlbum'),false);text(status,'');
       table.replaceChildren();show(bookmark,false);
     }
@@ -13455,25 +13981,37 @@ const MatchAlbum=(()=>{
         current.meta.marks=[...marks].sort((a,b)=>a-b);
         if(marks.size)keep(current);else if(current.stored||current.saving)persist(current);
       }
-      if(!$('#matchAlbum').hidden)drawLines();
+      seatEdit?.();
+      if(!$('#matchAlbum').hidden)updateMarks();
     }
     bookmark.onclick=()=>{
       const i=lines.length-1;toggle(i);
       notify(marks.has(i)?'★ 찜했어요. 경기 종료 시 한 판 전체를 저장해요.':marks.size?'명장면 표시를 해제했어요.':autoSave()?'명장면을 해제했어요. 최근 경기에 남아요.':'이번 경기의 자동 저장을 해제했어요.');
     };
-    function receive(tape,slot,looks){
-      if(!tape?.points?.length){tooLong=true;saveLabel();return}
-      // Rejoining a finished game must not create a second copy.
+    function receive(tape,slot,looks,matchId){
       if(current)return;
+      if(!tape?.points?.length){tooLong=true;saveLabel();return}
       const data=tape.points.map(p=>p.line);
       sync(tape.partial&&tape.lines?tape.lines:data,slot);
-      if(tape.partial)marks=new Set([...marks].filter(i=>i<data.length));
+      const wanted=marks.size;
+      if(tape.partial){
+        unrecorded=[...marks].filter(i=>i>=data.length);
+        marks=new Set([...marks].filter(i=>i<data.length));
+      }
       const state=tape.points[0].state;
       const name='온라인 · '+(state.doubles?'복식':'단식')+(state.augmented?' 증강전':'')+(state.teamPlay?' · 팀 충돌':'');
-      current=itemFor(tape,slot,looks,name,getVenue(),[...marks].sort((a,b)=>a-b));
+      current=itemFor(tape,slot,looks,name,getVenue(),[...marks].sort((a,b)=>a-b),matchId);
+      if(wanted>marks.size){current.missingStars=true;delete current.meta.recent}
+      // A reconnect can replay a recording after another tab erased it or
+      // the recent list rotated. Remember one bit with this seat, not a log
+      // of deleted matches. Only an explicit new save may restore it.
+      current.previouslySaved=wasSaved;
       if(!$('#matchAlbum').hidden)drawLines();
       saveLabel();
-      if(marks.size||current.meta.recent)persist(current);
+      if(wanted||current.meta.recent||current.shared)persist(current,!wanted&&!current.meta.recent);
+    }
+    function unavailable(){
+      if(!current){interrupted=true;drawLines();saveLabel()}
     }
     function labelStorage(item,button,note,local){
       const permanent=item?.stored&&!item.meta.recent&&!item.error;
@@ -13487,7 +14025,9 @@ const MatchAlbum=(()=>{
         item.error?'이 탭에서 볼 수 있어요. 저장 공간과 브라우저 권한을 확인하세요.':
         permanent?'보관함에 저장했어요.':item.meta.recent?'최근 5경기는 자동 저장돼요. 계속 보관하면 남아 있어요.':
         '이 탭에서만 볼 수 있어요. 저장하면 홈에서 다시 볼 수 있어요.');
-      if(item?.meta.total)text(note,item.meta.total+'점 중 앞 '+item.meta.length+'점만 재생할 수 있어요. '+note.textContent);
+      if(!item&&!local&&interrupted)text(note,'경기 영상을 받지 못해 점수 기록만 볼 수 있어요.');
+      if(item?.meta.total)text(note,item.meta.total+'점 중 앞 '+item.meta.length+'점만 재생할 수 있어요. '+
+        (item.missingStars?'녹화 밖의 찜은 점수만 남았어요. ':'')+note.textContent);
     }
     function saveLabel(){
       show($('#watchGame'),!!current);
@@ -13499,7 +14039,7 @@ const MatchAlbum=(()=>{
       if(item===current)saveLabel();
       if(item===offline)labelStorage(item,$('#keepFull'),$('#offlineSaved'),true);
     }
-    async function persist(item){
+    async function persist(item,lookup=false){
       if(!item)return;
       if(item.saving){item.again=true;return}
       item.saving=true;item.error=false;item.missing=false;
@@ -13507,6 +14047,7 @@ const MatchAlbum=(()=>{
       try{
         do{
           item.again=false;
+          let exists=false;
           await transact(true,(index,films)=>{
             if(item.stored){
               // A second tab may have renamed, pinned, removed or rotated
@@ -13522,9 +14063,24 @@ const MatchAlbum=(()=>{
               };
               return;
             }
-            films.put(item.film);
-            const written=index.put(item.meta);
-            if(item.meta.recent){
+            if(item.shared){
+              // Two refreshes of the same seat share one history entry.
+              // Keep the original date, title, pin and previous bookmarks.
+              const request=index.get(item.meta.id);
+              request.onsuccess=()=>{
+                const entry=request.result;
+                if(entry){
+                  exists=true;
+                  entry.marks=[...new Set([...entry.marks,...item.meta.marks])].sort((a,b)=>a-b);
+                  if(entry.marks.length||(!lookup&&!item.meta.recent))delete entry.recent;
+                  item.meta=entry;index.put(entry);
+                }else if(item.previouslySaved&&!item.pinPending)item.missing=true;
+                else if(!lookup)insert();
+              };
+            }else insert();
+            function insert(){
+              films.put(item.film);index.put(item.meta);
+              if(!item.meta.recent)return;
               const scan=index.getAll();
               scan.onsuccess=()=>{
                 // Only rotate the rolling cache. Never evict an explicit
@@ -13534,12 +14090,30 @@ const MatchAlbum=(()=>{
                 for(const m of recent.slice(5)){index.delete(m.id);films.delete(m.id)}
               };
             }
-            return written;
           });
-          if(item.missing){item.stored=false;break}
-          item.stored=true;
+          if(item.missing){item.stored=false;item.previouslySaved=true;item.pinPending=false;break}
+          item.stored=!lookup||exists;lookup=false;
+          if(exists&&item===current){
+            marks=new Set(item.meta.marks);
+            if(!$('#matchAlbum').hidden)updateMarks();
+          }
         }while(item.again);
-      }catch{item.error=true}
+        if(item.stored){
+          item.pinPending=false;failed.delete(item.meta.id);
+          if(item===current&&item.shared){wasSaved=true;seatEdit?.()}
+        }
+      }catch{
+        item.error=true;
+        // A failed explicit save can finish after the next match has begun.
+        // Keep at most two retryable recordings in this tab, outside the DB.
+        if(item.pinPending||!lookup&&!item.meta.recent&&!item.stored){
+          failed.set(item.meta.id,item);
+          if(failed.size>2){
+            failed.delete(failed.keys().next().value);
+            notify('저장 실패 · 이 탭에는 최근 실패한 2경기만 남아요.');
+          }else notify('저장하지 못했어요. 탭을 닫기 전에 보관함에서 재시도하세요.');
+        }
+      }
       item.saving=false;
       updateStorage(item);
       if(!$('#savedPanel').hidden)library();
@@ -13555,6 +14129,14 @@ const MatchAlbum=(()=>{
       return [line.covers&&'커버 '+line.covers,line.hits&&'그로기 '+line.hits,
         line.fastest&&line.fastest+' km/h'].filter(Boolean).join(' · ');
     }
+    function updateMarks(){
+      Array.from(table.children).forEach((row,i)=>{
+        const button=row.children[0],active=marks.has(i);
+        text(button,active?'★':'☆');
+        button.setAttribute('aria-pressed',String(active));
+        button.setAttribute('aria-label',(i+1)+'번째 랠리 '+(active?'찜 해제':'명장면 저장'));
+      });
+    }
     function drawLines(){
       MatchMoments.render($('#roomMoments'),current?.film.tape,side,i=>openFilm(current.film,current.meta,i));
       const old=table.scrollTop;table.replaceChildren();
@@ -13568,9 +14150,9 @@ const MatchAlbum=(()=>{
         mark.setAttribute('aria-pressed',String(marked));mark.onclick=()=>toggle(i);
         mark.setAttribute('aria-label',(i+1)+'번째 랠리 '+(marked?'찜 해제':'명장면 저장'));
         const view=node('button','linePlay');
-        view.disabled=!current?.film.tape.points[i];mark.disabled=!!current&&view.disabled;
-        view.append(node('strong','',(current&&view.disabled?'':'▶ ')+score(line,side)),detail,node('b',line.rally>=10?'longRally':'',line.rally+'구'));
-        view.setAttribute('aria-label',(i+1)+'번째 랠리 '+score(line,side)+' '+line.rally+'구 '+cause+(current&&view.disabled?' · 기록만 있음':' 재생'));
+        view.disabled=!current?.film.tape.points[i];mark.disabled=(!!current||interrupted||tooLong)&&view.disabled;
+        view.append(node('strong','',(view.disabled?'':'▶ ')+score(line,side)),detail,node('b',line.rally>=10?'longRally':'',line.rally+'구'));
+        view.setAttribute('aria-label',(i+1)+'번째 랠리 '+score(line,side)+' '+line.rally+'구 '+cause+(view.disabled?' · 기록만 있음':' 재생'));
         view.onclick=()=>{if(current)openFilm(current.film,current.meta,i)};
         row.append(mark,view);table.append(row);
       });
@@ -13578,7 +14160,7 @@ const MatchAlbum=(()=>{
     }
     function results(over){
       show($('#matchAlbum'),over);
-      if(over){drawLines();saveLabel()}
+      if(over){if(!table.children.length)drawLines();saveLabel()}
     }
     function example(drop=false){
       const {tape,floated}=EXAMPLE_MATCH();
@@ -13645,7 +14227,12 @@ const MatchAlbum=(()=>{
       if(version!==revision)return;
       saved.replaceChildren();
       text($('#savedCount'),index.length+'경기 저장됨');
-      if(last&&!last.stored&&!index.some(m=>m.id===last.meta.id))index.push(last.meta);
+      const memory=new Map(failed);
+      if(last&&!last.missing&&!last.stored&&!memory.has(last.meta.id))memory.set(last.meta.id,last);
+      for(const [id,item] of memory){
+        if(index.some(m=>m.id===id))memory.delete(id);
+        else index.push(item.meta);
+      }
       if(!index.length){
         const empty=node('div','emptyCourt');
         empty.append(node('div','courtDrawing'),node('strong','','처음부터, 원하는 점수부터'),
@@ -13654,7 +14241,7 @@ const MatchAlbum=(()=>{
         saved.append(empty);return;
       }
       for(const meta of index.sort((a,b)=>b.date-a.date)){
-        const local=last?.meta.id===meta.id&&!last.stored;
+        const local=memory.get(meta.id);
         const row=node('article','savedMatch'),top=node('div','seaBar'),bar=node('div','filmActions');
         const result=meta.score+(typeof meta.won==='boolean'?(meta.won?' 승':' 패'):'');
         const heading=meta.name||meta.mode+'   '+result;
@@ -13663,20 +14250,30 @@ const MatchAlbum=(()=>{
           title.title='경기 이름 편집';title.setAttribute('aria-label',heading+' · 경기 이름 편집');
         }
         const date=new Date(meta.date).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-        top.append(title,node('small','',meta.total?'일부 재생 · '+meta.length+'/'+meta.total:local?'이 탭에만 있음':(meta.recent?'최근 · ':'보관 · ')+date));
-        const details=(meta.target?meta.target+'점 · ':'')+(meta.duration?clock(meta.duration)+' · ':'')+meta.length+'랠리 · 최장 '+meta.best+'구'+(meta.fastest?' · '+meta.fastest+' km/h':'')+(meta.marks.length?' · ★ '+meta.marks.length+'개':'');
+        top.append(title,node('small','',(meta.total?'일부 재생 · '+meta.length+'/'+meta.total+'  ':'')+(local?'이 탭에만 있음':(meta.recent?'최근 · ':'보관 · ')+date)));
+        const duration=meta.duration?(meta.total?'재생 ':'')+clock(meta.duration)+' · ':'';
+        const longest=meta.total&&!meta.recordedBest?'저장 구간 최장 ':'최장 ';
+        const details=(meta.target?meta.target+'점 · ':'')+duration+(meta.total??meta.length)+'랠리 · '+longest+meta.best+'구'+
+          (meta.fastest?' · '+meta.fastest+' km/h':'')+(meta.marks.length?' · ★ '+meta.marks.length+'개':'');
         const play=async (i,highlights=false)=>{
           try{
-            const data=local?last.film:await transact(false,(_,films)=>films.get(meta.id));
+            const data=local?local.film:await transact(false,(_,films)=>films.get(meta.id));
             if(version!==revision||$('#savedPanel').hidden||$('#online').hidden)return;
             openFilm(data,meta,i,highlights);
           }catch{text(notice,'이 경기를 열 수 없어요. 기록 버전을 확인해 주세요.')}
         };
         bar.append(action(meta.total?'▶ 저장된 랠리':'▶ 경기 전체',()=>play(0),'watchAll'),
-          action(meta.marks.length?'★ 명장면':'최장 랠리',()=>play(meta.marks[0]??meta.longest,!!meta.marks.length),'watchBest'));
-        if(local)bar.append(action('저장',()=>keep(last)));
+          action(meta.marks.length?'★ 명장면':meta.total?'저장 구간 최장 '+(meta.recordedBest??meta.best)+'구':'최장 랠리',()=>play(meta.marks[0]??meta.longest,!!meta.marks.length),'watchBest'));
+        if(local){
+          const save=action(local.error?'저장 재시도':'저장',()=>{save.disabled=true;keep(local)});
+          save.disabled=local.saving;bar.append(save);
+        }
         else{
-          if(meta.recent)bar.append(action('계속 보관',()=>pin(meta)));
+          const pending=failed.get(meta.id);
+          if(pending){
+            const again=action('찜 저장 재시도',()=>{again.disabled=true;keep(pending)});
+            again.disabled=pending.saving;bar.append(again);
+          }else if(meta.recent)bar.append(action('계속 보관',()=>pin(meta)));
           const erase=action('삭제',async()=>{
             if(!erase.armed){
               erase.armed=true;text(erase,'삭제 확인');
@@ -13685,6 +14282,7 @@ const MatchAlbum=(()=>{
             try{
               await transact(true,(items,films)=>{items.delete(meta.id);return films.delete(meta.id)});
               if(last?.meta.id===meta.id)last=null;
+              failed.delete(meta.id);
               for(const ref of [current,offline]){
                 if(ref?.meta.id===meta.id){ref.stored=false;updateStorage(ref)}
               }
@@ -13742,7 +14340,7 @@ const MatchAlbum=(()=>{
       text($('#filmBadge'),label);show($('#filmBadge'),!!label);
     }
     function play(on){
-      running=on;text(playButton,on?'정지':ended()?'처음부터':'재생');
+      running=on&&!missing;text(playButton,missing?'점수만':running?'정지':ended()?'처음부터':'재생');
     }
     function centerChapter(){
       const active=buttons?.[position];
@@ -13751,20 +14349,40 @@ const MatchAlbum=(()=>{
     }
     // Recentre once on rotation. Never fight the user's swipe while viewing.
     if(typeof ResizeObserver!=='undefined')new ResizeObserver(centerChapter).observe(strip);
+    function scoreOnly(){
+      // Keep chapter navigation alive, even when the very first point is
+      // unreadable. Never paint the previous point under a different score.
+      missing=true;seeking=dirty=false;play(false);
+      playButton.disabled=retry.disabled=clutch.disabled=loop.disabled=true;
+      $('#matchViewer').classList.add('scoreOnly');
+      const i=order[position],line=player.points[i].line;
+      text($('#filmLive'),score(line,filmSide)+'  ·  '+line.rally+'구');
+      const time=offsets[position]+cursor;
+      text($('#movieClock'),clock(time));
+      range.value=String(Math.round(time/offsets.at(-1)*Number(range.max)));
+      range.setAttribute('aria-valuetext',(i+1)+'번째 랠리 · 점수만');
+      badge('이 점은 점수만 확인할 수 있어요');
+    }
     function select(i){
       const next=order.indexOf(i);
       if(next<0)return;
-      missing=endOnly=false;playButton.disabled=retry.disabled=clutch.disabled=false;position=next;player.select(i);point.value=String(i);cursor=0;seeking=false;dirty=true;badge();
-      camera.pan=.25;camera.height=0;
+      missing=endOnly=false;playButton.disabled=retry.disabled=clutch.disabled=loop.disabled=false;
+      $('#matchViewer').classList.remove('scoreOnly');
+      position=next;point.value=String(i);cursor=0;seeking=false;dirty=true;badge();
+      camera.cut();
       show(clutch,player.durationMs(i)>5000);
       $('#filmPrev').disabled=position===0;$('#filmNext').disabled=lastInList();
       buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===position)));
       centerChapter();
+      try{player.select(i)}catch(err){
+        if(err.code!=='badPoint')throw err;
+        scoreOnly();return;
+      }
       play(running);
     }
     function openFilm(data,meta,index,highlights=false){
-      const film=new MatchFilm.Player(data.tape);
-      source=data;
+      const film=new MatchFilm.Player(data.tape,{defer:true});
+      source=data;voteStatus();
       show(retry,!!canTrain?.()&&!meta.example&&!film.legacy);
       partial=!!meta.total;filmSide=data.side;
       // Preserve the original score and point numbers even in a highlights list.
@@ -13774,7 +14392,7 @@ const MatchAlbum=(()=>{
       order=starsOnly?marked:all;
       if(!order.includes(index))index=order[0];
       if(!film.local){
-        const looks=data.looks.map(o=>Club.style(Club.look(o))),humans=film.g.humans;
+        const looks=data.looks.map(o=>Club.style(Club.look(o))),humans=film.points.find(p=>p.state?.humans)?.state.humans;
         for(const o of looks)for(const [k,,choices] of Club.wardrobe)o[k]??=choices[0];
         view=new Netplay.View(data.side,!humans&&data.side<0?looks.reverse():looks);
         view.humans=humans;view.guide=false;view.replaying=true;
@@ -13796,7 +14414,7 @@ const MatchAlbum=(()=>{
       start(data.venue);show($('#matchViewer'),true);
       document.activeElement?.blur();
       select(index);play(true);
-      $('#filmPlay').focus({preventScroll:true});
+      (missing?point:playButton).focus({preventScroll:true});
     }
     function close(){
       show($('#matchViewer'),false);
@@ -13815,14 +14433,18 @@ const MatchAlbum=(()=>{
       if(!player||missing||clutch.hidden)return;
       // Use the tape's clock. Coaching slowdowns make a tick offset inaccurate.
       cursor=Math.max(0,player.durationMs(player.index)-5000);
-      endOnly=seeking=true;camera.height=0;camera.pan=.25;badge();play(true);
+      endOnly=seeking=true;camera.cut();badge();play(true);
     };
     range.oninput=()=>{
       endOnly=false;
       const time=(Number(range.value)/Number(range.max))*offsets.at(-1);
       const n=Math.min(order.length-1,offsets.findLastIndex(t=>t<=time));
       if(n!==position)select(order[n]);
-      cursor=time-offsets[position];seeking=true;camera.height=0;camera.pan=.25;badge();play(false);
+      if(missing){
+        range.value=String(Math.round((offsets[position]+cursor)/offsets.at(-1)*Number(range.max)));
+        return;
+      }
+      cursor=time-offsets[position];seeking=true;camera.cut();badge();play(false);
     };
     function render(dt,redraw){
       if(missing||!running&&!redraw&&!seeking&&!dirty)return;
@@ -13843,7 +14465,7 @@ const MatchAlbum=(()=>{
             if(endOnly){
               if(looping){
                 cursor=player.durationMs(player.index)-5000;player.seek(player.atMs(cursor));
-                camera.height=0;camera.pan=.25;
+                camera.cut();
               }else{endOnly=false;cursor=segment();play(false)}
             }
             else if(looping){const excess=cursor-segment();select(order[position]);cursor=excess}
@@ -13851,6 +14473,7 @@ const MatchAlbum=(()=>{
             else{const excess=cursor-segment();select(order[position+1]);cursor=excess}
           }
         }
+        if(missing)return;
         const g=player.seek(player.atMs(cursor),advancing?audible:null);
         const lastHit=player.lastHit;
         // A local match already uses the camera-side player's coordinates.
@@ -13875,19 +14498,11 @@ const MatchAlbum=(()=>{
           {...(player.local?lastHit:Netplay.event(lastHit,view.slot)),time:view.clock-view.age}:null;
         paint(view,camera,running?dt:0,hit);
       }catch(err){
-        if(err.code==='replayMismatch'){
-          // Leave the original score and chapter controls available. Never
-          // show a later, simulated point as the recorded match result.
-          missing=true;seeking=false;play(false);playButton.disabled=retry.disabled=clutch.disabled=true;
-          const line=player.points[player.index].line;
-          text($('#filmLive'),score(line,filmSide)+'  ·  '+line.rally+'구');
-          badge('이 점은 점수만 확인할 수 있어요');
-          return;
-        }
+        if(err.code==='replayMismatch'){scoreOnly();return}
         close();text(notice,'경기 기록을 재생하지 못했어요.');console.warn('경기 재생 중단',err.name);
       }
     }
-    return {library,resumeDrill,reset,resetLocal,localFinish,localResults,hasPoint,sync,receive,results,hud,render,close,toggle:()=>playButton.onclick(),freeze:()=>{if(player)play(false)}};
+    return {unavailable,rematch,onSeatEdit(fn){seatEdit=fn},get wasSaved(){return wasSaved},get stars(){return marks?[...marks,...unrecorded]:[]},get viewing(){return !!player&&!$('#matchViewer').hidden},library,resumeDrill,reset,resetLocal,localFinish,localResults,hasPoint,sync,receive,results,hud,render,close,toggle:()=>playButton.onclick(),freeze:()=>{if(player)play(false)}};
   }
   return {mount};
 })();
@@ -14164,7 +14779,7 @@ const Showcase=(()=>{
       const {x,z}=this;
       // At .65 rad the full racket sweep occupies .77 of a square view
       // from the side and .45 from behind. Fit it once for this layout.
-      const scale=Math.max(1,(back?.52:.86)*space/aspect);
+      const scale=Math.max(1,(back?.52:.92)*space/aspect);
       const fov=2*Math.atan(Math.tan(.325)*scale);
       return Shape.camera(back?[x+2.8,1.45,z+3.93]:[x+4.75,1.23,z-.95],
         [x,1.34,z-.14],fov,aspect,.5-(back?.058:0)/(scale*aspect),.5-.04/scale);
@@ -14190,7 +14805,7 @@ const Showcase=(()=>{
       this.time=0;this.budget=0;this.stopFor=.72;this.step=0;
       this.held=false;this.released=false;this.ring=false;this.contact=0;
       if(this.kind==='solo'){
-        const g=this.g=new R.Match(e=>{if(e.type==='hit')this.sound(e)},()=>.82);
+        const g=this.g=R.configureOffline(new R.Match(e=>{if(e.type==='hit')this.sound(e)},()=>.82));
         g.level=1;g.autoMove=true;g.guide=true;g.setMove(-1,0);
         this.cue('aim','←','왼쪽으로 조준','서브');
       }else{
@@ -14405,7 +15020,7 @@ const Spectator=(()=>{
   }
   function mount({$,text,show,playSound}){
     const panel=$('#spectator'),swap=$('#watchSwap'),angle=$('#watchAngle');
-    const lenses=['standard','close','tactical','high','first'],labels=['표준','가까이','넓게','높게','1인칭'];
+    const lenses=['standard','close','tactical','high','first'],labels=['표준','근접','전술','높게','1인칭'];
     let stream,looks,cam,view,side,previous,lastHit,viewport,announced;
     function setSide(s){
       side=s;
@@ -14890,15 +15505,15 @@ const CourtUI=(()=>{
       show($('#mainChoices'),!name);show($('#chooseGame'),!!name);
       show($('#soloChoices'),solo);show($('#practiceChoices'),name==='practice');
       text($('#chooseTitle'),solo?'싱글 플레이':'연습');
-      show($('#startWarning'),false);
+      show($('#startWarning'),false);show($('#startChoice'),false);
       show($('#homeResume'),!!parked||inProgress);
       text($('#resumeScore'),parked?'진행 중인 연습':(offline.tour?'투어':offline.zones?'점령전':formats[offline.format][0])+'  '+offline.scores.join(' – '));
     }
     function profile(player,stats){
       text($('#profileName'),player?.name||'로그인');
       show($('#profileScore'),!!player);
-      const total=(stats?.wins||0)+(stats?.losses||0),rate=total?Math.round(100*stats.wins/total):0;
-      text($('#profileRate'),total?'승률 '+rate+'%':'첫 경기 전');
+      const total=(stats?.wins||0)+(stats?.losses||0),rate=total?CommunityUI.winRate(stats.wins,stats.losses):0;
+      text($('#profileRate'),total?'승률 '+CommunityUI.rateLabel(rate):stats?'첫 경기 전':'전적 –');
       text($('#profileCount'),total?' · '+total+'전':'');
       $('#profileRing').style.setProperty?.('--rate',rate+'%');
     }
@@ -14973,7 +15588,33 @@ const CourtUI=(()=>{
     }
     return {choices,profile,scoreboard,returnHint};
   }
-  return {mount,points,serveLabel};
+  // A native popup can close without a change event. Give a dismissed
+  // pointer selection back to the court, leaving Tab navigation native.
+  function courtPick(...choices){
+    let pointer=null;
+    for(const choice of choices){
+      choice.addEventListener('pointerdown',()=>pointer=choice);
+      choice.addEventListener('blur',()=>{if(pointer===choice)pointer=null});
+      choice.addEventListener('keydown',e=>{
+        if(pointer===choice&&e.code==='Escape'){
+          e.stopPropagation();pointer=null;choice.blur();
+        }
+      });
+      choice.addEventListener('keyup',e=>{
+        if(pointer===choice&&e.code==='Enter'){pointer=null;choice.blur()}
+      });
+    }
+    function release(e){
+      if(!choices.includes(e.target))return false;
+      if(e.code==='Tab'){pointer=null;return false}
+      if(e.target!==pointer||e.repeat||e.isComposing||e.shiftKey)return false;
+      if(!/^(Space|Key[PHMJKLZXCWASD]|Arrow(Left|Right|Up|Down))$/.test(e.code))return false;
+      try{if(e.target.matches(':open'))return false}catch{}
+      pointer=null;e.target.blur();e.preventDefault();return true;
+    }
+    return {release,changed:el=>{if(pointer===el){pointer=null;el.blur()}}};
+  }
+  return {mount,points,serveLabel,courtPick};
 })();
 
 (()=>{
@@ -14992,6 +15633,9 @@ const CourtUI=(()=>{
   const buttons=all('[data-kind]');
   const levels=all('[data-level]');
   const offline=Rally.configureOffline(new Rally.Match(event),saved.soloTarget);
+  // A visual preference must never enter the match snapshot, clock or film.
+  Object.defineProperty(offline,'cues',{writable:true,value:saved.cues??(saved.guide!==false)});
+  const cues=()=>game.cues??game.guide;
   let game=offline;
   const filmLog=new MatchFilm.LocalRecorder(offline);
   function localInput(op,...args){
@@ -15060,10 +15704,14 @@ const CourtUI=(()=>{
     $('#hud').classList.toggle('drilling',true);show($('#practiceBar'),true);
     audio.start();hud();
   }
+  function syncAssists(){
+    $('#autoMove').checked=!!autoRunning();
+    $('#reserveShot').checked=!!assisted();
+  }
   function endPractice(){
     if(!practice)return;
     clearInput();audio.clearEffects();game=offline;audio.syncFeet(game);
-    $('#autoMove').checked=offline.autoMove;$('#reserveShot').checked=reservation;
+    syncAssists();
     text($('#result small'),practice.reason);text($('#result strong'),practice.winner);
     const homeDrill=practice.home,archived=practice.archive;
     practice=null;waitingFeed=false;previous=budget=gradeUntil=freeze=0;
@@ -15292,7 +15940,7 @@ const CourtUI=(()=>{
       gradeUntil=now+.68;
       const late=!game.network&&game.format==='single'&&game.plan&&game.age-game.plan.t>.09;
       text($('#grade strong'),e.early?'조금 빨라요':late?'조금 늦었어요':'한 걸음 더');
-      text($('#grade span'),e.early?(game.guide?'노란 고리를 기다리세요':'조금 더 기다렸다 치세요'):
+      text($('#grade span'),e.early?(cues()?'노란 고리를 기다리세요':'조금 더 기다렸다 치세요'):
         late?'조금 더 일찍 쳐요':'셔틀에 가까이 붙으세요');
     }
   }
@@ -15324,7 +15972,7 @@ const CourtUI=(()=>{
     // personal preference just because both players use one keyboard.
     const shared=game.duo&&!game.network&&mode!=='home'&&mode!=='net';
     const lens=shared&&choice==='first'?'high':choice,i=lenses.indexOf(lens);
-    if(reset||lens!==director.preset)director.resetLens();
+    if(reset||lens!==director.preset)director.reframe();
     director.preset=lens;
     if(phone){
       phone.lanes=null;
@@ -15417,11 +16065,12 @@ const CourtUI=(()=>{
     ctx.setTransform(fx.width/width,0,0,fx.height/height,0,0);
   }
   function stageCamera(cam,top,bottom,view,lens=lensFor(view.doubles)){
-    cam.lowMotion=director.lowMotion;cam.transitions=director.transitions;
+    cam.desktop=director.desktop;cam.lowMotion=director.lowMotion;cam.transitions=director.transitions;
     if(cam.preset!==lens){
-      cam.preset=lens;cam.resetLens();
+      cam.preset=lens;cam.cut();
     }
     if(cam.viewport!==director.mobile){
+      if(cam.viewport!==undefined)cam.cut();
       cam.viewport=director.mobile;
       cam.mobile=director.mobile&&{...director.mobile,top:0,bottom:0};
     }
@@ -15501,6 +16150,7 @@ const CourtUI=(()=>{
   function panel(next){
     if(next&&locked()){explainLock();return}
     if(next!=='mix')audio.previewPending=false;
+    else text($('#listenHint'),'');
     if(friend.active){if(next==='help')preferences(true);else friend.pause();return}
     // A pause keeps actual key ownership. Releases underneath a dialog
     // disarm that key without committing a swing or moving the clock.
@@ -15511,7 +16161,7 @@ const CourtUI=(()=>{
     if(!mode){document.activeElement?.blur();return}
     show($('#switchFormat'),!practice);show($('#reserveOption'),!game.duo&&!game.doubles);
     show($('#moveOption'),game.format==='single'||!!game.soloPair);
-    $('#autoMove').checked=!!autoRunning();
+    syncAssists();
     text($('#moveOption small'),game.soloPair?'1인 복식 · 내 차례에 코스와 타격은 직접':'단식 · 코스 선택과 타격은 직접');
     show($('#teamOptionLocal'),game.doubles&&!practice);
     show($('#difficulty'),!practice&&!game.tour&&!game.duo);
@@ -15567,6 +16217,7 @@ const CourtUI=(()=>{
     audio.toggle();showSound();if(!audio.failed)save({enabled:audio.enabled});
   }
   function showSound(){
+    text($('#listenHint'),'');
     $('#master').checked=audio.enabled;
     for(const bus of ['music','crowd']){
       const on=audio.channels[bus];
@@ -15589,7 +16240,7 @@ const CourtUI=(()=>{
     duo:['둘이서',matchMedia('(pointer:coarse)').matches?'한 화면으로 실시간 대결! 가로로 놓고 왼쪽은 1P, 오른쪽은 2P를 맡으세요.':'키보드 하나로 실시간 대결! 아래는 WASD와 FGH, 위는 방향키와 JKL을 씁니다.','로컬 · 2인','#ffac99','M8 4a3 3 0 1 0 .01 0M17 4a3 3 0 1 0 .01 0M2 20v-2a6 6 0 0 1 12 0v2zM16 12q6 0 6 6v2h-5']
   };
   const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
-  let look=Club.look(saved.outfit),draft,model,turn=0,drag=null,clubFrom='',buffKey='';
+  let look=Club.look(saved.outfit),draft,model,turn=0,drag=null,clubFrom='',clubSource,tourMenu=false,buffKey='';
   const records={single:0,arcade:0,zones:0,doubles:0,pairsArcade:0};
   for(const k in records)if(Number.isSafeInteger(saved.wins?.[k])&&saved.wins[k]>0)records[k]=saved.wins[k];
   game.equip(Club.style(look));
@@ -15636,7 +16287,7 @@ const CourtUI=(()=>{
   function closeClub(next=clubFrom){
     show($('#clubMenu'),false);show($('#wardrobe'),false);
     drag=null;model=null;needsRedraw=true;previous=0;
-    if(next==='home'){showHome(homePage);return}
+    if(next==='home'){showHome(homePage);clubSource?.focus?.({preventScroll:true});return}
     if(clubFrom==='home'&&!next){parked=null;toCourt();return}
     panel(next);
     if(!mode)hud();
@@ -15646,9 +16297,16 @@ const CourtUI=(()=>{
     return '<'+name+' class="tile'+(active?' selected':'')+'" data-item="'+id+'" style="--tone:'+tone+'">'+
       icon(svg)+'<small>'+(kept?'보류한 카드':tag)+'</small><strong>'+title+'</strong><span>'+desc+'</span></'+name+'>';
   }
-  function club(which){
+  function backClub(){
+    if(mode==='tour'&&tourMenu){club('formats');$('#tourEntry').focus({preventScroll:true})}
+    else closeClub();
+  }
+  function club(which,source){
     if(locked()){explainLock();return}
-    if(!['formats','draft','collection','tour'].includes(mode))clubFrom=mode;
+    if(which==='tour')tourMenu=mode==='formats';
+    if(!['formats','draft','collection','tour'].includes(mode)){
+      clubFrom=mode;clubSource=source||document.activeElement;
+    }
     mode=which;clearInput();show(home,false);show(dialog,false);show($('#hud'),false);show($('#clubMenu'),true);
     const menu=which==='formats',choosing=which==='draft';
     show($('#tourEntry'),menu);show($('#zoneEntry'),menu);
@@ -15724,7 +16382,7 @@ const CourtUI=(()=>{
   $('#formats').onclick=$('#endModes').onclick=$('#switchFormat').onclick=$('#changeMode').onclick=()=>club('formats');
   $('#zoneEntry').onclick=()=>selectTile('zones');
   $('#tourEntry').onclick=()=>club('tour');
-  $('#clubClose').onclick=()=>mode==='tour'?club('formats'):closeClub();
+  $('#clubClose').onclick=backClub;
   $('#buffs').onclick=()=>{if(!friend.active)club('collection')};
   function buffs(){
     const status=game.rivalCards.join(' ')+game.rivalSpent+game.cards.join(' ')+game.spent+game.proc+
@@ -15764,7 +16422,8 @@ const CourtUI=(()=>{
       items.map((item,i)=>swatch(key,name,item,i)).join('')+'</section>').join('');
     needsRedraw=true;
   }
-  $('#locker').onclick=()=>{
+  $('#locker').onclick=e=>{
+    clubSource=e?.currentTarget||document.activeElement;
     if(locked())return;
     clearInput();clubFrom=mode;show(home,false);mode='locker';draft={...look};turn=.086;zoom=0;lastFocus='';
     model=playerPreview();focusPlayer(false);
@@ -15845,18 +16504,21 @@ const CourtUI=(()=>{
     };
   }
   $('#prefsGuide').onchange=e=>{
-    if(mode==='home'){$('#guide').checked=e.target.checked;$('#guide').onchange(e);return}
+    if(mode==='home'){setOfflineHelp('cues',e.target.checked);return}
     netGuide=e.target.checked;if(friend.active)game.guide=netGuide;save({netGuide});
   };
-  function closePrefs(){
+  let prefsSource;
+  function closePrefs(restore=false){
     if(personal.hidden)return;
     show(personal,false);$('#online').inert=$('#hud').inert=home.inert=false;
     if(mode==='home'){homeCourtName();needsRedraw=true}
     document.activeElement?.blur();
+    if(restore===true)prefsSource?.focus?.({preventScroll:true});
+    prefsSource=null;
   }
-  function preferences(guide=false){
+  function preferences(guide=false,source=document.activeElement){
     if(!['home','net'].includes(mode)&&!friend.active||locked())return;
-    displayProfile();
+    prefsSource=source;displayProfile();
     clearInput();confirmExit=false;
     personal.classList.toggle('leaving',false);
     text($('#prefsTitle'),'내 설정');text($('#prefsDone'),'닫기');
@@ -15867,16 +16529,18 @@ const CourtUI=(()=>{
       dest.disabled=source.disabled;
     }
     show($('#netHelp'),mode!=='home');
-    $('#prefsGuide').checked=mode==='home'?offline.guide:netGuide;
+    show($('#prefsAssistRow'),mode==='home');
+    $('#prefsGuide').checked=mode==='home'?offline.cues:netGuide;
+    $('#prefsAssist').checked=offline.guide;
     $('#netHelp').open=guide;
     $('#prefsBody').scrollTop=0;
-    text($('#prefsNote'),friend.live?'일시정지를 쓰지 않아요. 서브가 시작되면 자동으로 닫힙니다.':'이 기기의 화면과 소리만 바뀝니다.');
+    text($('#prefsNote'),mode==='home'?'타점 안내를 꺼도 속도는 같아요. 시간·이동 보정은 온라인에 적용되지 않아요.':friend.live?'일시정지를 쓰지 않아요. 서브가 시작되면 자동으로 닫힙니다.':'이 기기의 화면과 소리만 바뀝니다.');
     text(exitOnline,'방 나가기');show(exitOnline,friend.active);
     show(personal,true);$('#online').inert=$('#hud').inert=home.inert=true;
     $('#prefsDone').focus({preventScroll:true});
   }
-  $('#prefsDone').onclick=closePrefs;
-  $('#listSettings').onclick=$('#netPrefs').onclick=$('#matchPrefs').onclick=$('#lobbyPrefs').onclick=()=>preferences();
+  $('#prefsDone').onclick=()=>closePrefs(true);
+  $('#listSettings').onclick=$('#netPrefs').onclick=$('#matchPrefs').onclick=$('#lobbyPrefs').onclick=e=>preferences(false,e?.currentTarget);
   function askExit(homeward=true){
     if(!friend.active||locked())return;
     if(personal.hidden)preferences();
@@ -15915,7 +16579,6 @@ const CourtUI=(()=>{
       filmFocus?.focus?.({preventScroll:true});filmFocus=null;
     },
     paint(view,camDirector,dt,hit){
-      camDirector.desktop=director.desktop;
       if(!filmHeight)filmHeight=height-$('#filmTools').getBoundingClientRect().top;
       const bottom=Rally.clamp(filmHeight/height-.025,0,.40);
       const top=Math.min(.14,48/height);
@@ -15930,13 +16593,15 @@ const CourtUI=(()=>{
   const lab=TeamLab.mount({
     $,show,text,sound:playSound,
     start(){
-      labHome=mode==='home';show(home,false);clearInput();mode='lab';labSpace=null;
+      if(mode!=='lab')labHome=mode==='home';
+      show(home,false);clearInput();mode='lab';labSpace=null;
       $('#roomPin').value='';audio.start();show($('#online'),false);
     },
     stop(topic){
       if(labHome){
         showHome('practice');
         if(topic){goOnline('log');friend.feedback(topic)}
+        else $(homeLabSource).focus({preventScroll:true});
         return;
       }
       mode='net';show($('#online'),true);needsRedraw=true;
@@ -15978,14 +16643,15 @@ const CourtUI=(()=>{
     ex.paused=false;ex.frame=null;ex.label='';
     text($('#showPause'),'잠시 정지');
   }
-  function seeExample(kind,lens){
+  let homeLabSource='#homeTeam';
+  function seeExample(kind,lens,source=document.activeElement){
     if(friend.active||example||locked()||!['','help','lab','net','home'].includes(mode))return;
     if(!mode&&!firstServe())return;
     const origin=mode;
     const panel=origin==='home'?home:origin==='help'?dialog:origin==='net'?$('#online'):origin==='lab'?$('#teamLab'):$('#hud');
     const warm=kind==='solo'&&(origin==='home'||!practice&&game===offline&&game.format==='single'&&!game.rounds&&game.phase==='ready');
     clearInput();audio.start();audio.clearEffects();
-    example={kind,origin,panel,warm,lens,source:document.activeElement};
+    example={kind,origin,panel,warm,lens,source:origin?source:serve};
     mode='showcase';previous=0;show(panel,false);show(showcase,true);
     text($('#showTopic'),Showcase.titles[kind]+' 시범');
     text($('#showPractice'),kind==='clear'?'뒤에서 보기':kind==='solo'?(warm?'자동 이동으로 5구':'코트로'):'직접 해보기');
@@ -16072,7 +16738,7 @@ const CourtUI=(()=>{
     text($('#doubleLength'),'AI와 한 팀 · '+n+'점');
     for(const id of ['single','doubles'])formats[id][2]='1인 · '+n+'점';
     formats.duo[2]='로컬 · '+n+'점';
-    if(changed){startAgain='';show($('#startWarning'),false);save({soloTarget:n})}
+    if(changed){startAgain='';show($('#startWarning'),false);show($('#startChoice'),false);save({soloTarget:n})}
   });
   const roomLength=CourtUI.points($,pressed,'room',saved.roomTarget,(n,changed)=>{
     text($('#roomLimit'),'듀스 상한 '+Rally.scoreCap({targetPoints:n})+'점');
@@ -16151,19 +16817,24 @@ const CourtUI=(()=>{
     renderer.render(scene,cam,0,Shape.point(portrait.you),o,o);
     ctx.clearRect(0,0,width,height);needsRedraw=false;
   }
-  function choosePage(name=''){
+  function choosePage(name='',keyboard=false){
+    const previousPage=homePage;
     homePage=name;startAgain='';show($('#soloTarget'),name==='solo');
     courtUI.choices(name,parked,offline,formats,inProgress());
+    if(keyboard&&previousPage!==name){
+      $(name?'#homeBack':previousPage==='practice'?'#homePractice':'#homeSolo').focus({preventScroll:true});
+    }
     needsRedraw=true;
   }
   function showHome(page=''){
     if(friend.active||lost)return;
     if(practice?.archive){endPractice();album.close();show($('#online'),false)}
     if(practice){
+      clearInput();
       parked={practice,game,waitingFeed,result:[$('#result small').textContent,$('#result strong').textContent]};
       text($('#result small'),practice.reason);text($('#result strong'),practice.winner);
       practice=null;waitingFeed=false;game=offline;
-      $('#autoMove').checked=offline.autoMove;$('#reserveShot').checked=reservation;
+      syncAssists();
       $('#hud').classList.toggle('drilling',false);show($('#practiceBar'),false);
     }
     mode='home';clearInput();audio.clearEffects();previous=freeze=0;lastEvent=null;
@@ -16177,14 +16848,18 @@ const CourtUI=(()=>{
   function toCourt(){
     show(home,false);previous=0;needsRedraw=true;
     if(game.tour&&!practice)chooseVenue(Tour.stops[game.stage][3]);
-    audio.syncFeet(game);updateFormat();panel('');hud();
+    audio.syncFeet(game);panel('');updateFormat();syncAssists();hud();
   }
   function startSolo(format){
     if(mode!=='home'||homePage!=='solo')return;
     const different=offline.format!==format||offline.targetPoints!==soloLength();
     if(inProgress()&&different&&startAgain!==format){
-      startAgain=format;text($('#startWarning'),'진행 중인 경기를 끝내고 '+soloLength()+'점 '+formats[format][0]+'을 시작하려면 한 번 더 눌러 주세요.');
-      show($('#startWarning'),true);needsRedraw=true;return;
+      startAgain=format;
+      text($('#startResume'),offline.scores.join(' – ')+' 이어하기');
+      text($('#startNew'),soloLength()+'점 '+formats[format][0]+' 시작');
+      text($('#startWarning'),soloLength()+'점 '+formats[format][0]+'을 시작하면 지금 경기가 끝나요.');
+      show($('#startChoice'),true);show($('#startWarning'),true);
+      $('#startResume').focus();needsRedraw=true;return;
     }
     if(!inProgress()||different)resetMatch(format);
     parked=null;toCourt();
@@ -16199,28 +16874,32 @@ const CourtUI=(()=>{
     if(mode!=='home')return;
     fromHome=true;show(home,false);friend.open(invite,true,tab);
   }
+  $('#startNew').onclick=()=>{if(startAgain)startSolo(startAgain)};
+  $('#startResume').onclick=()=>{
+    if(mode!=='home'||!startAgain||!inProgress())return;
+    startAgain='';game=offline;parked=null;toCourt();audio.start();
+  };
   $('#homeResume').onclick=()=>{
     if(parked){
       ({practice,game,waitingFeed}=parked);
       text($('#result small'),parked.result[0]);text($('#result strong'),parked.result[1]);parked=null;
-      $('#autoMove').checked=game.autoMove;$('#reserveShot').checked=!game.autoMove&&reservation;
       show($('#practiceBar'),true);$('#hud').classList.toggle('drilling',true);
       if(practice.venue!==undefined)chooseVenue(practice.venue);
     }
     toCourt();audio.start();
   };
-  $('#homeSolo').onclick=()=>choosePage('solo');
-  $('#homePractice').onclick=()=>choosePage('practice');
-  $('#homeBack').onclick=()=>choosePage();
+  $('#homeSolo').onclick=e=>choosePage('solo',e?.detail===0);
+  $('#homePractice').onclick=e=>choosePage('practice',e?.detail===0);
+  $('#homeBack').onclick=e=>choosePage('',e?.detail===0);
   $('#soloSingle').onclick=()=>startSolo('single');
   $('#soloDouble').onclick=()=>startSolo('doubles');
-  $('#soloTour').onclick=()=>club('tour');
-  $('#soloMore').onclick=()=>club('formats');
-  $('#homeLesson').onclick=()=>seeExample('solo');
+  $('#soloTour').onclick=()=>club('tour',$('#soloTour'));
+  $('#soloMore').onclick=()=>club('formats',$('#soloMore'));
+  $('#homeLesson').onclick=()=>seeExample('solo',null,$('#homeLesson'));
   $('#homeWarmup').onclick=homeTraining;
   $('#warmup').onclick=()=>{if(firstServe())tryFeed(null,new ReturnCoach.Warmup())};
-  $('#homeCover').onclick=()=>seeExample('cover');
-  $('#homeTeam').onclick=()=>lab.open('bump');
+  $('#homeCover').onclick=()=>{homeLabSource='#homeCover';seeExample('cover',null,$('#homeCover'))};
+  $('#homeTeam').onclick=()=>{homeLabSource='#homeTeam';lab.open('bump')};
   $('#quickOnline').onclick=()=>goOnline('list');
   $('#quickLog').onclick=()=>goOnline('log');
   $('#homeProfile').onclick=()=>goOnline('player');
@@ -16228,12 +16907,11 @@ const CourtUI=(()=>{
     if(friend.active||mode!=='net')return;
     fromHome=true;friend.exit();
     choosePage('solo');
-    if(inProgress()&&!offline.duo){club('formats');return}
     startSolo('duo');
   };
   $('#homeFilms').onclick=()=>goOnline('saved');
-  $('#homeLocker').onclick=$('#homeAvatar').onclick=()=>$('#locker').onclick();
-  $('#homeSettings').onclick=()=>preferences();
+  $('#homeLocker').onclick=$('#homeAvatar').onclick=e=>$('#locker').onclick(e);
+  $('#homeSettings').onclick=e=>preferences(false,e?.currentTarget);
   for(const [id,amount] of [['courtPrev',-1],['courtNext',1]])$('#'+id).onclick=()=>{
     homeVenue=(homeVenue+amount+4)%4;chooseVenue(homeVenue);homeCourtName();
     audio.start();save({venue:homeVenue});
@@ -16266,8 +16944,11 @@ const CourtUI=(()=>{
       p:{x:0,y:drive?1.74:2.38,z:drive?1.2:4.3}});
     return audio.failed?'소리를 재생할 수 없어요. 소리 설정을 확인해 주세요.':'';
   }
-  $('#hearHit').onclick=()=>previewShot('smash');
+  $('#hearHit').onclick=()=>text($('#listenHint'),previewShot('smash'));
   $('#hearCrowd').onclick=()=>{
+    const silent=!audio.levels.crowd;
+    text($('#listenHint'),silent?'관중 환호 음량을 올려 주세요.':'');
+    if(silent)return;
     audio.start();
     if(audio.enabled)audio.previewCrowd();
   };
@@ -16276,16 +16957,25 @@ const CourtUI=(()=>{
     const el=$('#'+k),out=$('#'+k+'Text');
     el.value=String(Math.round(audio.levels[k]*100));text(out,el.value);
     el.oninput=()=>{
+      text($('#listenHint'),'');
       if(audio.enabled)audio.start();audio.setVolume(k,Number(el.value)/100);
       text(out,el.value);save({levels:{[k]:audio.levels[k]}});
     };
   }
   levels.forEach((button,i)=>button.onclick=()=>{difficulty(i);save({level:i})});
-  $('#selectLevel').onchange=e=>{difficulty(+e.target.value);save({level:game.level});e.target.blur()};
+  const courtPick=CourtUI.courtPick($('#selectLevel'),$('#selectVenue'));
+  $('#selectLevel').onchange=e=>{difficulty(+e.target.value);save({level:game.level});courtPick.changed(e.target)};
   $('#selectVenue').onchange=$('#sceneChoice').onchange=e=>{
-    homeVenue=+e.target.value;chooseVenue(homeVenue);audio.start();save({venue:homeVenue});e.target.blur();
+    homeVenue=+e.target.value;chooseVenue(homeVenue);audio.start();save({venue:homeVenue});courtPick.changed(e.target);
   };
-  $('#guide').onchange=e=>{game.guide=offline.guide=e.target.checked;save({guide:game.guide})};
+  function setOfflineHelp(key,value){
+    if(friend.active)return;
+    game[key]=offline[key]=value;
+    $('#cueDisplay').checked=offline.cues;$('#guide').checked=offline.guide;
+    guideSample=null;needsRedraw=true;save({guide:offline.guide,cues:offline.cues});
+  }
+  $('#cueDisplay').onchange=e=>setOfflineHelp('cues',e.target.checked);
+  $('#prefsAssist').onchange=$('#guide').onchange=e=>setOfflineHelp('guide',e.target.checked);
   function assistance(autoMove,reserve){
     if(friend.active)return;
     cancelStroke();guideSample=null;
@@ -16416,6 +17106,10 @@ const CourtUI=(()=>{
   window.addEventListener('keydown',e=>{
     if(lost||e.metaKey||e.altKey||e.ctrlKey)return;
     const k=e.code;
+    if(k==='KeyM'&&['showcase','archive','lab','watch'].includes(mode)&&!e.isComposing&&
+      !e.target?.isContentEditable&&!['INPUT','TEXTAREA'].includes(e.target?.tagName)&&$('#chatPanel').hidden){
+      e.preventDefault();if(!e.repeat)sound();return;
+    }
     if(mode==='showcase'){
       if(k==='Escape'){e.preventDefault();endExample()}
       else if(k==='Space'&&e.target?.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();pauseExample()}
@@ -16423,11 +17117,11 @@ const CourtUI=(()=>{
     }
     if(mode==='lab'){lab.key(e);return}
     if(!personal.hidden){
-      if(k==='Escape'){e.preventDefault();closePrefs()}
+      if(k==='Escape'){e.preventDefault();closePrefs(true)}
       return;
     }
     if(mode==='home'){
-      if(k==='Escape'&&!e.repeat){e.preventDefault();choosePage()}
+      if(k==='Escape'&&!e.repeat){e.preventDefault();choosePage('',true)}
       if(k==='KeyM'&&!e.repeat)sound();
       return;
     }
@@ -16445,13 +17139,13 @@ const CourtUI=(()=>{
       return;
     }
     if(['locker','formats','tour','draft','collection'].includes(mode)){
-      if(k==='Escape'){e.preventDefault();if(mode==='tour')club('formats');else closeClub()}
-      else if(mode==='locker'&&k.startsWith('Arrow')){e.preventDefault();rotate(k==='ArrowLeft'?-.41:.41)}
+      if(k==='Escape'){e.preventDefault();backClub()}
+      else if(mode==='locker'&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();rotate(k==='ArrowLeft'?-.41:.41)}
       else if(mode==='draft'&&/^Digit[123]$/.test(k)&&!e.repeat){e.preventDefault();selectTile(game.offers[+k.at(-1)-1])}
       return;
     }
     const shortcut=['Escape','KeyP','KeyH','KeyM'].includes(k);
-    if(e.target?.tagName==='SELECT'||(e.target?.tagName==='INPUT'&&!shortcut&&mode!=='replay'))return;
+    if(e.target?.tagName==='SELECT'&&(mode||!courtPick.release(e))||(e.target?.tagName==='INPUT'&&!shortcut&&mode!=='replay'))return;
     if(mode==='replay'){
       if(k==='KeyM'){e.preventDefault();if(!e.repeat)sound();return}
       if(k==='Space'&&e.target?.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
@@ -16600,7 +17294,7 @@ const CourtUI=(()=>{
       text($('#pointTip'),goodReturn?detail.stroke.name+'  ·  '+detail.stroke.speed+' km/h':detail.tip);
     }
     result.classList.toggle('breakdown',!!detail);
-    show($('#pointTip'),goodReturn||detail&&game.guide&&detail.tip);
+    show($('#pointTip'),goodReturn||detail&&cues()&&detail.tip);
     show($('#pointMap'),!!detail);
     show($('#warmMarks'),point&&series);
     show($('#warmRecord'),point&&series?.first);
@@ -16648,21 +17342,21 @@ const CourtUI=(()=>{
         text($('#feedCourse'),practice.archive?'저장한 경기 · 혼자 연습':series?series.current.number+'번 '+series.current.name:'');
         const clear=touch.matches?'클리어':controls.leftShots?'Z 키':'J 키';
         text($('#feedHelp'),assisted()?'샷을 예약하고 원으로 이동해요':
-          !game.guide?'상대 코트 안에 넣어요':autoRunning()?clear+'를 누르고 노란 고리에 맞춰 놓아요':
+          !cues()?'상대 코트 안에 넣어요':autoRunning()?clear+'를 누르고 노란 고리에 맞춰 놓아요':
           series?'원으로 이동해 상대 코트 안으로 넘겨요':'같은 공으로 연습해요 · 경기 점수는 그대로예요');
       }
     }else{
       show(serve,ready);
       if(ready)text($('#serve span'),CourtUI.serveLabel(game,waiting,serveControl,lane));
     }
-    const coach=serveControl&&game.guide&&!game.duo;
+    const coach=serveControl&&cues()&&!game.duo;
     show($('#serveHint'),coach);
     if(coach){
       text($('#serveHint'),autoRunning()?'↔ 코스 선택 · 직접 타격':game.server===-1?'↕ 앞뒤로 리시브 위치 조절':
         lane?'긴 서브  /  드롭으로 짧게':'↔ 좌우로 서브 코스 선택');
     }
     buttons.forEach(b=>b.classList.toggle('active',(shotTouch.preview||game.myTurn&&game.hold||queued.get(1))===b.dataset.kind||game.myTurn&&game.pending?.kind===b.dataset.kind));
-    const showCue=!waitingFeed&&inc&&game.plan&&game.guide&&!game.pending&&game.cool<=0&&
+    const showCue=!waitingFeed&&inc&&game.plan&&cues()&&!game.pending&&game.cool<=0&&
       (!solo||canHit||game.age<game.plan.t);
     cue.classList.toggle('fire',!!showCue&&canHit);
     cue.classList.toggle('timing',!!(showCue&&solo));
@@ -16677,7 +17371,7 @@ const CourtUI=(()=>{
     else if(partnerTurn()){
       const other=game.receiver.bot?'로봇':'파트너';
       text(cue,returns.cover?'커버 대기 · 계속 누르세요':game.covered?other+'가 커버해요':
-        waitingCover()&&game.guide?other+' 차례 · 꾹 눌러 커버':other+'가 받아요');
+        waitingCover()&&cues()?other+' 차례 · 꾹 눌러 커버':other+'가 받아요');
     }
     if(showCue&&!stunned){
       text(cue,courtUI.returnHint(game,{solo,canHit,pushCue,suggest,touching:shotTouch.finger!==null,
@@ -16763,6 +17457,13 @@ const CourtUI=(()=>{
       if(live&&!Netplay.inRally(game)&&elapsed>.18){budget=0;break}
     }
   }
+  function measureLanes(mobile){
+    if(mobile&&width>height&&!game.duo&&!mobile.lanes){
+      // Measure only after the HUD is visible, and once per layout.
+      const l=pad.getBoundingClientRect(),r=$('#shotKeys').getBoundingClientRect();
+      if(l.width&&r.width&&r.left-l.right>128)mobile.lanes=[l.right+6,r.left-6];
+    }
+  }
   function frame(ms){
     try{
       if(storageUntil&&ms>storageUntil){storageUntil=0;show($('#storageNote'),false)}
@@ -16802,12 +17503,14 @@ const CourtUI=(()=>{
       }else if(mode==='replay'){
         renderFilm(dt);
       }else if(!mode||needsRedraw){
+        const mobile=director.mobile;
+        measureLanes(mobile);
         const sample=friend.active&&!mode&&game.phase==='point'&&review.sample(friend,now);
         if(sample){
-          const {frame:g,cam}=sample;
-          const {o}=Visual.fill(scene,g,cam,g.clock);
+          const {frame:g}=sample,cam=review.camera(sample,width/height,director,dt);
+          const {o,poses}=Visual.fill(scene,g,cam,g.clock);
           renderer.render(scene,cam,g.clock,Shape.point(g.you),Shape.point(g.ai),o);
-          ctx.clearRect(0,0,width,height);
+          Visual.overlay(ctx,width,height,g,cam,g.clock,null,director.lowMotion||light,poses,false);
           requestAnimationFrame(frame);return;
         }
         // Draw contact once, then hold only the displayed frame.
@@ -16821,16 +17524,10 @@ const CourtUI=(()=>{
         if((game.phase==='ready'||waitingFeed||practice&&game.phase==='point'&&game.wait>.8)&&!needsRedraw&&ms-lastIdle<(light?48:32)){
           requestAnimationFrame(frame);return;
         }
-        const mobile=director.mobile;
-        if(mobile&&width>height&&!game.duo&&!mobile.lanes){
-          // Measure only after the HUD is visible, and once per layout.
-          const l=pad.getBoundingClientRect(),r=$('#shotKeys').getBoundingClientRect();
-          if(l.width&&r.width&&r.left-l.right>128)mobile.lanes=[l.right+6,r.left-6];
-        }
         const cam=director.view(game,width/height,Math.min(.18,Math.max(dt,(ms-lastIdle)/1000)));
         lastIdle=ms;
         if(light)cam.still=true;
-        if(friend.active&&!mode)review.capture(game,cam,now,replay);
+        if(friend.active&&!mode)review.capture(game,cam,now,replay,width/height);
         const {o,poses}=Visual.fill(scene,game,cam,now,selectedShot(),canHit);
         const [x,y]=cam.project(o);
         if(friend.active){
@@ -16859,6 +17556,7 @@ const CourtUI=(()=>{
   try{
     resize(true);
     audio.onFailure=showSound;audio.enabled=saved.enabled!==false;showSound();audio.preload();
+    $('#cueDisplay').checked=offline.cues;
     game.guide=$('#guide').checked=saved.guide!==false;
     game.autoBase=$('#autoBase').checked=saved.autoBase!==false;
     switchView(saved.transitions!==false);applyMotion();
@@ -16869,7 +17567,12 @@ const CourtUI=(()=>{
       const invite=Friend.parse(window.location.hash);
       if(invite){if(mode==='home')goOnline('invite',invite);else{clubFrom='';friend.open(invite)}}
     }
-    showHome();invitation();window.addEventListener('hashchange',invitation);
+    showHome();
+    if(!friend.recover(()=>{
+      if(mode!=='home'||!personal.hidden)return false;
+      fromHome=true;show(home,false);return true;
+    },Friend.parse(window.location?.hash||'')))invitation();
+    window.addEventListener('hashchange',invitation);
     looping=true;requestAnimationFrame(frame);
   }catch(e){error(e)}
 })();
