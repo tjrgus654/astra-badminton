@@ -1135,6 +1135,9 @@ article button,#clubDialog button{touch-action:pan-y}
 #online .updateItem p{font-size:13px;line-height:1.6;color:#c5d6e8;margin:4px 0 9px}
 .strokeSamples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0 10px}
 #netPanel .strokeSamples button.fineButton{min-height:42px;padding:2px;gap:4px;font-size:12px;letter-spacing:-.3px}
+#strokeDemos{grid-template-columns:repeat(3,minmax(0,1fr));margin:-2px 0 12px}
+#netPanel #strokeDemos button{border-color:#85dbd74f;color:#c4fafa;background:#19405b85}
+#netPanel #strokeDemos button:active{background:var(--mint);color:#102336}
 .strokeSamples button:before{content:'▶';font-size:9px}
 #netPanel .strokeSamples button:active{background:var(--mint);color:#102336}
 @media(max-width:359px){.strokeSamples{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2719,6 +2722,11 @@ article button,#clubDialog button{touch-action:pan-y}
               <circle fill="#fff5bf" cx="54" cy="36" r="3"/>
             </svg><span>복식 커버</span>
           </button>
+        </section>
+        <section id="strokeDemos" class="strokeSamples" hidden aria-label="0.25배속 동작 시범">
+          <button type="button" id="sampleShort" class="fineButton">짧은 서브</button>
+          <button type="button" id="sampleLong" class="fineButton">긴 서브</button>
+          <button type="button" id="sampleJump" class="fineButton">점프 스매시</button>
         </section>
         <section id="patchMotion" hidden aria-label="복식 시범과 연습">
           <button id="watchCover" aria-label="뒷사람 커버 시범 보기">
@@ -6461,6 +6469,12 @@ class Recap {
 // Stable topic ids are shared by the game, the relay and the report.
 // Never recycle an id when adding a new release.
 const Updates=[
+  {version:'12.5',preview:'views',strokes:true,date:'2026.12.22',title:'콕을 놓는 손부터 착지까지',items:[
+    ['125-serve','짧게 밀고, 길게 보내고','서브할 때 엄지와 검지로 깃을 잡고 손을 뺍니다. 짧은 서브는 라켓을 낮게 밀고, 긴 서브는 더 높이 들어요. 준비 자세로 돌아올 때 팔꿈치도 부드럽게 이어집니다.'],
+    ['125-step','제자리 클리어는 한 발을 축으로','제자리에서 높게 올릴 때는 앞꿈치로 바닥을 짚고 반대 발이 따라옵니다. 클리어를 준비하다 드롭이나 스매시로 바꿔도 디딘 발이 갑자기 바뀌지 않아요.'],
+    ['125-land','점프 뒤에는 무릎으로 착지','스매시를 치고 내려올 때 무릎을 굽힌 뒤 천천히 펴요. 달리다 방향을 바꾸면 중심을 낮춥니다. 복식에서 헛스윙 후 팔이 접히거나 복귀할 때 발이 튀던 동작도 줄였어요.'],
+    ['125-watch','느리게 보고 각도도 바꿔 보세요','위의 서브·클리어·점프 스매시를 누르면 0.25배속으로 볼 수 있어요. 잠시 정지하고 각도를 바꿔 보세요. 공이 날아가는 시간과 타격 판정은 그대로예요.']
+  ]},
   {version:'12.4',preview:'views',date:'2026.12.22',title:'한 번 더 받아내는 복식',items:[
     ['124-pace','타점 표시만 따로 끌 수 있어요','내 설정이나 일시정지에서 타점 안내와 시간·이동 보정을 따로 고르세요. 혼자 하는 복식은 헛스윙이나 타격 직후에 공이 갑자기 빨라지지 않도록 했어요.'],
     ['124-cover','파트너가 닿는 공을 이어 받아요','앞사람이 다시 칠 수 있으면 차례를 유지해요. 공이 넘어가거나 네트를 맞고 방향이 바뀌면 남은 거리와 파트너의 움직임을 보고 커버를 맡겨요.'],
@@ -7235,6 +7249,7 @@ const CommunityUI=(()=>{
       show($('#sampleView'),views);
       show($('#sampleDrop'),!views);
       show($('#sampleClear'),clear);
+      show($('#strokeDemos'),!!r.strokes);
       notice('releaseTitle',r.title);notice('releaseDate',r.date);
       const list=$('#changeItems');list.replaceChildren();rows.clear();
       noteTopic.replaceChildren();
@@ -10500,6 +10515,15 @@ const Athlete=(()=>{
     q.waist=(x,y,z)=>add(at(x,y,z),delta);
     q.shoulder=add(q.shoulder,delta);
   }
+  // Only translate the drawing rig as far as the two planted legs
+  // allow. The shoe contacts and the match's shoulder stay untouched.
+  function shiftWeight(q,delta){
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+      const r=sub(q.feet[j].foot,add(q.waist(j?.103:-.103,-.03,0),delta)),d=len(r);
+      if(d>.866)delta=mad(delta,r,1-.866/d);
+    }
+    shiftBody(q,delta);
+  }
   function turnChest(q,yaw,spine){
     const old=q.chest(.204,.448,0);
     q.yaw=yaw;q.spine=spine;
@@ -10507,6 +10531,37 @@ const Athlete=(()=>{
     q.B=cross(q.R,spine);
     q.chest=frame(q.center,q.R,spine,q.B);
     q.shoulder=add(q.shoulder,sub(q.chest(.204,.448,0),old));
+  }
+  // In online footwork a trailing shoe can pass across the moving
+  // hip while still marked as planted. At toe-off it is then moved
+  // back to its lane in one tick. Let that shoe peel up and travel
+  // with the hip earlier. Only use fields also sent to spectators.
+  function recoverStride(q,p){
+    const {M,hipR,feet}=q;
+    if(q.serve)return;
+    const x=p.x+M.dx*M.extend*.174,z=p.z+M.dz*M.extend*.174;
+    const run=ease((q.step-.08)/.38)*(1-ease(M.hop/.055));
+    for(let j=0;j<2;j++){
+      const raw=M.feet[j],k=j?1:-1;
+      const wide=k*((raw.x-x)*hipR[0]+(raw.z-z)*hipR[2]);
+      const near=1-ease(raw.lift/.051);
+      const gap=Math.max(0,.097-wide);
+      const f=feet[j],lift=run*ease((.17-wide)/.073)*near;
+      f.foot=mad(f.foot,hipR,k*gap*run);
+      f.foot[1]+=.025*lift;
+      // On the first moving frame the wire pose drops its planted
+      // heel angle. Roll off the same toe until the shoe clears it.
+      if(near&&raw.step&&raw.solePitch==null){
+        const trail=(raw.x-p.x)*p.vx+(raw.z-p.z)*p.vz;
+        const push=ease((-trail-.32)/1.42)*(.18+.28*M.drive);
+        const pitch=raw.pitch+near*(push+(k<0?.34*M.extend:0));
+        const sole=unit(mad(f.heel,Y,pitch)),up=cross(sole,f.out);
+        const old=f.sole[1]>0?.176:-.094,next=pitch>0?.176:-.094;
+        f.foot=mad(f.foot,f.heel,.092*(f.sole[1]-sole[1])+old*(1-f.up[1])-next*(1-up[1]));
+        f.foot[1]+=.092*(up[1]-f.up[1])+next*sole[1]-old*f.sole[1];
+        f.sole=sole;f.up=up;
+      }
+    }
   }
   // Read the court between shots. A front player screens the tape with
   // a high grip. The rear player sits a little deeper, ready to turn.
@@ -10536,8 +10591,16 @@ const Athlete=(()=>{
       // recorded head tracking lead the clavicles during the split.
       const facing=waiting?glance:mix(glance,M.look,.27);
       const yaw=q.yaw+weight*(.48*facing-.116*role+.026*breath)-.073*check*free;
-      shiftBody(q,[s*sway,-load,-s*front*.021]);
-      const spine=unit(mad(mad(q.spine,q.B,-.067*front-.036*land*free),q.R,free*check*.046));
+      // The body velocity is a delayed copy of the court velocity.
+      // Their difference also gives a replayable braking direction,
+      // including the first step back after a rush to the tape.
+      const dx=p.vx-M.vx,dz=p.vz-M.vz,length=Math.hypot(dx,dz);
+      const stop=-(dx*M.vx+dz*M.vz)/Math.hypot(M.vx,M.vz,.86);
+      const pressure=ease((stop-.16)/1.63)*free*(1-ease(M.hop/.06));
+      const brace=pressure/Math.max(length,.25);
+      shiftWeight(q,[s*sway+.024*dx*brace,-load-.034*pressure,-s*front*.021+.024*dz*brace]);
+      const lean=mad(mad(q.spine,q.B,-.067*front-.036*land*free),q.R,free*check*.046);
+      const spine=unit(mad(lean,[dx,0,dz],.087*brace));
       turnChest(q,yaw,spine);
       q.M={...M,look:M.look+weight*(waiting?.71*glance:.069*glance)};
     }
@@ -10547,7 +10610,9 @@ const Athlete=(()=>{
   // A rushed stroke or a moving take-off only has time for part of it.
   function spring(q,p,game){
     const {M,plan,sw,tau,right,feet}=q;
-    if(!plan||!q.power||!p.charge||M.landing||M.split||q.target[1]<1.95)return 0;
+    // Changing racket choice in the air cannot cancel the push-off.
+    const pushOff=M.flight?.height>.108||(sw?.showing||p.prep)==='smash';
+    if(!plan||!pushOff||!p.charge||M.landing||M.split||q.target[1]<1.95)return 0;
     // Footwork starts the full jump 226 ms ahead of a high smash.
     const t=.226+game.age-plan.t;
     const wind=sw?ease(-tau/(sw.wind||.088)):1;
@@ -10585,23 +10650,29 @@ const Athlete=(()=>{
     turnChest(q,yaw,unit(mad(q.spine,cross(right(yaw),Y),turn*(.028*push-.317*dip))));
     // Constrain the rising waist to both legs until the toes leave.
     const rise=.079*push*(1-ease(M.air/.152))-.056*dip;
-    let delta=mad([0,turn*rise,0],q.hipB,turn*dip*.064);
-    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
-      const r=sub(feet[j].foot,add(q.waist(j?.103:-.103,-.03,0),delta)),d=len(r);
-      if(d>.866)delta=mad(delta,r,1-.866/d);
-    }
-    shiftBody(q,delta);
+    shiftWeight(q,mad([0,turn*rise,0],q.hipB,turn*dip*.064));
     return {turn,dip,push};
   }
   function absorb(q){
-    const {M,sw,tau,s}=q;
-    if(!M.landing||sw?.kind!=='smash'||!sw.power||tau<=0)return;
-    // Transfer weight from the first shoe to the recovering foot. Use
-    // the actual time since landing so an angled jump can settle longer.
-    const span=M.landTime||.195,t=span-M.landing;
-    const load=ease(t/.06)*(1-ease((t-.066)/(span-.066)))*
-      ease(tau/.098)*(1-ease((tau-.35)/.095));
-    shiftBody(q,mad([0,-.022*load,-.045*s*load],q.hipR,load*mix(-.026,.038,ease((t-.032)/.102))));
+    const {M,sw,tau,s,reach}=q;
+    if(!M.landing||q.serve||reach===1)return;
+    // Carry the descending hips into a short compression, then let the
+    // knees extend slowly to rest. A symmetric bounce ends at full speed.
+    // M.down is already included in Posture, so replace only its visible
+    // contribution, fading it out of any new shot before impact.
+    const span=M.landTime||.195;
+    const smash=sw?.kind==='smash'&&sw.power&&tau>0;
+    const depth=M.recoil==null?.078:.038+.058*M.recoil;
+    const speed=M.recoil==null?(smash?2.1:1.45):Math.sqrt(4.905*M.recoil);
+    const peak=clamp(2*depth/Math.max(1,speed),.29*span,.51*span);
+    const t=span-M.landing+Rally.dt;
+    const compression=t<peak?1-(1-t/peak)**2:1-settle((t-peak)/(span-peak));
+    const weight=(1-reach)*(1-ease(M.coil/.81));
+    const load=smash?ease(t/.068)*(1-ease((t-.068)/(span-.068)))*
+      ease(tau/.098)*(1-ease((tau-.35)/.095)):0;
+    const settleY=M.down-depth*compression-.013*load;
+    const transfer=load*mix(-.026,.038,ease((t-.032)/.102));
+    shiftWeight(q,mul(mad([0,settleY,-.045*s*load],q.hipR,transfer),weight));
   }
   // A loaded jump is the only flight taller than the short overhead hop.
   // Work on Posture's fresh drawing joints. The simulation owns each plant,
@@ -10690,18 +10761,32 @@ const Athlete=(()=>{
     const readyClear=cue==='clear'||(p.charge>0&&(!cue||cue==='drop'));
     const transfer=sw?ease(1+q.tau/(sw.wind||.1)):0;
     const intent=mix(+readyClear,chosen,transfer);
-    if(!intent)return 0;
-    const time=plan?mix(game.age-plan.t,q.tau,transfer):q.tau;
-    const set=ease((target[1]-1.94)/.34)*(1-ease((target[1]-2.5)/.3))*
+    // Carry the original jump through landing, even if the shot changed
+    // in mid-air. Spectators have the height at contact but no recoil.
+    const anchor=sw?.contact?.origin;
+    const lock=anchor?settle(q.tau/.09):0;
+    const smallHop=M.flight&&M.flight.height<=.108;
+    const planted=readyClear||cue==='drop'||(!cue&&chosen);
+    const hop=M.flight?.height??(M.landing&&M.recoil!=null?M.recoil*.25:null);
+    const takeoff=hop==null?+planted:1-ease((hop-.108)/.078);
+    const grounded=anchor?1-ease((anchor[1]-1.53)/.11):0;
+    const legs=mix(takeoff,grounded,lock);
+    const planned=plan?game.age-plan.t:q.tau;
+    // Release many frames early and only the racket should rush. Give
+    // the underlying stride time to reach its own point of support.
+    const early=sw?ease((q.tau-planned-.056)/.097):0;
+    const time=mix(planned,q.tau,transfer*(1-early*(1-ease((q.tau-.005)/.25))));
+    // A mistimed swing can aim above the player's reach. The feet keep
+    // preparing for the incoming plan instead of following the whiff.
+    const height=plan?plan.b.y:target[1];
+    const set=ease((height-1.94)/.25)*(1-ease((height-2.5)/.3))*
       (1-ease((q.step-.18)/.64)*(1-ease(time/.124)));
     if(!set)return 0;
-    // An input may arrive only a few frames before contact. Follow the
-    // accumulated preparation through release instead of switching to
-    // a different stance as soon as the shot name changes.
-    const ready=ease((p.charge+6*Math.max(0,time))/.445);
-    const shown=sw?1:ease(q.anticipate/.95);
-    const weight=set*ready*shown*intent*(sw?1:1-ease((time+.01)/.135));
-    const pose=settle((time+.395)/.267)*weight;
+    const prepared=clamp((p.charge+6*Math.max(0,q.tau))/.445);
+    const shown=mix(ease(q.anticipate/.95),1,transfer);
+    const load=set*ease(prepared)*shown*(sw?1:1-ease((time+.01)/.135));
+    const weight=load*intent*legs;
+    const placement=ease(set*shown*legs*prepared/.9);
     // Settle on the racket foot *before* the measured arm clip. Keep
     // short returns compact and relinquish the shoulder before contact.
     const gather=weight*settle((time+.532)/.224)*(1-settle((time+.246)/.174))*
@@ -10711,38 +10796,52 @@ const Athlete=(()=>{
       const spine=unit(mad(mad(q.spine,q.B,.055*gather),q.R,.053*gather));
       turnChest(q,mix(q.yaw,1.18,.57*gather),spine);
     }
+    // Loading and stepping through have different clocks. The contact
+    // point under a shoe must not jump back to the recorded stride as
+    // soon as that shoe passes its last few centimetres of clearance.
     const plant=settle((time+.18)/.23);
-    const step=settle((time+.002)/.213);
-    const shift=settle((time-.193)/.115);
-    const drift=clamp(time+.138,0,.276);
-    for(let j=0;j<2&&pose>0;j++){
-      const f=feet[j],side=j?1:-1,hip=q.waist(.103*side,-.03,0);
-      const t=pose*(1-settle((time-(j?.149:.187))/(j?.085:.121)));
+    // The short hop carries the player at constant speed. Reconstruct
+    // the take-off spot from the height and phase shared by spectators
+    // and replays. At launch the first tick has not moved the body yet.
+    let drift=clamp(time+.14,-.12,.26);
+    if(smallHop){
+      const since=2*M.air*Math.sqrt(M.flight.height/4.905)-Rally.dt;
+      drift=mix(drift,since,ease(since/.061));
+    }
+    let x=p.x-clamp(p.vx,-.62,.62)*drift,z=p.z-clamp(p.vz,-.74,.74)*drift;
+    if(lock){
+      // The saved contact holds the pivot as recovery starts.
+      x=mix(x,anchor[0]-.132*s,lock);
+      z=mix(z,anchor[2]+.101*s,lock);
+    }
+    for(let j=0;j<2&&placement>0;j++){
+      const f=feet[j],hip=q.waist(j?.103:-.103,-.03,0);
+      const on=j?ease((time+.404)/.18):ease((time+.251)/.108);
+      const off=j?ease((time+.056)/.242):ease((time-.197)/.094);
+      // Lift before travelling and finish the move before touchdown.
+      // This also keeps the foot from turning into a sliding pivot.
+      const t=placement*settle(on)*(1-ease(off));
       if(!t)continue;
-      const turn=j?.78-.57*step-.23*plant:.19-.49*plant-.36*shift;
-      const pitch=j?.29*plant*(1-ease((time+.033)/.224)):
+      const turn=j?.78-.57*off-.23*plant:.19-.49*plant-.36*off;
+      const pitch=j?.39*plant*(1-ease((time+.033)/.224)):
         .29*ease((time+.147)/.142)*(1-ease(time/.123));
-      // Keep the original ball of the foot when pivoting. The stride
-      // controller owns take-off and landing, including replay seeks.
       const contact=mad(f.foot,f.heel,.092*f.sole[1]-.176*f.up[1]);
       const theta=mix(Math.asin(clamp(f.sole[1],-1,1)),pitch,t);
       f.out=unit(lerp(f.out,right(turn),t));f.heel=cross(f.out,Y);
       f.sole=mad(mul(f.heel,Math.cos(theta)),Y,Math.sin(theta));
       f.up=cross(f.sole,f.out);
-      // Rotate around the ground contact at the ball of the shoe. Keep
-      // the support shoe down until the swinging leg passes it.
+      // Pivot about the ball of the supporting shoe. The racket foot
+      // leads the step, the other releases only when it has landed.
       const floor=.092*f.up[1]+Math.max(.176*f.sole[1],-.094*f.sole[1]);
       const toe=.176*f.up[1]-.092*f.sole[1];
-      const dx=j?.418-.211*step:-.163-.071*shift;
-      const dz=j?.031-.395*step:-.23+.263*shift;
-      const lift=j?.084*4*step*(1-step):.023*4*shift*(1-shift);
-      const hold=drift*(1-(j?step:shift));
-      const x=p.x-clamp(M.vx,-.16,.16)*hold;
-      const z=p.z-clamp(M.vz,-.32,.32)*hold;
-      const air=M.feet[j].lift;
-      const free=t*ease(air/.04);
-      const ankle=mad([mix(contact[0],x+s*dx,free),floor+mix(air,Math.max(air,lift),free),
-        mix(contact[2],z+s*dz,free)],f.heel,toe);
+      const rise=placement*4*(.037*on*(1-on)+(j?.088:.039)*off*(1-off)+.031*(1-placement));
+      // Swing the travelling foot out and around the support knee
+      // before coming forward. Both ends of the arc are stationary.
+      const pass=ease((time-.011)/.166);
+      const around=j?placement*4*pass*(1-pass):0;
+      const ankle=mad([mix(contact[0],x+s*(j?.388:-.247),t)+s*.119*around,
+        floor+M.feet[j].lift*(1-t)+rise,
+        mix(contact[2],z+s*(j?.106:-.227),t)+s*.085*around],f.heel,toe);
       const v=sub(ankle,hip),r=Math.hypot(v[0],v[2]);
       const span=Math.sqrt(Math.max(.001,.868**2-v[1]**2));
       if(r>span){ankle[0]=hip[0]+v[0]*span/r;ankle[2]=hip[2]+v[2]*span/r}
@@ -10918,6 +11017,7 @@ const Athlete=(()=>{
       q.shoulder=mad(q.shoulder,sub(spine,q.spine),.448);
       q.spine=spine;
     }
+    if(game.network)recoverStride(q,p);
     const stance=readyStance(q,p,game);
     absorb(q);
     const flight=q.M.flight;
@@ -10998,11 +11098,11 @@ const Athlete=(()=>{
       shaftDir=arc(shaftDir,unit([.02*s,-.69,.77*s]),wind,side);
     }
     const planned=plan?plan.t-game.age:1;
-    const airborne=strength>0&&power;
+    const airborne=strength>0;
     const remaining=sw&&(airborne||clear)&&plan&&tau<0?
       mix(planned,-tau,ease(1+tau/(sw.wind||.088))):sw?-tau:planned;
     const switched=clear&&sw?.showing&&sw.kind!==sw.showing;
-    const load=modern&&power&&remaining>0?high*ease((.16-remaining)/.071)*ease(remaining/.052)*
+    const load=modern&&(power||airborne)&&remaining>0?high*ease((.16-remaining)/.071)*ease(remaining/.052)*
       (switched?ease(1+tau/(sw.wind||.1)):1):0;
     // Keep the hitting shoulder back until the elbow starts to lead.
     // Release the forearm later. The contact circle takes over at impact.
@@ -11095,8 +11195,11 @@ const Athlete=(()=>{
       const cutAcross=clear?.32+.119*clear:smash?mix(.25,.48,clean):soft?.17:power?.405:.32;
       const lowEnd=handSpace((.22-.1*block)*(-1+2*lefty),.123-.215*block,.49);
       const highEnd=handSpace(-cutAcross,smash?mix(-.11,-.35,clean):soft?.062:power?-.253:-.138-.088*clear,smash?.31:.37);
-      const wrapped=push?lerp(strikeHand,handSpace(.08-.22*lefty,.113,.345),.78):service?handSpace(.13,soft?-.061:.018,soft?.42:.52):lerp(lerp(lowEnd,highEnd,high),handSpace(.19-.33*lefty,.062,.263),nearTape);
-      const wrappedDir=push?unit(lerp(hitDir,unit(mad(steer,Y,.95)),.61)):service?unit([-.61*s,soft?-.27:.36,-.74*s]):unit(lerp([s*(1.53*lefty-.72),.68-.54*block,-s*.58],
+      const wrapped=push?lerp(strikeHand,handSpace(.08-.22*lefty,.113,.345),.78):service?handSpace(.157,soft?-.043:-.024,soft?.399:.465):lerp(lerp(lowEnd,highEnd,high),handSpace(.19-.33*lefty,.062,.263),nearTape);
+      // Keep the service finish near the contact height while the legs
+      // turn back to base. The short serve follows a flatter path.
+      if(service)wrapped[1]=mix(wrapped[1],strikeHand[1]-(soft?.077:.056),.82);
+      const wrappedDir=push?unit(lerp(hitDir,unit(mad(steer,Y,.95)),.61)):service?unit([-.88*s,soft?-.34:.21,-.44*s]):unit(lerp([s*(1.53*lefty-.72),.68-.54*block,-s*.58],
         [-.72*s,soft?-.13:power?-.79:-.52,-(soft?.60:.29)*s],high));
       // Lead with the forearm and let the racket turn over later, as in
       // Shuttle Lab's overhead swing. Both envelopes vanish at impact,
@@ -11106,11 +11209,29 @@ const Athlete=(()=>{
       const gripEntry=quickEntry?ease(before):clamp(entry-(.078+.055*load)*lead);
       const racketEntry=clamp(entry+(.065+.04*load-.14*release)*lead);
       const exit=ease((after-.12)/.88);
-      const pass=mad(strikeHand,tangent,cut*(.135+.049*high)*powerArc);
+      let pass=mad(strikeHand,tangent,cut*(.135+.049*high)*powerArc);
+      // During a whiff the stored aim may be metres out of reach. Fit
+      // the path to the arm before blending, or the elbow snaps straight
+      // as soon as the unreachable point starts pulling the wrist.
+      const miss=service||sw.q!=null?0:ease((len(sub(point(sw.point),contact.origin))-shaft-.64)/.22);
+      if(miss){
+        // Keep the miss on the hitting side even if the shuttle has
+        // already passed behind the shoulder. Leave room to follow through.
+        const short=handSpace(mix(.21-.39*lefty,.156,high),mix(-.075,.42,high),mix(.445,.24,high));
+        pass=lerp(pass,mad(short,axis,.061),miss);
+      }
       hand=lerp(lerp(lerp(pass,hand,gripEntry),wrapped,exit),ready,armReturn);
       const throughDir=quickEntry?arc(sweep,shaftDir,gripEntry,side):
         unit(lerp(lerp(sweep,shaftDir,racketEntry),wrappedDir,exit));
       shaftDir=arc(throughDir,neutral,recover,side);
+      if(service&&tau>0){
+        // Carry the frame around the forearm. Going straight to guard
+        // would point the shaft down the arm and roll the hand over.
+        const carry=unit([-s,soft?-.27:-.15,-.36*s]);
+        const lift=arc(carry,unit([-.12*s,1,-.09*s]),ease((tau-(soft?.21:.13))/(soft?.15:.184)),side);
+        const loop=ease(tau/.12)*(1-ease((tau-.314)/.124));
+        shaftDir=arc(shaftDir,lift,.79*loop,side);
+      }
       // The hand turns back first, then the lighter end of the frame
       // swings up into guard. Both offsets end before the swing expires.
       const cradle=clear*settle((tau-.174)/.107)*(1-settle((tau-.286)/.146));
@@ -11138,7 +11259,7 @@ const Athlete=(()=>{
     }
     // A last sideways step can take the head through the racket's path.
     // Give the grip room during preparation and release it at contact.
-    if(power&&high&&(!sw||tau<0)&&!switched){
+    if((power||airborne)&&high&&(!sw||tau<0)&&!switched){
       const along=clamp(dot(sub(head,hand),shaftDir),0,.65);
       const clear=sub(mad(hand,shaftDir,along),head),gap=len(clear);
       if(gap<.224)hand=mad(hand,unit(clear),(.224-gap)*high*(1-reach));
@@ -11155,7 +11276,14 @@ const Athlete=(()=>{
       }
     }
     const tension=serve?.18:sw||plan&&p.prep?squeeze(-remaining):0;
-    const rightPole=game.portrait?mad(B,R,.38):serve||service?add(mul(R,.92),mul(Y,-.58)):add(mul(R,.71-.45*backhand+.36*high),add(mul(B,.46+.27*anticipate),mul(Y,-.94+high*anticipate*.88)));
+    // The swing record disappears at 450 ms. Transfer the elbow plane
+    // back to guard while the grip returns, including on a short serve.
+    // At rest the last stroke's hand and height no longer steer the elbow.
+    const active=sw?mix(anticipate,1,ease(1+tau/(sw.wind||.1)))*(1-settle((tau-.176)/.252)):anticipate;
+    let rightPole=add(mul(R,.71+active*(.36*high-.45*backhand)),
+      add(mul(B,.46+.27*anticipate),mul(Y,-.94+high*anticipate*.88)));
+    if(serve||service)rightPole=lerp(rightPole,add(mul(R,.92),mul(Y,-.58)),serve?1:active);
+    if(game.portrait)rightPole=mad(B,R,.38);
     let elbow=hinge(shoulder,grip,.314,.325,mad(rightPole,front,-.27*load-.18*jam));
     if(motion)({elbow,grip}=clearArm(q,motion,contactPose,contactHand,grip,elbow));
     const thumbGrip=serve||service?1-ease((tau-.09)/.16):0;
@@ -11201,14 +11329,20 @@ const Athlete=(()=>{
     }
     if(game.portrait)leftHand=chest(-.308,-.176,-.135);
     let pinch;
-    if(serve){
-      // Pinch the near edge of the feather skirt. Open the fingers first,
-      // then clear the hand from the cork's path as the racket accelerates.
-      const rim=mad(servePos,Y,.18),inward=aim(rim,other);
-      const edge=mad(rim,inward,.035);
-      pinch={edge,inward,weight:1-ease((tau+.13)/.042)};
-      leftHand=lerp(mad(edge,inward,Kit.indoor?.057:.039),chest(-.44,.258,.038),ease((tau+.119)/.104));
-    }else if(service)leftHand=lerp(chest(-.44,.258,.038),leftHand,ease(tau/.32));
+    if(serve||service){
+      // Pinch the near side of the skirt with the wrist behind the
+      // fingers. Lead the withdrawal with the fingertips and let the
+      // elbow settle back beside the ribs after the shuttle has gone.
+      const tucked=chest(-.396,.254,-.172);
+      if(serve){
+        const rim=mad(servePos,Y,.088+.081*1.17);
+        const radial=unit([other[0]-rim[0]-.258*s,0,other[2]-rim[2]]);
+        const edge=mad(rim,radial,.034*1.17);
+        const inward=unit(mad(radial,Y,-.207));
+        pinch={edge,inward,weight:1-ease((tau+.13)/.047)};
+        leftHand=lerp(mad(edge,inward,Kit.indoor?.057:.039),tucked,ease((tau+.118)/.118));
+      }else leftHand=lerp(tucked,leftHand,ease(tau/.314));
+    }
     if(react){
       const pull=ease((game.wait-.48)/.17);
       const hand=won?chest(-.371,.623-.16*pull,-.31+.116*pull):chest(-.29,-.12,-.12);
@@ -11936,6 +12070,16 @@ const Visual=(()=>{
     c.restore();
   }
 
+  // The floor shader reads the height of a flat shoe's ankle. A raised
+  // heel is still in contact at the toe, not floating over the court.
+  function shoeShadow({foot,sole,heel,up}){
+    const pitch=sole[1],end=pitch>=0?.176:-.094;
+    const load=smooth(Math.abs(pitch)/.26);
+    const p=mad(foot,heel,load*(.092*pitch-end*up[1])*.8);
+    p[1]=.092+Math.max(0,foot[1]-.092*up[1]-end*pitch);
+    return p;
+  }
+
   function fill(scene,g,cam,t,preview,ready=false) {
     const m=scene.fx,people=scene.people;
     // The locker returns before building the shuttle. Clear the previous
@@ -11978,7 +12122,7 @@ const Visual=(()=>{
         if(fade>.01)for(let i=start*10+9;i<people.count*10;i+=10)people.data[i]+=100+fade;
       }
     }
-    scene.shoes=poses.flatMap(p=>p.feet.map(f=>f.foot));scene.netHit=g.graze||0;scene.world.netX=g.grazeX||0;
+    scene.shoes=poses.flatMap(p=>p.feet.map(shoeShadow));scene.netHit=g.graze||0;scene.world.netX=g.grazeX||0;
     const b=g.ball, o=point(b||g.servePoint());
     if(!b){
       const release=(g.duo||g.doubles||g.format==="online"||g.server===1?.23:.67)-g.wait;
@@ -14740,23 +14884,37 @@ const Showcase=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
   const Lab=typeof TeamLab==='undefined'?require('./team-lab.js'):TeamLab;
-  const titles={solo:'첫 랠리',clear:'포핸드 클리어',cover:'뒷사람 커버',bump:'충돌 피하기',smash:'팀 스매시 피하기'};
-  // Same return as checks/clear-timing.cjs. Skip the serve and approach
-  // silently, then step the isolated match at one quarter speed.
-  class Clear {
-    constructor(sound){
+  const titles={solo:'첫 랠리',clear:'포핸드 클리어',short:'짧은 서브',long:'긴 서브',jump:'점프 스매시',
+    cover:'뒷사람 커버',bump:'충돌 피하기',smash:'팀 스매시 피하기'};
+  const closeUp=kind=>['clear','short','long','jump'].includes(kind);
+
+  // These are fresh, isolated matches, including the preparations. Run
+  // the same human inputs as the pose tests. Only the playhead is slower.
+  class Stroke {
+    constructor(kind,sound=()=>{}){
+      this.kind=kind;
+      this.serve=kind==='short'||kind==='long';
+      this.shot=kind==='jump'?'smash':kind==='short'?'drop':'clear';
+      // End after the recovery and before a computer return can sound.
+      this.tail=this.serve?.56:kind==='jump'?.49:.33;
       const g=this.g=R.configureOffline(new R.Match(e=>{
         if(this.started&&e.type==='hit')sound(e);
       },()=>.36),15);
-      g.autoMove=false;g.reset();g.replaying=true;g.press();
-      for(let i=0;i<1600&&g.rally<2;i++)g.step();
-      for(let i=0;i<1200&&g.plan&&g.age<g.plan.t-.48;i++){
-        g.setMove(Math.sign(g.plan.x-g.you.x),Math.sign(g.plan.z-g.you.z));
-        g.step();
+      g.autoMove=false;g.reset();g.replaying=true;
+      if(!this.serve){
+        g.press();
+        for(let i=0;i<1600&&g.rally<2;i++)g.step();
+        for(let i=0;i<1200&&g.plan&&g.age<g.plan.t-.48;i++){
+          g.setMove(Math.sign(g.plan.x-g.you.x),Math.sign(g.plan.z-g.you.z));
+          g.step();
+        }
+        g.setMove(0,0);
       }
       this.x=g.you.x;this.z=g.you.z;this.key='0.25×';
-      this.budget=0;this.started=true;this.done=false;
-      g.setMove(0,0);g.press('clear');
+      // Give the viewer a moment to locate the feather grip.
+      this.budget=this.serve?-.142:0;
+      this.started=true;this.done=false;
+      g.press(this.shot);
       this.advance(0);
     }
     advance(dt){
@@ -14764,28 +14922,50 @@ const Showcase=(()=>{
       this.budget+=dt*.25;
       while(this.budget>=R.dt&&!this.done){
         this.budget-=R.dt;
-        if(g.hold&&g.plan&&g.age>=g.plan.t-.043)g.release('clear');
+        if(!this.serve&&g.hold&&g.plan&&g.age>=g.plan.t-.043)g.release(this.shot);
         g.step();
-        if(g.rally===3&&this.hit==null)this.hit=g.clock;
-        if(g.phase!=='play'||(this.hit!=null&&g.clock-this.hit>=.33)||g.clock>6)this.done=true;
+        if(g.rally===(this.serve?1:3)&&this.hit==null)this.hit=g.clock;
+        if((this.hit!=null&&g.clock-this.hit>=this.tail)||
+           (g.phase!=='play'&&g.phase!=='service')||g.clock>6)this.done=true;
       }
-      const t=this.hit!=null?g.clock-this.hit:g.age-g.plan?.t;
-      this.step=t<-.19?0:t<-.024?1:2;
+      const t=this.hit!=null?g.clock-this.hit:this.serve?g.you.swing?.time??-1:g.age-g.plan?.t;
+      if(this.serve){
+        this.step=t<-.13?0:t<.108?1:2;
+        this.arrow=['◎','↗','↑'][this.step];
+        this.phase=['준비','서브','복귀'][this.step];
+        this.hint=['깃 끝을 잡아요',this.kind==='short'?'짧게 밀어요':'길게 올려요','라켓을 세워요'][this.step];
+      }else if(this.kind==='jump'){
+        this.step=t<-.065?0:t<.17?1:2;
+        this.arrow=['↑','↘','↓'][this.step];
+        this.phase=['도약','타격','착지'][this.step];
+        this.hint=['두 발로 밀어요','높게 내려쳐요','무릎을 굽혀요'][this.step];
+      }else{
+        this.step=t<-.19?0:t<-.024?1:2;
+        this.arrow=['↖','↑','↗'][this.step];
+        this.phase=['준비','스윙','타격'][this.step];
+        this.hint=['몸통을 열어요','팔꿈치가 먼저','그립이 따라와요'][this.step];
+      }
       this.state=this.step===2?'success':'aim';
-      this.arrow=['↖','↑','↗'][this.step];
-      this.hint=['몸통을 열어요','팔꿈치가 먼저','그립이 따라와요'][this.step];
     }
     camera(aspect,back,space=1){
-      const {x,z}=this;
-      // At .65 rad the full racket sweep occupies .77 of a square view
-      // from the side and .45 from behind. Fit it once for this layout.
-      const scale=Math.max(1,(back?.52:.92)*space/aspect);
-      const fov=2*Math.atan(Math.tan(.325)*scale);
+      // Keep the lens and heading fixed. Over the serving shoulder,
+      // track the recovery step so the grip cannot leave the frame.
+      const {x,z}=this.serve&&back?this.g.you:this;
+      if(this.serve){
+        const scale=Math.max(1,(back?.78:1)*space/aspect);
+        const eye=back?[x-1.63,1.78,z+1.44]:[x+.96,1.53,z-2.18];
+        return Shape.camera(eye,[x,1.31,z-.35],2*Math.atan(.305*scale),aspect);
+      }
+      const jump=this.kind==='jump';
+      const scale=Math.max(1,(jump?(back?.69:.94):(back?.52:.92))*space/aspect);
+      const fov=2*Math.atan(Math.tan(jump?.369:.325)*scale);
       return Shape.camera(back?[x+2.8,1.45,z+3.93]:[x+4.75,1.23,z-.95],
-        [x,1.34,z-.14],fov,aspect,.5-(back?.058:0)/(scale*aspect),.5-.04/scale);
+        [x,jump?1.41:1.34,z-.14],fov,aspect,.5-(back?.058:jump?.05:0)/(scale*aspect),.5-.04/scale);
     }
     overlay(ctx,w,h,cam,pose){
-      ctx.clearRect(0,0,w,h);ctx.save();
+      ctx.clearRect(0,0,w,h);
+      if(this.kind!=='clear')return;
+      ctx.save();
       const r=R.clamp(Math.min(w,h)*.012,4,9);
       for(const [joint,color] of [[pose.elbow,'#ffbb62'],[pose.grip,'#64d6ff']]){
         const [x,y]=cam.project(joint);
@@ -14795,6 +14975,9 @@ const Showcase=(()=>{
       }
       ctx.restore();
     }
+  }
+  class Clear extends Stroke {
+    constructor(sound){super('clear',sound)}
   }
   class Example{
     constructor(kind,sound=()=>{}){
@@ -14917,7 +15100,7 @@ const Showcase=(()=>{
     }
     ctx.restore();
   }
-  return {Example,Clear,aim,titles};
+  return {Example,Clear,Stroke,closeUp,aim,titles};
 })();
 if(typeof module!=='undefined')module.exports=Showcase;
 
@@ -16634,7 +16817,7 @@ const CourtUI=(()=>{
   let example;
   function rewindExample(){
     const ex=example;
-    ex.run=ex.kind==='clear'?new Showcase.Clear(playSound):new Showcase.Example(ex.kind,playSound);
+    ex.run=ex.closeUp?new Showcase.Stroke(ex.kind,playSound):new Showcase.Example(ex.kind,playSound);
     if(ex.lens){
       Rally.configureOffline(ex.run.g);
       ex.run.g.equip(Club.style(look));
@@ -16651,10 +16834,10 @@ const CourtUI=(()=>{
     const panel=origin==='home'?home:origin==='help'?dialog:origin==='net'?$('#online'):origin==='lab'?$('#teamLab'):$('#hud');
     const warm=kind==='solo'&&(origin==='home'||!practice&&game===offline&&game.format==='single'&&!game.rounds&&game.phase==='ready');
     clearInput();audio.start();audio.clearEffects();
-    example={kind,origin,panel,warm,lens,source:origin?source:serve};
+    example={kind,origin,panel,warm,lens,closeUp:Showcase.closeUp(kind),source:origin?source:serve};
     mode='showcase';previous=0;show(panel,false);show(showcase,true);
     text($('#showTopic'),Showcase.titles[kind]+' 시범');
-    text($('#showPractice'),kind==='clear'?'뒤에서 보기':kind==='solo'?(warm?'자동 이동으로 5구':'코트로'):'직접 해보기');
+    text($('#showPractice'),example.closeUp?'뒤에서 보기':kind==='solo'?(warm?'자동 이동으로 5구':'코트로'):'직접 해보기');
     if(lens)labelViewExample();
     rewindExample();
     $('#showPause').focus({preventScroll:true});
@@ -16685,34 +16868,37 @@ const CourtUI=(()=>{
     const ex=example,m=ex.run,cam=ex.camera;
     const go=!ex.paused&&!m.done&&!document.hidden;
     if(go)m.advance(Math.min(dt,.09));
-    const g=m.g,solo=ex.kind==='solo',clear=ex.kind==='clear';
+    const g=m.g,solo=ex.kind==='solo',closeUp=ex.closeUp;
     if(m.done)text($('#showPause'),'다시 보기');
     if(ex.label!==m.hint||ex.state!==m.state){
       showcase.dataset.state=ex.state=m.state;ex.label=m.hint;
       const pcKey={'서브':'Space','클리어':controls.leftShots?'Z':'J','스매시':controls.leftShots?'C':'L'};
       text($('#showHint'),m.hint);text($('#showKeyName'),touch.matches?m.key:pcKey[m.key]||m.key);
       text($('#showAim'),m.arrow);
-      const phase=clear?['준비','스윙','타격']:solo?['백핸드 서브','리시브','공격']:['준비','타이밍','성공'];
-      text($('#showStep'),(m.step+1)+' / 3   '+phase[m.step]);
+      const phase=solo?['백핸드 서브','리시브','공격']:['준비','타이밍','성공'];
+      text($('#showStep'),(m.step+1)+' / 3   '+(m.phase||phase[m.step]));
     }
     if(!ex.frame||ex.frame.w!==width||ex.frame.h!==height){
       ex.frame={w:width,h:height,top:$('#showHead').getBoundingClientRect().bottom/height,
         bottom:1-$('#showControls').getBoundingClientRect().top/height};
     }
-    const top=clear?ex.frame.top:Rally.clamp(ex.frame.top-.023,.025,.16);
-    const bottom=clear?ex.frame.bottom:Rally.clamp(ex.frame.bottom-.035,.085,.35);
-    if(!clear)stageCamera(cam,top,bottom,g,ex.lens);
-    const view=clear?m.camera(width/height,ex.back,1-top-bottom):cam.view(g,width/height,go?dt:0);
+    const top=closeUp?ex.frame.top:Rally.clamp(ex.frame.top-.023,.025,.16);
+    const bottom=closeUp?ex.frame.bottom:Rally.clamp(ex.frame.bottom-.035,.085,.35);
+    if(!closeUp)stageCamera(cam,top,bottom,g,ex.lens);
+    const view=closeUp?m.camera(width/height,ex.back,1-top-bottom):cam.view(g,width/height,go?dt:0);
     const camera=Shape.frameInset(view,top,bottom);
     const {o,poses}=Visual.fill(scene,g,camera,g.clock,g.hold,m.ring);
     renderer.render(scene,camera,g.clock,Shape.point(g.you),Shape.point(g.ai),o);
-    if(clear)return m.overlay(ctx,width,height,camera,poses[0]);
+    if(closeUp)return m.overlay(ctx,width,height,camera,poses[0]);
     Visual.overlay(ctx,width,height,g,camera,g.clock,null,director.lowMotion||light,poses,m.ring);
     if(solo&&g.phase==='ready')Showcase.aim(ctx,width,height,g,camera,m.time,director.lowMotion||light);
   }
   $('#seeIntro').onclick=$('#seeHelpIntro').onclick=()=>seeExample('solo');
   $('#seeTeamExample').onclick=()=>seeExample(lab.kind());
-  $('#sampleClear').onclick=()=>seeExample('clear');
+  for(const kind of ['clear','short','long','jump']){
+    const button=$('#sample'+kind[0].toUpperCase()+kind.slice(1));
+    button.onclick=()=>seeExample(kind,null,button);
+  }
   $('#sampleView').onclick=()=>seeExample('solo','first');
   $('#sampleCover').onclick=$('#watchCover').onclick=()=>seeExample('cover');
   $('#watchBump').onclick=()=>seeExample('bump');
@@ -16726,9 +16912,9 @@ const CourtUI=(()=>{
       if(example.run.done)rewindExample();
       return;
     }
-    if(example?.kind!=='clear')return endExample(true);
+    if(!example?.closeUp)return endExample(true);
     example.back=!example.back;
-    text($('#showPractice'),example.back?'옆에서 보기':'뒤에서 보기');
+    text($('#showPractice'),example.back?(example.run.serve?'앞에서 보기':'옆에서 보기'):'뒤에서 보기');
     if(example.run.done)rewindExample();
   };
   // The two choices are independent. An invite and a resumed match must
