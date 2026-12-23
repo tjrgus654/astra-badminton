@@ -7320,6 +7320,14 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.12',preview:'views',strokes:true,date:'2026.12.24',title:'휴대폰에서 더 크게',
+    brief:'휴대폰 가로에서 선수가 더 커졌어요.',points:[['1212-seat','선수가 더 가까이 보여요'],['1212-calm','높은 공에도 화면이 차분해요'],['1212-shorts','반바지가 다리를 따라와요']],items:[
+    ['1212-seat','선수가 더 가까이 보여요','휴대폰을 가로로 들고 근접 시점으로 경기하면 카메라가 코트 가까이 내려와요. 내 선수는 4분의 1쯤, 상대도 조금 더 커졌어요. 코트를 넓게 보고 싶으면 표준이나 전술 시점을 골라 보세요.','view'],
+    ['1212-calm','높은 공에도 화면이 차분해요','휴대폰 가로 근접 시점에서 높은 클리어를 주고받을 때 화면이 위아래로 덜 움직여요.','view'],
+    ['1212-names','이름표가 상대를 가리지 않아요','같은 시점의 복식에서 점수가 난 뒤 쉬는 동안 이름표가 상대 머리를 덮지 않고 옆으로 비켜나요.','view'],
+    ['1212-shorts','반바지가 다리를 따라와요','다리를 벌리거나 굽힐 때 옆으로 부풀던 반바지가 허벅지에 맞게 붙어요.','motion'],
+    ['1212-hair','뒷머리의 점이 사라졌어요','짧은 머리 선수의 뒷머리에서 두피가 주황색 점으로 비치던 문제를 고쳤어요.','fix']
+  ]},
   {version:'12.11',preview:'views',strokes:true,date:'2026.12.24',title:'끊김 없이 이어지는 온라인',
     brief:'온라인 랠리가 끝까지 매끄러워요.',points:[['1211-land','떨어진 셔틀이 되돌아가지 않아요'],['1211-sound','맞는 순간 소리가 나요'],['1211-swing','상대 팔이 튀지 않아요']],items:[
     ['1211-land','떨어진 셔틀이 되돌아가지 않아요','온라인에서 셔틀이 바닥에 닿은 뒤 잠깐 공중으로 돌아가 보이던 문제를 고쳤어요. 이제 떨어진 자리에 있다가 득점으로 이어져요.','net'],
@@ -12897,6 +12905,20 @@ const Studio=(()=>{
     v[i+6]=(second?.75:.5)+.25*(u+88)/176;
     v[i+7]=.5+(90+d)/440;v[i+8]=colour(dye,a);v[i+9]=20;
   }
+  function between(rows,t){
+    let j=1;
+    while(j+1<rows.length&&rows[j][0]<t)j++;
+    const a=rows[j-1],b=rows[j];
+    const f=clamp((t-a[0])/(b[0]-a[0]));
+    return a.slice(1).map((v,i)=>v+f*(b[i+1]-v));
+  }
+  // The plain heads have corners outside the coarse cap of hair, and the
+  // scalp showed between the locks. Sink it wherever short hair covers it.
+  function sinkScalp(v,i,x,y,z){
+    const h=y-658,d=z+34,[edge]=between(HAIR_GUIDES.hairline,Math.abs(Math.atan2(x,-d)));
+    const t=smooth(edge+2,edge+15,h);
+    v[i]-=.1*x*t;v[i+1]-=7*t*smooth(62,112,h);v[i+2]-=.1*d*t;
+  }
   const lengths=HAIR_GUIDES.hand.map(j=>j.slice(1).map((p,i)=>Shape.len(sub(p,j[i]))));
   // Tint joints in bind space once per skin and mesh, before the fingers
   // bend. A soft shadow separates adjacent fingers.
@@ -12924,13 +12946,14 @@ const Studio=(()=>{
       const x=src[j],y=src[j+1],z=src[j+2],a=src[j+8];
       v[i]=x;v[i+1]=y;v[i+2]=z;
       v[i+3]=src[j+3];v[i+4]=src[j+4];v[i+5]=src[j+5];
-      if(id===7&&y>-216){
+      if(id===7&&y>-238){
         // Leave the hidden edge of the thigh inside the split hem as the
         // hip rotates. Only taper the covered end, in bind coordinates.
-        const inset=.76+.24*smooth(-146,-216,y);
+        const top=.5-.13*smooth(10,-60,x),inset=top+(1-top)*smooth(-142,-238,y);
         v[i]*=inset;v[i+2]*=inset;
       }
       if(id<=2)tintFace(v,i,x,y,z,a,dye,id===2);
+      if(id===1)sinkScalp(v,i,x,y,z);
       if(id===3)jersey(v,i,x,y,z,a,dye,model.panel[i/10]);
       if(id>=6&&id<=8){
         const tint=color(dye);
@@ -12966,6 +12989,8 @@ const Studio=(()=>{
         const ink=color(dye.ink),edge=color(dye.trim),t=src[j+7];
         for(let k=0;k<3;k++)v[i+6+k]=(ink[k]+(edge[k]-ink[k])*t)*a;
         v[i+9]=11;
+        // The outer seam lies closer to the thigh towards the hem.
+        if(id===5)v[i]-=Math.sign(x)*Math.max(0,Math.abs(x)-103)*.085*smooth(-40,-215,y);
       }
     }
     if(model.cache.size>=6)model.cache.delete(model.cache.keys().next().value);
@@ -13119,13 +13144,21 @@ const Studio=(()=>{
     skin(m,11,level,dye,[shoe],()=>[0,0,0]);
   }
   function shorts(m,q,ink,trim){
-    const waist=torso(q)[1];
+    const waist=torso(q)[1],belt=[waist[1],waist[5],waist[9]];
     const bones=[waist,...q.feet.map((f,i)=>{
       const k=i?1:-1;
-      const up=unit(sub(f.hip,f.knee)),side=unit(cross(up,mad(q.hipB,f.heel,.47)));
-      return basis(f.hip,side,up,cross(side,up),[k*103,-30,0]);
+      const up=unit(sub(f.hip,f.knee)),side=unit(cross(up,mad(q.hipB,f.heel,.47))),back=cross(side,up);
+      // Cloth hangs. Slide each ring along the thigh until it is part of
+      // the way back to level, or a wide leg piles it up beside the hip.
+      // Hardly do so on a thigh that swings forwards or back: its inner
+      // side would leave the cloth between the hem and the seat.
+      const slide=.36-.3*smooth(.2,.55,Math.abs(dot(up,q.hipB)));
+      const level=v=>mad(v,up,-slide*Math.tanh(1.7*dot(v,belt)/Math.max(.45,dot(up,belt))));
+      return basis(f.hip,level(side),up,level(back),[k*103,-30,0]);
     })];
-    const bind=(x,y,z,w)=>[0,x<0?1:2,w];
+    // Follow the thigh from the hip bone down instead of within one short
+    // band. The seam under the seat stays with the pelvis.
+    const bind=(x,y,z,w)=>[0,x<0?1:2,w+(Math.max(w,smooth(48,-214,y))-w)*smooth(18,96,Math.abs(x))];
     skin(m,5,detail(m,q),{ink,trim,key:trim*16777216+ink},bones,bind);
   }
   // The match owns the end of the handle. Fit the hand to that point
@@ -13319,13 +13352,6 @@ const Studio=(()=>{
     const {scalp,styles,hairline}=HAIR_GUIDES,tied=style===1||style===4;
     const crop=style===3,high=style===4,wide=style===5;
     const mulTint=(shade,glow=0)=>color(dark).map(c=>Math.min(1,shade*c+glow));
-    function interp(rows,t){
-      let j=1;
-      while(j+1<rows.length&&rows[j][0]<t)j++;
-      const a=rows[j-1],b=rows[j];
-      const f=clamp((t-a[0])/(b[0]-a[0]));
-      return a.slice(1).map((v,i)=>v+f*(b[i+1]-v));
-    }
     const n=[22,32,68][lod],r=[7,9,16][lod];
     const cap=[];
     function emit(v){m.vertex(v[0],v[1],v[2],v[3])}
@@ -13338,10 +13364,10 @@ const Studio=(()=>{
       const row=[];
       for(let i=0;i<=n;i++){
         const a=(2*i/n-1)*Math.PI;
-        let [edge]=interp(hairline,Math.abs(a));
+        let [edge]=between(hairline,Math.abs(a));
         edge+=2.1*Math.cos(16*a)+(tied?4*Math.cos(a*3)+4:0);
         const t=Math.max(0,j)/(r-1),h=edge+(127-edge)*Math.sin(t*1.571);
-        const [w,d,o]=interp(scalp,h);
+        const [w,d,o]=between(scalp,h);
         const inset=j<0?-13:0,shift=1.43*Math.cos(9*a-5*t)*Math.sin(t*Math.PI);
         const x=Math.sin(a)*(w+inset+shift),z=-Math.cos(a)*(d+inset+shift)+o;
         const normal=unit([x*1.55,h-13,z]);
@@ -16028,6 +16054,11 @@ const Visual=(()=>{
       desk:both({roof:3.05,low:.24,least:.91,high:.902,top:8.2,wide:2.06,far:.80,lid:.0465,floor:.98,zoom:.60,calm:.35,pace:.265,drift:.15,creep:.045,wait:.0144,enter:.014,brace:.0265,regain:.0065},
         {brim:.72,ease:.665,mid:.778,rim:.522,w:1.084,bow:1.9,sink:.119,dash:1.03,rise:.916,share:.639,meet:1.384},
         {brim:.885,ease:.716,mid:.741,rim:.806,w:.85,bow:3.06,sink:.105,dash:1.1,rise:1.076,share:.63,meet:1.424}),
+      // The low close seat of a phone. The players are a quarter larger there,
+      // so the arc above the roof is flattened more, as on a desktop.
+      bench:both({roof:3.05,low:.168,high:.891,top:8.2,wide:2.4,far:.8,bar:43,floor:.986,zoom:.6,calm:.35,pace:.463,drift:.071,creep:.024,wait:.012,enter:.045,brace:.045,regain:0},
+        {brim:1,ease:.973,mid:.42,rim:.7,w:.6,bow:1.575,sink:.309,dash:.897,rise:.878,share:.527,meet:1.244,least:.9},
+        {brim:.82,ease:.968,mid:.522,rim:1.809,w:.702,bow:1.892,sink:.033,dash:.457,rise:1.183,share:.3,meet:1.001,least:.912}),
       phone:both({roof:3.3,low:.5,high:.8905,top:8.2,wide:1.94,far:.80,bar:43,floor:.986,zoom:.60,calm:.35,pace:.5,drift:.235,creep:.0145,wait:.0119,enter:.045,brace:.045,regain:.0266},
         {brim:.936,ease:.809,mid:.67,rim:.813,w:.867,bow:1.458,sink:0,dash:.744,rise:1.05,share:.665,meet:1.531,least:.917},
         {brim:.844,ease:1,mid:.644,rim:1.334,w:.764,bow:3.43,sink:.13,dash:.792,rise:.765,share:.675,meet:1.004,least:.921})
@@ -16159,13 +16190,21 @@ const Visual=(()=>{
       const followPhone=!!this.mobile&&!fixed&&!g.duo&&g.clearLoft===true;
       const acrossPhone=followPhone?smooth((aspect-.58)/.62):0;
       if(followPhone&&!close&&!tactical)y-=.35*(1-tall);
+      // The close view of a live match on a phone held sideways. How much of
+      // a rival the tape hides depends on the slope from the eye to the tape,
+      // and it is worst halfway between the old seat and this one. Films
+      // keep the seat they were watched from.
+      const bench=followPhone&&close&&!stage&&!g.replaying&&height<=520&&width>=1.5*height&&width<=1000;
+      if(bench){y=3.642-lower*wide;z=17.65}
       const d=Math.hypot(y,z),sin=y/d,cos=z/d;
       const depth=(h,r)=>1-(sin*h+cos*r)/d;
       const near=6.7*sin/depth(0,6.7),far=6.7*sin/depth(0,-6.7);
       const portraitMargin=this.mobile&&width<=height?(Math.max(top,14)+122)/height:0;
       const farLine=stage?.24:Math.max(Math.min(base-.33,portraitMargin),
         mix(close?.385+(desktopPairs?.065*wide:0):tactical?.295:.35+(desktopPairs?.14*wide:0),close?.266:tactical?.215:.25,tall));
-      let full=(base-farLine)/(near+far);
+      // From the low seat the court takes a third of the height. Less would be
+      // too flat to judge depth, and more would leave no room for a clear.
+      let full=(bench?.3515-.0315*wide:base-farLine)/(near+far);
       if(courtside){
         // Size a 1.70 m player four metres behind the tape. Keep the
         // near line on its anchor even on an ultra-wide monitor.
@@ -16193,7 +16232,7 @@ const Visual=(()=>{
       let size=Math.min(edges,full,between,(tactical?.89:.974)*room*usable*depth(0,6.7)/(courtside||pairs?6.1:5.18));
       // Reserve part of the overhead room before a shot. This leaves
       // a smaller, steadier correction when the high arc starts.
-      if(followPhone)size*=mix(.94,close||tactical?.91:.94,1-tall);
+      if(followPhone&&!bench)size*=mix(.94,close||tactical?.91:.94,1-tall);
       if(intro){
         const r=g.you.z;
         const foot=r*sin/depth(0,r);
@@ -16241,16 +16280,18 @@ const Visual=(()=>{
         h=>mix(lens(h),openSky(h,roof,upper),sky);
       // One lens for a cork that comes to this side, one for the way out.
       const frame=(!fixed&&!g.duo&&g.clearLoft===true&&
-        (this.mobile?width>height&&SKY.phone:this.desktop&&SKY.desk)||null)?.[g.last===1?1:0];
+        (this.mobile?bench?SKY.bench:width>height&&SKY.phone:this.desktop&&SKY.desk)||null)?.[g.last===1?1:0];
       let scale,tilt=0,held=null;
       if(frame){
-        const handheld=!!this.mobile,back=Math.max(6.7,...(g.roster||[g.you]).map(p=>p?p.z:0));
+        const handheld=!!this.mobile,back=bench?7.3:Math.max(6.7,...(g.roster||[g.you]).map(p=>p?p.z:0));
         const floor=stage||!handheld?1:1-(bottom+1)/height;
         const under=(edge,z)=>{const r=mix(z,g.you.z,intro);return Math.min(edge,floor)-base+(near-r*sin/depth(0,r))*size};
         const shot={base,size,near,depth,sin,cos,d,usable,room,inset:head,
           // Keep the cork below the score and the sound buttons of a phone,
           // the baseline in view, and the feet of anyone who steps past it.
           head:stage?head:handheld?Math.max(head,(Math.max(8,top)+frame.bar)/height):frame.lid,
+          // The low seat always keeps room for them. Room that grew as he
+          // walked back would bend the lens under a clear in the air.
           slack:Math.max(0,Math.min(under(frame.floor,6.7),under(frame.floor+.01,back))),
           body:(1.7*cos-4*sin)/depth(1.7,4)+4*sin/depth(0,4)};
         if(settled)return shot;
@@ -16314,7 +16355,7 @@ const Visual=(()=>{
       const shake=Math.sin(96*this.kick)*this.kick*.052;
       const side=fixed?0:this.lateral(dt)/aspect;
       const cam=camera([0,y,z],[0,0,0],2*Math.atan(.5/(d*scale)),aspect,cx+side,base+tilt-near*scale+shake);
-      cam.courtside=courtside;
+      cam.courtside=courtside;cam.bench=bench;
       // As the camera opens, the court moves down. Compensate that
       // motion above the reachable band, so the rising cork cannot dip
       // before its apex. Capture this frame's fit for paused replays.
@@ -16938,7 +16979,7 @@ const Visual=(()=>{
       c.save();c.textAlign='center';c.font=font;
       const active=g.phase==='play'?g.receiver:g.phase==='ready'||g.phase==='service'?g.serving:null;
       const cork=b&&g.phase==='play'?project(point(b)):null;
-      const seated=(cam.courtside||g.phase==='play'&&(cam.phone||cam.firstPerson))&&poses.length===4;
+      const seated=(cam.courtside||cam.bench||g.phase==='play'&&(cam.phone||cam.firstPerson))&&poses.length===4;
       if(seated&&cam.firstPerson){
         for(const q of [poses[0].tip,poses[0].center,poses[0].grip]){
           if(!q)continue;
