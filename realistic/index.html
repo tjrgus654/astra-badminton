@@ -4563,6 +4563,50 @@ const Rally = (function rules(hypot) {
     const ease=t=>clamp(t)**2*(3-2*clamp(t));
     return ease((3-Math.abs(p.z))/1.4)*ease((1.84-p.y)/.6)*ease((Math.abs(to.z)-4.6)/.9);
   }
+  // arcShot asks a deep clear or lift for a height instead of a slope.
+  // An overhead already starts high. A pickup from below the tape gets a
+  // tall arc too, a little lower when it was mistimed.
+  function apexGoal(p,to,quality,range){
+    const low=clamp((2.22-p.y)/1.62),lift=low*low*(3-2*low),loose=1-quality;
+    return mix(clamp(4.78+.231*range+.27*loose,5.7,7.62),clamp(4.8+.18*range-.35*loose,5.3,6.8),lift)+
+      (to.slope===1.07?.5:0);
+  }
+  // A coarse flight of a clear in its own vertical plane, with the drag and
+  // gravity of fly(). Return the landing range, the apex, the height at the
+  // net, and the distance travelled on climbing to `over`.
+  function loft(y,forward,up,over,net){
+    const h=1/40;
+    let x=0,peak=y,climb=0,above=0;
+    for(let i=0;i<200;i++){
+      const v2=forward*forward+up*up,k=.5*h*clearDrag(v2)*Math.sqrt(v2);
+      const mx=forward*(1-k),my=up*(1-k)-h*gravity*.5,m2=mx*mx+my*my;
+      const m=h*clearDrag(m2)*Math.sqrt(m2),next=up-my*m-h*gravity,to=y+h*my,far=x+h*mx;
+      if(up>0){
+        if(y<over&&to>=over)climb=x+h*mx*(over-y)/(to-y);
+        if(next<=0)peak=y+.5*h*up*up/(up-next);
+      }
+      if(x<=net&&far>net)above=y+(to-y)*(net-x)/(far-x);
+      if(to<=cork)return {reach:x+h*mx*(y-cork)/(y-to),peak,climb,above};
+      x=far;y=to;forward-=mx*m;up=next;
+    }
+    return {reach:x,peak,climb,above};
+  }
+  // Newton steps in log space for the launch that reaches both an apex and a
+  // distance. `span` picks the distance: the landing, or the climb over the
+  // tape. Both respond smoothly, so neighbouring contacts get similar arcs.
+  function aimLoft(y,forward,up,apex,span,distance,over){
+    const e=.004;
+    for(let i=0;i<4;i++){
+      const a=loft(y,forward,up,over),b=loft(y,forward*(1+e),up,over),c=loft(y,forward,up*(1+e),over);
+      const s=a[span],rise=a.peak-y;
+      const fs=(b[span]-s)/(e*s),fr=(b.peak-a.peak)/(e*rise);
+      const us=(c[span]-s)/(e*s),ur=(c.peak-a.peak)/(e*rise);
+      const ds=distance/s-1,dr=(apex-y)/rise-1,det=fs*ur-fr*us;
+      forward*=clamp(1+(ds*ur-dr*us)/det,.6,1.6);
+      up*=clamp(1+(dr*fs-ds*fr)/det,.6,1.6);
+    }
+    return {forward,up};
+  }
   function fly(b,h=dt) {
     const kAir=b.kAir??drag,fall=b.boltGravity??gravity;
     const v0=hypot(b.vx,b.vy,b.vz);
@@ -4625,8 +4669,12 @@ const Rally = (function rules(hypot) {
     }
     const clear=kind==='clear'||kind==='serve';
     const drop=kind==='drop'||kind==='short';
+    const arcShot=clearFlight&&rules.clearLoft===true&&rules.arcShot===true;
+    // An authored slope is kept, except where the tape forces it up. The
+    // opponent's special low drives below .5 stay with the original solver.
+    const arc=arcShot&&!(to.slope<.5),flat=to.slope!=null&&to.slope!==1.07;
     let max=drop||clear?Infinity:(32+47*quality)*power;
-    let horizontal=Infinity;
+    let horizontal=Infinity,launch=Infinity;
     if(!rules.legacy&&kind!=='serve'&&kind!=='short'&&!clear){
       // Horizontal drag is at least k * vh². Invert its distance integral
       // for the first playable part of the opponent's court. Solve for a
@@ -4643,6 +4691,20 @@ const Rally = (function rules(hypot) {
       const seconds=drop?(pair?.53:.46):guarded?(push?.42:.40):
         push?(pair?(close?.38:.45):.295):(pair?(close?.32:.435):.265);
       horizontal=Math.expm1(kAir*distance)/(kAir*seconds);
+      if(drop&&rules.softDrop===true){
+        // No drop may outrun the smash from the same contact. Apply its
+        // limits along the line a smash would take towards the same side.
+        const z=Math.abs(p.z),low=p.y<1.84,line=hypot(to.x-p.x,z+5)/(z+5);
+        const far=guarded?(low?.42:.40):low?(pair?(close?.38:.45):.295):(pair?(close?.32:.435):.265);
+        const near=guarded?.245:pair?(close?(low?.22:.2):.26):.162;
+        launch=.94*Math.min((low?(pair?39:46):(pair?54:63))*(.76+.24*quality),(pair?.88+.12*quality:1)*
+          Math.min(Math.expm1(drag*line*(z+2))/(drag*far),Math.expm1(drag*line*(z+1))/(drag*near)));
+        horizontal=Math.min(horizontal,launch);
+        // Lifting a low pickup over the tape is height, not pace. Close to
+        // the tape it has to be up there before it has travelled at all.
+        const climb=Math.max(0,netHeight(0)+(to.clearance??.09)+.14*(1-quality)-p.y);
+        launch=hypot(launch,Math.sqrt((3+8*clamp(1-z/.5)*clamp(netHeight(0)-p.y))*gravity*climb));
+      }
       if(!drop){
         // Protect the front defender as well as the rear one. A put-away
         // played centimetres from the tape otherwise crosses 1 m too soon.
@@ -4658,10 +4720,11 @@ const Rally = (function rules(hypot) {
     const steep=overhead(rules,kind,p,to);
     const top=netHeight(p.x+(to.x-p.x)*net/range)+cork;
     const tape=top+
-      (drop?(to.clearance??.09)+.14*(1-quality):clear?.46:(to.drive||to.flat)?.044+.13*(1-quality):.085+(steep?.05:.21)*(1-quality));
+      (drop?(to.clearance??.09)+.14*(1-quality):clear?(arc?.13:.46):(to.drive||to.flat)?.044+.13*(1-quality):.085+(steep?.05:.21)*(1-quality));
     let u=clear?(kind==='serve'?1.23:(to.slope??.75)+.085*(1-quality)):0;
-    let vh=speed(u);
-    if(!clear || crossing<tape) {
+    let vh=speed(u),plain=Infinity;
+    if(!clear || crossing<tape&&!arc) {
+      if(arcShot)plain=loft(p.y,vh,vh*u,tape,net).peak;
       let lo=-p.y/range,hi=Math.max(.52,(tape-p.y)/Math.max(.12,net)+.8);
       for(let j=0;j<13;j++){
         u=(lo+hi)*.5; vh=speed(u);
@@ -4675,7 +4738,7 @@ const Rally = (function rules(hypot) {
     // lost before slowing to 16 m/s: a fit to equal integrals of 1/(k*v)
     // across contact qualities. The old cap with lower drag gave a late
     // low return up to 0.84 m of unintended depth in CPU doubles.
-    const cap=drop?(rules.legacy||kind==='short'?28:36):clearFlight?Math.min(51,38+quality*(15-quality)):
+    const cap=drop?Math.min(rules.legacy||kind==='short'?28:36,launch):clearFlight?Math.min(51,38+quality*(15-quality)):
       clear?43+25*quality:Math.min(79,max);
     vh=Math.min(vh,horizontal,cap/hypot(1,u));
     if(clearFlight&&rules.clearLoft===true){
@@ -4691,7 +4754,7 @@ const Rally = (function rules(hypot) {
         // reaches the target. Try the full lift once, then interpolate.
         for(let i=0;i<attempts;i++){
           const slope=i?(low+high)*.5:high,forward=speed(slope);
-          if(forward<=maxHorizontal&&forward*hypot(1,slope)<=ceiling&&crossing>=tape){
+          if(forward<=maxHorizontal&&forward*hypot(1,slope)<=ceiling&&(arc||crossing>=tape)){
             low=u=slope;vh=forward;
             if(!i)break;
           }else high=slope;
@@ -4700,7 +4763,7 @@ const Rally = (function rules(hypot) {
       lift(Math.max(0,liftSlope(p,to,quality)-u)*room*room*(3-2*room),Math.min(cap,launch*1.08),5);
       // Start from the old feasible solution. Never flatten a cramped save
       // or add energy to a diagonal already at the pressure threshold.
-      if(rules.frontLift===true){
+      if(rules.frontLift===true&&!arc){
         const weight=frontWeight(p,to);
         const speedLimit=Math.min(cap,launch*1.30,29);
         if(weight&&vh*hypot(1,u)<speedLimit){
@@ -4710,6 +4773,39 @@ const Rally = (function rules(hypot) {
           lift(weight*(desired-u),speedLimit,8);
         }
       }
+    }
+    if(arcShot){
+      let forward=vh,up=vh*u,path=loft(p.y,forward,up,tape,net);
+      const short=()=>clamp((tape-path.above)/1.2);
+      const t=clamp((Math.abs(to.z)-4.2)/1.1),deep=t*t*(3-2*t);
+      const goal=mix(4.8,apexGoal(p,to,quality,range),deep);
+      // A short or a deliberately flat one has no height of its own to reach.
+      // Raise it until it passes well above the tape, higher the closer and
+      // the lower it was picked up. Skimming the tape would make it a low
+      // drive nobody asked for. Only the rival's quick answer to a run of
+      // drops means to be one.
+      const usual=flat?deep*(to.dig??0):deep;
+      const room=to.quick?0:.33+.75*clamp(1-Math.abs(p.z)/1.2)+(flat?.18:.48)*clamp((1.5-p.y)/.8);
+      const rise=clamp((tape+room*(1-usual)-path.above)/1.2);
+      let apex=mix(path.peak,goal,1-(1-usual)*(1-rise));
+      if(arc&&apex>path.peak+.0001){
+        // Raise the old solution, never flatten it. Stop on the way there
+        // when the launch would pass the speed cap.
+        const v=aimLoft(p.y,forward,up*Math.sqrt((apex-p.y)/(path.peak-p.y)),apex,'reach',range,tape);
+        const df=v.forward-forward,du=v.up-up,a=df*df+du*du,b=forward*df+up*du;
+        const spare=Math.max(0,cap*cap-forward*forward-up*up);
+        const part=Math.min(1,(Math.sqrt(b*b+a*spare)-b)/a);
+        forward+=part*df;up+=part*du;path=loft(p.y,forward,up,tape,net);
+      }
+      // A shuttle dug out right at the tape cannot be both steep and deep.
+      // Hold the apex and give up depth, not eleven metres at the speed cap.
+      apex=arc?path.peak+.6*short():Math.max(plain,goal+.6);
+      if(arc?path.above<tape:path.peak>apex){
+        const pace=Math.sqrt((apex-p.y)/(path.peak-p.y));
+        const closer=path.climb?clamp(net/path.climb,.1):.5;
+        ({forward,up}=aimLoft(p.y,forward*pace*closer,up*pace,apex,'climb',net,tape));
+      }
+      if(forward>0&&up>0){vh=forward;u=up/forward}
     }
     if(!rules.legacy&&kind==='drop'){
       // A very low pickup can exhaust the angle bracket; a diagonal drop
@@ -4880,7 +4976,7 @@ const Rally = (function rules(hypot) {
     return delay+(d<=run?(Math.sqrt(v*v+2*accel*d)-v)/accel:(speed-v)/accel+(d-run)/speed);
   }
   const reversing=(p,x,z)=>p.speed>1.6&&x*p.vx+z*p.vz<-.72*p.speed;
-  function intercept(path,p,cpu,level) {
+  function intercept(path,p,cpu,level,height=2.43) {
     let best=null,rank=1e9;
     const v=cpu?(p.slot?pairSpeed:botSpeed)[level]:runSpeed;
     const a=cpu?(p.slot?pairAccel:botAccel)[level]:runAccel;
@@ -4892,7 +4988,7 @@ const Rally = (function rules(hypot) {
       const delay=Math.max(turn*dt,p.recovery||0,p.brake||0);
       const start=clamp((v-p.vx*x-p.vz*z)/(2*a),0,.22);
       const slack=b.t-delay-(cpu?[.12,.07,.035][level]:.02)-start-d/v;
-      const cost=Math.abs(b.y-2.43)*.31+b.t*.11+Math.max(0,-slack)*1.7+d*.025;
+      const cost=Math.abs(b.y-height)*.31+b.t*.11+Math.max(0,-slack)*1.7+d*.025;
       if(cost<rank){rank=cost;best={...s,b,t:b.t,slack}}
     }
     return best;
@@ -4994,6 +5090,7 @@ const Rally = (function rules(hypot) {
     g.straightAim=true;g.shotRisk=true;g.frontPush=true;g.adaptiveRival=true;g.clearFlight=true;
     g.pairTactics=true;g.clearLoft=true;g.frontLift=true;g.pairPace=true;g.pairCover=true;g.aimOnly=true;
     g.moveChoice=true;g.autoBase=false;
+    g.arcShot=true;g.softDrop=true;
     g.targetPoints=matchLengths.includes(points)?points:15;
     return g;
   }
@@ -5021,6 +5118,14 @@ const Rally = (function rules(hypot) {
     get autoPair(){return this.pairMove===true&&this.soloPair}
     pairLevel(p){return p.slot===2&&this.soloPair?1:this.level}
     get adapts(){return this.adaptiveRival===true&&this.autoRival&&this.level>0}
+    // How firmly the rival expects another drop, from the drops already
+    // played in a row in this rally. One is never a pattern. Any other
+    // stroke clears it at once. The hard rival commits from the third,
+    // the normal one from the fourth and less far.
+    get dropRead(){
+      if(this.arcShot!==true||!this.adapts||this.lastAttack!=='drop')return 0;
+      return clamp((this.runLength-1)/3)*(this.level===2?1:.6);
+    }
     get duo(){return this.format==='duo'}
     get shared(){return this.duo||this.doubles}
     get roster(){return this.doubles?[this.you,this.ai,this.mate,this.rivalMate]:[this.you,this.ai]}
@@ -5395,7 +5500,13 @@ const Rally = (function rules(hypot) {
       }else if(defence==='fore'&&kind!=='drop'){
         const drive=kind==='smash'&&this.canDrive(from);
         shot=drive?'smash':'clear';
-        to={x:clamp(mix(from.x,to.x,.32),-2.32,2.32),z:-side*(drive?6.16:6.38),drive,slope:.62};
+        if(this.arcShot===true&&!drive){
+          // Digging a smash out is a lift, even off a flat clear. Just
+          // under the height where blocks begin it is still that clear.
+          const low=kind==='clear'?clamp((1.84-from.y)/.64):1,dig=low*low*(3-2*low),slope=to.slope;
+          to={x:mix(to.x,clamp(mix(from.x,to.x,.55),-2.32,2.32),dig),z:mix(to.z,-side*6.17,dig)};
+          if(slope===.57||slope===1.07)Object.assign(to,{slope,dig});
+        }else to={x:clamp(mix(from.x,to.x,.32),-2.32,2.32),z:-side*(drive?6.16:6.38),drive,slope:.62};
       }
       const spin=kind==='drop'&&shot==='drop'&&this.has('spin',side);
       const cross=from.x*to.x<-.55&&this.has('cross',side);
@@ -5480,7 +5591,9 @@ const Rally = (function rules(hypot) {
         this.lastKind=kind==='smash'&&(!this.attack||to.drive)?(from.y<1.1?'lift':'drive'):kind;
       }
       if(this.doubles)this.assignPair(a,shot);
-      else this.plan=intercept(this.flight.path,receiver,side===1&&!this.shared,this.level);
+      else this.plan=intercept(this.flight.path,receiver,side===1&&!this.shared,this.level,
+        // Expecting a net ball, take it near the tape. Do not chase its peak.
+        side===1?2.43-.45*this.dropRead:undefined);
       a.swing={kind,time:0,point:{x:from.x,y:from.y,z:from.z},q,
         hand,velocity:[vel.vx,vel.vy,vel.vz],power:kind==='smash'&&from.y>1.82};
       if(this.shotRisk===true){
@@ -5513,7 +5626,13 @@ const Rally = (function rules(hypot) {
       }
       if(this.autoRival&&side===1&&this.level&&this.rally>1){
         const repeat=clamp((this.runLength-1)*.5);
-        this.react=Math.max(.066,this.react-(this.level===2?.068:.054)-repeat*.043);
+        // The rounder drop shows itself a little sooner, even the first one.
+        // The hard rival is already close to the shortest reaction.
+        const seen=this.arcShot===true&&this.adapts&&this.level===1&&kind==='drop'?.015:0;
+        this.react=Math.max(.066,this.react-(this.level===2?.068:.054)-Math.max(seen,repeat*.043));
+        // Leaning in for the next drop has a price. One placed well away
+        // from the body catches the rival going the wrong way.
+        if(kind==='drop'&&this.dropRead>.5)this.react+=.085*clamp(Math.abs(this.flight.land.x-receiver.x)-1.6);
         this.pressure*=this.level===2?.68:.81;
         // A defender already set for repeated, unaimed overheads can brace.
         if(this.adapts&&kind==='smash'&&this.straightRun>=3)this.pressure*=.82;
@@ -5601,7 +5720,20 @@ const Rally = (function rules(hypot) {
         const drive=-depth*s;
         deep+=drive*(kind==='drop'?.45:kind==='smash'?.81:drive>0?.32:.93);
       }
+      // From midcourt back a drop is a little rounder and shorter. Forward
+      // plays a fast, longer one, less so past a doubles net player. Back
+      // plays the shortest. Length and height go together: shorter alone
+      // beats the receiver more often, higher alone makes drops harmless.
+      // A rushed drop floats as it did before.
+      const clean=clamp((q-.5)/.3),lean=planted?clamp(-depth*s,-1,1):0,ends=Math.abs(lean);
+      const soft=this.softDrop===true&&kind==='drop'?clamp((Math.abs(b.z)-2)/1.2)*clean*clean*(3-2*clean):0;
+      if(soft){
+        const d=Math.abs(b.z)-2,pair=this.doubles;
+        const end=(lean>0?(pair?1.69:2.14):pair?.72:.80)+.045*d;
+        deep=mix(deep,mix(pair?1.10+.045*d:1.24+.09*d,end,ends),soft);
+      }
       const to={x:straight?line:lane*(1.12+q*(this.doubles?1.5:.98)),z:-s*clamp(deep,.68,6.49)};
+      if(soft)to.clearance=.09+soft*mix(.03,lean>0?0:.06,ends);
       // Also used for the aim marker. Strike checks actual reach before
       // delivering a hit, even when the projected contact is above the tape.
       const push=kind==='smash'&&this.pushWindow(b);
@@ -5616,7 +5748,7 @@ const Rally = (function rules(hypot) {
         const place=clamp((q-.48)/.47);
         to.x+=lane*place*(to.drive?.70:.33);
         if(!steep&&kind==='smash'&&!to.drive&&b.y>1.81)to.z+=s*1.56*place*clamp((b.y-1.81)/.55);
-        if(kind==='drop')to.z=-s*Math.max(.66,Math.abs(to.z)-.39*place);
+        if(kind==='drop')to.z=-s*Math.max(.66,Math.abs(to.z)-mix(.39,.10,soft)*place);
       }
       if(steep){
         const d=Math.abs(b.z);
@@ -5980,6 +6112,15 @@ const Rally = (function rules(hypot) {
       if(this.rally===1&&this.service==='short'&&this.level>0)return this.receiveShort(r);
       if(b.y<.78)return 'clear';
       if(this.floated&&r<[.24,.64,.83][this.level])return 'smash';
+      if(this.dropRead>.5){
+        // Mix the answers to a run of drops. Mostly play into the open
+        // depth, but not every time. Put away a shuttle above the tape.
+        if(this.canDrive(b)||b.y>1.9){
+          if(r<.65)return 'smash';
+          r=(r-.65)/.35;
+        }
+        return r<(this.you.z+this.you.vz*.18<3.1?.8:.2)?'clear':'drop';
+      }
       if(this.adapts&&this.lastAttack==='drop'&&this.straightRun>=3){
         if(this.canDrive(b)&&r<.65)return 'smash';
         return this.you.z+this.you.vz*.18<3.1?'clear':'drop';
@@ -6066,6 +6207,19 @@ const Rally = (function rules(hypot) {
         if((pair===1||pair===2)&&this.rng()<.7)lane=pair===1?1:-1;
       }
       const contest=this.autoRival&&!this.opening()&&(this.level>0||this.rally>6);
+      if(this.dropRead>.5&&f>.32){
+        // Straight or cross at the net, a high or a flat lift. Each keeps
+        // the pace and the margins of the same stroke played elsewhere. An
+        // expected net ball is met early, so the answer stays tight.
+        if(kind==='drop'&&b.y>.95){
+          const x=this.rng()<.35?clamp(b.x+(this.rng()-.5)*.5,-2.38,2.38):wide*2.35;
+          this.launch(-1,b,{x,z:.76+.18*this.rng(),clearance:.062},kind,clamp(q+.15),false);return;
+        }
+        if(kind==='clear'&&Math.abs(b.z)<3.9){
+          const to=this.rng()<.5?{x:wide*2.35,z:6.19,slope:.57,quick:true}:{x:wide*2.2,z:6.19};
+          this.launch(-1,b,to,kind,q,false);return;
+        }
+      }
       if(this.adapts&&this.straightRun>=3&&this.lastAttack!=='clear'&&f>.32){
         // Change direction only after the player has shown a pattern. No
         // bonus speed or reach. The angle comes from the visible recovery.
@@ -6338,6 +6492,13 @@ const Rally = (function rules(hypot) {
         const bias=this.autoRival&&this.level&&this.rally>=2?this.scoutLean:0;
         const base=commit?{x:this.read.dir*1.12,z:-this.read.depth}:
           {x:p.x*.125+lean,z:this.rival==='net'?-2.64:this.rival==='guard'?-3.98:-3.57};
+        if(this.arcShot===true&&this.adapts&&!commit){
+          // Higher clears give time to go back, so wait a little closer.
+          // Against a run of drops step in and follow the shuttle across.
+          const read=this.dropRead;
+          base.z+=.2+read;
+          base.x=mix(base.x,p.x*.5,read);
+        }
         if(this.adapts&&this.straightRun>=2&&commit&&!this.read.explicit&&this.read.expected===this.lastAttack){
           // Anticipate the line through the upcoming contact. A late aimed
           // shot can still beat this recovery and resets the pattern.
@@ -6441,7 +6602,7 @@ const Netplay=(()=>{
   'use strict';
   const R=typeof Rally==='undefined'?require('./rally.js'):Rally;
   const version=11, tickMs=5, leadLimit=48;
-  const capabilities=Object.freeze({serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,scoreChoice:true,clearFlight:true,clearLoft:true,frontLift:true,pairCover:true,moveChoice:true});
+  const capabilities=Object.freeze({serveAim:true,straightAim:true,shotRisk:true,frontPush:true,inputTiming:true,scoreChoice:true,clearFlight:true,clearLoft:true,frontLift:true,pairCover:true,moveChoice:true,arcShot:true,softDrop:true});
   const strokes=['clear','drop','smash'];
   const codePattern=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
   function clean(value,max=40){
@@ -6461,7 +6622,7 @@ const Netplay=(()=>{
     const movement=m.moveChoice===true&&typeof m.autoAll==='boolean'?{autoAll:m.autoAll}:{};
     return {humans,...length,...movement,level:[0,1,2].includes(m.level)?m.level:1,...(humans&&m.teamPlay===true?{teamPlay:true}:{})};
   }
-  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false,targetPoints,clearFlight=false,clearLoft=false,frontLift=false,pairCover=false,moveChoice=false,autoAll=false}={}){
+  function create(seed,server=1,emit,{humans,level=1,teamPlay=false,serveAim=false,straightAim=false,shotRisk=false,frontPush=false,targetPoints,clearFlight=false,clearLoft=false,frontLift=false,pairCover=false,moveChoice=false,arcShot=false,softDrop=false,autoAll=false}={}){
     const g=new R.Match(emit);
     // This local marker stays outside the wire format and survives restore().
     Object.defineProperty(g,'network',{value:true});
@@ -6474,6 +6635,8 @@ const Netplay=(()=>{
     if(clearFlight===true)g.clearFlight=true;
     if(clearFlight===true&&clearLoft===true)g.clearLoft=true;
     if(g.clearLoft&&frontLift===true)g.frontLift=true;
+    if(g.frontLift&&arcShot===true)g.arcShot=true;
+    if(shotRisk===true&&softDrop===true)g.softDrop=true;
     if(moveChoice===true){
       g.moveChoice=true;g.autoBase=g.autoAll=autoAll===true;
     }
@@ -6675,7 +6838,7 @@ const Netplay=(()=>{
       if(g.phase!==confirmed.phase&&['point','over','ready'].includes(g.phase))
         g=restore(confirmed);
       const s=this.seat,flip=s===-1;
-      for(const k of ['clock','wait','age','rally','targetPoints','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','frontPush','clearFlight','clearLoft','frontLift','moveChoice','autoAll','autoBase','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
+      for(const k of ['clock','wait','age','rally','targetPoints','phase','held','cool','whiffed','service','serveAim','straightAim','shotRisk','frontPush','clearFlight','clearLoft','frontLift','arcShot','softDrop','moveChoice','autoAll','autoBase','course','driveServe','rounds','best','done','lineCall','fastest','react','seed','draft','reviewers','teamPlay','covered','teamHits','covers','floated'])
         this[k]=g[k];
       this.doubles=g.doubles;
       const actual=this.shotRisk===true?confirmed:g;
@@ -7089,6 +7252,15 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.8',preview:'views',strokes:true,date:'2026.12.23',title:'끝까지 떠오르는 클리어',
+    brief:'높이 뜬 공이 천장에 막히지 않아요.',points:[['128-sky','높은 공을 끝까지 올려다봐요'],['128-lift','걷어 올린 공이 더 높이 떠요'],['128-smash','스매시 동작이 매끄러워요']],items:[
+    ['128-sky','높은 공을 끝까지 올려다봐요','높은 클리어가 화면 꼭대기에 붙어 있던 시간을 크게 줄였어요. 화면이 멀어지는 대신 위를 올려다봐서 선수는 거의 그대로 크게 보여요. 낮은 공을 주고받을 때는 코트가 원래 자리로 돌아와요. PC와 가로 휴대폰에 적용되고, 다시보기와 관전도 같아요.','view'],
+    ['128-lift','걷어 올린 공이 더 높이 떠요','스매시를 낮게 받아 올리거나 코트 가운데와 네트 앞에서 클리어를 누르면 공이 더 높이 떠요. 자리로 돌아갈 시간을 벌어 보세요. 뒤에서 치는 클리어와 스매시의 속도는 그대로예요.','shot'],
+    ['128-drop','드롭 길이를 골라 치세요','뒤쪽에서 드롭할 때 앞을 누르면 빠르고 길게, 뒤를 누르면 네트 바로 앞에 짧게 떨어져요. 아무것도 누르지 않으면 그 사이예요.','shot'],
+    ['128-read','드롭만 치면 컴퓨터가 읽어요','혼자 하는 단식에서 자동 이동을 고르면, 보통과 어려움의 컴퓨터가 이어지는 드롭을 읽고 앞으로 나와요. 그때 클리어로 비어 있는 뒤쪽을 노려 보세요.','shot'],
+    ['128-smash','맞는 순간 가장 빠른 스매시','라켓이 접혔다가 갑자기 펴지던 동작을 이어지게 고쳤어요. 공에 맞는 순간 가장 빠르고, 친 뒤에도 자연스럽게 따라 내려와요. 온라인에서 만난 상대의 스매시는 아직 예전 동작이에요.','motion'],
+    ['128-tap','누르려던 버튼이 밀리지 않아요','방 목록이 새로 들어오는 순간에 다시보기 탭이나 버튼을 누르면 화면이 밀려 눌리지 않던 문제를 고쳤어요.','fix']
+  ]},
   {version:'12.7',preview:'views',strokes:true,date:'2026.12.23',title:'기다리는 시간도 코트에서',
     brief:'대기실에서 만나고, 기다리며 몸을 풀어요.',points:[['127-lobby','기다리면서 연습할 수 있어요'],['127-rooms','들어갈 방이 한눈에 보여요'],['127-phone','휴대폰은 가로로 더 넓게']],items:[
     ['127-lobby','코트 위에 모이는 대기실','방에 들어가면 우리 팀과 상대 팀 자리가 코트 위에 보여요. 기다리면서 연습을 누르면 셔틀을 치며 몸을 풀 수 있어요. 모두 모이면 연습이 끝나고 바로 경기가 시작돼요.','net'],
@@ -8064,6 +8236,17 @@ const CommunityUI=(()=>{
     const directory=RoomList.mount({$,text,show,node,
       join(...room){if(tab==='list')join(...room)},
       create:()=>$('#hostPublic').onclick(),practise(){if(tab==='list')practise()}});
+    // The panel is centred, so a new list moves its tabs too. Under a finger
+    // everything stays put: a tab that slides away between press and release
+    // never gets its click. A lost pointerup stops counting after 4 s.
+    let press=0;
+    $('#netPanel').addEventListener('pointerdown',()=>{press=performance.now()});
+    for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{
+      const last=press;setTimeout(()=>{if(press===last)press=0},320);
+    });
+    async function lifted(){
+      while(press&&performance.now()-press<4000)await new Promise(go=>setTimeout(go,40));
+    }
     async function loadRooms(quiet=false){
       if(tab!=='list')return;
       const reload=$('#reloadRooms');
@@ -8073,6 +8256,7 @@ const CommunityUI=(()=>{
       const sent=epoch;loading=true;
       if(!quiet&&!directory.ready)notice('listStatus','빈 코트를 찾는 중…');
       const r=await request('rooms',{includeLive:true});
+      await lifted();
       if(sent!==epoch)return;
       loading=false;reload.setAttribute('aria-busy','false');
       // A dropped refresh on a phone keeps the last list on screen.
@@ -12294,6 +12478,18 @@ const Athlete=(()=>{
       u*(3*(b[k]-c[k])+d[k]-a[k])));
     return unit([s*v(j),v(j+1),s*v(j+2)]);
   }
+  // Turn one measured direction with the contact found for this player.
+  function transport(j,goal,beat,extent,fit,s){
+    const ref=clearDirection(0,j,s),raw=clearDirection(beat,j,s);
+    const sample=arc(ref,raw,extent,X);
+    // Shortest rotation from the reference contact to this one.
+    const to=arc(ref,goal,fit,X),ax=cross(ref,to);
+    if(dot(ref,to)<-.999999){
+      const axis=unit(cross(ref,X));
+      return mad(mul(sample,-1),axis,2*dot(sample,axis));
+    }
+    return mad(add(sample,cross(ax,sample)),cross(ax,cross(ax,sample)),1/(1+dot(ref,to)));
+  }
   // A hold may last indefinitely. Approach the loaded pose from the
   // prediction, then transfer the clock to the released stroke. No render
   // history is needed when seeking, pausing or swapping ends.
@@ -12345,22 +12541,181 @@ const Athlete=(()=>{
     const armTime=t-.011*ease((t+.191)/.107)*(1-ease((t+.091)/.091))
       +.007*ease((t+.14)/.09)*(1-ease((t+.045)/.045));
     const handTime=t*mix(.93,1,ease(Math.abs(t)/.235));
-    const segment=(j,goal,beat,extent)=>{
-      const ref=clearDirection(0,j,s),raw=clearDirection(beat,j,s);
-      const sample=arc(ref,raw,extent,X);
-      // Shortest rotation from the reference contact to this one.
-      const to=arc(ref,goal,fit,X),ax=cross(ref,to);
-      if(dot(ref,to)<-.999999){
-        const axis=unit(cross(ref,X));
-        return mad(mul(sample,-1),axis,2*dot(sample,axis));
-      }
-      return mad(add(sample,cross(ax,sample)),cross(ax,cross(ax,sample)),1/(1+dot(ref,to)));
-    };
-    const upper=segment(0,u,armTime,1);
-    const lower=segment(3,v,handTime,mix(.58,1,ease(Math.abs(t)/.215)));
+    const upper=transport(0,u,armTime,1,fit,s);
+    const lower=transport(3,v,handTime,mix(.58,1,ease(Math.abs(t)/.215)),fit,s);
     const wrist=lerp(grip,mad(mad(shoulder,upper,.314),lower,.325),w);
     const bend=lerp(aim(shoulder,elbow),upper,w);
     return {elbow:hinge(shoulder,wrist,.314,.325,bend),grip:wrist};
+  }
+
+  // A point on the string bed and the shoulder constrain a wrist circle.
+  // Pick the orientation for an overhead, scoop or backhand.
+  function meet({origin,head},at,high,near,shaft,s){
+    const delta=sub(at,origin),distance=len(delta),axis=unit(delta);
+    const arm=mix(.637,clamp(distance-.361,near,.637),high);
+    const cosine=clamp((distance**2+shaft**2-arm**2)/(2*Math.max(distance,.001)*shaft),-.63,1);
+    // On a block favour the shortest route from the ready hand,
+    // even when the shuttle has crossed to the non-racket side.
+    const pole=unit(lerp([-.32*s,.13,.36*s],[-.98*s,.48,.18*s],high));
+    let u=unit(reject(pole,axis));
+    const alpha=Math.max(.42,cosine),beta=Math.sqrt(Math.max(0,1-alpha**2));
+    // Rotate the grip on its feasible circle if the shaft would pass
+    // near the head. This preserves both segment lengths and the cork.
+    const skull=sub(head,at),radial=reject(skull,axis);
+    const denom=beta*len(radial);
+    if(denom>.0001){
+      const tangent=unit(radial);
+      const min=clamp((-Math.sqrt(Math.max(0,dot(skull,skull)-.215**2))-alpha*dot(skull,axis))/denom,-1,1);
+      if(dot(u,tangent)<min){
+        const v=unit(reject(u,tangent));
+        u=add(mul(tangent,min),mul(v,Math.sqrt(1-min*min)));
+      }
+    }
+    return {axis,dir:unit(add(mul(axis,alpha),mul(u,beta)))};
+  }
+  // Where the shoulder and the strings will meet the shuttle on a smash.
+  // Run the shared pose at time zero on a copy, with the trunk opened and
+  // the jump at its height for that moment, then solve the same circle as
+  // the contact below. This guides the drawing only, never the hit test.
+  function foresee(q,p,game,eta,b,shaft){
+    const {M,s}=q;
+    let hop=M.hop;
+    if(M.flight){
+      const up=M.flight.up||Math.sqrt(M.flight.height/4.905),u=clamp(M.air+eta/(2*up));
+      hop=4*u*(1-u)*M.flight.height;
+    }else if(b.y>1.95)hop=mix(M.hop,4.905*Math.min(.226,eta)**2,ease(eta/.06));
+    // The feet will have carried the player to the station by then. The
+    // trunk unwinds at a steady rate over the last eleven ticks.
+    const soon=Math.min(eta,.09),near=ease((.34-eta)/.24),plan=game.plan||p;
+    const x=mix(plan.x??p.x,p.x+p.vx*soon,near),z=mix(plan.z??p.z,p.z+p.vz*soon,near);
+    const dx=b.x-x,dz=b.z-z,r=Math.hypot(dx,dz)||1,w=ease(eta/.12);
+    const lead=Math.max(0,eta-Rally.dt),far=ease((eta-.03)/.025);
+    const body={...M,hop,down:mix(M.down,0,w),bounce:mix(M.bounce,0,w),load:mix(M.load,.05,far),
+      torso:mix(M.torso-13.2*lead,.28,far),hip:mix(M.hip-9.4*lead,.08,far),coil:mix(M.coil-11.4*lead,.52,far),extend:mix(M.extend,0,w),low:mix(M.low,0,w),
+      backhand:mix(M.backhand,1-ease((dx*s+.40)/.48),w),dx:mix(M.dx,dx/r,w),dz:mix(M.dz,dz/r,w),
+      feet:M.feet.map(f=>({...f,x:f.x+x-p.x,z:f.z+z-p.z}))};
+    const at=point(b),frame=Posture.contactFrame(game,{...p,x,z,body,swing:{kind:'smash',point:b}});
+    const {dir}=meet(frame,at,ease((at[1]-1.39)/.83),.612,shaft,s);
+    return {origin:frame.origin,dir,hand:mad(at,dir,-shaft)};
+  }
+  // A smash has its own clock from the first press to the follow-through.
+  // The key can go up at any moment, so carry the held pose on along its
+  // own path and pass it over to the stroke, both position and speed.
+  // Everything follows from the saved frame: seeking gives the same arm.
+  function takeover(tau,wind,end,start,late){
+    const tap=ease((wind-.05)/.04),u=clamp((1+tau/wind)/mix(end,1,tap));
+    // A key that goes up after the moment to swing finds the arm waiting.
+    const a=mix(mix(.02,.26,late),start,tap),b=mix(.12,.08,tap),v=1/(1-(a+b)/2);
+    return u<a?v*u*u/(2*a):u>1-b?1-v*(1-u)*(1-u)/(2*b):v*(u-a/2);
+  }
+  function smashSwing(q,p,game){
+    const {plan,target,M}=q;
+    // Another person's key reaches this screen up to a whole wind-up late.
+    // Without the news there is nothing to swing with, and any guess is a
+    // phantom stroke when the key never goes up. Keep the short stroke for
+    // them, live and in the instant replay of the same frames. Films and
+    // spectators (a View with a slot) already know the whole swing.
+    const film=game.replaying&&game.slot;
+    if(game.network&&p!==game.you&&!p.bot&&!film)return null;
+    if(!target||game.portrait||q.serve||q.service||!q.sw&&!plan)return null;
+    // In a quick exchange the next smash loads while the last one ends.
+    const next=q.sw&&plan&&p.prep==='smash'&&q.tau>.25,fresh=next?ease((q.tau-.25)/.18):1;
+    const sw=next?null:q.sw,tau=next?game.age-plan.t:q.tau;
+    const chosen=sw?.kind==='smash',cue=sw?.showing||p.prep;
+    const left=plan?plan.t-game.age:0,since=sw?tau+(sw.wind||.1):0;
+    // Only a smash jumps this high. Load the racket like a clear until
+    // the jump itself has told the shot, so the arm never does it first.
+    // The jump also outlives a cancelled key and reaches spectators.
+    const jump=M.flight?.height??0,rise=M.flight?ease(film?(M.air-.2)/.15:M.air/.2):0;
+    const told=ease((jump-.108)/.078)*rise;
+    const release=!sw?0:!plan||tau>=0?1:takeover(tau,sw.wind||.1,chosen?1:.75,.33,ease((.03-left-since)/.04));
+    // A tap has no such wait: it goes straight into the stroke.
+    // Spectators get no key, and a jump appears between two of their
+    // pictures at once, so for them only the swing itself starts a tap.
+    const known=cue?+(cue==='smash'):film?chosen*ease(since/.06):
+      Math.max(+chosen,ease((jump-.108)/.02)*ease(M.air/.06));
+    const quick=known*mix(1-ease((p.charge-.3)/.3),1,chosen?ease(since/.09):0)*ease((p.charge-.08)/.6);
+    const ready=(told+(1-told)*quick)*ease((left+.1)/.085);
+    // Judge the height by the plan until contact, then by the hit itself.
+    // A late release meets the shuttle lower but is still the same swing.
+    const tall=y=>ease((y-1.84)/.1);
+    const raised=sw?.contact?ease((sw.contact.origin[1]-1.53)/.1):0;
+    // A miss has no hit to judge by. It keeps the height it was meant for,
+    // or the hand would drop out of the swing the moment it passes the cork.
+    const high=plan&&(tau<0||!sw?.contact)?tall(plan.b.y):0;
+    const hit=sw?Math.max(tall(sw.point.y),raised,high):0;
+    const part=mix(ready*high,chosen*hit,release);
+    if(!part)return null;
+    // Hold just short of the usual release until the key goes up.
+    const x=left+since;
+    const held=since-.040-.5*(x-.040+Math.hypot(x-.040,.007))+
+      .042*ease((.23-x)/.12)*ease((x-.046)/.058);
+    const enter=t=>ease((t+.299)/.126);
+    // At the tape the hand has no room to go on past the shuttle.
+    const tape=sw&&tau>0?1-ease((sw.point.z*q.s-.3)/.5):0;
+    const w=fresh*part*mix(enter(held),1,release)*(1-ease((tau-.104)/.15))*
+      (1-tape*ease((tau-.02)/.07));
+    if(!w)return null;
+    // A tap has less time than a loaded smash, so take a smaller backswing.
+    // The charge at contact tells how long the arm had, before and after.
+    const spent=tau<0?p.charge-3.8*tau:p.charge+6*tau;
+    const full=sw?spent:cue?p.charge+3.8*Math.max(0,left):M.flight?3.8*Math.sqrt(jump/4.905):1;
+    const loaded=ease((full-.66)/.12);
+    const force=mix(.47,1,sw?mix(ease((spent-.667)/.013),1,ease((tau-.05)/.06)):0);
+    // How far the racket has come up from its low point behind the back.
+    const low=.75*ease((x-.065)/.065)*loaded;
+    return {w,held,release,force,loaded:mix(.44,1,loaded),
+      drop:w*mix(1-low,1,ease(release/.8))*mix(mix(.6,1,loaded),1,release*release),
+      reach:w*mix(mix(1,.5,ease((x-.014)/.05)),1,release),
+      back:game.shotRisk===true?(1-release)*ease((.125-x)/.05)*ease((x-.035)/.045):0,
+      wait:sw&&chosen?hit*(1-release):0,
+      lag:mix(.65,.57,ease((x-.046)/.058))+.22*ease((x-.12)/.1),
+      settled:.9*ease((.21-x)/.15)};
+  }
+  // Angle of the shaft around the contact. Its speed is highest at the
+  // cork and falls away evenly on both sides, so the racket neither
+  // arrives early nor stops on the shuttle.
+  function whip(t,force){
+    const speed=62*force;
+    return t<0?speed*.028*Math.tanh(t/.028):2.25*Math.tanh(speed*t/2.25);
+  }
+  // Close to the tape a full follow-through would put the frame into the
+  // net. Turn it across the body instead, well before the hand is low, so
+  // the shaft never has to change sides at once.
+  function tapeFinish(dir,grip,s){
+    const spare=clamp((grip[2]*s-.12)/.692),over=-dir[2]*s-spare;
+    if(over<=0)return dir;
+    const x=dir[0]-s*.6*ease(over/.3)*(1-ease(Math.abs(dir[1])/.5));
+    const inside=mad(mul(unit([x,dir[1],0]),Math.sqrt(1-spare*spare)),[0,0,-s],spare);
+    return arc(dir,inside,ease((1.85-grip[1])/.3),[s,0,0]);
+  }
+  // The arm follows the same measured order as the clear: elbow, wrist,
+  // then racket. Aim it at the foreseen contact, then at the solved one.
+  function smashArm(q,swing,guess,goal,grip,elbow){
+    const {s,shoulder,tau}=q,{reach:w,held,release,back,settled}=swing;
+    const pole=[.89*s,-.24,.6*s];
+    const aims=({origin,hand})=>{
+      const joint=hinge(origin,hand,.314,.325,pole);
+      return [aim(origin,joint),aim(joint,hand)];
+    };
+    const from=guess&&aims(guess),to=goal&&aims(goal);
+    const at=(t,goal)=>{
+      const fit=ease((t+.262)/.203)*(1-ease((t-.02)/.17));
+      return [transport(0,goal[0],t,1,fit,s),
+        transport(3,goal[1],t*mix(.93,1,ease(Math.abs(t)/.235)),mix(.58,1,ease(Math.abs(t)/.215)),fit,s)];
+    };
+    const a=from&&at(held,from),b=to&&at(tau,to);
+    let [upper,lower]=[0,1].map(i=>!a?b[i]:!b?a[i]:arc(a[i],b[i],release,X));
+    // Leave the elbow behind until the shoulder has started to open.
+    upper=unit(mad(upper,[0,0,s],.285*back));
+    // Reach from where the shoulder will be at the hit. It makes a last
+    // push on release that would otherwise throw the hand past the cork.
+    let base=shoulder;
+    if(guess)base=lerp(shoulder,guess.origin,settled);
+    if(goal&&tau<0)base=lerp(base,goal.origin,.8*release);
+    const line=sub(mad(mad(base,upper,.314),lower,.325),shoulder);
+    const wrist=lerp(grip,mad(shoulder,line,Math.min(1,.638/len(line))),w);
+    return {elbow:hinge(shoulder,wrist,.314,.325,lerp(aim(shoulder,elbow),upper,w)),grip:wrist};
   }
 
   // Grip tension is a short independent envelope around contact. Its
@@ -12435,6 +12790,7 @@ const Athlete=(()=>{
       q.tau-=clear*fast*.021*(1-Math.exp(-(t*t)/.003136))*(1-ease((t-.07)/.20));
     }
     const motion=clearMotion(q,p,game,clear);
+    const smashing=smashSwing(q,p,game);
     q.firstPerson=firstPerson;
     if(game.portrait)portraitPose(q);
     const {s,me,M,sw,tau,step,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,yaw,hipAngle,center,feet,R,B,chest,shoulder}=q;
@@ -12522,41 +12878,27 @@ const Athlete=(()=>{
     // Start forearm rotation as the elbow leads, before release.
     const loaded=(1-2*backhand)*(soft?-.33:-1.18);
     let pronation=mix(.22,loaded,lag);
-    let faceNormal=front,contactPose,contactHand;
+    let faceNormal=front,contactPose,contactHand,contactLine;
+    const waiting={hand,dir:shaftDir};
+    // The held pose keeps its own forecast after an early release.
+    let guess,goal;
+    if(smashing?.release<1)guess=foresee(q,p,view,Math.max(0,plan.t-game.age),plan.b,shaft);
+    if(smashing&&sw&&tau<0)goal=foresee(q,p,view,-tau,sw.point,shaft);
     if(game.portrait){
       hand=chest(.306,-.163,-.15);
       shaftDir=unit([.38,-.409,-.839]);
       pronation=.28;
     }
     if(sw){
-      // A point on the string bed and the shoulder constrain a wrist
-      // circle. Pick the orientation for an overhead, scoop or backhand.
       const contact=sw.contact||Posture.contactFrame(view,p);
       const quickEntry=game.network&&airborne&&tau<0;
       const aimPoint=quickEntry?point(sw.point):target;
-      const delta=sub(aimPoint,contact.origin),distance=len(delta),axis=unit(delta);
-      const arm=mix(.637,clamp(distance-.361,.535,.637),high);
-      const cosine=clamp((distance**2+shaft**2-arm**2)/(2*Math.max(distance,.001)*shaft),-.63,1);
-      // On a block favour the shortest route from the ready hand,
-      // even when the shuttle has crossed to the non-racket side.
-      const pole=unit(lerp([-.32*s,.13,.36*s],[-.98*s,.48,.18*s],high));
-      let u=unit(reject(pole,axis));
-      const alpha=Math.max(.42,cosine),beta=Math.sqrt(Math.max(0,1-alpha**2));
-      // Rotate the grip on its feasible circle if the shaft would pass
-      // near the head. This preserves both segment lengths and the cork.
-      const skull=sub(contact.head,aimPoint),radial=reject(skull,axis);
-      const denom=beta*len(radial);
-      if(denom>.0001){
-        const tangent=unit(radial);
-        const min=clamp((-Math.sqrt(Math.max(0,dot(skull,skull)-.215**2))-alpha*dot(skull,axis))/denom,-1,1);
-        if(dot(u,tangent)<min){
-          const v=unit(reject(u,tangent));
-          u=add(mul(tangent,min),mul(v,Math.sqrt(1-min*min)));
-        }
-      }
-      const hitDir=service?unit([-.811*s,-.476,-.34*s]):unit(add(mul(axis,alpha),mul(u,beta)));
+      // Meet a close smash with a long arm and a tilted racket.
+      const met=meet(contact,aimPoint,high,smashing?mix(.535,.612,smashing.w):.535,shaft,s),axis=met.axis;
+      const hitDir=service?unit([-.811*s,-.476,-.34*s]):met.dir;
       const strikeHand=mad(aimPoint,hitDir,-shaft);
       contactPose=contact;contactHand=strikeHand;
+      if(smashing)goal??={origin:contact.origin,hand:strikeHand,dir:hitDir};
       const wind=sw.wind||.088;
       const before=clamp(-tau/wind);
       // A push finishes in front of the body. Start at the same
@@ -12591,6 +12933,7 @@ const Athlete=(()=>{
       const through=push?front:lerp(add(front,mul(Y,.74)),add(front,mul(Y,power?-.86:-.18)),high);
       const steer=exitVector?lerp(through,heading,push?.8:soft?.31:.56):through;
       const tangent=unit(reject(service?mad(front,Y,soft?.19:.61):mad(steer,side,(2*backhand-1)*.26),hitDir));
+      contactLine=tangent;
       const angle=cut*powerArc*(.92+high*.91);
       const sweep=add(mul(hitDir,Math.cos(angle)),mul(tangent,Math.sin(angle)));
       const cutAcross=clear?.32+.119*clear:smash?mix(.25,.48,clean):soft?.17:power?.405:.32;
@@ -12658,6 +13001,17 @@ const Athlete=(()=>{
         pronation+=heading[0]*s*.42*square*(soft?1.15:.72);
       }
     }
+    if(smashing){
+      const {drop:w,held,release,force,loaded,lag,wait}=smashing;
+      // Leave the ready pose once, straight into the stroke.
+      hand=lerp(hand,waiting.hand,wait);
+      shaftDir=arc(shaftDir,waiting.dir,wait,side);
+      const dir=!guess?goal.dir:goal?arc(guess.dir,goal.dir,release,side):guess.dir;
+      const line=[-.24*s,-.28,-.93*s];
+      const tangent=unit(reject(contactLine?lerp(line,contactLine,release):line,dir));
+      const angle=mix(whip(held,loaded)*lag,whip(tau,force),release);
+      shaftDir=arc(shaftDir,mad(mul(dir,Math.cos(angle)),tangent,Math.sin(angle)),w,side);
+    }
     // A last sideways step can take the head through the racket's path.
     // Give the grip room during preparation and release it at contact.
     if((power||airborne)&&high&&(!sw||tau<0)&&!switched){
@@ -12667,6 +13021,7 @@ const Athlete=(()=>{
     }
     const handDelta=sub(hand,shoulder);
     let grip=mad(shoulder,unit(handDelta),Math.min(.638,len(handDelta)));
+    const finish=smashing&&tau>0?tapeFinish(shaftDir,grip,s):null;
     // Leave the rim on the hitter's side through a low recovery. Limit
     // forward travel by lifting the shaft, keeping the shaft length fixed.
     if(grip[2]*s<.86&&grip[1]<1.55&&(!sw||tau>.001||tau<-.001)){
@@ -12676,6 +13031,7 @@ const Athlete=(()=>{
         shaftDir=mad(mul(transverse,Math.sqrt(1-spare*spare)),front,spare);
       }
     }
+    if(finish)shaftDir=arc(shaftDir,finish,smashing.w,side);
     const tension=serve?.18:sw||plan&&p.prep?squeeze(-remaining):0;
     // The swing record disappears at 450 ms. Transfer the elbow plane
     // back to guard while the grip returns, including on a short serve.
@@ -12687,6 +13043,7 @@ const Athlete=(()=>{
     if(game.portrait)rightPole=mad(B,R,.38);
     let elbow=hinge(shoulder,grip,.314,.325,mad(rightPole,front,-.27*load-.18*jam));
     if(motion)({elbow,grip}=clearArm(q,motion,contactPose,contactHand,grip,elbow));
+    if(smashing)({elbow,grip}=smashArm(q,smashing,guess,goal,grip,elbow));
     const thumbGrip=serve||service?1-ease((tau-.09)/.16):0;
     arm(1,shoulder,elbow,grip,shaftDir,undefined,thumbGrip,tension);
     const other=game.portrait?chest(-.187,.429,0):chest(-.204,.447,0);
@@ -13059,6 +13416,69 @@ const Visual=(()=>{
     // Retain 16% of the rise even at the highest legal clear.
     return h-.47*bend(u,1.36)-.37*bend(u-1.36,1.32);
   }
+  // Tracking views on a desktop and on a phone held sideways. The players
+  // keep `least` of their resting size under a clear of 7 m, and `high` up to
+  // `top`. What is left has to hold the whole arc, so each flight gets its own
+  // lens above `roof`. The last `rim` metres below the crest are drawn at `ease`, near
+  // their real height, and the climb up to there at `mid` of that. The cork
+  // turns over at close to its real pace instead of resting under the edge.
+  // A lens is the identity at contact height. Changing it with the flight
+  // moves nothing on screen.
+  // Each flight gets one plan, tied to its own clock. The frame opens while the
+  // cork climbs. For a cork on its way to us it comes back over the fall, and
+  // stands still for the last `calm` seconds before contact. Over there it
+  // stays open until the answer, which is often high again. A replay, a
+  // watched court and a match from before arcShot are framed the same way.
+  const SKY=(()=>{
+    // ease: the largest scale at the crest, low: the smallest. w: how gently
+    // the lens leaves the true height. far, wide: what replaces `high` and
+    // `w` in a rare arc well above `top`. Its lens is flatter, so it needs a
+    // longer bend, or the cork would leap as it drops out of it.
+    // lid: room above the cork. bar: the score and the sound buttons of a
+    // phone end this far below the inset. zoom: speed limit per second.
+    // share: how much of an opening tilts the frame instead of stepping back.
+    // floor: the lowest edge the near baseline may reach. Someone standing on
+    // it still needs to see the floor behind.
+    // pace: the most the net tape may move on average while the frame opens,
+    // as a part of the screen per second. Its peak is 1.9 times that at worst.
+    // drift, creep: the same for tilt and size on the way back under a low
+    // shuttle. wait: the tilt left at a deep contact. enter: the tilt a seek
+    // starts from. brace: the tilt that expects a high answer to a flat
+    // clear. regain: how fast the room beyond `high` is given back.
+    // brim: how much flatter an arc below seven metres may be drawn if that
+    // saves moving the frame. dash, rise: when tilt and size arrive, as a part
+    // of the climb. sink: how long after the crest the way back begins.
+    // meet: how far above `roof` the drawn cork has caught up with its path.
+    const both=(sky,coming,going)=>[coming,going].map(way=>({...sky,...way}));
+    return {
+      desk:both({roof:3.05,low:.24,least:.91,high:.902,top:8.2,wide:2.06,far:.80,lid:.0465,floor:.98,zoom:.60,calm:.35,pace:.265,drift:.15,creep:.045,wait:.0144,enter:.014,brace:.0265,regain:.0065},
+        {brim:.72,ease:.665,mid:.778,rim:.522,w:1.084,bow:1.9,sink:.119,dash:1.03,rise:.916,share:.639,meet:1.384},
+        {brim:.885,ease:.716,mid:.741,rim:.806,w:.85,bow:3.06,sink:.105,dash:1.1,rise:1.076,share:.63,meet:1.424}),
+      phone:both({roof:3.3,low:.5,high:.8905,top:8.2,wide:1.94,far:.80,bar:43,floor:.986,zoom:.60,calm:.35,pace:.5,drift:.235,creep:.0145,wait:.0119,enter:.045,brace:.045,regain:.0266},
+        {brim:.936,ease:.809,mid:.67,rim:.813,w:.867,bow:1.458,sink:0,dash:.744,rise:1.05,share:.665,meet:1.531,least:.917},
+        {brim:.844,ease:1,mid:.644,rim:1.334,w:.764,bow:3.43,sink:.13,dash:.792,rise:.765,share:.675,meet:1.004,least:.921})
+    };
+  })();
+  // One movement from the present position, speed and acceleration to a
+  // standstill at `s.to`. The frame rate does not change its shape.
+  function glide(s,dt){
+    if(s.left<=dt+1e-6){s.x=s.to;s.v=s.a=s.left=0;return}
+    const u=dt/s.left,d=s.to-s.x,p=s.v*s.left,q=s.a*s.left*s.left*.5;
+    const a=10*d-6*p-3*q,b=-15*d+8*p+3*q,c=6*d-3*p-q;
+    s.x+=u*(p+u*(q+u*(a+u*(b+u*c))));
+    s.v=(p+u*(2*q+u*(3*a+u*(4*b+u*5*c))))/s.left;
+    s.a=(2*q+u*(6*a+u*(12*b+u*20*c)))/(s.left*s.left);
+    s.left-=dt;
+  }
+  const arch=({roof,rim,mid,top,...sky},crest,ease)=>{
+    const rare=smooth((crest-top)/1.6),w=mix(sky.w,sky.wide,rare),k=ease*mix(mid,1,rare),band=Math.min(rim,Math.max(0,crest-roof)*.66),free=(ease-k)*smooth((crest-roof)/w);
+    return h=>h-(1-k)*bend(h-roof,w)+free*bend(h-crest+band,band);
+  };
+  // While the camera is still opening, press the band above the reach a
+  // little more. The slope starts at one and never falls below k.
+  const press=(h,roof,k)=>k>=1?h:h-(1-k)*bend(h-roof,.3);
+  // A bare snapshot has no stored path. It still needs headroom.
+  const ahead=b=>[b.x,b.y,b.z,b.vx,b.vy,b.vz].every(Number.isFinite)?Rally.predict(b).path:[b];
   function highCourt(cam,displayed,roof){
     const project=cam.project;
     cam.lensPoint=p=>p[1]<=roof?p:[p[0],displayed(p[1]),p[2]];
@@ -13073,6 +13493,7 @@ const Visual=(()=>{
     resetLens(){
       this.fit=1;this.flight=null;this.reserve=1;this.servingLens=false;
       this.gaze=null;this.gallery=null;
+      this.mag=this.climb=this.pane=this.shape=this.leg=null;this.crest=this.peak=0;
     }
     // Mark a discontinuity explicitly. A paused frame is not a seek.
     cut(){
@@ -13100,7 +13521,7 @@ const Visual=(()=>{
     // A longer lens keeps the far pair readable. Narrow screens use more
     // depth, wide screens a shallower angle. Anchor the near line above
     // the thumbs, then frame the net in units of screen height per metre.
-    courtView(g,aspect,dt){
+    courtView(g,aspect,dt,settled=false){
       const {width,height,top,bottom,left,right,stage,lift=0}=this.mobile||
         {width:aspect*800,height:800,top:0,bottom:0,left:0,right:0};
       const fixed=this.lowMotion||!this.transitions;
@@ -13128,7 +13549,7 @@ const Visual=(()=>{
       // the displayed apex. Reduce the difference between a high lift
       // towards us and the identical lift away from us.
       const balanced=courtside&&g.clearLoft===true;
-      const intro=courtside&&!g.doubles&&!fixed&&!close&&!tactical?
+      const intro=courtside&&!g.doubles&&!fixed&&!close&&!tactical&&!settled?
         smooth((room-.82)/.49)*(1-smooth(this.zoom)):0;
       const seat=courtside?smooth((room-.77)/.56):0;
       // Move the horizon down without letting a long clear change the
@@ -13244,8 +13665,30 @@ const Visual=(()=>{
       // both projections are identical, so the return has no vertical cut.
       const displayed=!sky||!fixed&&g.rally===1?lens:sky===1?h=>openSky(h,roof,upper):
         h=>mix(lens(h),openSky(h,roof,upper),sky);
-      let scale;
-      if(fixed){
+      // One lens for a cork that comes to this side, one for the way out.
+      const frame=(!fixed&&!g.duo&&g.clearLoft===true&&
+        (this.mobile?width>height&&SKY.phone:this.desktop&&SKY.desk)||null)?.[g.last===1?1:0];
+      let scale,tilt=0,held=null;
+      if(frame){
+        const handheld=!!this.mobile,back=Math.max(6.7,...(g.roster||[g.you]).map(p=>p?p.z:0));
+        const floor=stage||!handheld?1:1-(bottom+1)/height;
+        const under=(edge,z)=>{const r=mix(z,g.you.z,intro);return Math.min(edge,floor)-base+(near-r*sin/depth(0,r))*size};
+        const shot={base,size,near,depth,sin,cos,d,usable,room,inset:head,
+          // Keep the cork below the score and the sound buttons of a phone,
+          // the baseline in view, and the feet of anyone who steps past it.
+          head:stage?head:handheld?Math.max(head,(Math.max(8,top)+frame.bar)/height):frame.lid,
+          slack:Math.max(0,Math.min(under(frame.floor,6.7),under(frame.floor+.01,back))),
+          body:(1.7*cos-4*sin)/depth(1.7,4)+4*sin/depth(0,4)};
+        if(settled)return shot;
+        // A resized window or a hidden address bar is a new picture. Fit it
+        // at once, or a paused rally would keep the size of the old one.
+        const pane=[aspect,height,top,bottom];
+        if(this.pane?.some((v,i)=>v!==pane[i]))this.mag=null;
+        this.pane=pane;
+        // The approach after a serve ends in another frame. Aim for that one.
+        ({scale,tilt,held}=this.follow(g,frame,shot,intro?this.courtView(g,aspect,0,true):shot,dt));
+        this.kick=Math.max(0,this.kick-dt);
+      }else if(fixed){
         // A stationary lens must also cover the near edge of a lift.
         const high=displayed(12.65);
         const reach=fixedPhone?2.93:seat*(wideLens?2.93:6.7);
@@ -13296,7 +13739,7 @@ const Visual=(()=>{
       }
       const shake=Math.sin(96*this.kick)*this.kick*.052;
       const side=fixed?0:this.lateral(dt)/aspect;
-      const cam=camera([0,y,z],[0,0,0],2*Math.atan(.5/(d*scale)),aspect,cx+side,base-near*scale+shake);
+      const cam=camera([0,y,z],[0,0,0],2*Math.atan(.5/(d*scale)),aspect,cx+side,base+tilt-near*scale+shake);
       cam.courtside=courtside;
       // As the camera opens, the court moves down. Compensate that
       // motion above the reachable band, so the rising cork cannot dip
@@ -13304,8 +13747,196 @@ const Visual=(()=>{
       const tracking=tactical||fixed?0:sky||acrossPhone;
       const opening=tracking&&g.rally>1?tracking*clamp((this.fit-this.reserve)*3,0,.24):0;
       const projected=opening?h=>displayed(h)-opening*(bend(h-roof,1.33)-bend(h-roof-1.33,1.33)):displayed;
-      if(focus)highCourt(cam,projected,roof);
+      if(frame)highCourt(cam,held,frame.roof);
+      else if(focus)highCourt(cam,projected,roof);
       cam.still=fixed;cam.phone=!!this.mobile;return cam;
+    }
+    // Spend the empty margin along with the zoom. An opening is measured by how
+    // far the net tape moves down the screen. `share` of it tilts the frame,
+    // until the near baseline sits at `floor`. The rest steps back. `now` is
+    // this frame, `end` the one the approach leads to.
+    follow(g,sky,now,end,dt){
+      const {roof}=sky,phone=!!this.mobile,b=g.ball;
+      const line=(f,h,r)=>f.near+(h*f.cos-r*f.sin)/f.depth(h,r);
+      const tape=f=>line(f,1.55,0);
+      const at=(f,t)=>{
+        const w=Math.min(f.slack,.035),tilt=w?sky.share*t-bend(sky.share*t-f.slack+w,2*w):0;
+        return {s:f.size-(t-tilt)/tape(f),tilt};
+      };
+      // The frame does not come closer for a high arc. It uses the room it
+      // already has, and tilts only for the rest.
+      let spare=Math.min(this.leg?.far.x||0,1-sky.high);
+      const fit=(f,t)=>{const o=at(f,t);return spare?{s:Math.min(o.s,f.size*(1-spare)),tilt:o.tilt}:o};
+      const spot=(f,h,r,{s,tilt})=>f.base+tilt-s*line(f,h,r);
+      const across=(f,h,p,pad)=>.472*f.usable*f.room*f.depth(h,p.z)/(Math.abs(p.x)+pad);
+      const live=!!b&&g.phase==='play',flight=live?g.flight:null;
+      if(!this.shape||flight!==this.flight||live&&!flight?.path||this.snap||this.span!==end.size){
+        const path=flight?.path||(live?ahead(b):[]),most=end.size*.93*tape(end);
+        // Without a stored path the forecast shrinks as the cork comes down.
+        // Keep the lens that drew the climb.
+        const same=this.shape&&flight===this.flight&&!flight?.path&&!this.snap&&live&&!(b.vy>0)&&b.y<=this.crest;
+        if(flight!==this.flight)this.climb=null;
+        this.span=end.size;this.flight=flight;
+        // The smallest opening that holds a whole arc through one lens.
+        const hold=shape=>path.reduce((t,q,i)=>{
+          if(i%5||q.y<=roof)return t;
+          const h=shape(q.y),lid=end.head+(phone?.004:.012)*smooth((q.y-roof)/1.6)+.006;
+          const fits=t=>{const f=fit(end,t);return spot(end,h,q.z,f)>=lid&&f.s<=across(end,h,q,.14)};
+          if(fits(t))return t;
+          let lo=t,hi=most;
+          for(let j=0;j<18;j++){const m=(lo+hi)*.5;if(fits(m))hi=m;else lo=m}
+          return hi;
+        },0);
+        // The opening that leaves the players at this part of their size.
+        const reach=part=>{
+          let lo=0,hi=most;
+          for(let j=0;j<18;j++){const m=(lo+hi)*.5;if(at(end,m).s>=part*end.size)lo=m;else hi=m}
+          return lo;
+        };
+        // An everyday clear keeps `least`. Only one above it goes on to `high`.
+        const kept=c=>mix(mix(sky.least,sky.high,smooth((c-6.9)/.9)),sky.far,smooth((c-sky.top)/1.6));
+        if(!same){
+          let crest=0,exit=path[0]?.z||0;
+          for(let i=0;i<path.length;i++){
+            const q=path[i],p=path[i-1];
+            crest=Math.max(crest,q.y);
+            if(p&&p.y<=roof&&q.y>roof)exit=p.z+(q.z-p.z)*(roof-p.y)/(q.y-p.y);
+          }
+          this.crest=crest;this.exit=exit;this.path=path;
+          // Open no further than that. Flatten the arc for the rest.
+          const room=reach(kept(crest));
+          let ease=sky.ease;
+          // Flatten an arc that is only just too high before moving for it.
+          // The tactical view stands far back, and its cork moves less as it is.
+          if(this.preset!=='tactical'&&hold(arch(sky,crest,ease))>1e-4){
+            let lo=ease*mix(sky.brim,1,smooth((crest-6.3)/.7));
+            for(let j=0;j<7;j++){const m=(lo+ease)*.5;if(hold(arch(sky,crest,m))>1e-4)ease=m;else lo=m}
+            ease=lo;
+          }
+          if(hold(arch(sky,crest,ease))>room){
+            let lo=sky.low;
+            for(let j=0;j<9;j++){const m=(lo+ease)*.5;if(hold(arch(sky,crest,m))>room)ease=m;else lo=m}
+            ease=lo;
+          }
+          this.shape=arch(sky,crest,ease);
+        }
+        const goal=hold(this.shape);this.final=fit(end,goal);
+        // An arc may need the room without needing any more of it.
+        this.tall=goal>1e-4;
+        if(spare>1e-4&&!this.tall){const was=spare;spare=0;this.tall=hold(this.shape)>1e-4;spare=was}
+        // The highest point of this arc in the picture.
+        if(!same)this.peak=path.reduce((v,q,i)=>i%3?v:Math.min(v,spot(end,this.shape(q.y),q.z,this.final)),1);
+      }
+      const shape=this.shape,delta=Math.min(dt,1/24);
+      let {scale,tilt}=this.settle(g,sky,now,end,dt);
+      // The approach and the opening overlap. Limit the size on screen,
+      // whatever caused it to change.
+      if(this.mag!==null&&!this.snap){
+        const mag=Math.log(scale*now.body);
+        scale*=Math.exp(clamp(mag,this.mag-sky.zoom*delta,this.mag+sky.zoom*delta)-mag);
+      }
+      let safe=Infinity,k=1;
+      for(const p of g.roster||[g.you,g.ai])if(p)
+        safe=Math.min(safe,(now.base+tilt-now.inset)/line(now,1.9,p.z),across(now,1.9,p,.35));
+      if(live&&b.y>roof){
+        const h=shape(b.y),up=b.vy>0,last=this.last,lid=now.head+.006,view={s:scale,tilt};
+        let want=spot(now,h,b.z,view);
+        if(now!==end||this.leg.stage==='up'){
+          // Draw the cork where it will be in the final frame. Fade in the
+          // distance still to go between the reach and the crest.
+          const left=up?1-clamp((b.y-roof)/Math.max(.01,this.crest-roof)):0;
+          want=spot(end,h,b.z,last)+(spot(now,roof,this.exit,view)-spot(end,roof,this.exit,last))*left**sky.bow;
+          // Not above the place the crest will have.
+          if(up)want=.5*(want+this.peak+Math.hypot(want-this.peak,.004));
+        }else if(this.leg.stage==='down'){
+          // The frame comes back against the falling cork. Let it fall as if
+          // nothing moved at first, and make up the distance further down.
+          const f=this.final,left=1-smooth((this.crest-b.y)/Math.max(.5,this.crest-roof-sky.meet));
+          want+=Math.max(0,spot(now,h,b.z,{s:Math.min(f.s,scale),tilt:f.tilt})-want)*left;
+        }
+        // Pressing needs a few centimetres to take hold. Until it does,
+        // wait for the path instead of dropping back onto it.
+        const was=this.climb;
+        if(was&&up&&b.y>=was.y)want=Math.min(want,was.v);
+        // Without a forecast this is the only guard, so it always runs.
+        want=.5*(want+lid+Math.hypot(want-lid,.003));
+        const u=(now.base+tilt-want)/scale-now.near;
+        const need=(u*(1-now.cos*b.z/now.d)+b.z*now.sin)/(now.cos+u*now.sin/now.d);
+        k=clamp(1-(h-need)/Math.max(1e-6,bend(h-roof,.3)),.06,1);
+        const drawn=press(h,roof,k);
+        this.climb={y:b.y,v:spot(now,drawn,b.z,view)};
+        safe=Math.min(safe,(now.base+tilt-Math.min(now.inset,now.head))/line(now,drawn,b.z),across(now,h,b,.12));
+      }
+      scale=Math.min(scale,safe);
+      this.mag=Math.log(scale*now.body);this.press=k;this.fit=scale/now.size;
+      return {scale,tilt,held:k<1?h=>press(shape(h),roof,k):shape};
+    }
+    // Where the plan of this flight puts the frame. `tip` is its tilt and `far`
+    // the part of its size that it gives up. Each moves in one leg at a time
+    // and ends at rest.
+    settle(g,sky,now,end,dt){
+      const live=!!g.ball&&g.phase==='play',flight=g.flight?.path?g.flight:null,here=g.last===-1;
+      const first=!this.leg||this.snap,key=live?g.rally+'/'+g.last:g.phase;
+      const tape=f=>f.near+(1.55*f.cos)/f.depth(1.55,0);
+      const leg=this.leg||={tip:{x:0,v:0,a:0},far:{x:0,v:0,a:0}},{tip,far}=leg;
+      const fresh=first||key!==leg.key,age=live&&Number.isFinite(g.age)?g.age:null;
+      // Follow the clock of the flight. A pause, a slower match and a hit stop
+      // then hold the frame together with the cork. A live room corrects that
+      // clock now and then. The frame does not leap along with it.
+      const remote=g.network&&!g.replaying,moved=fresh?age:age-leg.age,leap=fresh||remote&&flight!==leg.flight;
+      const step=first?0:clamp(!flight||age===null?dt:leap?Math.min(moved,dt):moved,0,1/12);
+      if(fresh||flight!==leg.flight){
+        const path=this.path||[],top=path.reduce((a,q,i)=>q.y>path[a].y?i:a,0),fall=path.findIndex((q,i)=>i>top&&q.y<2.45);
+        const from=flight?flight.offset||0:age||0;
+        leg.key=key;leg.flight=flight;leg.stage=null;
+        leg.crest=(path[top]?.t||0)+from;
+        leg.meet=g.plan?.t>0?g.plan.t:fall>0?path[fall].t+from:leg.crest+.5;
+      }
+      leg.age=age;
+      const {crest}=leg,still=leg.meet-sky.calm,turn=crest+sky.sink;
+      const full=live&&this.tall?this.final:{s:end.size,tilt:0},room=1-full.s/end.size;
+      // News of a contact in another place arrives after the contact.
+      const stage=!live?'rest':age>leg.meet+(remote?.25:.05)?'late':!this.tall?'low':age<turn?'up':'down';
+      const go=(s,to,left)=>{s.to=to;s.left=left};
+      if(stage!==leg.stage){
+        leg.stage=stage;
+        if(stage==='up'){
+          const least=1.875*(full.tilt-tip.x+(room-far.x)*end.size*tape(end))/sky.pace;
+          go(tip,full.tilt,Math.max(.25,crest*sky.dash-age,least));
+          go(far,room,Math.max(.3,crest*sky.rise-age,least));
+        }else if(stage==='down'){
+          const left=Math.max(.12,still-age);
+          go(tip,here?Math.min(full.tilt,sky.wait):full.tilt,left);
+          go(far,Math.max(Math.min(room,1-sky.high),room-sky.regain*left),left);
+        }else if(stage==='low'){
+          // What a short flight leaves no time for stays until after contact.
+          const time=here?Math.max(0,still-age):.75,left=Math.max(.12,time);
+          const deep=smooth((-5.2-(this.path?.at(-1)?.z??0))/.8);
+          go(tip,here?Math.max(0,tip.x-sky.drift*time):Math.min(end.slack,sky.brace*deep),left);
+          go(far,Math.max(0,far.x-sky.creep*time),left);
+        }else if(stage==='late'){
+          // Nobody met it. Show the floor it lands on.
+          const left=here?Math.max(.15,1.875*tip.x/sky.pace):.6;
+          go(tip,0,left);go(far,far.x,left);
+        }else{
+          // A rally whose shuttle is not known yet is a wait for a high one.
+          go(tip,g.phase==='play'?Math.min(end.slack,sky.brace):0,.8);go(far,0,.8);
+        }
+      }
+      if(first){
+        // A seek lands where the plan would be by now.
+        const done=part=>smooth(age/Math.max(.01,crest*part)),back=smooth((age-turn)/Math.max(.01,still-turn));
+        tip.x=stage==='up'?mix(Math.min(full.tilt,sky.enter),full.tilt,done(sky.dash)):stage==='down'?mix(full.tilt,tip.to,back):live?tip.to=0:tip.to;
+        far.x=stage==='up'?room*done(sky.rise):stage==='down'?mix(room,far.to,back):far.to=0;
+      }
+      if(step>0){glide(tip,step);glide(far,step)}
+      // Someone behind the baseline leaves less room to tilt. Step back instead.
+      const view=f=>{
+        const w=Math.min(f.slack,.004),x=Math.max(0,tip.x),tilt=w?x-bend(x-f.slack+w,2*w):0;
+        return {scale:f.size*(1-Math.max(0,far.x))-(x-tilt)/tape(f),tilt};
+      };
+      const o=view(end);this.last=stage==='up'?full:{s:o.scale,tilt:o.tilt};
+      return view(now);
     }
     track(g,y,z,pitch,fov,dt){
       // The lens already has headroom above the horizon. Use it first.
@@ -15409,7 +16040,7 @@ const MatchMoments=(()=>{
     if(!plan)return null;
     Object.assign(practice,{you,ai,ball,plan,origin:{...ball},age:0,clock:v.clock,phase:'play',
       last:-1,rally:v.rally,server:v.server,attack:v.attack,skirt:v.skirt,history:[{...ball,t:0}],
-      straightAim:true,shotRisk:true,frontPush:true,clearFlight:v.clearFlight===true,clearLoft:v.clearLoft===true,frontLift:v.frontLift===true});
+      straightAim:true,shotRisk:true,frontPush:true,clearFlight:v.clearFlight===true,clearLoft:v.clearLoft===true,frontLift:v.frontLift===true,arcShot:v.arcShot===true,softDrop:v.softDrop===true});
     if(source.clearTempo)practice.clearTempo={...source.clearTempo};
     const {rng,emit,flight,...state}=practice;
     return {feed:JSON.stringify(state),number:index+1,kind:ai.swing?.kind||'clear',covered:!!v.covered};
