@@ -852,6 +852,19 @@ article button,#clubDialog button{touch-action:pan-y}
 #result.breakdown strong{font-size:clamp(20px,3.3vh,28px)}
 #pointTip{display:block;font-size:13px;color:#e8eefb;margin-top:6px;line-height:1.4}
 #pointMap svg,#historyMap svg{display:block;stroke:none;width:46px;height:92px}
+/* Where the last three returns were sent. It keeps to the wall beside the far
+   court, under the corner buttons, and never takes a touch. */
+#returnMap{
+  position:absolute;top:calc(max(env(safe-area-inset-top),3.7vh) + 118px);
+  right:var(--side);display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:8px;border-radius:6px;background:#0d1d34e8;border:1px solid #f7fbff38;color:#fff;pointer-events:none
+}
+#returnCourt svg{display:block;stroke:none;width:76px;height:104px}
+#returnWho{font-size:12px;font-weight:800;line-height:1.2;color:#e8eefb;white-space:nowrap}
+#returnTrend{font-size:13px;font-weight:700;line-height:1.3;color:#ffc2ab;white-space:nowrap}
+#returnTrend:empty{display:none}
+#returnTrend::before{content:"세 번 "}
+#returnOption small{display:block;color:#b2c9dd;font-size:11px;margin-top:2px}
 #pointHistory{border-block:1px solid #afcde12e;padding:4px 0 12px;margin:0 0 12px}
 .historyTitle,#historyDetail{display:flex;align-items:center}
 .historyTitle b{margin-right:auto;font-weight:800}
@@ -927,6 +940,12 @@ article button,#clubDialog button{touch-action:pan-y}
   #result.breakdown{top:26%;max-width:42vw;min-width:0;padding:6px 9px 6px 12px}
   #result.breakdown small,#pointTip{font-size:11px}
   #pointMap svg{width:35px;height:70px}
+  #returnMap{top:calc(max(env(safe-area-inset-top),8px) + 47px);padding:6px;gap:3px}
+  #returnCourt svg{width:56px;height:77px}
+  #returnWho{font-size:11px}
+  #returnTrend{font-size:12px}
+  /* A long reason takes a second line instead of running under the court. */
+  #result:has(~#returnMap:not([hidden])){max-width:36vw}
   #warmMarks{gap:3px}
   #warmMarks i{min-width:28px;height:20px;font-size:11px}
   #warmRecord{font-size:11px}
@@ -934,6 +953,49 @@ article button,#clubDialog button{touch-action:pan-y}
   #feedTip{font-size:11px}
   #hud:not(.duo) #controls #cue.timing{font-size:12px;padding:8px 11px 14px}
   #hud:not(.duo) #controls #cue.timing.fire{padding-bottom:8px}
+}
+/* A small window with a mouse keeps its buttons in the same corner. */
+@media(pointer:fine) and (max-width:900px){
+  #hud #returnMap{top:calc(max(env(safe-area-inset-top),3.7vh) + 161px)}
+  #result:has(~#returnMap:not([hidden])){max-width:calc(100vw - 290px)}
+}
+@media(pointer:fine) and (max-width:900px) and (max-height:520px) and (orientation:landscape){
+  #hud #returnMap{top:calc(max(env(safe-area-inset-top),8px) + 52px);right:calc(var(--side) + 92px)}
+  #result:has(~#returnMap:not([hidden])){max-width:30vw}
+}
+/* On a phone it lines up with the header. An online match also counts the
+   pauses left there, so the court is smaller and starts below that. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  #hud #returnMap{top:calc(var(--bar) + 47px);right:max(min(var(--side),4vw),calc(var(--safe-right) + 9px))}
+  #hud.online #returnMap{top:calc(var(--bar) + 75px)}
+  #hud.online #returnCourt svg{width:49px;height:67px}
+}
+/* Without the height for three lines, the words go beside the court. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:380px){
+  #returnMap#returnMap{display:grid;grid-template-columns:auto auto;gap:2px 6px;padding:5px}
+  #returnMap#returnMap #returnCourt{grid-area:1/2/3/3}
+  #returnMap#returnMap #returnCourt svg{width:44px;height:60px}
+  #returnMap #returnWho{align-self:end}
+  #returnMap:has(#returnTrend:empty) #returnWho{grid-row:1/3;align-self:center}
+}
+/* Beside the pauses and the camera key, which stands higher here. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:310px){
+  #hud #returnMap,#hud.online #returnMap{top:calc(var(--bar) + 47px);right:calc(max(min(var(--side),4vw),calc(var(--safe-right) + 9px)) + 76px)}
+  #result:has(~#returnMap:not([hidden])){max-width:29vw}
+}
+/* Upright it stays narrow, clear of the player across the net. A message
+   comes first, there is no room for both. */
+@media(pointer:coarse) and (orientation:portrait){
+  #hud #returnMap{top:calc(var(--bar) + 92px);right:max(10px,3.4vw);gap:3px;padding:5px}
+  #hud.online #returnMap{top:calc(var(--bar) + 122px)}
+  #returnCourt svg{width:52px;height:71px}
+  #returnWho,#returnTrend{font-size:11px}
+  #returnTrend::before{content:none}
+  #courtActions:has(#courtMessages:not([hidden]))~#returnMap,
+  #spectator:has(~#courtMessages:not([hidden])) #returnMap{display:none}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:800px){
+  #returnCourt svg{width:44px;height:60px}
 }
 @media(orientation:landscape) and (pointer:coarse) and (min-width:621px){
   #hud:not(.duo) .center:has(#cue.timing:not([hidden])){left:0;top:-78px;transform:none}
@@ -3015,6 +3077,7 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
       <div id="pointMap" hidden></div>
     </div>
+    <div id="returnMap" hidden><b id="returnWho" aria-hidden="true"></b><div id="returnCourt" role="img"></div><span id="returnTrend" aria-hidden="true"></span></div>
     <footer id="controls" class="arrows">
       <div id="nearHelp" class="duoHelp" hidden>
         <span><b>1P · 아래</b> WASD &nbsp; F G H</span>
@@ -3508,6 +3571,7 @@ article button,#clubDialog button{touch-action:pan-y}
       <label>코트 배경<select id="prefsVenue"></select></label>
       <label>타점·타이밍 안내<input id="prefsGuide" type="checkbox" checked></label>
       <label id="prefsAssistRow">시간·타점 보정<small>오프라인에서 공을 받을 여유를 늘려요</small><input id="prefsAssist" type="checkbox"></label>
+      <label>상대 리턴 표시<small>서브를 뺀 최근 세 번이 향한 곳</small><input id="prefsReturns" type="checkbox"></label>
       <label>화면 전환<input id="prefsCamera" type="checkbox"></label>
       <label>카메라 움직임 줄이기<input id="prefsStill" type="checkbox"></label>
       <label>저사양 모드<input id="prefsLite" type="checkbox"></label>
@@ -3739,6 +3803,7 @@ article button,#clubDialog button{touch-action:pan-y}
         <label id="venueOption">코트 배경<select id="sceneChoice"><option value="0">오후 체육관</option><option value="1">도심 야경</option><option value="2">챔피언십</option><option value="3">설산 체육관</option></select></label>
         <label>타점·타이밍 안내<input type="checkbox" id="cueDisplay" checked></label>
         <label>시간·타점 보정<input type="checkbox" id="guide" checked></label>
+        <label id="returnOption"><span>상대 리턴 표시 <small>서브를 뺀 최근 세 번이 향한 곳</small></span><input type="checkbox" id="returnMarks" checked></label>
         <label id="teamOptionLocal" hidden><span>팀 충돌 <small>실험 · 밀림과 그로기</small></span><input type="checkbox" id="teamLocal"></label>
         <label id="moveOption"><span>자동 이동 <small>단식 · 코스 선택과 타격은 직접</small></span><input type="checkbox" id="autoMove"></label>
         <label id="reserveOption"><span>샷 예약 <small>직접 이동하면 예약한 샷을 자동 타격</small></span><input type="checkbox" id="reserveShot"></label>
@@ -7255,6 +7320,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.10',preview:'views',strokes:true,date:'2026.12.23',title:'상대의 버릇이 보여요',
+    brief:'득점 뒤 상대가 보낸 방향을 보여 줘요.',points:[['1210-returns','상대의 최근 공 세 개를 봐요'],['1210-swing','온라인에서도 끝까지 휘둘러요'],['1210-impact','스매시가 더 세게 느껴져요']],items:[
+    ['1210-returns','상대의 최근 공 세 개를 봐요','점수가 나면 작은 코트에 상대가 최근에 보낸 공 세 개의 방향이 나와요. 온라인과 관전, 다시보기에서도 보여요. 혼자 하는 단식에서는 득점 창의 지난 랠리 그림 대신 나오고, 내 설정에서 끄면 그 그림이 돌아와요.','view'],
+    ['1210-habit','한쪽으로 몰리면 말해 줘요','세 번이 모두 왼쪽이거나 앞쪽이면 작은 코트 아래에 글로 알려 줘요. 다음 랠리에서 한발 먼저 움직여 보세요.','view'],
+    ['1210-swing','온라인에서도 끝까지 휘둘러요','온라인에서 만난 상대와 복식 동료도 스매시를 치면 라켓이 몸 반대편 아래까지 내려가요. 전에는 나와 컴퓨터만 그랬어요.','motion'],
+    ['1210-impact','스매시가 더 세게 느껴져요','맞힌 순간의 표시가 셔틀이 날아가는 쪽의 짧은 자국으로 바뀌었어요. 스매시가 가장 세고 드라이브, 클리어, 드롭 순서로 옅어져요. 스매시 소리는 첫 순간이 더 세졌어요. 공의 속도와 규칙은 그대로예요.','motion']
+  ]},
   {version:'12.9',preview:'views',strokes:true,date:'2026.12.23',title:'코트마다 다른 공기',
     brief:'세 코트가 서로 다른 장소가 됐어요.',points:[['129-courts','세 코트를 새로 지었어요'],['129-light','PC 화면의 빛이 깊어졌어요'],['129-crowd','챔피언십 관중석이 살아났어요']],items:[
     ['129-courts','세 코트를 새로 지었어요','오후 체육관은 숲속 목조 체육관, 도심 야경은 고층 건물의 유리 코트, 설산 체육관은 오로라가 뜨는 아치형 전망 코트예요. 내 설정의 코트 배경에서 골라 보세요. 휴대폰에서도 보여요.','view'],
@@ -14342,6 +14414,12 @@ const Athlete=(()=>{
     q.chest=frame(q.center,q.R,spine,q.B);
     q.shoulder=add(q.shoulder,sub(q.chest(.204,.448,0),old));
   }
+  function turnHips(q,angle,tilt=q.waist(1,0,0)[1]-q.center[1]){
+    q.hipAngle=angle;
+    q.hipR=q.right(angle);q.hipB=cross(q.hipR,Y);
+    const belt=mad(mul(q.hipR,Math.sqrt(1-tilt*tilt)),Y,tilt);
+    q.waist=frame(q.center,belt,cross(q.hipB,belt),q.hipB);
+  }
   // In online footwork a trailing shoe can pass across the moving
   // hip while still marked as planted. At toe-off it is then moved
   // back to its lane in one tick. Let that shoe peel up and travel
@@ -14441,10 +14519,7 @@ const Athlete=(()=>{
     const dip=ease((t+.221)/.118)*(1-ease((t+.096)/.106));
     const push=ease((t+.103)/.112);
     const tilt=q.waist(1,0,0)[1]-q.center[1];
-    q.hipAngle=mix(q.hipAngle,1.116,.89*turn);
-    q.hipR=right(q.hipAngle);q.hipB=cross(q.hipR,Y);
-    const belt=mad(mul(q.hipR,Math.sqrt(1-tilt*tilt)),Y,tilt);
-    q.waist=frame(q.center,belt,cross(q.hipB,belt),q.hipB);
+    turnHips(q,mix(q.hipAngle,1.116,.89*turn),tilt);
     // Finish a small settling step before the two-foot push. A running
     // approach keeps its trailing foot. Never subtract the jump itself.
     const plant=turn*ease((t+.119)/.071)*(1-ease((speed-.72)/1.58))*(1-ease(M.air/.109));
@@ -14841,34 +14916,65 @@ const Athlete=(()=>{
     const a=mix(mix(.02,.26,late),start,tap),b=mix(.12,.08,tap),v=1/(1-(a+b)/2);
     return u<a?v*u*u/(2*a):u>1-b?1-v*(1-u)*(1-u)/(2*b):v*(u-a/2);
   }
+  // How long before the cork the loaded arm stands while a key is held.
+  function pause(x,stop){
+    return stop+.5*(x-stop+Math.hypot(x-stop,.007))-
+      .042*ease((.23-x)/.12)*ease((x-.046)/.058);
+  }
+  const remote=(game,p)=>game.network&&p!==game.you&&!p.bot&&!(game.replaying&&game.slot);
+  // The clock and the share of the stroke this screen shows for another
+  // person. The arm waits closer to the shuttle than a held key does, but
+  // not so close that it looks like a swing. When the news comes it starts
+  // from there at the usual speed and makes up the delay on the way down.
+  function join(link,chosen,sw,real,left){
+    const last=link.clock,step=link.step;
+    if(!sw){
+      const clock=-pause(left,.022);
+      return {clock:last==null?clock:clamp(clock,last-2*step,last+1.5*step),release:0};
+    }
+    // The end of a stroke this screen has already shown.
+    if(last==null&&real>.2)return {clock:real,release:1};
+    const from=last??Math.min(real,-.030),share=link.release||0;
+    if(!chosen)return {clock:Math.min(real,-.022),release:Math.min(1,share+step/.03)};
+    // Once the shuttle has gone, reach it within a frame and show the hit.
+    const pace=real>=0&&from<0?1.65:1.04+.9*ease((Math.abs(from)-.012)/.02);
+    let clock=clamp(real,from-2*step,from+step*pace);
+    if(from<0&&clock>0&&clock<.006)clock=0;
+    return {clock,release:clock>=0?1:mix(share,1,clamp((clock-from)/-from))};
+  }
   function smashSwing(q,p,game){
     const {plan,target,M}=q;
-    // Another person's key reaches this screen up to a whole wind-up late.
-    // Without the news there is nothing to swing with, and any guess is a
-    // phantom stroke when the key never goes up. Keep the short stroke for
-    // them, live and in the instant replay of the same frames. Films and
-    // spectators (a View with a slot) already know the whole swing.
+    // Another person's key reaches this screen up to a whole wind-up late,
+    // often after the shuttle has gone. Films and spectators (a View with a
+    // slot) already know the swing. A live screen needs `link`, its record of
+    // the last frame, to join the news to what it showed. Without one, keep
+    // the short stroke: the jump to the new pose would be too large.
     const film=game.replaying&&game.slot;
-    if(game.network&&p!==game.you&&!p.bot&&!film)return null;
+    const link=remote(game,p)?p.link:null;
+    if(!link&&remote(game,p))return null;
     if(!target||game.portrait||q.serve||q.service||!q.sw&&!plan)return null;
     // In a quick exchange the next smash loads while the last one ends.
-    const next=q.sw&&plan&&p.prep==='smash'&&q.tau>.25,fresh=next?ease((q.tau-.25)/.18):1;
-    const sw=next?null:q.sw,tau=next?game.age-plan.t:q.tau;
-    const chosen=sw?.kind==='smash',cue=sw?.showing||p.prep;
-    const left=plan?plan.t-game.age:0,since=sw?tau+(sw.wind||.1):0;
+    // Never draw the key another person holds: only the jump may tell it.
+    const next=!link&&q.sw&&plan&&p.prep==='smash'&&q.tau>.25,fresh=next?ease((q.tau-.25)/.18):1;
+    const sw=next?null:q.sw,real=next?game.age-plan.t:q.tau;
+    const chosen=sw?.kind==='smash',cue=link?null:sw?.showing||p.prep;
+    const left=plan?plan.t-game.age:0;
+    const joined=link&&join(link,chosen,sw,real,left);
+    const tau=joined&&chosen?joined.clock:real,since=sw?tau+(sw.wind||.1):0;
     // Only a smash jumps this high. Load the racket like a clear until
     // the jump itself has told the shot, so the arm never does it first.
     // The jump also outlives a cancelled key and reaches spectators.
     const jump=M.flight?.height??0,rise=M.flight?ease(film?(M.air-.2)/.15:M.air/.2):0;
     const told=ease((jump-.108)/.078)*rise;
-    const release=!sw?0:!plan||tau>=0?1:takeover(tau,sw.wind||.1,chosen?1:.75,.33,ease((.03-left-since)/.04));
+    const release=joined?joined.release:!sw?0:!plan||tau>=0?1:takeover(tau,sw.wind||.1,chosen?1:.75,.33,ease((.03-left-since)/.04));
     // A tap has no such wait: it goes straight into the stroke.
     // Spectators get no key, and a jump appears between two of their
     // pictures at once, so for them only the swing itself starts a tap.
-    const known=cue?+(cue==='smash'):film?chosen*ease(since/.06):
+    const known=cue?+(cue==='smash'):film||link?chosen*ease(since/.06):
       Math.max(+chosen,ease((jump-.108)/.02)*ease(M.air/.06));
     const quick=known*mix(1-ease((p.charge-.3)/.3),1,chosen?ease(since/.09):0)*ease((p.charge-.08)/.6);
-    const ready=(told+(1-told)*quick)*ease((left+.1)/.085);
+    // Another person may have hit already. Wait longer for the news.
+    const ready=(told+(1-told)*quick)*(link?ease((left+.26)/.1):ease((left+.1)/.085));
     // Judge the height by the plan until contact, then by the hit itself.
     // A late release meets the shuttle lower but is still the same swing.
     const tall=y=>ease((y-1.84)/.1);
@@ -14880,9 +14986,8 @@ const Athlete=(()=>{
     const part=mix(ready*high,chosen*hit,release);
     if(!part)return null;
     // Hold just short of the usual release until the key goes up.
-    const x=left+since;
-    const held=since-.040-.5*(x-.040+Math.hypot(x-.040,.007))+
-      .042*ease((.23-x)/.12)*ease((x-.046)/.058);
+    const x=joined?-joined.clock:left+since;
+    const held=joined?joined.clock:since-pause(x,.040);
     const enter=t=>ease((t+.299)/.126);
     // At the tape the hand has no room to go on past the shuttle.
     const tape=sw&&tau>0?1-ease((sw.point.z*q.s-.3)/.5):0;
@@ -14891,13 +14996,16 @@ const Athlete=(()=>{
     if(!w)return null;
     // A tap has less time than a loaded smash, so take a smaller backswing.
     // The charge at contact tells how long the arm had, before and after.
-    const spent=tau<0?p.charge-3.8*tau:p.charge+6*tau;
-    const full=sw?spent:cue?p.charge+3.8*Math.max(0,left):M.flight?3.8*Math.sqrt(jump/4.905):1;
+    const spent=real<0?p.charge-3.8*real:p.charge+6*real;
+    const full=sw&&(!link||!M.flight)?spent:cue?p.charge+3.8*Math.max(0,left):M.flight?3.8*Math.sqrt(jump/4.905):1;
     const loaded=ease((full-.66)/.12);
-    const force=mix(.47,1,sw?mix(ease((spent-.667)/.013),1,ease((tau-.05)/.06)):0);
+    // The body forgets the charge soon after the hit. By then a tap has
+    // caught up, and every smash comes down along the same path.
+    const same=sw?ease((tau-.034)/.072):0;
+    const force=mix(.47,1,sw?mix(ease((spent-.667)/.013),1,same):0);
     // How far the racket has come up from its low point behind the back.
     const low=.75*ease((x-.065)/.065)*loaded;
-    return {w,held,release,force,loaded:mix(.44,1,loaded),
+    return {w,joined,held,release,force,loaded:mix(.44,1,loaded),full:mix(loaded,1,same),heavy:M.flight?told*(1-ease((M.air-.7)/.25)):0,
       drop:w*mix(1-low,1,ease(release/.8))*mix(mix(.6,1,loaded),1,release*release),
       reach:w*mix(mix(1,.5,ease((x-.014)/.05)),1,release),
       back:game.shotRisk===true?(1-release)*ease((.125-x)/.05)*ease((x-.035)/.045):0,
@@ -14905,12 +15013,21 @@ const Athlete=(()=>{
       lag:mix(.65,.57,ease((x-.046)/.058))+.22*ease((x-.12)/.1),
       settled:.9*ease((.21-x)/.15)};
   }
+  // The hips have turned already. Carry that turn on through the chest and
+  // fold over the front leg, so the arm is pulled down by the body. Zero at
+  // the cork, and gone again before the racket is back at guard.
+  function unwindTrunk(q,w){
+    const {s,tau}=q,t=w*ease((tau-.008)/.082)*(1-ease((tau-.12)/.2));
+    if(!t)return;
+    shiftWeight(q,[-s*.02*t,-.022*t,-s*.03*t]);
+    turnChest(q,q.yaw-.2*t,unit(mad(mad(q.spine,[0,0,-s],.16*t),[-s,0,0],.06*t)));
+  }
   // Angle of the shaft around the contact. Its speed is highest at the
   // cork and falls away evenly on both sides, so the racket neither
   // arrives early nor stops on the shuttle.
-  function whip(t,force){
-    const speed=62*force;
-    return t<0?speed*.028*Math.tanh(t/.028):2.25*Math.tanh(speed*t/2.25);
+  function whip(t,force,full=1){
+    const speed=60*force,end=mix(2.65,2.85,full);
+    return t<0?speed*.028*Math.tanh(t/.028):end*Math.tanh(speed*t/end);
   }
   // Close to the tape a full follow-through would put the frame into the
   // net. Turn it across the body instead, well before the hand is low, so
@@ -14937,7 +15054,12 @@ const Athlete=(()=>{
       return [transport(0,goal[0],t,1,fit,s),
         transport(3,goal[1],t*mix(.93,1,ease(Math.abs(t)/.235)),mix(.58,1,ease(Math.abs(t)/.215)),fit,s)];
     };
-    const a=from&&at(held,from),b=to&&at(tau,to);
+    // The clear leaves the arm up in front. A loaded smash pulls it down
+    // sooner along the same path, at the same speed on the cork. After a
+    // jump the falling body adds its own pull and gives it back by landing.
+    const pull=tau>0?.007*swing.full*(1-(1+tau/.03)*Math.exp(-tau/.03))+
+      .015*swing.heavy*ease(tau/.06)*(1-ease((tau-.1)/.085)):0;
+    const a=from&&at(held,from),b=to&&at(tau+pull,to);
     let [upper,lower]=[0,1].map(i=>!a?b[i]:!b?a[i]:arc(a[i],b[i],release,X));
     // Leave the elbow behind until the shoulder has started to open.
     upper=unit(mad(upper,[0,0,s],.285*back));
@@ -14946,9 +15068,60 @@ const Athlete=(()=>{
     let base=shoulder;
     if(guess)base=lerp(shoulder,guess.origin,settled);
     if(goal&&tau<0)base=lerp(base,goal.origin,.8*release);
+    // News that came late: the feet have moved on, but the hand still
+    // passes the place where the shuttle was.
+    if(swing.joined&&goal&&tau>=0)base=lerp(base,goal.origin,1-ease(tau/.05));
     const line=sub(mad(mad(base,upper,.314),lower,.325),shoulder);
     const wrist=lerp(grip,mad(shoulder,line,Math.min(1,.638/len(line))),w);
     return {elbow:hinge(shoulder,wrist,.314,.325,lerp(aim(shoulder,elbow),upper,w)),grip:wrist};
+  }
+
+  // The computer's strokes are all known on this screen, but the next one may
+  // begin in the middle of the last. Its record stays outside the match,
+  // which is saved as plain data.
+  const recent=new WeakMap();
+  const before=(game,p)=>remote(game,p)?p.link:game.replaying?null:recent.get(p);
+  // The most of a gap to close now: at a fixed pace, or enough to be there
+  // when the shuttle comes, `left` seconds from now.
+  const enough=(gap,pace,{step,left})=>left?Math.max(pace,gap*Math.min(1,step/left)):pace;
+
+  // News that comes late, or a stroke that is taken back, may ask for a
+  // jump. Never move the arm faster than a player's own smash does.
+  function steady({s,shoulder},last,grip,elbow,shaft){
+    const near=(a,b,most)=>{
+      const d=sub(b,a),far=len(d);most=enough(far,most,last);
+      return far>most?mad(a,d,most/far):b;
+    };
+    const turn=(a,b,most)=>{
+      const angle=Math.acos(clamp(dot(a,b),-1,1));most=enough(angle,most,last);
+      return angle>most?arc(a,b,most/angle,[s,0,0]):b;
+    };
+    // A body that is set right by the server already carries the arm along.
+    const jolt=len(sub(shoulder,last.shoulder)),t=last.step*(1-.7*ease((jolt-.1)/.15));
+    const reach=sub(grip,shoulder);
+    const hand=near(last.grip,reach,12.2*t),bat=turn(last.shaft,shaft,54*t);
+    const pole=turn(last.elbow,aim(shoulder,elbow),36*t),wrist=add(shoulder,hand);
+    return {grip:wrist,elbow:hinge(shoulder,wrist,.314,.325,pole),shaftDir:bat,
+      loose:len(sub(hand,reach))>.002||dot(bat,shaft)<.9999};
+  }
+  // The same news turns the whole body at once. Let the hips and the chest
+  // open at the speed of a real swing and carry the shoulder along.
+  function steadyTrunk(q,last,loose){
+    const lift=sub(q.shoulder,q.chest(.204,.448,0)),{yaw,spine,hipAngle:hip}=q;
+    if(!loose||!last.spine)return {yaw,spine,hip,lift};
+    const t=last.step,near=(a,b,most)=>{most=enough(Math.abs(b-a),most,last);return a+clamp(b-a,-most,most)};
+    const angle=Math.acos(clamp(dot(last.spine,spine),-1,1)),d=sub(lift,last.lift),far=len(d);
+    const bend=enough(angle,7*t,last),rise=enough(far,1.6*t,last);
+    const now={yaw:near(last.yaw,yaw,15*t),hip:near(last.hip,hip,13*t),
+      spine:angle>bend?arc(last.spine,spine,bend/angle,X):spine,
+      lift:far>rise?mad(last.lift,d,rise/far):lift};
+    if(now.hip!==hip){
+      turnHips(q,now.hip);shiftWeight(q,[0,0,0]);
+    }
+    if(now.yaw!==yaw||now.spine!==spine)turnChest(q,now.yaw,now.spine);
+    q.shoulder=add(q.chest(.204,.448,0),now.lift);
+    now.loose=Math.abs(now.yaw-yaw)>.01||Math.abs(now.hip-hip)>.01||now.spine!==spine||now.lift!==lift;
+    return now;
   }
 
   // Grip tension is a short independent envelope around contact. Its
@@ -15023,7 +15196,17 @@ const Athlete=(()=>{
       q.tau-=clear*fast*.021*(1-Math.exp(-(t*t)/.003136))*(1-ease((t-.07)/.20));
     }
     const motion=clearMotion(q,p,game,clear);
-    const smashing=smashSwing(q,p,game);
+    const smashing=smashSwing(q,p,game),joined=smashing?.joined,late=joined&&q.sw?.kind==='smash'?q.tau-joined.clock:0;
+    q.tau-=late;
+    let shown=before(game,p),smash=!!smashing;
+    if(shown&&!remote(game,p)){
+      // Whoever is on this device has to be on the cork in time.
+      if(q.sw&&q.tau<shown.step)shown={...shown,left:Math.max(-q.tau,1e-4)};
+      smash||=q.sw?.kind==='smash';
+    }
+    const loose=!!shown&&(smash||shown.loose||shown.after);
+    const trunk=shown&&steadyTrunk(q,shown,loose);
+    if(smashing&&q.tau>0)unwindTrunk(q,smashing.w*mix(.8,1,smashing.heavy));
     q.firstPerson=firstPerson;
     if(game.portrait)portraitPose(q);
     const {s,me,M,sw,tau,step,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,yaw,hipAngle,center,feet,R,B,chest,shoulder}=q;
@@ -15115,8 +15298,8 @@ const Athlete=(()=>{
     const waiting={hand,dir:shaftDir};
     // The held pose keeps its own forecast after an early release.
     let guess,goal;
-    if(smashing?.release<1)guess=foresee(q,p,view,Math.max(0,plan.t-game.age),plan.b,shaft);
-    if(smashing&&sw&&tau<0)goal=foresee(q,p,view,-tau,sw.point,shaft);
+    if(smashing?.release<1&&plan)guess=foresee(q,p,view,Math.max(0,plan.t-game.age),plan.b,shaft);
+    if(smashing&&sw&&tau+late<0)goal=foresee(q,p,view,-tau-late,sw.point,shaft);
     if(game.portrait){
       hand=chest(.306,-.163,-.15);
       shaftDir=unit([.38,-.409,-.839]);
@@ -15132,6 +15315,7 @@ const Athlete=(()=>{
       const strikeHand=mad(aimPoint,hitDir,-shaft);
       contactPose=contact;contactHand=strikeHand;
       if(smashing)goal??={origin:contact.origin,hand:strikeHand,dir:hitDir};
+      if(smashing?.release<1)guess??=goal;
       const wind=sw.wind||.088;
       const before=clamp(-tau/wind);
       // A push finishes in front of the body. Start at the same
@@ -15235,14 +15419,16 @@ const Athlete=(()=>{
       }
     }
     if(smashing){
-      const {drop:w,held,release,force,loaded,lag,wait}=smashing;
+      const {drop:w,held,release,force,loaded,full,lag,wait}=smashing;
       // Leave the ready pose once, straight into the stroke.
       hand=lerp(hand,waiting.hand,wait);
       shaftDir=arc(shaftDir,waiting.dir,wait,side);
       const dir=!guess?goal.dir:goal?arc(guess.dir,goal.dir,release,side):guess.dir;
       const line=[-.24*s,-.28,-.93*s];
-      const tangent=unit(reject(contactLine?lerp(line,contactLine,release):line,dir));
-      const angle=mix(whip(held,loaded)*lag,whip(tau,force),release);
+      // Past the cork the head crosses in front and leaves by the other hip.
+      const across=tau>0?.7*ease(tau/.07):0;
+      const tangent=unit(reject(mad(contactLine?lerp(line,contactLine,release):line,side,-across),dir));
+      const angle=mix(whip(held,loaded)*lag,whip(tau,force,full),release);
       shaftDir=arc(shaftDir,mad(mul(dir,Math.cos(angle)),tangent,Math.sin(angle)),w,side);
     }
     // A last sideways step can take the head through the racket's path.
@@ -15277,6 +15463,13 @@ const Athlete=(()=>{
     let elbow=hinge(shoulder,grip,.314,.325,mad(rightPole,front,-.27*load-.18*jam));
     if(motion)({elbow,grip}=clearArm(q,motion,contactPose,contactHand,grip,elbow));
     if(smashing)({elbow,grip}=smashArm(q,smashing,guess,goal,grip,elbow));
+    let trail;
+    if(shown){
+      const held=loose&&shown.grip&&steady(q,shown,grip,elbow,shaftDir);
+      if(held)({grip,elbow,shaftDir}=held);
+      trail={...trunk,shoulder,grip:sub(grip,shoulder),elbow:aim(shoulder,elbow),shaft:shaftDir,
+        after:smash,loose:!!(held?.loose||trunk.loose),clock:joined?.clock,release:joined?.release};
+    }
     const thumbGrip=serve||service?1-ease((tau-.09)/.16):0;
     arm(1,shoulder,elbow,grip,shaftDir,undefined,thumbGrip,tension);
     const other=game.portrait?chest(-.187,.429,0):chest(-.204,.447,0);
@@ -15361,9 +15554,21 @@ const Athlete=(()=>{
     if(len(across)<.02)across=cross(shaftDir,Y);
     across=unit(add(mul(unit(across),Math.cos(pronation)),mul(unit(cross(shaftDir,across)),Math.sin(pronation))));
     const tip=racket(m,grip,shaftDir,across,p.outfit?.bat?.[2]??ink,p.outfit?.bat?.[1]??(me?0xcaff54:0xff9949),shaft,q);
-    return {tip,grip,head,shoulder,elbow,reach,center,feet,hipAngle,yaw,across,supportElbow,leftHand};
+    return {tip,grip,head,shoulder,elbow,reach,center,feet,hipAngle,yaw,across,supportElbow,leftHand,trail};
   }
-  return {draw,arc,portraitPose};
+  // Remember what this frame showed of everybody else, so the next one can
+  // go on from there. `seconds` is the time in the rally since that picture.
+  // Drawing itself only reads the record: a saved frame of another person
+  // carries its own copy and looks the same in the instant replay.
+  function follow(game,shown,seconds){
+    if(game.replaying)return;
+    for(const [i,p] of (game.doubles?game.roster:[game.you,game.ai]).entries()){
+      const mine=p===game.you,link=mine?null:{...game.phase==='play'&&seconds<.12&&shown?.[i]?.trail,step:seconds};
+      if(remote(game,p))p.link=link;
+      else if(!mine)recent.set(p,link);
+    }
+  }
+  return {draw,follow,arc,portraitPose};
 })();
 
 // Both cameras read the locally oriented court. The simulation, aiming
@@ -15534,7 +15739,10 @@ const CourtCameras=(()=>{
     const half=size*.5,side=size*(g.doubles?3.05:2.59)/13.4;
     const x=w-right-side-(cam.phone?22:36);
     const y=short&&!stage?top+(h-top-bottom)*.334:(h+top-bottom)*.5;
-    const scale=size/13.4;
+    const scale=size/13.4,pad=short?6:9,lid=cam.lid;
+    // Between points the court with the returns of the other side may lie over
+    // this place. One of them is enough, never two half hidden.
+    if(lid&&lid.left<x+side+pad&&lid.right>x-side-pad&&lid.top<y+half+pad&&lid.bottom>y-half-pad)return;
     // The map stays still; fade the ink as the string bed, hand or
     // cork passes it. Depth rejects a grip behind the camera.
     function hideAt(world,pad){
@@ -15550,7 +15758,6 @@ const CourtCameras=(()=>{
     const arm=Math.max(hideAt(mid,14),hideAt(pose?.elbow,13));
     c.save();c.translate(x,y);c.globalAlpha=1-.86*overlap;
     c.lineCap=c.lineJoin='round';
-    const pad=short?6:9;
     // Deepen the background only over a forearm. The racket and the
     // shuttle still take visual precedence over the small court.
     c.fillStyle='rgba(6,30,50,'+(.737+.16*arm).toFixed(3)+')';
@@ -16804,7 +17011,7 @@ const Visual=(()=>{
         }
       }
     }
-    if(!still)contactEffects(c,w,h,g,now,event,project,glow,ring,cam);
+    if(!still)contactEffects(c,w,h,g,now,event,project,ring,cam,poses);
     // Keep the actual contact readable over the glow and timing arcs.
     if(g.phase==='play'&&g.skirt)drawFlight(c,cam,project,g,Math.min(w,h));
   }
@@ -16836,16 +17043,47 @@ const Visual=(()=>{
     c.beginPath();c.arc(1,0,2.25,0,TAU);c.fillStyle='#ffdf62';c.fill();c.restore();
   }
 
-  function contactEffects(c,w,h,g,now,event,project,glow,ring,cam){
+  // The last stroke, and how long ago the racket on this screen made it.
+  // The arm of another person can reach the cork a little after the clock.
+  function stroke(g,poses){
+    if(g.phase!=='play'||!(g.age<.34))return {};
+    const i=g.doubles?g.roster.indexOf(g.athlete(g.hitter)):+(g.last!==1);
+    const p=g.doubles?g.roster[i]:i?g.ai:g.you;
+    return {p,sw:p?.swing,shown:poses?.[i]?.trail?.clock??g.age};
+  }
+  // Between people the word of the server comes well after the picture of a
+  // hit. The mark and the sound of a smash belong to that picture. This is
+  // the same event, with `shown`: negative until the strings are there.
+  function struck(g,poses){
+    if(!g.network||g.replaying)return null;
+    const {p,sw,shown}=stroke(g,poses);
+    if(sw?.kind!=='smash'||sw.drive||!(sw.time>=0)||!(sw.point?.y>=1.84))return null;
+    return {type:'hit',side:g.last,kind:'smash',shot:sw.shot,q:sw.q??.9,p:{...sw.point},rally:g.rally,
+      speed:Math.round(3.6*Math.hypot(...(sw.velocity||[0]))),grip:sw.hand>.5?'back':'fore',
+      jump:p.body?.hop>.14&&sw.point.y>2.14,...(g.doubles?{slot:p.slot}:{}),shown};
+  }
+  // A quiet line takes the picture back to the last hit and holds it there.
+  // The mark goes on from the first picture of that hit and ends on time.
+  const marks=new WeakMap();
+  function begun(g,hit,now){
+    const time=now-hit.shown*1.2,clock=g.clock-g.age,m=marks.get(g);
+    if(hit.shown<0)return time;
+    if(m?.rally===hit.rally&&m.side===hit.side&&Math.abs(m.clock-clock)<.3)return m.time=Math.min(m.time,time);
+    marks.set(g,{rally:hit.rally,side:hit.side,clock,time});
+    return time;
+  }
+  function contactEffects(c,w,h,g,now,event,project,ring,cam,poses){
     const b=g.ball;
     // Seekable impact accents. The contact belongs to the string bed,
     // not the current shuttle position. Keep the outgoing path open.
-    if(!event&&g.replaying&&g.phase==='play'&&g.age<.34){
-      const hitter=g.doubles?g.athlete(g.hitter):g.last===1?g.you:g.ai;
-      const sw=hitter?.swing;
+    if(!event&&g.replaying){
+      // A saved picture of somebody else may show the arm behind the clock.
+      const {sw,shown}=stroke(g,poses);
       if(sw?.point)event={type:'hit',p:sw.point,kind:sw.kind,side:g.last,rally:g.rally,
-        q:sw.power?.9:.68,time:now-g.age,drive:g.attack&&!sw.power};
+        q:sw.power?.9:.68,time:now-shown,drive:g.attack&&!sw.power};
     }
+    const hit=struck(g,poses);
+    if(hit)event={...hit,time:begun(g,hit,now)};
     if(event?.type!=='hit'||!event.p)return;
     if(cam.firstPerson&&cam.project(point(event.p))[2]<.14)return;
     const hard=(event.shot||event.kind)==='smash'&&!event.drive&&
@@ -16853,66 +17091,64 @@ const Visual=(()=>{
     const soft=(event.shot||event.kind)==='drop'||event.rally===1;
     const flat=event.drive&&!soft;
     const strong=event.q>=.8&&!event.floated;
-    const impact=strong&&(flat||hard);
     const progress=(now-event.time)/(flat?.16:hard?(strong?.27:.19):soft?.16:.22);
     if(!(progress>=0&&progress<1))return;
-    const [x,y]=project(point(event.p)),k=1-progress,expansion=1-k*k*k;
+    const [x,y]=project(point(event.p));
     const local=event.side===1||g.duo;
-    const size=(hard?1.19:soft?.62:.88)*(strong?1.07:.9)*(local?1:.68)*clamp(Math.min(w,h)/395,.78,1.22);
+    const size=(hard?1.19:soft?.7:.88)*(strong?1.07:.9)*(local?1:hard?.76:.68)*clamp(Math.min(w,h)/395,.78,1.22);
     const accent=hard?'#ff9b48':event.drive?'#68dfff':soft?'#7bfed8':'#ffdf56';
-    const r=(6+31*expansion)*size;
     // On the contact frame the shuttle is still exactly on the strings.
-    // Peek along its velocity so the gap already faces the flight direction.
-    const dest=b?project(mad(point(b),[b.vx||0,b.vy||0,b.vz||0],.012)):[x,y];
-    const leave=Math.atan2(dest[1]-y,dest[0]-x);
-    c.save();
-    c.globalAlpha=k*(local?1:.77);
-    c.lineCap='round';
-    glow(x,y,(28+33*k)*size,accent+(strong?'9e':'66'));
-    // A white-hot core at the contact for the first 30 ms, brighter on a
-    // clean sweet-spot strike. Timed from the event, so a seek redraws it.
-    const flash=(now-event.time)/.03;
-    if(flash>=0&&flash<1){
-      const sweet=event.q>=.8&&!event.floated;
-      glow(x,y,(sweet?17:13)*size,'rgba(255,253,236,'+((sweet?.95:.62)*(1-flash)).toFixed(3)+')');
+    // Peek along its velocity so the mark already faces the flight direction.
+    const way=[b?.vx||0,b?.vy||0,b?.vz||0],ahead=t=>project(mad(point(event.p),way,t));
+    const dest=ahead(.012),leave=Math.atan2(dest[1]-y,dest[0]-x);
+    // In the first picture of a hit the racket may be half a metre past it.
+    const arm=poses?.[g.doubles?g.roster.indexOf(g.athlete(event.slot??g.hitter)):+(event.side!==1)];
+    const away=arm?.tip?len(sub(arm.tip,point(event.p))):0;
+    const [near,far]=[.004,.03].map(ahead),edge=project(add(point(event.p),[0,.13,0]));
+    hitMark(c,{x,y,size,leave,accent,strong,reach:Math.hypot(far[0]-near[0],far[1]-near[1]),
+      rim:Math.hypot(edge[0]-x,edge[1]-y),power:hard?1:flat?.78:soft?.5:.6,
+      force:(strong?1:.72)*(local?1:hard?.9:.77),seconds:now-event.time,away,life:1-progress},ring);
+  }
+  // One mark for all strokes, from a tick to a crack. The racket turns
+  // through the cork here, so the light stands around the strings, not on
+  // them, for two frames at most. What stays points the way the shuttle went.
+  function hitMark(c,{x,y,size,leave,accent,strong,reach,rim,power,force,seconds,away,life},ring){
+    const spark=1-seconds/.033,mark=1-seconds/.1,u=Math.cos(leave),v=Math.sin(leave);
+    c.save();c.lineCap='round';
+    if(spark>0){
+      // Leaning ahead of the strings, unless the shuttle flies into the screen.
+      // The middle stays clear for as long as the racket head is there.
+      const gap=clamp(1-Math.max(seconds/.014,away/.17)),open=rim*.8*gap,R=Math.max((20+44*power)*size,rim*(1.15+.45*power));
+      const lean=Math.min(reach*.3,(R-open)*.5);
+      const light=c.createRadialGradient(x,y,open,x+u*lean,y+v*lean,R);
+      light.addColorStop(0,`rgba(255,251,230,${(.9-.76*gap).toFixed(2)})`);light.addColorStop(.09,'rgba(255,251,230,.9)');
+      light.addColorStop(.38,accent+'a0');light.addColorStop(1,accent+'00');
+      c.globalAlpha=force*(.34+.5*power)*spark**.7;c.fillStyle=light;
+      c.fillRect(x+u*lean-R,y+v*lean-R,R*2,R*2);
     }
-    const gap=flat?.94:.58;
-    ring(x,y,r,accent,(impact?3:2)*k+.55,leave+gap,leave+TAU-gap);
-    if(strong&&!soft)ring(x,y,r*.72,'#fffced',2*k+.2,leave+1.2,leave+4.74);
-    // Keep the first shuttle-length clear. Two tapered strokes open out
-    // behind a clean hit, then disappear within ~90 ms. No extra hit-stop.
-    if(impact&&progress<.36){
-      const f=progress/.36;
-      for(const side of [-1,1]){
-        const angle=leave+Math.PI+side*(flat?.39:.72),u=Math.cos(angle),v=Math.sin(angle);
-        const near=(6+16*f)*size,far=near+(hard?41:27)*size*(1-f*f),wide=(hard?3.6:2.3)*size*(1-f);
-        c.beginPath();c.moveTo(x+near*u-wide*v,y+near*v+wide*u);
-        c.lineTo(x+far*u,y+far*v);c.lineTo(x+near*u+wide*v,y+near*v-wide*u);
-        c.fillStyle='#fffced';c.fill();
+    // Tapered strokes along the first metres of the real flight. Their foot
+    // lets go of the strings and the point fades last.
+    const flight=Math.max(reach,(14+30*power)*size);
+    for(const [turn,share,ends] of power===1?[[-.3,.58,.066],[.3,.58,.066],[0,1,.1]]:[[0,1,.1]]){
+      const left=1-seconds/ends;if(left<=0)continue;
+      const U=Math.cos(leave+turn),V=Math.sin(leave+turn),rise=1-left*left,length=flight*share;
+      const foot=rim*.55+(3+.42*length*rise)*size**.5,tip=foot+length*(.55+.45*clamp(seconds/.02))*(.45+.55*left);
+      const wide=(1.1+4.5*power)*(strong?1:.75)*(turn?.62:1)*size*left;
+      c.globalAlpha=force*(.55+.45*power)*left**.6;
+      for(const [w,tone] of [[wide*1.45,accent+'d0'],[wide*.72,'#fffbe6']]){
+        c.beginPath();c.moveTo(x+foot*U-w*V,y+foot*V+w*U);
+        c.lineTo(x+tip*U,y+tip*V);c.lineTo(x+foot*U+w*V,y+foot*V-w*U);
+        c.fillStyle=tone;c.fill();
       }
     }
-    const count=impact?(hard?12:7):soft?4:strong?9:6;
-    for(let i=0;i<count;i++){
-      const angle=i*2.39996+.56;
-      const u=Math.cos(angle),v=Math.sin(angle);
-      if(u*Math.cos(leave)+v*Math.sin(leave)>Math.cos(gap))continue;
-      const d=(9+expansion*(34+13*Math.sin(i*36)))*size;
-      const length=(impact?(hard?26:19):strong?17:12)*k*size*(i%3===1?1.25:.73);
-      const width=(hard?3.1:2.35)*k*size;
-      c.beginPath();
-      c.moveTo(x+d*u-v*width,y+d*v+u*width);
-      c.lineTo(x+(d+length)*u,y+(d+length)*v);
-      c.lineTo(x+d*u+v*width,y+d*v-u*width);
-      c.fillStyle=i%3?accent:'#fffcea';c.fill();
-      if(hard&&strong&&i%3===1){
-        c.fillStyle='#fff5ac';
-        const drift=d+length+9*expansion;
-        c.fillRect(x+drift*u,y+drift*v+14*progress*progress,3*k+1,3*k+1);
-      }
-    }
+    // Thin arcs behind the strings, open towards the flight.
+    const r=Math.max(6*size,rim*1.1)+(9+27*power)*size*(1-life*life*life);
+    c.globalAlpha=force*(.24+.46*power)*life*life;
+    ring(x,y,r,accent,.8+1.9*power*life,leave+1.15,leave+TAU-1.15);
+    if(power===1&&strong)ring(x,y,r*.76,'#fffced',.8+life,leave+1.75,leave+TAU-1.75);
     c.restore();
   }
-  return {Director,fill,overlay};
+  return {Director,fill,overlay,struck};
 })();
 
 // One-shot instruments in memory, synthesized at 24 kHz. Audio randomness
@@ -17176,10 +17412,13 @@ const CourtFoley=(()=>{
     // A short push from the frame under the string snap. At 24 kHz
     // the two envelopes fall to 1/e in 3.2 and 8 ms respectively.
     // No second attack, delayed source or change to the mixer.
-    const saturation=smash?.79:.82;
+    const saturation=smash?1.6:.82;
     let snap=smash?(sweet?2.6:1.05):0;
     let pop=smash?(sweet?3.89:1.05):0;
-    let low=0,env=1,peak=0,power=0;
+    // The strings crack first: more air above 4 kHz and a harder push, both
+    // down to 1/e in 2.8 ms. What follows steps back to leave them room.
+    let crack=smash?(sweet?1.8:.5):0,push=smash?(sweet?1.1:.47):0;
+    let low=0,env=1,peak=0,power=0,v1=0,v2=0;
     let x1=0,x2=0,y1=0,y2=0,m1=0,m2=0;
     for(let i=0;i<out.length;i++){
       const v=head[i]+bank[4]*(body[i]||0)+resonance*frame[i];
@@ -17194,6 +17433,10 @@ const CourtFoley=(()=>{
         coloured+=snap*band;snap*=.9948;
         coloured+=pop*(.71*coloured+1.96*bodyTone+frame[i]*.62);
         pop*=.9871;
+        coloured+=crack*(v-2*v1+v2);v2=v1;v1=v;crack*=.985;
+        coloured*=1+push;push*=.985;
+        const t=(i-90)/300,back=Math.min(1,Math.max(0,(i-72)/200));
+        coloured*=(1-.45*back)*(t>0&&t<1?1-.25*Math.sin(Math.PI*t)**2:1);
         // Restore the recorded ring as the impact falls away (13–28 ms).
         coloured*=1+(sweet?.21:.075)*Math.min(1,Math.max(0,(i-315)/360));
       }
@@ -17203,7 +17446,7 @@ const CourtFoley=(()=>{
       if(i<480)power+=x*x;
     }
     // Balance the first 20 ms across takes with the same peak ceiling.
-    const rms=smash?(sweet?.365:.273):[.195,.254,.293][grade];
+    const rms=smash?(sweet?.44:.31):[.195,.254,.293][grade];
     const gain=Math.min(.92/Math.max(.001,peak),rms/Math.sqrt(power/480+.000001));
     for(let i=0;i<out.length;i++)out[i]*=gain;
     return out;
@@ -17356,7 +17599,7 @@ class Sound {
   constructor(){
     this.enabled=true;this.venue=0;this.intensity=0;
     this.notes=new Set();this.effects=new Set();this.swings=new Set();this.contacts=new WeakMap();this.swishes=new WeakSet();
-    this.onlineCues=new WeakMap();
+    this.onlineCues=new WeakMap();this.struck=[];
     this.duo=false;this.stepAt=this.skidAt=-Infinity;
     this.channels={music:true,crowd:true};
     this.levels={music:.49,effects:.93,crowd:.73};
@@ -17630,6 +17873,18 @@ class Sound {
     const family=this.foley&&k===2&&e.drive?4:k;
     const variant=h%3,full=grade===1&&!variant?'hit'+family:'hit'+family+grade+variant;
     return {k,grade,key:this.foley||this.samples[full]?full:'hit'+k,jitter:((h>>>8&1023)/1023*2-1)*.015};
+  }
+  // One smash, one sound. The picture of the hit and the word of the server
+  // both ask here, and the first one is heard. `clock` is when it was hit and
+  // decides alone: a quiet line can hold the picture on a hit for seconds.
+  heard(e,clock,now,near=.3){
+    return this.struck.find(h=>h.rally===e.rally&&h.side===e.side&&
+      (clock==null||h.clock==null?now-h.now<1.5:Math.abs(h.clock-clock)<near));
+  }
+  first(e,clock,now){
+    if(this.heard(e,clock,now))return null;
+    this.struck=[{rally:e.rally,side:e.side,clock,now},...this.struck.slice(0,3)];
+    return this.struck[0];
   }
   // Fade this side's whoosh just before the contact transient.
   hush(side){
@@ -18113,18 +18368,21 @@ const ReturnCoach=(()=>{
       super(serves.map(([service,course],i)=>({service,course,number:i+1,name:shots[service]})));
     }
   }
-  // Top-down singles court. Clip only at the SVG edge, outside the actual
-  // boundary, so in/out calls are never snapped onto a painted line.
+  // Top-down court with the viewer at the bottom, 10 units to a metre.
+  const place=p=>[38+p.x*10,76+p.z*10];
+  // `top` leaves out part of the far half.
+  const surface=(marks,top=0)=>'<svg viewBox="0 '+top+' 76 '+(152-top)+'" aria-hidden="true" focusable="false">'+
+    '<rect x="7.5" y="9" width="61" height="134" rx="1" fill="#136361"/>'+
+    '<path stroke="#c1f6ec" stroke-width="1.4" d="M7.5 9h61v134h-61z M12.1 9v134M63.9 9v134M38 9v47.2m0 39.6V143M7.5 56.2h61M7.5 95.8h61M7.5 16.6h61M7.5 135.4h61"/>'+
+    '<path d="M4 76h68" stroke="white" stroke-width="3"/>'+marks+'</svg>';
+  // Clip only at the SVG edge, outside the actual boundary, so in/out
+  // calls are never snapped onto a painted line.
   function court(point){
-    const pixels=point.path.map(p=>[38+p.x*10,76+p.z*10].map(v=>v.toFixed(2)));
+    const pixels=point.path.map(p=>place(p).map(v=>v.toFixed(2)));
     const end=pixels.at(-1),start=pixels.at(-2);
     const line=start?'<path d="M'+start.join(' ')+' L'+end.join(' ')+'" stroke="#ffe077" stroke-width="2.6"/>':'';
-    return '<svg viewBox="0 0 76 152" aria-hidden="true" focusable="false">'+
-      '<rect x="7.5" y="9" width="61" height="134" rx="1" fill="#136361"/>'+
-      '<path stroke="#c1f6ec" stroke-width="1.4" d="M7.5 9h61v134h-61z M12.1 9v134M63.9 9v134M38 9v47.2m0 39.6V143M7.5 56.2h61M7.5 95.8h61M7.5 16.6h61M7.5 135.4h61"/>'+
-      '<path d="M4 76h68" stroke="white" stroke-width="3"/>'+
-      '<polyline points="'+pixels.slice(0,-1).join(' ')+'" fill="none" stroke="#b2fff4" stroke-dasharray="3 4" opacity=".78" stroke-width="1.7"/>'+
-      line+'<circle cx="'+end[0]+'" cy="'+end[1]+'" r="4.7" fill="#ffe077" stroke="#132538" stroke-width="2"/></svg>';
+    return surface('<polyline points="'+pixels.slice(0,-1).join(' ')+'" fill="none" stroke="#b2fff4" stroke-dasharray="3 4" opacity=".78" stroke-width="1.7"/>'+
+      line+'<circle cx="'+end[0]+'" cy="'+end[1]+'" r="4.7" fill="#ffe077" stroke="#132538" stroke-width="2"/>');
   }
   // Take one snapshot at the opponent's contact. Never steer, select a
   // shot or change the predicted flight on behalf of the player.
@@ -18147,9 +18405,131 @@ const ReturnCoach=(()=>{
       return true;
     }
   }
-  return {Book,Series,Warmup,direction,court,label,DropCue};
+  return {Book,Series,Warmup,direction,court,surface,place,label,DropCue};
 })();
 if(typeof module!=='undefined')module.exports=ReturnCoach;
+
+// Where the other side sent its last three returns, on one small court
+// between points. It listens to the contacts this screen already plays.
+// Nothing here is written to a match, a recording, a message or the profile.
+const ReturnMap=(()=>{
+  'use strict';
+  const Coach=typeof ReturnCoach==='undefined'?require('./coach.js'):ReturnCoach;
+  const count=3,back=6.7,cork=.019,half=doubles=>doubles?3.05:2.59;
+  // Where this flight reaches the floor when nobody meets it.
+  function landing({path,land}){
+    const a=path.at(-1),t=Math.min(1,Math.max(0,(a.y-cork)/(a.y-land.y)));
+    return {x:a.x+(land.x-a.x)*t,z:a.z+(land.z-a.z)*t};
+  }
+  // Court coordinates, so a spectator can change ends without losing or
+  // mirroring anything. `seat` is the end the viewer stands at, 1 or -1.
+  class Log{
+    constructor(){this.clear()}
+    clear(){this.sent={near:[],far:[]};this.open=this.last=null}
+    record(e,g,seat=1){
+      const point=e.type==='point',rally=e.rally;
+      // A clip of the tape changes a stroke on its way. Only its end counts.
+      if(e.type==='tape'&&this.open&&this.last.rally===rally)this.open.land=null;
+      if(!point&&e.type!=='hit')return;
+      // An event without a place is a gap too, and never an error.
+      if(!Number.isFinite(e.p?.x+e.p?.z)){this.clear();return}
+      const last=this.last,round=g.rounds-Number(g.phase==='point');
+      // A seat that comes back during a point hears about it a second time.
+      if(point&&last?.over&&last.round===round)return;
+      const returned=!point&&rally>1,flight=rally===g.rally&&g.flight;
+      // After a gap the latest three are unknown. Start again, never guess.
+      if(!last||(last.over?point||rally!==1||round!==last.round+1:round!==last.round||rally!==last.rally+Number(!point))||returned&&!flight)
+        this.clear();
+      const court=q=>({x:q.x*seat,z:q.z*seat}),p=court(e.p),shot=this.open;
+      // It counts once it is over the net. One that fell shows that spot. One
+      // that was met shows where it was going, because a smash taken at the
+      // net was still sent deep.
+      if(shot&&p.z*shot.side<0){
+        const list=this.sent[shot.side>0?'near':'far'],aimed=!point&&shot.land;
+        list.push({round,from:shot.from,to:aimed||p,met:aimed?p:null});if(list.length>count)list.shift();
+      }
+      this.open=returned&&flight?{side:Math.sign(e.side)*seat,from:p,land:court(landing(flight))}:null;
+      this.last={round,rally,over:point};
+    }
+    // Oldest first, in court coordinates. Null until three are known, and
+    // unless the point heard last is the one just played and had a return in
+    // it. After an ace the older three would only contradict the last ball.
+    recent(seat,rounds){
+      const list=this.sent[seat>0?'far':'near'],{last}=this;
+      return last?.over&&last.round+1===rounds&&list.length===count&&list[count-1].round===last.round?list:null;
+    }
+  }
+  const view=(shots,seat)=>shots.map(s=>{
+    const turn=p=>p&&{x:p.x*seat,z:p.z*seat};
+    return {from:turn(s.from),to:turn(s.to),met:turn(s.met)};
+  });
+  // Thirds of the viewer's own half, along and across.
+  function place({x,z},doubles){
+    const w=half(doubles)/3;
+    return [x<-w?'왼쪽':x>w?'오른쪽':'',z<back/3?'앞':z>back*2/3?'뒤':''];
+  }
+  const word=([side,depth])=>side&&depth?side+' '+depth:side||(depth?depth+'쪽':'가운데');
+  // Say something only when all three agree. The style sheet counts them in
+  // front of this wherever there is the width for it.
+  function trend(shots,doubles){
+    const at=shots.map(s=>place(s.to,doubles)),same=i=>at.every(a=>a[i]===at[0][i])?at[0][i]:'';
+    const both=[same(0),same(1)];
+    return both[0]||both[1]?'모두 '+word(both):'';
+  }
+  const label=(shots,doubles,who='상대')=>who+'의 최근 리턴 세 번이 향한 곳, 오래된 순서로 '+shots.map(s=>word(place(s.to,doubles))).join(', ');
+  // The tip of the arrow is the spot. A long one is cut on its own line at
+  // the edge of the drawing, outside the court, so it keeps its direction.
+  // Only the viewer's half matters. The far one stops just behind the net.
+  // Past the racket that met it the line is dotted: the rest never flew.
+  const top=48;
+  function arrow({from,to,met},age){
+    const [ax,ay]=Coach.place(from),end=Coach.place(to);
+    let t=1;
+    for(const [a,b,max] of [[ax,end[0],76],[ay,end[1],152]])
+      if(b<3)t=Math.min(t,(3-a)/(b-a));else if(b>max-3)t=Math.min(t,(max-3-a)/(b-a));
+    const dx=(end[0]-ax)*t,dy=(end[1]-ay)*t,l=Math.hypot(dx,dy)||1,x=ax+dx,y=ay+dy,ux=dx/l,uy=dy/l;
+    const n=v=>v.toFixed(2),head=age?8:11,wide=age?4.4:6.2,bx=x-ux*head,by=y-uy*head;
+    // A net shot may be shorter than its own head. Then the head is all.
+    const short=l<=head,reach=short?0:l-head,[mx,my]=met?Coach.place(met):end;
+    const flown=met?Math.min(reach,Math.max(0,(mx-ax)*ux+(my-ay)*uy)):reach;
+    const line='M'+n(ax)+' '+n(ay)+' L'+n(ax+ux*flown)+' '+n(ay+uy*flown),
+      rest=reach-flown>3?'M'+n(ax+ux*(flown+3))+' '+n(ay+uy*(flown+3))+' L'+n(bx)+' '+n(by):'',
+      tip='M'+n(x)+' '+n(y)+' L'+n(bx-uy*wide)+' '+n(by+ux*wide)+' L'+n(bx+uy*wide)+' '+n(by-ux*wide)+'z';
+    const dash=rest&&'<path d="'+rest+'" stroke="#ffc2ab" stroke-width="'+(age?2:3)+'" stroke-dasharray="2.4 2.6"/>';
+    const edge=age?'':'<path d="'+line+'" stroke="#0d2b36" stroke-width="7"/><path d="'+tip+'" stroke="#0d2b36" stroke-width="3.4" stroke-linejoin="round"/>';
+    return '<g opacity="'+[1,.7,.42][age]+'">'+edge+dash+'<path d="'+line+'" stroke="#ffc2ab" stroke-width="'+(age?2.8:4.2)+'"/><path d="'+tip+'" fill="#ffc2ab"/></g>';
+  }
+  const picture=shots=>Coach.surface(shots.map((s,i)=>arrow(s,count-1-i)).join(''),top);
+  // One court for the match, the stand and the replay. It moves to the
+  // screen in use, and is redrawn only when there is something new on it.
+  function mount({$,text,show}){
+    const el=$('#returnMap');
+    let owner,drawn,end;
+    return {
+      on:true,
+      hide(){show(el,false)},
+      // Tells the first-person view which part of the picture is taken.
+      over(cam){if(cam.firstPerson)cam.lid=el.hidden?null:el.getBoundingClientRect()},
+      sync(host,log,g,seat=1,allowed=true,who='상대'){
+        const shots=this.on&&allowed&&!g.duo&&!g.done&&(g.phase==='point'||g.phase==='ready')&&log.recent(seat,g.rounds);
+        show(el,shots);
+        if(!shots)return false;
+        if(owner!==host){owner=host;host.append(el)}
+        if(drawn!==shots[count-1]||end!==seat){
+          drawn=shots[count-1];end=seat;
+          const mine=view(shots,seat);
+          $('#returnCourt').innerHTML=picture(mine);
+          $('#returnCourt').setAttribute('aria-label',label(mine,g.doubles,who));
+          text($('#returnWho'),who+' 최근 리턴');
+          text($('#returnTrend'),trend(mine,g.doubles));
+        }
+        return true;
+      }
+    };
+  }
+  return {Log,view,trend,label,picture,mount};
+})();
+if(typeof module!=='undefined')module.exports=ReturnMap;
 
 // Derived views of a saved match. Never write back to a film or to a live court.
 const MatchMoments=(()=>{
@@ -18315,7 +18695,7 @@ const MatchAlbum=(()=>{
     const button=node('button','fineButton '+extra,label);
     button.onclick=fn;return button;
   }
-  function mount({$,text,show,start,stop,paint,getVenue,notify,sound,autoSave,pointIndex,canTrain,train}){
+  function mount({$,text,show,start,stop,paint,getVenue,notify,sound,autoSave,pointIndex,canTrain,train,returnMap}){
     const bookmark=$('#bookmark'),saveGame=$('#saveGame'),status=$('#saveStatus');
     const saved=$('#savedList'),notice=$('#savedNotice'),table=$('#matchLines');
     let marks,lines,side,current,offline,last,tooLong,interrupted=false,revision=0;
@@ -18775,6 +19155,7 @@ const MatchAlbum=(()=>{
       text(loop,on?'반복 중':'한 점 반복');
     }
     loop.onclick=()=>repeat(!looping);
+    const returns=new ReturnMap.Log();
     let player,view,camera,running=false,cursor=0,order,position,starsOnly,offsets,buttons,demo,partial,filmSide,missing;
     const lastInList=()=>position===order.length-1;
     const segment=()=>offsets[position+1]-offsets[position];
@@ -18795,7 +19176,7 @@ const MatchAlbum=(()=>{
     function scoreOnly(){
       // Keep chapter navigation alive, even when the very first point is
       // unreadable. Never paint the previous point under a different score.
-      missing=true;seeking=dirty=false;play(false);
+      missing=true;seeking=dirty=false;play(false);returnMap.hide();
       playButton.disabled=retry.disabled=clutch.disabled=loop.disabled=true;
       $('#matchViewer').classList.add('scoreOnly');
       const i=order[position],line=player.points[i].line;
@@ -18841,7 +19222,7 @@ const MatchAlbum=(()=>{
         view.humans=humans;view.guide=false;view.replaying=true;
         view.names=humans?.map((s,i)=>s===data.side?'나':'선수 '+(i+1));
       }
-      player=film;offsets=[0];buttons=[];demo=!!meta.example;
+      player=film;offsets=[0];buttons=[];demo=!!meta.example;returns.clear();
       point.replaceChildren();strip.replaceChildren();
       order.forEach(i=>{
         const {line}=player.points[i],dataLine=facts(line),star=meta.marks.includes(i);
@@ -18861,7 +19242,7 @@ const MatchAlbum=(()=>{
     }
     function close(){
       show($('#matchViewer'),false);
-      source=player=view=camera=null;running=false;stop();
+      source=player=view=camera=null;running=false;returnMap.hide();stop();
     }
     $('#leaveMatchFilm').onclick=close;
     point.onchange=()=>select(Number(point.value));
@@ -18898,6 +19279,7 @@ const MatchAlbum=(()=>{
         if(seeking){player.seek(player.atMs(cursor));seeking=false}
         const advancing=running;
         const audible=e=>{
+          returns.record(e,player.g);
           if(e.type==='hit'||e.type==='tape'||e.type==='point'&&e.detail)
             sound(player.local?e:Netplay.event(e,view.slot));
         };
@@ -18923,6 +19305,7 @@ const MatchAlbum=(()=>{
         // Keep display-only options off the simulated match.
         if(player.local)view=Object.assign(Object.create(g),{guide:false,replaying:true});
         else view.project(g,g);
+        returnMap.sync($('#matchViewer'),returns,view,player.local?1:view.seat);
         if(view.phase==='point'){
           const result=view.end.winner===1?'득점':'실점';
           const why=view.end.reason+(view.end.detail?' · '+view.end.detail:'');
@@ -19483,6 +19866,9 @@ const Spectator=(()=>{
       // Reuse the framing path through the descent, just like a seat.
       if(g.phase==='play'&&g.ball)g.flight=q.length&&prev.g.rally===g.rally&&prev.g.rounds===g.rounds&&prev.g.flight||
         R.predict(g.ball);
+      // Which stroke clipped the tape. The ripple starts at .21 s, so one
+      // older than this stroke belongs to the stroke before it.
+      if(g.graze>0&&g.phase==='play')g.clipped=g.rally-Number(.21-g.graze>g.age);
       q.push({g,tick:m.tick,epoch:m.epoch,wait:m.wait,ms});
       if(q.length>20)q.shift();
     }
@@ -19500,10 +19886,11 @@ const Spectator=(()=>{
       return {g,wait:a.wait,epoch:a.epoch};
     }
   }
-  function mount({$,text,show,playSound}){
+  function mount({$,text,show,playSound,returnMap}){
     const panel=$('#spectator'),swap=$('#watchSwap'),angle=$('#watchAngle');
     const lenses=['standard','close','tactical','high','first'],labels=['표준','근접','전술','높게','1인칭'];
     let stream,looks,cam,view,side,previous,lastHit,viewport,announced;
+    const returns=new ReturnMap.Log();
     function setSide(s){
       side=s;
       view=new N.View(s,s===-1&&!stream.doubles?[...looks].reverse():looks);
@@ -19526,7 +19913,7 @@ const Spectator=(()=>{
         for(const [key,,choices] of Club.wardrobe)look[key]??=choices[0];
         return look;
       });
-      cam=new Visual.Director();previous=lastHit=viewport=null;announced=false;
+      cam=new Visual.Director();previous=lastHit=viewport=null;announced=false;returns.clear();
       text(angle,labels[0]);text($('#watchPhase'),'코트 연결 중');
       show(panel,true);
     }
@@ -19554,16 +19941,19 @@ const Spectator=(()=>{
       view.project(g,g);
       const identity=epoch+'/'+g.rounds+'/'+g.rally;
       if(previous!==identity)lastHit=null;
+      if(g.clipped)returns.record({type:'tape',rally:g.clipped},view,side);
       if(previous&&previous!==identity&&g.phase==='play'&&g.rally>0&&g.age<.15){
         const a=view.doubles?view.athlete(view.hitter):view.last>0?view.you:view.ai,s=a.swing;
         if(s){
           lastHit={type:'hit',side:view.last,kind:s.kind,shot:s.shot,p:s.point,time:view.clock-view.age,
             drive:s.drive,push:s.push,block:s.block,
             q:s.q,speed:Math.round(3.6*Math.hypot(...(s.velocity||[0]))),rally:view.rally};
-          playSound(lastHit);
+          playSound(lastHit);returns.record(lastHit,view,side);
         }
       }
       previous=identity;
+      if(view.phase==='point'&&view.ball)returns.record({type:'point',rally:view.rally,p:view.ball},view,side);
+      returnMap.sync(panel,returns,view,side,!wait,side===1?'B팀':'A팀');
       text($('#watchUs'),String(view.scores[0]));text($('#watchThem'),String(view.scores[1]));
       text($('#watchGoal'),R.targetOf(view)+'점');
       text($('#watchPhase'),status(view,wait));
@@ -19573,12 +19963,13 @@ const Spectator=(()=>{
       }
       const camera=cam.view(view,width/height,dt);
       if(light)camera.still=true;
+      returnMap.over(camera);
       const {o,poses}=Visual.fill(scene,view,camera,view.clock);
       renderer.render(scene,camera,view.clock,Shape.point(view.you),Shape.point(view.ai),o);
       Visual.overlay(ctx,width,height,view,camera,view.clock,lastHit,director.lowMotion||light,poses,false);
       return view.phase==='play'?camera.project(o):null;
     }
-    function stop(){stream=view=cam=looks=viewport=null;show(panel,false)}
+    function stop(){stream=view=cam=looks=viewport=null;returnMap.hide();show(panel,false)}
     // "court" is the match as last drawn, or nothing before the first picture.
     return {start,receive,draw,stop,get court(){return previous?view:null}};
   }
@@ -20492,11 +20883,13 @@ const CourtUI=(()=>{
   const autoRunning=()=>game.autoAll===true||game.autoPair===true||game.format==='single'&&!game.network&&game.autoMove;
   const reserved=()=>game!==offline&&practice?.home?practice.reserve??reservation:reservation;
   const assisted=()=>reserved()&&!autoRunning()&&!game.doubles&&!game.duo&&!game.network;
-  let mode='',canHit=false,now=0,lastEvent,gradeUntil=0,freeze=0,needsRedraw=false;
+  let mode='',canHit=false,now=0,lastEvent,drawn=null,lapse=0,gradeUntil=0,freeze=0,needsRedraw=false;
   Prints.faces?.addEventListener('load',()=>{needsRedraw=true},{once:true});
   const labels={clear:'클리어',smash:'스매시',drop:'드롭',short:'쇼트 서브',serve:'롱 서브'};
   const review=new PointReview(),replay=new Highlight(),film=$('#film'),timeline=$('#timeline');
   const dropCue=new ReturnCoach.DropCue();
+  // Two memories, so an online match never mixes with a paused solo one.
+  const returnMap=ReturnMap.mount({$,text,show}),soloReturns=new ReturnMap.Log(),netReturns=new ReturnMap.Log();
   let practice=null,waitingFeed=false,book=new ReturnCoach.Book(),selectedPoint=-1;
   const betweenPoints=()=>!mode&&!practice&&game===offline&&game.format==='single'&&
     (game.phase==='point'||game.phase==='ready');
@@ -20692,14 +21085,45 @@ const CourtUI=(()=>{
     if(series.first)text($('#warmRecord'),'첫 시도 '+series.first.filter(Boolean).length+
       '/'+marks.length+'  ·  재도전으로 '+marks.filter(m=>m==='fixed').length+'개 만회');
   }
+  function buzz(){
+    if(touch.matches&&!director.lowMotion){
+      try{window.navigator?.vibrate?.(12)}catch{}
+    }
+  }
+  function lean(smash){
+    if(!director.transitions)return;
+    director.kick=smash?.079:.046;
+    // A short sideways push along the outgoing shuttle.
+    director.thrust(game.ball?.vx,smash?.0045:.003);
+  }
+  // Between people a smash is heard and felt with the racket on this screen,
+  // not a round trip later. The word of the server for it then stays silent.
+  function strike(poses){
+    const e=Visual.struck(game,poses);
+    if(!e||e.shown<0||!audio.first(e,game.clock-game.age,now))return;
+    playSound(e);
+    if((e.slot??e.side)!==1)return;
+    buzz();
+    if(!light&&!director.lowMotion)lean(true);
+  }
   function event(e,restored=false){
+    const smash=e.type==='hit'&&(e.shot||e.kind)==='smash'&&!e.drive&&e.p.y>1.7;
+    let felt=null;
+    if(!restored&&e.type==='hit'&&game.network){
+      // The server may have moved the hit of a late key, by up to the fall of
+      // the shuttle and too low for a smash. It was heard with its picture.
+      const clock=game.rally===e.rally?game.clock-game.age:null;
+      felt=audio.heard(e,clock,now,.5);
+      if(smash&&!felt)audio.first(e,clock,now);
+    }
     if(!restored){
       if(e.type==='miss'){
         const actor=e.slot?game.athlete(e.slot):game.receiver;
         playSound({...e,actor,swing:actor.swing,rally:game.rally});
-      }else playSound(e);
-      e.time=now;lastEvent=e;
+      }else if(!felt)playSound(e);
+      e.time=felt?felt.now:now;lastEvent=e;
     }
+    if(!practice)(game===offline?soloReturns:netReturns).record(e,game);
     if(game===offline){
       filmLog.contact(e);
       dropCue.contact(game,e);
@@ -20726,18 +21150,11 @@ const CourtUI=(()=>{
       lessonStep=Math.max(lessonStep,e.rally===1?1:2);
     if(e.type==='hit'){
       const mine=game.duo||(e.slot??e.side)===1;
-      if(mine&&touch.matches&&!director.lowMotion){
-        try{window.navigator?.vibrate?.(12)}catch{}
-      }
-      const smash=(e.shot||e.kind)==='smash'&&!e.drive&&e.p.y>1.7;
+      if(mine&&!felt)buzz();
       const clear=game.clearFlight&&(e.shot||e.kind)==='clear';
       if(!light&&!director.lowMotion&&e.rally>1&&!clear&&(smash||e.speed>=180)){
         // A receiver must see the first frames of a fast return.
-        if(mine&&director.transitions){
-          director.kick=smash?.079:.046;
-          // A short sideways push along the outgoing shuttle.
-          director.thrust(game.ball?.vx,smash?.0045:.003);
-        }
+        if(mine&&!felt)lean(smash);
         freeze=mine&&!friend.active?(smash?.030:.021):0;
         needsRedraw=true;
       }
@@ -21010,6 +21427,7 @@ const CourtUI=(()=>{
     text($('#moveOption small'),game.soloPair?'1인 복식 · 내 차례에 코스와 타격은 직접':'단식 · 코스 선택과 타격은 직접');
     show($('#teamOptionLocal'),game.doubles&&!practice);
     show($('#difficulty'),!practice&&!game.tour&&!game.duo);
+    show($('#returnOption'),!game.duo);
     show($('#venueOption'),!practice&&!game.tour);
     const guide=mode==='help',end=mode==='over',mix=mode==='mix';
     const history=end&&game===offline&&game.format==='single'&&book.points.length;
@@ -21312,7 +21730,7 @@ const CourtUI=(()=>{
   const personal=$('#personal'),exitOnline=$('#exitOnline');
   let netGuide=saved.netGuide!==false,confirmExit=false,exitHome=false;
   const prefControls=[
-    ['Camera','viewSwitch'],['Still','still'],['Lite','lite'],['Master','master'],
+    ['Camera','viewSwitch'],['Still','still'],['Lite','lite'],['Returns','returnMarks'],['Master','master'],
     ['Venue','sceneChoice'],['Track','track'],['MusicOn','musicOn'],['CrowdOn','crowdOn'],
     ['Music','music'],['Crowd','crowd'],['Effects','effects']
   ];
@@ -21407,7 +21825,7 @@ const CourtUI=(()=>{
   $('#keepRecent').checked=saved.keepRecent!==false;
   $('#keepRecent').onchange=e=>save({keepRecent:e.target.checked});
   const album=MatchAlbum.mount({
-    $,text,show,getVenue:()=>venue,notify:msg=>friend.flash(msg),sound:playSound,
+    $,text,show,getVenue:()=>venue,notify:msg=>friend.flash(msg),sound:playSound,returnMap,
     canTrain:()=>!friend.active&&!practice&&!parked,
     train(item){
       tryFeed(item);practice.archive=item.number;practice.slow=true;
@@ -21431,6 +21849,7 @@ const CourtUI=(()=>{
       const top=Math.min(.14,48/height);
       stageCamera(camDirector,top,bottom,view);
       const cam=Shape.frameInset(camDirector.view(view,width/height,dt),top,bottom);
+      returnMap.over(cam);
       const {o,poses}=Visual.fill(scene,view,cam,view.clock);
       renderer.render(scene,cam,view.clock,Shape.point(view.you),Shape.point(view.ai),o);
       Visual.overlay(ctx,width,height,view,cam,view.clock,hit,director.lowMotion||light,poses,false);
@@ -21639,7 +22058,7 @@ const CourtUI=(()=>{
     return x>=rect.left-sides&&x<=rect.right+sides&&y>=rect.top-above&&y<=rect.bottom+below;
   }
   function keepCorkVisible(el,position){el.classList.toggle('corkBehind',near(el,position,19,21))}
-  const spectator=Spectator.mount({$,text,show,playSound});
+  const spectator=Spectator.mount({$,text,show,playSound,returnMap});
   const friend=Friend.lobby({roomLength,spectator,
     watchMode(){
       clearInput();mode='watch';previous=0;needsRedraw=true;
@@ -21684,6 +22103,8 @@ const CourtUI=(()=>{
       if(mode==='archive')album.close();
       // Nothing pressed in the lobby or in practice may play the first shot.
       if(mode||game!==view){controls.handoff();document.activeElement?.blur?.();phone.live()}
+      // Another match, or this one from another seat.
+      if(game!==view){netReturns.clear();audio.struck=[]}
       closePrefs();game=view;game.cues=netGuide;mode='';gradeUntil=freeze=budget=0;lastEvent=null;
       previous=0;needsRedraw=true;updateFormat();show($('#hud'),true);hud();
     },
@@ -21952,6 +22373,8 @@ const CourtUI=(()=>{
   $('#viewSwitch').onchange=$('#roomSwitch').onchange=e=>{
     switchView(e.target.checked);save({transitions:director.transitions});
   };
+  returnMap.on=$('#returnMarks').checked=saved.returnMarks!==false;
+  $('#returnMarks').onchange=e=>{returnMap.on=e.target.checked;save({returnMarks:returnMap.on})};
   $('#still').onchange=e=>{still=e.target.checked;applyMotion();save({still,stillChoice:still})};
   const canBolt=()=>!mode&&!lost&&!practice&&(friend.active?
     friend.canDrive&&game.phase==='ready'&&game.myTurn&&game.server===1:game===offline&&game.canBolt);
@@ -22201,7 +22624,7 @@ const CourtUI=(()=>{
   }
   const pauseButton=$('#pause'),helpButton=$('#help');
   for(const button of [pauseButton,helpButton,$('#buffs')])button.addEventListener('pointerdown',explainLock);
-  let renderedPoint=null;
+  let renderedPoint=null,mappedPoint=null;
   function hud(){
     if(!friend.active&&game.phase==='over'&&!mode)panel('over');
     if(game.needsCard&&!game.offers&&!mode)club('draft');
@@ -22228,12 +22651,20 @@ const CourtUI=(()=>{
     if(detail&&detail!==renderedPoint){
       renderedPoint=detail;
       result.classList.toggle('won',detail.winner===1);
-      $('#pointMap').innerHTML=ReturnCoach.court(detail);
       text($('#pointTip'),goodReturn?detail.stroke.name+'  ·  '+detail.stroke.speed+' km/h':detail.tip);
     }
     result.classList.toggle('breakdown',!!detail);
     show($('#pointTip'),goodReturn||detail&&cues()&&detail.tip);
-    show($('#pointMap'),!!detail);
+    // Between points one small court is enough. Three known returns replace
+    // the rally that just ended, unless it had none, like an ace. The first
+    // lesson and the cards come first, and so does the result on a phone
+    // without the room for both.
+    const tight=point&&(axis==='portrait'?height<=(friend.active?800:660):axis==='landscape'&&height<=310&&width<=730);
+    const marked=returnMap.sync($('#hud'),game===offline?soloReturns:netReturns,game,1,
+      !tight&&!practice&&$('#buffs').hidden&&(lessonDone||game.network||game.format!=='single')&&
+      !(friend.active&&review.requested&&friend.reviewing));
+    if(detail&&!marked&&detail!==mappedPoint){mappedPoint=detail;$('#pointMap').innerHTML=ReturnCoach.court(detail)}
+    show($('#pointMap'),!!detail&&!marked);
     show($('#warmMarks'),point&&series);
     show($('#warmRecord'),point&&series?.first);
     show($('#moveToggle'),(solo||game.soloPair&&!friend.active)&&(ready||waitingFeed));
@@ -22423,11 +22854,18 @@ const CourtUI=(()=>{
       phone.awake(!mode||mode==='watch'||friend.seated,mode==='watch');
       if(!mode){
         now+=dt;
-        if(friend.active){canHit=friend.frame(shotTouch.preview);armReturn()}
+        const clock=game.clock;
+        if(friend.active){
+          canHit=friend.frame(shotTouch.preview);armReturn();
+          lapse+=elapsed*1000*Rally.dt/Netplay.tickMs;
+        }
         else{
           advanceLocal(!practice&&Netplay.inRally(game)?elapsed:dt);
           canHit=readyCue();
+          lapse+=Math.max(0,game.clock-clock);
         }
+        // Everybody else goes on from the last picture of them.
+        Athlete.follow(game,drawn,lapse);
         hud();
       }
       try{audio.update(game,mode||(waitingFeed?'waiting':''))}catch(err){audio.unavailable(err);showSound()}
@@ -22455,6 +22893,7 @@ const CourtUI=(()=>{
         const sample=friend.active&&!mode&&game.phase==='point'&&review.sample(friend,now);
         if(sample){
           const {frame:g}=sample,cam=review.camera(sample,width/height,director,dt);
+          returnMap.over(cam);
           const {o,poses}=Visual.fill(scene,g,cam,g.clock);
           renderer.render(scene,cam,g.clock,Shape.point(g.you),Shape.point(g.ai),o);
           Visual.overlay(ctx,width,height,g,cam,g.clock,null,director.lowMotion||light,poses,false);
@@ -22474,8 +22913,11 @@ const CourtUI=(()=>{
         const cam=director.view(game,width/height,Math.min(.18,Math.max(dt,(ms-lastIdle)/1000)));
         lastIdle=ms;
         if(light)cam.still=true;
+        returnMap.over(cam);
         if(friend.active&&!mode)review.capture(game,cam,now,replay,width/height);
         const {o,poses}=Visual.fill(scene,game,cam,now,selectedShot(),canHit);
+        drawn=poses;lapse=0;
+        if(friend.active&&!mode)strike(poses);
         const [x,y]=cam.project(o);
         const cork=game.phase==='play'?[x,y]:null;
         if(friend.active){keepCorkVisible(messages,cork);keepCorkVisible(chatKey,cork)}
