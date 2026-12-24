@@ -7499,6 +7499,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.15',preview:'views',strokes:true,date:'2026.12.25',title:'잠깐 끊겨도 이어지는 경기',
+    brief:'인터넷이 잠깐 끊겨도 자리를 지켜요.',points:[['1215-seat','끊겼다 돌아와도 그 자리예요'],['1215-switch','인터넷이 바뀌어도 이어져요'],['1215-notice','연결이 불안하면 알려 드려요']],items:[
+    ['1215-seat','끊겼다 돌아와도 그 자리예요','온라인에서 움직이는 중에 인터넷이 몇 초 끊겼다 돌아오면 방에서 나가지고 경기가 끝나던 문제를 고쳤어요. 연결이 돌아오면 같은 자리에서 이어서 쳐요.','net'],
+    ['1215-switch','인터넷이 바뀌어도 이어져요','와이파이에서 모바일 데이터로 바뀐 직후에 화면을 만지면 방에서 나가지던 문제를 고쳤어요.','net'],
+    ['1215-notice','연결이 불안하면 알려 드려요','경기 중에 서버의 소식이 몇 초 동안 오지 않으면 코트에 안내가 나와요. 셔틀이 공중에 멈춘 까닭을 바로 알 수 있어요.','net'],
+    ['1215-slow','멈춤과 타구는 바로 전달돼요','답이 늦게 오는 연결에서는 방향을 모아서 보내고, 멈춤과 타구는 기다리지 않고 보내요. 왕복 0.5초가 넘는 아주 느린 연결에서는 방향 전환이 조금 성기게 느껴질 수 있어요.','net']
+  ]},
   {version:'12.14',preview:'views',strokes:true,date:'2026.12.25',title:'사람처럼 움직이는 선수',
     brief:'선수의 움직임과 소리를 새로 만들었어요.',points:[['1214-feet','발로 딛고 몸이 따라가요'],['1214-swing','스윙이 끝까지 이어져요'],['1214-sound','타구와 발소리가 달라졌어요']],items:[
     ['1214-feet','발로 딛고 몸이 따라가요','달릴 때 발을 먼저 내딛고 몸이 따라가요. 물러날 때는 골반을 옆으로 열고, 멈출 때는 한 발로 버텨요. 디딘 신발이 바닥에서 밀리지 않아요.','motion'],
@@ -8880,7 +8887,7 @@ const Friend=(()=>{
       const made=over&&aiming()&&goalsOn()&&goals.count(match.rounds,side);
       if(made)$('#roomScore').dataset.goals=made.join(' – ');else delete $('#roomScore').dataset.goals;
     }
-    let failedAt=0,attempt=0,move,previousMove='',lastMove=0,paused=false,oldState;
+    let failedAt=0,attempt=0,refused=-Infinity,move,previousMove='',lastMove=0,paused=false,oldState;
     const lease=SeatReturn.create(window,Netplay.version,Netplay.codePattern);
     const returnButton=$('#homeRejoin');
     let restoring,returnTimer;
@@ -9234,6 +9241,11 @@ const Friend=(()=>{
       if((reason==='locked'||reason==='pinWrong')&&joinId&&!ticket){unlock(joinId,reason==='pinWrong');return}
       if(reason==='accountExpired')hub.expire();
       if(watching){endWatch(notices[reason]||notices.failed);return}
+      // The relay refused one message and closed the line, but it keeps the seat
+      // of a live match for 30 seconds. Come back once instead of giving it up.
+      if(reason==='invalid'&&match&&ticket&&!pred.frame.game.done&&performance.now()-refused>10000){
+        refused=performance.now();retry();return;
+      }
       if(match&&pred?.frame?.game?.done){
         // A completed match can be reviewed and saved after the room ends.
         stop();forgetSeat();ticket=code=rematchVote='';detached=true;closeChat();album.unavailable();stateOverlay();
@@ -9540,6 +9552,9 @@ const Friend=(()=>{
       }
       if(op!=='resume')forgetSeat();
       stop();watching=op==='watch';joinId=entry||watching?id:'';
+      // A key pressed before the seat is confirmed on the new line may follow
+      // others that were lost with the old one. The relay refuses such a gap.
+      if(match)renew=true;
       if(op==='create'){
         listed=!inviting&&$('#publicRoom').checked===true;
         if(listed&&pin.value){
@@ -9607,7 +9622,11 @@ const Friend=(()=>{
       socket.onclose=()=>{if(socket===ws)disconnected()};
       pulse=setInterval(()=>{
         if(socket!==ws)return;
-        if(performance.now()-lastMessage>7500){disconnected();return}
+        const quiet=performance.now()-lastMessage;
+        if(quiet>7500){disconnected();return}
+        // The court runs on for less than a second without the relay, then the
+        // shuttle hangs in the air. Say why until the line is back or replaced.
+        if(quiet>2500&&screen==='live')flash('연결이 불안정해요. 잠시만 기다려 주세요.');
         if(ticket||viewer)beat()
       },2000);
     }
@@ -9638,7 +9657,10 @@ const Friend=(()=>{
     }
     function flush(force){
       const t=performance.now();
-      if(!move||(!force&&t-lastMove<32))return;
+      // The relay queues 80 keys for the whole court and turns away the seat
+      // that sends one more. After an outage all of them arrive at once. While
+      // 16 are unanswered, only the latest direction waits here for its turn.
+      if(!move||(!force&&(t-lastMove<32||pred?.local.length>=16)))return;
       if(screen!=='live'||paused||!pred){move=null;previousMove='';return}
       const key=move.x+','+move.z;
       if(key!==previousMove){input('move',move);previousMove=key;lastMove=t}
