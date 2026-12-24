@@ -1100,6 +1100,38 @@ article button,#clubDialog button{touch-action:pan-y}
   #historyDetail strong{font-size:15px}
   #pointHistory{padding:0 0 4px;margin-bottom:4px}
 }
+/* Which part of the far court to aim at. It stands where the result was a
+   moment ago, only until the serve is on its way. */
+#goalTip{
+  position:absolute;left:50%;top:max(15%,calc(max(env(safe-area-inset-top),3.7vh) + 88px));transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;
+  padding:7px 15px 8px;border-radius:6px;background:var(--glass);box-shadow:0 5px 20px #1d16363d;
+  font-size:16px;font-weight:700;letter-spacing:-.2px;color:#f1f6ff;transition:opacity .16s;animation:goalTip .22s ease-out both
+}
+/* The same target as on the floor. */
+#goalTip i{display:inline-block;width:.86em;height:.86em;margin-right:7px;vertical-align:-.09em;border-radius:50%;background:radial-gradient(circle closest-side,var(--gold) 32%,transparent 40% 68%,var(--gold) 76%)}
+#goalTip b{color:var(--gold);font-weight:850}
+#goalTip.corkBehind{opacity:.16;transition:none}
+@keyframes goalTip{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#goalTip{animation:none}}
+#personal .goalChoice{gap:9px;height:auto;min-height:46px}
+.goalChoice small{display:block;margin-top:2px;line-height:1.35;word-break:keep-all}
+.goalChoice input{flex:none}
+#roomScore[data-goals]::after{content:"목표 " attr(data-goals);display:inline-block;margin-left:14px;vertical-align:.18em;font-size:max(13px,.56em);font-weight:750;color:var(--gold)}
+@media(max-height:520px) and (orientation:landscape){
+  #goalTip{top:calc(max(env(safe-area-inset-top),8px) + 47px);font-size:13px;padding:5px 11px 6px}
+}
+@media(pointer:coarse) and (orientation:portrait){
+  #goalTip{top:calc(var(--bar) + 124px);font-size:14px;padding:6px 12px 7px}
+}
+/* A message stands in the same place and comes first. The floor still tells. */
+@media(orientation:portrait){
+  #courtActions:has(#courtMessages:not([hidden]))~#goalTip,
+  #hud:has(~#turnNote:not([hidden])) #goalTip{display:none}
+}
+@media(max-width:370px){
+  #roomMatch:has(#matchAlbum:not([hidden])) #roomScore[data-goals]{font-size:22px;line-height:33.35px;padding-inline:4px}
+  #roomScore[data-goals]::after{margin-left:9px;line-height:1.15}
+}
 /* The menu shares the court palette. It is never mounted over a live rally. */
 #courtActions #quickLog{border:1px solid #c2caff70;background:#142941ee}
 #quickLog svg,#quickVersion{color:#d4cfff}
@@ -1617,7 +1649,6 @@ article button,#clubDialog button{touch-action:pan-y}
   #roomMatch #matchAlbum{grid-column:2;grid-row:1/8;border-top:none;margin-top:0;padding:0;min-width:0;align-self:stretch;display:flex;flex-direction:column}
   #matchAlbum .fineButton{min-height:32px;padding:6px 10px;font-size:12px}
   #matchAlbum #matchLines{max-height:none;min-height:0;flex:1 0 120px}
-  #matchLines .rallyLine{padding:5px 6px;min-height:33px;grid-template-columns:16px 48px 1fr auto;font-size:12px}
 }
 
 .roomTools{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}
@@ -3077,6 +3108,7 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
       <div id="pointMap" hidden></div>
     </div>
+    <div id="goalTip" hidden><i aria-hidden="true"></i>이번 목표 · <b id="goalSide"></b></div>
     <div id="returnMap" hidden><b id="returnWho" aria-hidden="true"></b><div id="returnCourt" role="img"></div><span id="returnTrend" aria-hidden="true"></span></div>
     <footer id="controls" class="arrows">
       <div id="nearHelp" class="duoHelp" hidden>
@@ -3572,6 +3604,7 @@ article button,#clubDialog button{touch-action:pan-y}
       <label>타점·타이밍 안내<input id="prefsGuide" type="checkbox" checked></label>
       <label id="prefsAssistRow">시간·타점 보정<small>오프라인에서 공을 받을 여유를 늘려요</small><input id="prefsAssist" type="checkbox"></label>
       <label>상대 리턴 표시<small>서브를 뺀 최근 세 번이 향한 곳</small><input id="prefsReturns" type="checkbox"></label>
+      <label class="goalChoice"><span>랠리 목표 표시<small>온라인 단식 · 상대 코트에서 노릴 곳, 점수와는 상관없어요</small></span><input id="prefsGoals" type="checkbox"></label>
       <label>화면 전환<input id="prefsCamera" type="checkbox"></label>
       <label>카메라 움직임 줄이기<input id="prefsStill" type="checkbox"></label>
       <label>저사양 모드<input id="prefsLite" type="checkbox"></label>
@@ -4485,7 +4518,8 @@ const Posture=(()=>{
     const service=sw?.kind==='serve'||sw?.kind==='short';
     const serve=(game.phase==='ready'||game.phase==='service')&&s===game.server&&(!game.doubles||game.serving===p);
     const plan=game.last===-s&&(!game.doubles||p.slot===game.owner)&&game.phase==='play'?game.plan:null;
-    const tracked=plan?point(game.age>plan.t?game.ball:plan.b):null;
+    // An online screen may still show the shuttle of a moment ago (behind).
+    const tracked=plan?point(game.age-(game.behind||0)>plan.t?game.ball:plan.b):null;
     let target=sw?point(sw.point):tracked;
     // At release the player is still looking at the incoming shuttle.
     // Blend the aim from anticipation to contact over the wind-up.
@@ -6802,11 +6836,12 @@ const Netplay=(()=>{
       format:g.doubles?'doubles':'duo',network:true,cards:[],rivalCards:[],court:1});
     return g;
   }
+  const tickOf=g=>Math.round(g.clock/R.dt);
   const order=(a,b)=>a.t-b.t||b.side-a.side||a.n-b.n;
   class Prediction {
     constructor(side){
       this.side=side;this.seq=0;this.rtt=50;this.local=[];
-      this.played=new Set();
+      this.played=new Set();this.way=[];
     }
     // Only a server event may confirm contact. Reconciliation can undo
     // a speculative swing, but cannot take back the sound of a smash.
@@ -6828,6 +6863,7 @@ const Netplay=(()=>{
     }
     rewind(){
       this.g=restore(this.frame.game);this.tick=this.frame.tick;
+      const n=tickOf(this.g);this.way=this.way.filter(p=>p.n<n);this.keep();
       this.queue=[...this.actions,...this.local].sort(order);
     }
     accept(a){
@@ -6848,9 +6884,58 @@ const Netplay=(()=>{
         if(this.g.phase==='point'&&(this.frame.game.phase!=='point'||this.g.wait>=1.52))break;
         ++this.tick;
         while(this.queue.length&&this.queue[0].t<=this.tick)apply(this.g,this.queue.shift());
-        this.g.step();
+        this.step();
       }
       return this.g;
+    }
+    step(){this.g.step();this.keep()}
+    // Every tick of the shuttle, for the pictures that stay behind.
+    keep(){
+      const {ball,skirt}=this.g,n=tickOf(this.g),way=this.way;
+      if(!ball||way.length&&way.at(-1).n!==n-1)way.length=0;
+      if(ball)way.push({n,ball:{...ball},skirt:{...skirt}});
+      if(way.length>96)way.shift();
+    }
+    // The word of a hit comes up to the whole lead of this screen after it, less
+    // the wind-up. On a long line the shuttle fell past the racket until then and
+    // went back. So a shuttle on its way to another person slows down a little,
+    // and is no further than it could have been hit unknown to this screen. Only
+    // its picture waits: not the clock, a point, or any shuttle that comes to me.
+    show(g){
+      const r=this.g,over=r.phase==='point';
+      if(!r.ball||r.phase!=='play'&&!over){this.wait=null;return g}
+      const now=tickOf(r),age=Math.round((r.age+(over?r.wait:0))/R.dt),id=[r.rounds-Number(over),r.rally,r.last].join();
+      const w=this.wait?.id===id?this.wait:this.wait={id,now:now-age,at:now-age,lag:0,goal:0,by:0,late:Infinity};
+      const passed=Math.max(0,now-w.now),lead=Math.min(205,32+this.rtt)/tickMs;
+      if(r.last!==Math.sign(this.side)||r.doubles&&!r.humans.includes(r.owner))w.goal=0;
+      else if(!over&&w.late){
+        // A long press winds up for 11 ticks, a short one for longer. Until the
+        // press is known, the shuttle needs to wait only for a short one, and on
+        // a shorter line for less of it: such a hit is known almost at once.
+        const most=Math.max(0,Math.min(lead-9,(this.rtt-80)*.9)),press=r.hold?age-r.held/R.dt:null;
+        const floor=r.flight.path.length*2+(r.flight.offset||0)/R.dt,meet=r.plan?r.plan.t/R.dt:floor,early=meet-Math.min(24,.15*meet);
+        w.goal=Math.max(w.lag,most-(r.hold?0:r.windup()/R.dt-11+Math.max(0,Math.min(4,12-this.rtt/15))));
+        w.by=(r.hold?Math.max(early,press+43):early)+w.goal;
+        w.late=Math.max(floor-meet<20?0:meet+18,floor-3*w.goal);
+      }
+      // Too late for nearly every hit: be on the floor when it really is.
+      if(w.at-now+age>=w.late)w.goal=w.late=0;
+      // The first tenth of a second belongs to the stroke: it leaves the racket
+      // at its full speed, and slows down little by little after that.
+      const pace=passed*Math.max(0,Math.min(1,(age-12)/20));
+      const lag=w.goal<w.lag?Math.max(w.goal,w.lag-passed/2):w.lag+(w.goal-w.lag)*pace/Math.max(passed,w.by-age+passed,1);
+      const at=Math.min(now,Math.max(w.at,now-lag));
+      Object.assign(w,{now,at,lag:now-at});
+      if(at===now)return g;
+      const way=this.way,back=Math.max(0,at-way[0].n),i=Math.floor(back),a=way[i],b=way[i+1]||a;
+      const between=(p,q)=>{
+        const o={...p};
+        for(const k in o)if(typeof o[k]==='number')o[k]+=(q[k]-o[k])*(back-i);
+        return o;
+      };
+      const history=[];
+      for(let j=i;j>=0&&way[j].n>=now-age&&history.length<18;j-=2)history.unshift({...way[j].ball,t:(age-at+way[j].n)*R.dt});
+      return Object.assign(Object.create(g),{behind:(now-at)*R.dt,ball:between(a.ball,b.ball),skirt:between(a.skirt,b.skirt),history});
     }
     input(op,fields){
       const a={op,...fields,side:this.side,t:this.tick+1,n:++this.seq,epoch:this.frame.epoch};
@@ -6945,7 +7030,7 @@ const Netplay=(()=>{
       this.server=s*confirmed.server;this.last=g.last&&s*g.last;
       this.scores=flip?[...confirmed.scores].reverse():confirmed.scores;
       this.end=actual.end&&{...actual.end,winner:actual.end.winner*s};
-      this.ball=flip?turn(g.ball):g.ball;
+      this.ball=flip?turn(g.ball):g.ball;this.behind=g.behind;
       // A visual reference only. Do not write it into the authority
       // snapshot or the prediction state shared by both seats.
       const skirt=flip?turn(g.skirt):g.skirt;
@@ -7293,6 +7378,100 @@ const MatchFilm=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=MatchFilm;
 
+// Two people online aim at the front or at the back of the far court, by
+// turns. A point won in there makes the goal. Every screen counts for itself
+// from what the server has called, so both seats get the same number. Nothing
+// here reaches the match, the relay, the rating or a recording.
+const RallyGoals=(()=>{
+  'use strict';
+  const Film=typeof MatchFilm==='undefined'?require('./match-film.js'):MatchFilm;
+  // Metres from the net. Both edges lie where few shuttles land: a careful
+  // drop falls short of the first one, a rushed one and a block behind it.
+  const front=1.5,back=3.35,end=6.7;
+  // By the sum of both scores, which a deuce or a card may move by two.
+  const word=total=>total%2?'뒤':'앞';
+  // The side that made the goal with this point, 1 or -1, or 0 for nobody.
+  // `total` is the sum of both scores before it. Undefined without a place.
+  function made(e,total){
+    if(e.reason!=='인'||!(e.rally>1))return 0;
+    const deep=-e.winner*e.p?.z;
+    if(Number.isFinite(deep))return (total%2?deep>=back:deep>0&&deep<=front)?e.winner:0;
+  }
+  const valid=m=>m===0||m===1||m===-1;
+  // One mark for each point of the match. A gap stays a gap and is never
+  // guessed: a new page or a long silence can miss what was called meanwhile.
+  class Tally{
+    constructor(){this.begin()}
+    // `kept` comes back with a seat after a reload, for `rounds` points.
+    begin(kept,rounds=0){
+      this.last=null;this.marks=Array.isArray(kept)?kept.slice(0,rounds).map(m=>valid(m)?m:undefined):[];
+    }
+    // Every word of the server repeats the last point. True when it is news.
+    hear({game,point,lines}){
+      const n=game.rounds;let news=false;
+      const mark=(i,m)=>{if(m!==undefined&&this.marks[i]===undefined){this.marks[i]=m;news=true}};
+      if(n&&point){
+        const total=game.scores[0]+game.scores[1]-(point.amount??1),by=made(point,total);
+        this.last={rounds:n,total,by};mark(n-1,by);
+      }
+      // The score lines name no place, but most points could not make it.
+      lines?.slice(0,n).forEach((l,i)=>mark(i,made(l)));
+      return news;
+    }
+    // At the end of the match its recording knows the places that are missing.
+    fill(tape){
+      tape?.points.forEach((p,i)=>{
+        if(valid(this.marks[i]))return;
+        try{
+          const film=new Film.Player(tape,{defer:true}),[a,b]=p.state.scores;let point;
+          film.select(i);film.seek(film.duration,e=>{if(e.type==='point')point=e});
+          if(point)this.marks[i]=made(point,a+b);
+        }catch{} // A recording this page cannot play. The gap stays.
+      });
+    }
+    // [mine, theirs] for one seat, or null as long as a point is missing.
+    count(rounds,seat){
+      const sum=[0,0];
+      for(let i=0;i<rounds;i++){
+        const m=this.marks[i];
+        if(!valid(m))return null;
+        if(m)sum[m===seat?0:1]++;
+      }
+      return sum;
+    }
+  }
+  // How bright the floor is. Clear before the serve, faint in the rally, and
+  // for a moment stronger when the shuttle came down in it.
+  function glow(g,by,still){
+    const {phase}=g;
+    if(phase==='ready'||phase==='service')return phase==='ready'&&!still?Math.min(1,.2+g.wait*3):1;
+    if(phase==='play')return g.rally>1?.5:Math.max(.5,1-Math.max(0,g.age-.3)*1.2);
+    if(phase!=='point')return 0;
+    if(!by)return still?0:Math.max(0,.5-g.wait*2);
+    return still?1.6:.8+3*Math.min(1,g.wait*12)*Math.exp(-3.4*g.wait);
+  }
+  // Words and floor of the match page. The tally goes on while it is off.
+  function mount({$,text,show}){
+    const tip=$('#goalTip'),side=$('#goalSide'),light=[0,0,0];
+    return {
+      on:true,
+      // `tally` only on a court of two people online.
+      sync(g,tally,still){
+        const {phase}=g,over=phase==='point',last=over&&tally?.last?.rounds===g.rounds?tally.last:null;
+        const total=over?last?.total:g.scores[0]+g.scores[1],shine=this.on&&tally&&total!==undefined?glow(g,last?.by,still):0;
+        const [from,to]=total%2?[back,end]:[0,front];
+        // The goal of the other side is on this half.
+        light[0]=(from+to)/2*(last?.by===-g.seat?-1:1);light[1]=(to-from)/2;light[2]=shine;
+        if(shine>0)g.goal=light;else if(g.goal)g.goal=null;
+        const told=shine>0&&(phase==='ready'||phase==='service'||phase==='play'&&g.rally<2&&g.age<.9);
+        show(tip,told);if(told)text(side,word(total));
+      }
+    };
+  }
+  return {word,made,Tally,glow,mount};
+})();
+if(typeof module!=='undefined')module.exports=RallyGoals;
+
 // Only observed contacts count. Never write presentation data into a match snapshot.
 class Recap {
   constructor(){
@@ -7320,6 +7499,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.13',preview:'views',strokes:true,date:'2026.12.24',title:'랠리마다 새 목표',
+    brief:'온라인 단식의 랠리마다 노릴 곳이 생겨요.',points:[['1213-goal','랠리마다 노릴 곳이 바뀌어요'],['1213-far','먼 상대와도 더 매끄러워요'],['1213-list','결과 목록이 겹치지 않아요']],items:[
+    ['1213-goal','랠리마다 노릴 곳이 바뀌어요','온라인 단식에서 상대 코트의 앞과 뒤가 번갈아 목표가 돼요. 과녁이 보이는 곳에 떨어뜨려 득점하면 목표 성공이에요. 점수에는 영향이 없고, 서브로 바로 난 점수는 세지 않아요. 내 설정의 랠리 목표 표시에서 끌 수 있어요.','view'],
+    ['1213-count','누가 더 많이 맞혔는지 봐요','경기가 끝나면 점수 옆에 두 사람의 목표 성공 횟수가 나와요. 연결이 끊겼다 돌아와도 이어서 세요.','view'],
+    ['1213-far','먼 상대와도 더 매끄러워요','연결이 느릴 때 상대가 칠 셔틀이 라켓 아래로 떨어졌다가 되돌아오던 장면을 크게 줄였어요. 내게 오는 셔틀과 반응 시간은 그대로예요.','net'],
+    ['1213-list','결과 목록이 겹치지 않아요','휴대폰을 가로로 들고 온라인 경기를 마쳤을 때 결과 목록의 점수와 글자가 겹치던 문제를 고쳤어요.','fix']
+  ]},
   {version:'12.12',preview:'views',strokes:true,date:'2026.12.24',title:'휴대폰에서 더 크게',
     brief:'휴대폰 가로에서 선수가 더 커졌어요.',points:[['1212-seat','선수가 더 가까이 보여요'],['1212-calm','높은 공에도 화면이 차분해요'],['1212-shorts','반바지가 다리를 따라와요']],items:[
     ['1212-seat','선수가 더 가까이 보여요','휴대폰을 가로로 들고 근접 시점으로 경기하면 카메라가 코트 가까이 내려와요. 내 선수는 4분의 1쯤, 상대도 조금 더 커졌어요. 코트를 넓게 보고 싶으면 표준이나 전술 시점을 골라 보세요.','view'],
@@ -8645,7 +8831,7 @@ const Friend=(()=>{
     const id=String(value).trim().split(/#room=/i).pop().replace(/[\s-]/g,'').toUpperCase();
     return Netplay.codePattern.test(id)?id:'';
   }
-  function lobby({roomLength,$,text,show,menu,back,enter,leave,sound,hit,outfit,album,closePrefs,askExit,homeOrigin,updateProfile,previewShot,spectator,watchMode,practise,rest,chime,warmup,sideways,unturn}){
+  function lobby({roomLength,$,text,show,menu,back,enter,leave,sound,hit,outfit,album,closePrefs,askExit,homeOrigin,updateProfile,previewShot,spectator,watchMode,practise,rest,chime,warmup,sideways,unturn,goalsOn}){
     const dialog=$('#online'),field=$('#roomInput'),notice=$('#roomNotice'),resume=$('#roomResume');
     let ws,seatLine,timer,pulse,code='',ticket='',side,match,pred,renew=false,screen='',link='',lastMessage,probe,latency=null;
     let recap,augmented=false,count=2,listed=false,joinId='',locked=false,teamPlay=false;
@@ -8678,6 +8864,14 @@ const Friend=(()=>{
       if(id&&pred&&screen==='match')send({op:'pick',id,epoch:pred.frame.epoch});
     };
     let series=[0,0],counted=false,matchId='',rematchVote='',detached=false;
+    // The goals of two people. Four and robots play without them, and so does
+    // a match with cards, which rename and change the points they touch.
+    const goals=new RallyGoals.Tally(),aiming=()=>!!match&&!match.doubles&&!match.augmented;
+    // Beside the final score, in its order. Nothing while a point is unknown.
+    function goalScore(over){
+      const made=over&&aiming()&&goalsOn()&&goals.count(match.rounds,side);
+      if(made)$('#roomScore').dataset.goals=made.join(' – ');else delete $('#roomScore').dataset.goals;
+    }
     let failedAt=0,attempt=0,move,previousMove='',lastMove=0,paused=false,oldState;
     const lease=SeatReturn.create(window,Netplay.version,Netplay.codePattern);
     const returnButton=$('#homeRejoin');
@@ -8686,7 +8880,7 @@ const Friend=(()=>{
     // relay that does not say keep the usual 30 seconds.
     let hold=0;
     const lasting=()=>!match&&hold||30000;
-    const seatState=()=>({ticket,code,...(!match&&hold?{hold}:{}),matchId,rematchVote,stars:matchId?album.stars:[],series,counted,wasSaved:!!matchId&&album.wasSaved});
+    const seatState=()=>({ticket,code,...(!match&&hold?{hold}:{}),matchId,rematchVote,stars:matchId?album.stars:[],series,counted,wasSaved:!!matchId&&album.wasSaved,...(aiming()?{goals:goals.marks}:{})});
     album.onSeatEdit?.(()=>{if(ticket&&!restoring&&matchId)lease.write(seatState(),true)});
     function forgetSeat(){
       restoring=null;lease.forget();clearTimeout(returnTimer);show(returnButton,false);
@@ -9134,6 +9328,7 @@ const Friend=(()=>{
       text($('#pauseStatus'),'정지 '+pauses+'/2회 남음 · 재개 후 30초 대기');
       album.results(over);
       album.rematch?.(over&&!detached?m.again.filter(Boolean).length:0,m.again.length);
+      goalScore(over);
       if(over)text($('#roomRecap'),match.rounds+'랠리 · 최장 '+match.best+'구\n'+recap.summary());
       text($('#roomExit'),homeOrigin()?'홈으로 나가기':'방 나가기');
       if(!over)counted=false;
@@ -9192,6 +9387,7 @@ const Friend=(()=>{
       }
       if(m.type==='recording'&&match){
         if(m.matchId&&m.matchId!==matchId)return;
+        if(aiming()){goals.fill(m.tape);goalScore(match.phase==='over')}
         hub.refreshStats();album.receive(m.tape,side,oldState.looks,matchId);return;
       }
       if(m.type==='chatLimited'){
@@ -9242,7 +9438,9 @@ const Friend=(()=>{
           recap=new Recap();album.reset(stars,!!(same&&restoring.wasSaved));counted=!!(same&&restoring.counted);
           if(restoring?.series?.length===2&&restoring.series.every?.(n=>Number.isSafeInteger(n)&&n>=0))series=restoring.series;
           rematchVote=same&&restoring.rematchVote===matchId?matchId:'';
+          goals.begin(same&&restoring.goals,m.frame.game.rounds);
         }
+        goals.hear(m.frame);
         if(restoring){
           restoring=null;lease.seat(seatState());
         }
@@ -9278,6 +9476,7 @@ const Friend=(()=>{
       }else if(m.type==='frame'&&pred&&!renew){
         pred.sync(m,lastMessage);match.project(pred.g,m.game);
         restoreStats(m);album.sync(m.lines,side);
+        if(goals.hear(m)&&aiming())lease.write(seatState(),true);
         for(const e of m.events){
           if(e.type==='miss'&&(e.slot?e.slot!==side:e.side!==Math.sign(side)))continue;
           if((e.type==='hit'||e.type==='tape'||e.type==='point')&&!pred.impact(e,m.game.rounds-Number(m.game.phase==='point')))continue;
@@ -9420,7 +9619,7 @@ const Friend=(()=>{
       // As far ahead as Prediction.sample, which stops at the landing.
       const ahead=Math.floor((Math.max(0,now-pred.time)+Math.min(205,32+pred.rtt))/Netplay.tickMs);
       const end=tick+Math.min(ahead,game.phase==='ready'?540:180)-pred.tick;
-      while(g.wait<1.5&&(Math.round(g.wait/Rally.dt)<end||fell?.stroke===stroke&&g.clock<fell.clock-1e-6))g.step();
+      while(g.wait<1.5&&(Math.round(g.wait/Rally.dt)<end||fell?.stroke===stroke&&g.clock<fell.clock-1e-6))pred.step();
       fell={stroke,clock:g.clock};
       return Object.assign(Object.create(g),{phase:'play',rounds:g.rounds-1,age:g.age+g.wait,plan:null,end:null,done:false,
         right:game.right,spent:game.spent,rivalSpent:game.rivalSpent,graze:Math.min(g.graze,game.graze)});
@@ -9481,6 +9680,7 @@ const Friend=(()=>{
       get seated(){return !!ticket},
       get canDrive(){return !!match?.serveAim&&oldState?.canDrive===true&&screen==='live'&&!paused},
       get epoch(){return pred?.frame?.epoch},
+      get goals(){return aiming()?goals:null},
       review(on){send({op:'review',epoch:pred.frame.epoch,rounds:pred.frame.game.rounds,on})},
       get reviewing(){return !!(pred?.frame?.game.reviewers & (1<<pred.index))},
       get latency(){return latency},
@@ -9503,7 +9703,7 @@ const Friend=(()=>{
       frame(preview){
         flush(false);
         const g=current(performance.now());
-        match.project(g,pred.frame.game);
+        match.project(pred.show(g),pred.frame.game);
         return !fell&&g.last===-Math.sign(side)&&(!g.doubles||g.owner===side)&&g.canHit(preview||g.hold||'clear',true);
       }
     };
@@ -10906,6 +11106,7 @@ const Glass=(()=>{
   uniform vec2 size;
   uniform int pass;${Courts.get(id)?'const int venue='+id:'uniform int venue'};
   uniform float time,poster;
+  uniform vec3 goal; // middle and half depth of the aimed part of a court, light
   uniform bool lite,online,pairs,faces,portrait,eyeLevel;
   uniform sampler2D shadows,mirror,atlas,hall,hallDepth,gallery;
   float sat(float x){return clamp(x,0.,1.);}
@@ -10964,6 +11165,13 @@ const Glass=(()=>{
     if(!pairs)mat*=1.-.155*smoothstep(2.57,2.62,a.x);
     if(a.x>3.05||a.y>6.7)mat*=.84;
     mat=mix(mat,vec3(.947,.965,.91),line);
+    // Light on the floor under everything else, with an edge and a target.
+    if(goal.z>0.){
+      float y=-v.y-goal.x,d=max(a.x-2.57,abs(y)-goal.y+.02);
+      float r=length(vec2(v.x,y*.62))/(.2+.3*goal.y);
+      float ink=.15*(1.-smoothstep(-.01,.01,d))+.3*band(d+.045,.03)+.33*max(band(r-.84,.13),1.-smoothstep(.34,.4,r));
+      mat=mix(mat,vec3(1.,.93,.66),min(.8,ink*goal.z));
+    }
     float apron=smoothstep(-.009,.009,court);
     vec4 beside=boards(v,oak);
     vec3 base=mix(mat,beside.rgb,apron);
@@ -11200,7 +11408,7 @@ const Glass=(()=>{
   // in no time instead of repeating a whole court.
   const every=fragment(),cut=(from,to)=>every.slice(every.indexOf(from),every.indexOf(to));
   const threads=cut('#version','float sat(')+'void main(){'+cut('if(pass==0&&!lite','if(pass==2)')+cut('vec2 net=vec2(P.x','}else if(M==7)')+'}';
-  const uniforms=['vp','eye','time','pass','lite','online','pairs','faces','portrait','eyeLevel','venue','key','poster','cheer','flex','netX','shoeA','shoeB','shoeC','shoeD','shoeE','shoeF','shoeG','shoeH','size','shadows','mirror','atlas','hall','hallDepth','gallery','nearP','farP','ball'];
+  const uniforms=['vp','eye','time','pass','lite','online','pairs','faces','portrait','eyeLevel','venue','key','poster','cheer','flex','netX','shoeA','shoeB','shoeC','shoeD','shoeE','shoeF','shoeG','shoeH','size','shadows','mirror','atlas','hall','hallDepth','gallery','nearP','farP','ball','goal'];
   class Renderer{
     constructor(canvas,light=false) {
       const gl=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
@@ -11373,7 +11581,7 @@ const Glass=(()=>{
       gl.uniform1i(u.lite,this.light?1:0);gl.uniform1i(u.online,world.online?1:0);gl.uniform1i(u.pairs,world.pairs?1:0);
       gl.uniform1i(u.faces,Prints.ready()?1:0);gl.uniform1i(u.portrait,world.portrait?1:0);
       gl.uniform1i(u.eyeLevel,cam.firstPerson?1:0);
-      gl.uniform1f(u.cheer,world.cheer||0);
+      gl.uniform1f(u.cheer,world.cheer||0);gl.uniform3fv(u.goal,world.goal||[0,0,0]);
       if(scene.shoes)for(const [i,shoe] of scene.shoes.entries())gl.uniform3fv(u['shoe'+'ABCDEFGH'[i]],shoe);
       gl.uniform1f(u.time,time);gl.uniform3fv(u.nearP,near);gl.uniform3fv(u.farP,far);gl.uniform3fv(u.ball,ball);
       const draw=m=>{
@@ -11647,7 +11855,7 @@ const Cinema=(()=>{
   in vec3 baseTint;
   flat in float veil;
   out vec4 outColor;
-  uniform vec3 eye,ball,shoes[8],bodies[4];
+  uniform vec3 eye,ball,shoes[8],bodies[4],goal;
   uniform vec2 size,field;
   uniform int venue,seats;
   uniform float time,glow,lamp;
@@ -12337,7 +12545,7 @@ const Cinema=(()=>{
       const sharp=Math.max(a*1.12,Math.min(b*1.12,a*2.1),lines*1.02*open);
       Object.assign(this.v={},rig,{vp:m,eye:cam.eye,time,flex:scene.netHit||0,netX:world.netX||0,cheer:world.cheer||0,hide:0,
         venue:world.venue||0,online:world.online?1:0,pairs:world.pairs?1:0,portrait:world.portrait?1:0,
-        eyeLevel:cam.firstPerson?1:0,faces:Prints.ready()?1:0,plain:0,ball,shoes,bodies,seats,suns,tiles:[.5,seats>2?.5:1],
+        eyeLevel:cam.firstPerson?1:0,faces:Prints.ready()?1:0,plain:0,ball,goal:world.goal||[0,0,0],shoes,bodies,seats,suns,tiles:[.5,seats>2?.5:1],
         lens:[1/axes[0].scale,1/axes[1].scale,axes[0].shift,axes[1].shift],basis:new Float32Array([...axes[0].v,...axes[1].v,...f]),
         field:[Math.max(2.2,sharp),cam.firstPerson?0:FIELD*axes[1].scale*(world.portrait?.5:1)],lamp:rig.lamp*(cam.firstPerson?.6:1),airC:rig.airC.map(x=>x*(cam.firstPerson&&!rig.lamp?.4:1)),seated:this.crowd?.on&&world.venue===2?1:0,glow:blurred?.16:0,blur:blurred?1:0,cut:0});
       this.w=w;this.h=h;this.still=!!(cam.still||cam.lowMotion);
@@ -16767,7 +16975,7 @@ const Visual=(()=>{
     scene.world.mateShirt=g.doubles?g.mate?.outfit?.shirt:null;
     scene.world.rivalShirt=g.doubles?g.rivalMate?.outfit?.shirt:null;
     scene.world.slot=g.doubles?g.slot:null;
-    scene.world.portrait=!!g.portrait;
+    scene.world.portrait=!!g.portrait;scene.world.goal=g.goal;
     scene.world.online=!!g.network;scene.world.pairs=!!g.doubles;
     people.eye=cam.eye;people.lens=cam.fov||.85;
     scene.world.stage=g.stage;scene.world.guest=g.seat===-1;
@@ -18239,7 +18447,7 @@ class Highlight {
     return {...p,body,swing:p.swing?{...p.swing,point:{...p.swing.point}}:null};
   }
   snapshot(g){
-    const frame={network:g.network,format:g.format,seat:g.seat,clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,
+    const frame={network:g.network,format:g.format,seat:g.seat,clock:g.clock,scores:[...g.scores],age:g.age,wait:g.wait,last:g.last,phase:g.phase,plan:g.plan,behind:g.behind,
       you:this.actor(g.you),ai:this.actor(g.ai),ball:g.ball&&{...g.ball},skirt:{...g.skirt},rally:g.rally,
       shotRisk:g.shotRisk,frontPush:g.frontPush,clearFlight:g.clearFlight,clearLoft:g.clearLoft,clearTempo:g.clearTempo,
       overhead:g.overhead,graze:g.graze,grazeX:g.grazeX,veil:g.veil,history:[],replaying:true,guide:false,end:g.end,server:g.server,duo:g.duo,stage:g.stage,servePoint:g.servePoint};
@@ -18400,7 +18608,7 @@ class PointReview {
     while(this.frames.length&&time-this.frames[0].time>1.5)this.frames.shift();
     // Flight paths are immutable during a shot. Share one path for the
     // short buffer so a rotated view can frame the same arc immediately.
-    this.frames.push({frame:{...clip.snapshot(g),flight:g.flight},cam,time,aspect});
+    this.frames.push({frame:{...clip.snapshot(g),flight:g.flight,goal:g.goal&&[...g.goal]},cam,time,aspect});
   }
   camera(sample,aspect,live,dt){
     if(!sample.aspect||Math.abs(sample.aspect-aspect)<.001){this.rotated=null;return sample.cam}
@@ -21097,6 +21305,8 @@ const CourtUI=(()=>{
   const dropCue=new ReturnCoach.DropCue();
   // Two memories, so an online match never mixes with a paused solo one.
   const returnMap=ReturnMap.mount({$,text,show}),soloReturns=new ReturnMap.Log(),netReturns=new ReturnMap.Log();
+  // The part of the far court that two people online aim at by turns.
+  const goals=RallyGoals.mount({$,text,show});goals.on=saved.goalMarks!==false;
   let practice=null,waitingFeed=false,book=new ReturnCoach.Book(),selectedPoint=-1;
   const betweenPoints=()=>!mode&&!practice&&game===offline&&game.format==='single'&&
     (game.phase==='point'||game.phase==='ready');
@@ -21384,7 +21594,8 @@ const CourtUI=(()=>{
       const close=!e.detail&&game.lineCall;
       const call=close?(close.cm?close.cm+'cm ':'1cm 미만 ')+(close.inside?'안쪽':'바깥')+'  ·  ':'';
       const stroke=game===offline&&game.format==='single'&&book.lastStroke;
-      text($('#result small'),call+(stroke&&finish==='인'?stroke.name:finish)+(e.detail?' · '+e.detail:'')+'  ·  '+game.rally+'구 랠리'+(game.doubles&&game.covers?'  ·  커버 '+game.covers+'회':''));
+      const aimed=goals.on&&friend.active&&friend.goals&&RallyGoals.made(e,game.scores[0]+game.scores[1]-(e.amount??1));
+      text($('#result small'),aimed?(aimed===1?'목표 성공':'친구 목표 성공')+'  ·  '+game.rally+'구 랠리':call+(stroke&&finish==='인'?stroke.name:finish)+(e.detail?' · '+e.detail:'')+'  ·  '+game.rally+'구 랠리'+(game.doubles&&game.covers?'  ·  커버 '+game.covers+'회':''));
       text($('#result strong'),e.amount===0?'다시 서브':game.doubles?(e.winner===1?'우리 팀 득점':'상대 팀 득점'):game.duo?(e.winner===1?'1P 득점':'2P 득점'):e.winner===1?'내 득점':friend.active?'친구 득점':stageName()+' 득점');
       if(practice){
         if(practice.series)seriesResult(practice.series,e.reason);
@@ -21984,6 +22195,8 @@ const CourtUI=(()=>{
     if(mode==='home'){setOfflineHelp('cues',e.target.checked);return}
     netGuide=e.target.checked;if(friend.active)game.cues=netGuide;save({netGuide});
   };
+  $('#prefsGoals').checked=goals.on;
+  $('#prefsGoals').onchange=e=>{goals.on=e.target.checked;save({goalMarks:goals.on});needsRedraw=true};
   let prefsSource;
   function closePrefs(restore=false){
     if(personal.hidden)return;
@@ -22273,7 +22486,7 @@ const CourtUI=(()=>{
   }
   function keepCorkVisible(el,position){el.classList.toggle('corkBehind',near(el,position,19,21))}
   const spectator=Spectator.mount({$,text,show,playSound,returnMap});
-  const friend=Friend.lobby({roomLength,spectator,
+  const friend=Friend.lobby({roomLength,spectator,goalsOn:()=>goals.on,
     watchMode(){
       clearInput();mode='watch';previous=0;needsRedraw=true;
       show($('#hud'),false);show(dialog,false);
@@ -22859,7 +23072,7 @@ const CourtUI=(()=>{
     $('#hud').classList.toggle('serving',game.phase==='service'&&director.transitions&&!director.lowMotion);
     $('#hud').classList.toggle('farServe',ready&&game.duo&&game.server===-1);
     courtUI.scoreboard(game,playing,friend.active,friend.active&&friend.latency);
-    zoneBoard();
+    zoneBoard();goals.sync(game,friend.active&&friend.goals,director.lowMotion||light);
     const point=game.phase==='point';
     const solo=game.format==='single'&&!friend.active&&!game.network;
     const detail=point&&solo&&(practice?.book??book).points.at(-1);
@@ -23137,7 +23350,7 @@ const CourtUI=(()=>{
         if(friend.active&&!mode)strike(poses);
         const [x,y]=cam.project(o);
         const cork=game.phase==='play'?[x,y]:null;
-        if(friend.active){keepCorkVisible(messages,cork);keepCorkVisible(chatKey,cork)}
+        if(friend.active){keepCorkVisible(messages,cork);keepCorkVisible(chatKey,cork);keepCorkVisible($('#goalTip'),cork)}
         let overlap=!!cork&&Math.abs(x-.5)*width<145&&y*height<151;
         let fade=overlap&&(!director.desktop||width<960||height<540);
         if(mobile&&cork&&!practice){
