@@ -7499,6 +7499,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.17',preview:'views',strokes:true,date:'2026.12.25',title:'발이 몸을 받쳐 주는 선수',
+    brief:'낮은 공을 칠 때 앞발로 버텨요.',points:[['1217-lunge','앞발로 딛고 버텨요'],['1217-racket','친 뒤 라켓을 금방 들어요'],['1217-sound','발의 무게가 들려요']],items:[
+    ['1217-lunge','앞발로 딛고 버텨요','낮은 공을 칠 때 무릎이 바닥으로 무너지거나 몸이 발 밖으로 쓰러지듯 나가던 자세를 크게 줄였어요. 이제 앞발을 몸 앞에 뒤꿈치부터 딛고, 그 발로 버티면서 쳐요.','motion'],
+    ['1217-racket','친 뒤 라켓을 금방 들어요','높은 공을 친 뒤 라켓이 다리 사이에 처져 있던 시간을 줄였어요. 바로 얼굴 앞으로 들어 다음 공을 기다려요.','motion'],
+    ['1217-steps','걸음이 덜 끊겨요','달릴 때 발이 바닥에 톡 닿았다 바로 떨어지던 걸음이 크게 줄었어요. 두 정강이가 겹치던 장면도 줄었어요.','motion'],
+    ['1217-sound','발의 무게가 들려요','뛰었다 내려올 때, 앞발을 크게 내디딜 때, 급하게 멈출 때 소리가 더 묵직해요. 앞발을 내딛는 소리는 화면의 발과 더 잘 맞고, 셔틀이 바닥에 떨어지는 소리도 또렷해졌어요.','motion']
+  ]},
   {version:'12.16',preview:'views',strokes:true,date:'2026.12.25',title:'끊겨도 3초쯤이면 다시 코트로',
     brief:'인터넷이 바뀌어도 금방 돌아와요.',points:[['1216-quick','3초쯤이면 다시 쳐요'],['1216-serve','서브 앞에서 멈추지 않아요'],['1216-thumb','돌아와도 내 손대로 움직여요']],items:[
     ['1216-quick','3초쯤이면 다시 쳐요','경기 중에 와이파이에서 모바일 데이터로 바뀌거나 쓰던 연결이 끊기면 다시 치기까지 8초에서 10초쯤 걸렸어요. 새 인터넷이 바로 되면 이제 3초쯤 걸려요. 인터넷이 아예 안 되는 동안에는 지금처럼 기다려야 해요.','net'],
@@ -15168,10 +15175,106 @@ const Athlete=(()=>{
     return {x0,z0,duration,t,x,z,lift};
   }
 
+  // The intercepted shuttle can be several ticks later than the plan.
+  // Time the last step to the swing once it is visible. This is only the
+  // drawn shoe: reachStep still drives the original shoulder solution.
+  const heelLead=.008;
+  // Time until the heel lands. With both shoes up it comes down a little
+  // early instead of asking the back shoe for another short tap.
+  function heelFall(left,soles,dt){
+    const both=Math.min(soles[0].air,soles[1].air),due=.112-both-dt,soon=left-heelLead;
+    return Math.max(0,both&&soon>due&&soon-due<.035?due:soon);
+  }
+  function interceptStep(q,p,last,age){
+    const {plan,sw,M,s}=q,old=last.soles?.[1],dt=last.step;
+    if(!old||!dt||q.service||q.serve||M.flight||M.landing||M.split>.05)return;
+    const start=old.reach,wind=sw&&(sw.time<0||start&&start.remaining>0&&sw.time<=dt+.001);
+    if(!plan&&!wind||!wind&&sw?.time>=0||(wind?sw.point.y:plan.b.y)>1.75)return;
+    const left=wind?-sw.time:plan.t-age;
+    if(!start&&(left<.045||!wind&&Math.hypot(plan.x-p.x,plan.z-p.z)>2.85))return;
+    if(left<-.14)return;
+    const t=(start?.t||0)+dt;
+    // Without a swing the whole wind-up is still to come, so the heel waits.
+    const windup=mix(.092,.046,ease(((p.charge||0)-.3)/.2)),soon=left-heelLead;
+    const remaining=start?.remaining===0?0:wind&&!q.waiting?heelFall(left,last.soles,dt):Math.max(wind?.042:windup-heelLead,left+.009);
+    // follow measures rally seconds. Keep running until the last step
+    // fits in a fifth of a second on screen, including assisted slow play.
+    const until=remaining/q.rate;
+    if(!start&&until>.2)return;
+    const duration=t+remaining,u=t/duration;
+    const hip=q.waist(.103,-.03,0);
+    const speed=Math.hypot(p.vx,p.vz);
+    // On the backhand side let the left foot cover the lateral distance.
+    // Once the next stride brings the ball within 1.5 m, turn the
+    // racket shoe towards the net and stay in that lane through contact.
+    const side=s*(M.dx+.14*p.vx);
+    const wide=start?.wide||side<-.55&&s*((plan?.x??sw.point.x)-p.x-.12*p.vx)>-1.5;
+    const dir=unit([s*(wide?Math.max(-.14,side):side),0,-s*Math.max(.58,-s*(M.dz+.14*p.vz))]);
+    const stop=Math.min(.11,speed/44);
+    // A shuttle beside the body needs no long lunge.
+    const ball=wind?sw.point:plan.b,later=wind&&remaining?Math.max(remaining,soon):remaining;
+    const far=ease((Math.hypot(ball.x-q.center[0]-later*p.vx,ball.z-q.center[2]-later*p.vz)-.45)/.4);
+    const lead=clamp(.19+speed*stop,mix(.24,.47,far),mix(.40,.61,far));
+    const radius=Math.sqrt(Math.max(.04,.852**2-(hip[1]-.103-Math.min(.12,remaining*1.4))**2));
+    // Leave some bend for the first weight transfer if moving away.
+    const away=Math.max(0,-dir[0]*p.vx-dir[2]*p.vz);
+    const reach=Math.min(radius,lead+.04)-.024*away;
+    // Carry the knee first. Let the heel swing past it only in the
+    // last tenth of a second, even when the player is still holding.
+    const extend=ease((.12-until)/.05)*(q.waiting?.68:1);
+    const ahead=(old.x-hip[0])*dir[0]+(old.z-hip[2])*dir[2];
+    // A trailing shoe can still catch up at full stride until it passes the hip.
+    const drive=Math.max(extend,ease((.23-ahead)/.33));
+    const travel=later*mix(.4,.98,drive);
+    const out=reach*drive*(wind?1:mix(1,.7,ease((windup-.03)/.05)));
+    const x=hip[0]+dir[0]*out+travel*p.vx;
+    const z=s*Math.max(.16,s*(hip[2]+dir[2]*out+travel*p.vz));
+    const T=remaining+dt;
+    // Replan in court space. The last part of the arc brakes to a fixed
+    // heel contact, so the travelling hip cannot drag a landed foot.
+    const e=clamp(dt/T);
+    const target=start?.to&&start.remaining<.025?start.to:[x,z];
+    const vx=old.vx||0,vz=old.vz||0;
+    // Keep the knee under the body while there is time. A late step goes out at once.
+    const need=Math.hypot(target[0]-old.x,target[1]-old.z)/T/(9+speed);
+    const late=ease((need-.55)/.25)*ease((T-.033)/.058);
+    const move=(d,v)=>mix(v*dt*(1-e)**2+d*ease(e),d*clamp(1.58*e),late);
+    const dx=move(target[0]-old.x,vx),dz=move(target[1]-old.z,vz);
+    const limit=Math.min(17,10/q.rate+speed);
+    const scale=Math.min(1,limit*dt*clamp((remaining+.5*dt)/(.031*q.rate))/Math.max(.001,Math.hypot(dx,dz)));
+    const lift=remaining?Math.max(.009,.089*Math.sin(Math.PI*u)**1.5):0;
+    const roll=ease((ahead-.01)/.23);
+    return {t,duration,remaining,dir,wide,rate:q.rate,to:target,up:true,x:old.x+dx*scale,z:old.z+dz*scale,
+      lift:remaining?clamp(lift,old.lift-3.4*dt,old.lift+2.2*dt):0,vx:remaining?dx*scale/dt:0,vz:remaining?dz*scale/dt:0,
+      pitch:mix(.34,-.15,roll)};
+  }
+
+  // The front shoe of a lunge stops the body and the back one follows in
+  // one low step. Left where it pushed off, the legs end in a split.
+  function trailStep(q,p,last,reach,brace){
+    const [o,f]=last.soles||[],dt=last.step;let start=o?.trail;
+    if(!dt||!reach&&!brace||q.M.flight||q.M.landing||q.M.split>.05)return;
+    const [tx,tz]=reach?.to||[f.x,f.z];
+    const dx=tx-o.x,dz=tz-o.z,d=Math.hypot(dx,dz),span=.95;
+    if(start&&!start.left&&d>span+.18)start=null;
+    if(!start&&(o.supportLeft!=null||o.lift<=.002&&o.down<.052||reach?.remaining>.1))return;
+    if(!start&&d<span+.07)return;
+    if(start&&!start.left)return Math.hypot(o.x-q.center[0],o.z-q.center[2])<.66?{up:false,lift:0,vx:0,vz:0,pitch:.2,trail:start}:undefined;
+    // A body that runs on over the front shoe needs a full step instead.
+    const speed=Math.hypot(p.vx,p.vz),ahead=((f.x-q.center[0])*p.vx+(f.z-q.center[2])*p.vz)/Math.max(speed,.1);
+    if(!reach?.remaining&&speed>1&&0.023*speed**2>ahead)return;
+    const time=start?.time??clamp(.04+.12*(d-span),.07,.16),left=start?.left??time;
+    const e=clamp(dt/left),far=clamp(d-span,0,6.5*left)/Math.max(d,.001),vx=o.vx||0,vz=o.vz||0;
+    const at=(d,v)=>v*left*e*(1-e)**2+d*ease(e),rate=(d,v)=>v*(1-e)*(1-3*e)+6*d/left*e*(1-e);
+    const rest=Math.max(0,left-dt),down=rest<.004,u=1-rest/time;
+    return {up:true,x:o.x+at(dx*far,vx),z:o.z+at(dz*far,vz),lift:down?0:clamp(.034*Math.sin(Math.PI*u),.0085,o.lift+2.4*dt),
+      vx:down?0:rate(dx*far,vx),vz:down?0:rate(dz*far,vz),pitch:.3,trail:{time,left:down?0:rest}};
+  }
+
   // Plan every running stride from the floor up: each shoe is set down in
   // front of the moving pelvis, carries it past, and swings through in one
   // smooth arc that arrives as the other leg runs out of reach.
-  function strideFeet(q,p,last,free){
+  function strideFeet(q,p,last,free,pushOff=false,drawn=false,approach=false){
     const {M}=q,old=last.soles,dt=last.step;
     if(!old||!(dt>0)||!free||M.split>.05)return;
     const speed=Math.hypot(p.vx,p.vz),going=old.some(f=>f.run);
@@ -15207,21 +15310,32 @@ const Athlete=(()=>{
     const legs=old.map((o,j)=>{
       const k=j?1:-1,out=k*side;
       const rel=(o.x-p.x)*ux+(o.z-p.z)*uz;
-      const front=mix(.184,.36,pace)*(1+.31*stop)+.20*Math.max(0,out)-.13*Math.max(0,-out);
+      const front=mix(.184,.39,pace)*(1+.31*stop)+.20*Math.max(0,out)-.13*Math.max(0,-out);
       const rear=mix(.20,.42,pace)-.30*Math.max(0,out)+.05*Math.max(0,-out);
       const hx=p.x+k*.103*q.hipR[0],hz=p.z+k*.103*q.hipR[2];
       return {o,j,k,rel,front,rear,room:rel+rear,up:o.lift>.002,t:o.lift>.002?o.air:0,
         left:Math.max(dt,o.run?.left??.09),far:Math.hypot(o.x-hx,o.z-hz)};
     });
     const [a,b]=legs;
+    const sideStep=approach&&p.vx*q.s<-.7&&(q.plan.x-p.x)*q.s<-.16;
     // One shoe is always on its way while the body moves.
     if(!a.up&&!b.up){
-      const f=M.split&&Math.abs(side)>.25?(side>0?b:a):a.room<b.room?a:b;
-      if(f.rel<f.front-.12)f.up=true;
+      let f=sideStep?a:M.split&&Math.abs(side)>.25?(side>0?b:a):a.room<b.room?a:b;
+      // A shoe that has just landed is held for 52 ms. The other one goes.
+      const g=f===a?b:a;
+      if(drawn&&f.o.down<.052&&g.o.down>=.052)f=g;
+      if(f.rel<f.front-.12||sideStep&&f===a)f.up=true;
     }else if(a.up!==b.up){
       const f=a.up?b:a,g=a.up?a:b;
       const missed=q.sw&&!q.sw.contact&&q.sw.time>=0&&q.sw.point.y<1.75;
-      if(f.room<0&&g.left<=float+2*dt||f.far>.5||missed&&f.far>.27&&f.rel<0)f.up=true,f.new=true;
+      // Free the trailing shoe early on the last approach. On the
+      // left, the outside foot must lead before the racket foot plants.
+      const push=approach&&f.o.down>=.052&&(sideStep?f===a&&f.rel<.08:f===b&&f.rel<-.28);
+      if(push||f.room<0&&g.left<=float+2*dt||f.far>.5||missed&&f.far>.27&&f.rel<0)f.up=true,f.new=true;
+    }
+    if(pushOff&&!b.up){
+      b.up=true;b.new=true;
+      if(a.up)a.left=Math.min(a.left,.065);
     }
     if(a.up!==b.up){
       const f=a.up?a:b,g=a.up?b:a;
@@ -15238,8 +15352,12 @@ const Athlete=(()=>{
       const roll=ease((-f.rel-.16)/.34)*(.2+.24*pace);
       if(!f.up)return {up:false,lift:0,vx:0,vz:0,pitch:roll,run};
       const g=legs[1-j],vx=o.vx||0,vz=o.vz||0;
+      // While the other leg comes down, keep the passing knee bent.
+      // At a sprint the hips need the whole stride to catch the body.
+      const tuck=drawn&&g.up&&f.time>g.time?ease((f.rel-.12)/.21)*ease(5-speed):0;
       const goal=T=>{
-        const d=travel(Math.max(0,T-dt)),across=k*(1-.35*pace)*.16;
+        const shorten=tuck?.55*tuck*ease((T/q.rate-.10)/.08):0;
+        const d=travel(Math.max(0,T-dt)*(1-shorten)),across=k*(1-.35*pace)*.16;
         let x=p.x+d[0]+ux*f.front,z=p.z+d[1]+uz*f.front;
         // Finish side-on, with the racket foot behind the other.
         const set=q.back*stop*ease((4.8-speed)/2.4);
@@ -15250,23 +15368,39 @@ const Athlete=(()=>{
         // and clear of the shoe that stands, or is about to.
         const [ox,oz]=g.o.run?.to&&g.up?g.o.run.to:[g.o.x,g.o.z];
         const apart=k*((x-ox)*lane[0]+(z-oz)*lane[2]);
-        const near=Math.max(0,Math.abs(across)-w,.17-apart);
+        // Well ahead of it the two may tread one line, or the shoe would
+        // have to land behind a pelvis that runs off to the other side.
+        const far=drawn?ease((Math.abs((x-ox)*lane[2]-(z-oz)*lane[0])-.24)/.2):0;
+        const near=Math.max(0,Math.abs(across)-w,mix(.17,.03,far)-apart);
         x+=k*near*lane[0];z+=k*near*lane[2];
         return [x,z];
       };
       // Slow down for a stride the leg cannot make in time.
       // The last part of the step is committed to one spot on the floor.
-      const set=o.run?.to&&o.run.left<mix(.085,.063,stop);
+      // Not while the other shoe comes down first: two shoes that land in
+      // the same picture both stay behind the running body.
+      const set=o.run?.to&&o.run.left<mix(.085,.063,stop)&&!(drawn&&g.up&&f.time>f.left+.02);
       // While nothing bears the body, the first shoe down swings harder.
       const hard=g.up&&f.time<=g.time?mix(205,330,ease((Math.min(o.air,g.o.air)-.02)/.05)):205;
       let T=set?Math.max(f.left,dt):clamp(f.time,dt,.27),to=o.run?.to;
-      for(let i=0;i<26&&!set;i++){
+      const due=g.up&&f.time<=g.time?Math.max(dt,.11-Math.min(f.t,g.t)):Infinity;
+      for(let i=0;i<26&&!set&&T<=due;i++){
         to=goal(T);
         const x=to[0]-o.x,z=to[1]-o.z;
         const first=Math.hypot(6*x/T/T-4*vx/T,6*z/T/T-4*vz/T);
         const last=Math.hypot(2*vx/T-6*x/T/T,2*vz/T-6*z/T/T);
         if(Math.max(first,last)<=hard)break;
         T*=1.1;
+      }
+      // Once the support shoe leaves, shorten the next stride instead of
+      // chasing a moving target. A constant deceleration stops at half
+      // the current speed times T. Spend the spare acceleration on aim.
+      if(!set&&T>due){
+        T=due;
+        const [tx,tz]=goal(T),cx=o.x+.5*vx*T,cz=o.z+.5*vz*T;
+        const dx=tx-cx,dz=tz-cz;
+        const scale=clamp((240*T-Math.hypot(vx,vz))*T/(6*Math.max(.001,Math.hypot(dx,dz))));
+        to=[cx+scale*dx,cz+scale*dz];
       }
       const e=Math.min(1,dt/T),x=to[0]-o.x,z=to[1]-o.z;
       const at=(d,v)=>v*T*e*(1-e)**2+d*e*e*(3-2*e);
@@ -15292,7 +15426,7 @@ const Athlete=(()=>{
   }
 
   // One small adjustment after a stop. The other sole bears the weight.
-  function balanceFeet(q,p,last){
+  function balanceFeet(q,p,last,loaded){
     const {M,s}=q,old=last.soles,dt=last.step;
     if(!old||M.flight||M.landing||q.serve||q.service)return;
     const speed=Math.hypot(p.vx,p.vz);
@@ -15307,16 +15441,18 @@ const Athlete=(()=>{
         return {split:start,up:true,x,z,lift,pitch:.09*(1-w),vx:(x-o.x)/dt,vz:(z-o.z)/dt};
       });
     }
-    if(speed>.45||q.sw&&q.sw.time<.26||M.coil>.48||M.extend>.08||M.split)return;
+    const outside=loaded&&speed<.65&&old.every(o=>o.lift<=.002)&&
+      Math.hypot((old[0].x+old[1].x)/2-q.center[0],(old[0].z+old[1].z)/2-q.center[2])>.35;
+    if(!outside&&(speed>.45||q.sw&&q.sw.time<.26||M.coil>.48||M.extend>.08)||M.split)return;
     const still=(old[0].still||0)+dt;
     let adjust=old[0].adjust;
     const braced=q.back>.1&&old.every(o=>o.lift<=.002);
-    if(braced&&!adjust&&still<.21)return old.map(()=>({still,up:false,lift:0,pitch:0,vx:0,vz:0}));
-    if(!adjust&&still>.028&&old.every(o=>o.lift<=.002)){
+    if(braced&&!outside&&!adjust&&still<.21)return old.map(()=>({still,up:false,lift:0,pitch:0,vx:0,vz:0}));
+    if(!adjust&&(outside||still>.028)&&old.every(o=>o.lift<=.002)){
       const gap=old.map((o,j)=>Math.hypot(o.x-M.feet[j].x,o.z-M.feet[j].z));
       const j=gap[1]>gap[0]?1:0,o=old[j],other=old[1-j],f=M.feet[j],k=j?1:-1;
       const narrow=Math.hypot(o.x-other.x,o.z-other.z)<.408;
-      if(gap[j]>.19||narrow){
+      if(gap[j]>.19||narrow||outside){
         // Finish over the support foot, even when the recorded shoe
         // is still catching up. Commit to this spot until touchdown.
         let x=f.x,z=f.z;
@@ -15327,7 +15463,7 @@ const Athlete=(()=>{
         const wide=Math.max(0,.21-k*s*(x-p.x),.464-k*s*(x-other.x));
         x+=k*s*wide;
         const d=Math.hypot(x-o.x,z-o.z);
-        if(d>.09)adjust={j,x:o.x,z:o.z,toX:x,toZ:z,at:still,duration:clamp(.082+.154*d,.123,.205)};
+        if(d>.09&&(!loaded||o.down>=.052))adjust={j,x:o.x,z:o.z,toX:x,toZ:z,at:still,duration:clamp(.082+.154*d,.123,.205)};
       }
     }
     if(!adjust)return {still};
@@ -15342,14 +15478,17 @@ const Athlete=(()=>{
 
   // A sideways or backward jump lands on a wide base. Hold each plant
   // until that shoe leaves the floor again.
-  function landFeet(q,p,last,age){
+  function landFeet(q,p,last,age,loaded=false){
     const {M,feet,s}=q,a=M.flight;
     const dt=last.step||0;
-    const reach=reachStep(q,p,last,age);
+    const reach=loaded?interceptStep(q,p,last,age):reachStep(q,p,last,age);
     // Hold the lunge until the body runs on past the planted shoe.
     const load=q.sw&&!q.service&&q.sw.point.y<1.75&&!M.flight&&
       q.sw.time>=-.022&&q.sw.time<.201,front=last.soles?.[1],speed=Math.hypot(p.vx,p.vz);
-    const past=!!(load&&front&&(front.past||q.sw.time>=0&&speed>2&&
+    // The front shoe stays down until the hips are nearly over it.
+    const runningOn=loaded&&load&&front?.down>=.052&&speed>2&&q.sw.time>0&&
+      (front.x-q.center[0])*p.vx+(front.z-q.center[2])*p.vz<.05*speed;
+    const past=!!(load&&front&&(front.past||runningOn||q.sw.time>=0&&speed>2&&
       (front.x-p.x)*p.vx+(front.z-p.z)*p.vz<-.12*speed));
     const brace=load&&!past;
     const jump=a&&a.height>.108;
@@ -15370,10 +15509,41 @@ const Athlete=(()=>{
       });
       return last.soles.map(o=>({...o}));
     }
-    const pace=strideFeet(q,p,last,walk&&!reach&&!brace);
-    const balance=!pace&&!reach&&!brace&&balanceFeet(q,p,last);
+    // Finish the approach with the other running leg. Let it take the
+    // next support when momentum carries the player out of the lunge.
+    const approach=loaded&&q.plan&&q.plan.t-age<.34&&q.plan.b.y<=1.75;
+    const running=loaded&&reach&&speed>1&&(reach.wide||reach.remaining>.085);
+    const pace=strideFeet(q,p,last,walk&&(!reach&&!brace||running),runningOn,loaded,approach);
+    const balance=!pace&&!reach&&!brace&&balanceFeet(q,p,last,loaded);
+    const trailing=loaded&&walk&&last.soles&&(!pace||last.soles[0].trail)&&trailStep(q,p,last,reach,brace);
+    // When a running step turns into a reach or a stop, keep the first
+    // touchdown due. Prefer the foot already heading under its hip, and
+    // leave the racket foot free to finish its lunge.
+    const airborne=loaded&&walk&&!M.split&&last.soles?Math.min(last.soles[0].air,last.soles[1].air):0;
+    let supportLeg=-1;
+    // Once a committed heel will arrive in time, let the other shoe
+    // finish its recovery instead of squeezing in another short tap.
+    const heelDue=loaded&&reach&&q.sw&&!q.waiting&&airborne+dt+reach.remaining<=.113;
+    if(airborne>.031&&!heelDue){
+      const cost=last.soles.map((o,j)=>{
+        const h=q.waist(j?.103:-.103,-.03,0);
+        const away=Math.hypot(o.x-h[0]-.035*p.vx,o.z-h[2]-.035*p.vz);
+        return o.lift+.44*away-.33*o.air+(o.run?.left||0)+(j&&reach?.4:0);
+      });
+      const chosen=last.soles.findIndex(o=>o.supportLeft!=null);
+      supportLeg=reach?0:chosen>=0?chosen:cost[0]<=cost[1]?0:1;
+    }
+    const supportDeadline=.109;
     const soles=feet.map((f,j)=>{
-      const old=last.soles?.[j],k=j?1:-1,go=pace?.[j]||balance?.[j];
+      const k=j?1:-1,go=j&&loaded&&reach?reach:!j&&trailing||pace?.[j]||balance?.[j];
+      let old=last.soles?.[j];
+      // The picture may have held a running shoe back from its planned arc.
+      // When the stride ends, go on at the speed that was drawn.
+      if(old?.pace!=null&&!go?.run){
+        const w=Math.min(1,old.pace/Math.max(.001,Math.hypot(old.vx,old.vz)));
+        old={...old,vx:old.vx*w,vz:old.vz*w};
+      }
+      const hold=loaded&&old?.lift<=.002&&old.down<.052*(j&&reach?q.rate:1)&&!M.flight&&M.split<=.05;
       let lift=Math.max(0,f.foot[1]-soleHeight(f));
       if(walk)lift-=.45*Math.max(0,lift-.05);
       let dx=0,dz=0,lead=0,vx=0,vz=0,braking=false;
@@ -15392,7 +15562,7 @@ const Athlete=(()=>{
         // The last running step supports the lunge. Bring it down
         // under the approaching hip before sending the racket foot out.
         const other=last.soles[1-j];
-        const support=!j&&reach&&reach.t<.134&&Math.hypot(old.x-p.x,old.z-p.z)<.42;
+        const support=!j&&reach&&!reach.wide&&reach.t<.134&&Math.hypot(old.x-p.x,old.z-p.z)<.42;
         const root=q.waist(k*.103,-.03,0);
         const room=Math.sqrt(Math.max(.03,.862**2-(root[1]-.09)**2));
         // Let go of a shoe that the running hips would drag along.
@@ -15468,15 +15638,15 @@ const Athlete=(()=>{
         }
         if(j&&reach){
           const roll=ease(reach.t/.09);
-          heel=arc(heel,unit([-M.dx,0,s*Math.max(.34,-s*M.dz)]),roll,X);
-          angle=mix(angle,-.14*ease((reach.duration-reach.t)/.064),roll);
+          heel=arc(heel,loaded?mul(reach.dir,-1):unit([-M.dx,0,s*Math.max(.34,-s*M.dz)]),roll,X);
+          if(!loaded)angle=mix(angle,-.14*ease((reach.duration-reach.t)/.064),roll);
         }
         // Sweep the free foot low under a deeply loaded knee.
         const folded=ease((.655-Math.hypot(old.x-root[0],old.z-root[2]))/.26);
         const low=q.sw&&q.sw.point.y<1.75&&!M.flight?
           ease((M.low+M.extend)/.53)*Math.max(folded,q.sw.contact?0:ease(q.sw.time/.04)):0;
-        if(low&&!grounded)angle*=1-.88*low;
-        if(grounded&&(plant||go?.adjust||go?.still)){heel=old.heel;angle=0}
+        if(low&&!grounded&&!(loaded&&j&&reach))angle*=1-.88*low;
+        if(grounded&&(hold||plant||go?.adjust||go?.still)){heel=old.heel;angle=0}
         const pitch=old.pitch+clamp(angle-old.pitch,-pace,pace);
         const swivel=grounded?.69:.69+.79*q.back;
         f.heel=arc(old.heel,heel,Math.min(1,pace*swivel/Math.max(.001,len(sub(old.heel,heel)))),X);
@@ -15501,7 +15671,8 @@ const Athlete=(()=>{
         const set=supportTime>0&&!other.braking&&(first?
           arrives&&far<.47||old.air>.155&&far<.53:
           arrives&&far<.36&&Math.hypot(other.x-p.x,other.z-p.z)>.53);
-        braking=walkOn&&!grounded&&(set||old.braking);
+        const braceSoon=!j&&reach&&Math.min(old.air,supportTime)>.065&&far<.46;
+        braking=walkOn&&!grounded&&(set||old.braking||braceSoon);
         if(stay||braking)lift=0;
         if(grounded&&!plant&&!stay&&!(j&&reach)&&lift<=.002&&!M.landing&&
            (gap>.09&&M.feet[j].step||far>.58+.12*M.extend))lift=.026;
@@ -15535,9 +15706,17 @@ const Athlete=(()=>{
           const rate=Math.min(1,accel*dt/Math.max(.001,Math.hypot(ux-px,uz-pz)));
           vx=mix(px,ux,rate);vz=mix(pz,uz,rate);
           if(walk&&!plant&&Math.hypot(vx,vz)>.85)lift=Math.max(lift,.012);
+          if(loaded&&M.landing){
+            const rate=clamp((lift+.5*dt)/.05);
+            vx*=rate;vz*=rate;
+          }
           if(lift<=.002)vx=vz=0;
         }
         if(!go){x=ax+vx*dt;z=az+vz*dt}
+        if(hold){
+          x=ax;z=az;lift=vx=vz=0;
+          if(go?.run){go.run.to=null;go.run.left=0}
+        }
         if(low&&lift>.028)lift-=low*Math.min(lift-.028,Math.max(0,lift-old.lift+3*dt));
         // Keep the bend while a trailing ankle catches the jump arc.
         if(jump&&lift>.002&&M.air<.78){
@@ -15554,34 +15733,132 @@ const Athlete=(()=>{
         // before it travels and leave the actual support sole alone.
         if(walk&&lift>.002&&dt>0){
           const peel=.049*ease((Math.hypot(vx,vz)-.64)/3.9);
-          lift=Math.max(lift,Math.min(peel,old.lift+1.62*dt));
+          lift=Math.max(lift,Math.min(peel,old.lift+1.62*dt,j&&reach&&loaded?.009+reach.remaining*1.5:1));
         }
         // The shoe stays within a leg of the hip that the match has moved.
         const hip=q.waist(k*.103,-.03,0),high=hip[1]-soleHeight(f);
+        let left=loaded?go?.run?.left??1:1;
+        if(j===supportLeg){
+          left=Math.min(left,Math.max(0,supportDeadline-airborne-dt));
+          // Slow the shoe down over all the time that is left, so that it
+          // doesn't stop dead on the floor.
+          const slow=left/(left+dt);
+          const drag=(1+slow)*.5*dt;
+          if(!go?.run&&(old.supportLeft!=null||Math.hypot(old.vx,old.vz)>3)){
+            x=old.x+old.vx*drag;z=old.z+old.vz*drag;
+            vx=old.vx*slow;vz=old.vz*slow;
+          }else{
+            x=mix(old.x,x,(1+slow)/2);z=mix(old.z,z,(1+slow)/2);
+            vx*=slow;vz*=slow;
+          }
+          // Keep driving the side step while it brakes. Otherwise the
+          // left shoe touches down behind the moving hips.
+          if(reach?.wide&&!j){
+            const miss=(x-hip[0]-p.vx*(left+.05))*s+.18;
+            const drive=clamp(miss/(left+dt)+s*vx,0,6)*slow;
+            vx-=s*drive;x-=s*drive*dt;
+          }
+          // A second request to brake must not cut the support arc short.
+          // Keep the low moving sole off the floor until it has slowed.
+          lift=Math.min(old.lift*slow,left*3);
+          if(left>0&&Math.hypot(vx,vz)>1)lift=Math.max(.007,lift);
+          // Retarget the remaining arc to stop at the earlier touchdown.
+          if(go?.run?.to&&go.run.left>left){
+            go.run.left=left;
+            go.run.to=[x+.5*vx*left,z+.5*vz*left];
+          }
+          if(lift<=.002){
+            lift=vx=vz=0;
+            if(go?.run){go.run.to=null;go.run.left=0}
+          }
+        }
+        // Leave enough reach for the first 50 ms of the plant. Adjust
+        // the approach while the foot can still steer, never on support.
+        if(old.lift>.002&&left<.095){
+          const t=.068+left,dx=x-hip[0]-t*p.vx,dz=z-hip[2]-t*p.vz;
+          const d=Math.hypot(dx,dz),r=Math.sqrt(Math.max(.02,.844**2-high**2));
+          if(d>r){
+            const scale=Math.min(d-r,dt*5)*ease((.095-left)/.07)/d;
+            x-=scale*dx;z-=scale*dz;
+            if(go?.run?.to)go.run.to=[go.run.to[0]-scale*dx,go.run.to[1]-scale*dz];
+          }
+        }
+        // A cut can carry the hip past a committed footfall. If there
+        // is still support, swing through instead of tapping and lifting.
+        if(loaded&&lift<=.002&&old.air&&go?.run&&j!==supportLeg){
+          const ahead=Math.hypot(x-hip[0]-.05*p.vx,z-hip[2]-.05*p.vz,high);
+          if(ahead>.872){
+            lift=.027;
+            go.run.left=.15;go.run.to=null;
+          }
+        }
         const span=()=>Math.sqrt(Math.max(.02,.862**2-(high-lift)**2)),r=Math.hypot(x-hip[0],z-hip[2]);
-        if(r>span()){
+        if(!hold&&r>span()){
           // A raised shoe that is due on the floor is drawn in until the leg
           // can stand on it. It must not hang there at the end of its reach.
           const near=span(),lands=lift<=.002&&old.lift>.002,room=r-3.4*dt;
           // Lifting the heel buys reach before the shoe has to move.
-          if(!lands||room>near)lift=Math.max(lift,Math.min(.046,old.lift+1.62*dt));
-          const scale=Math.min(1,(lands?Math.max(near,Math.min(span(),room)):span())/r);
+          const due=j===supportLeg&&left<=0||loaded&&j&&reach?.remaining===0;
+          if(!due&&(!lands||room>near))lift=Math.max(lift,Math.min(.046,old.lift+1.62*dt));
+          const scale=Math.min(1,(lands&&!due?Math.max(near,Math.min(span(),room)):span())/r);
           x=mix(hip[0],x,scale);z=mix(hip[2],z,scale);
-          if(dt){vx=(x-old.x)/dt;vz=(z-old.z)/dt}
+          if(dt){
+            // Don't carry a position correction into the next step as
+            // a faster swing straight through the standing shin.
+            const time=loaded?Math.max(dt,Math.hypot(x-old.x,z-old.z)/11):dt;
+            vx=(x-old.x)/time;vz=(z-old.z)/time;
+          }
           // The stride still owes this landing. Do not start another one.
           if(lands&&go?.run&&lift>.002&&(x-hip[0])*p.vx+(z-hip[2])*p.vz>0)go.run.to=[x,z];
         }
       }
+      // Keep a skimming foot clear through the flight, then land once.
+      if(loaded){
+        if(M.flight&&old?.air&&M.air<.94)lift=Math.max(.014,lift);
+        if(!old&&last.hover!=null){
+          // Take a new step after a position correction instead of
+          // dragging either contact to the new position.
+          lift=Math.max(.03,lift);
+          if(walk&&last.hover>.04&&j===(M.feet[0].lift<=M.feet[1].lift?0:1))lift=0;
+        }
+        if(lift>.002)lift=Math.max(.007,lift);
+      }
       f.foot=[x,soleHeight(f)+lift,z];
-      const air=lift>.002?(old?.air||0)+dt:0;
-      return {x,z,vx,vz,braking,lift,dx,dz,lead,air,run:go?.run,past,reach:j?reach:null,
-        still:go?.still||balance?.still,adjust:go?.adjust,split:go?.split,
+      const air=lift>.002?(old?.air||(loaded&&last.hover)||0)+dt:0;
+      const down=loaded?(!air&&old?.lift<=.002?(old.down||0)+dt:0):undefined;
+      return {x,z,vx,vz,braking,lift,dx,dz,lead,air,down,run:go?.run,past,reach:j?reach:null,
+        supportLeft:j===supportLeg&&air>0?Math.max(0,supportDeadline-airborne-dt):null,
+        trail:go?.trail&&(lift>.002||!go.trail.left)?go.trail:undefined,still:go?.still||balance?.still,adjust:go?.adjust,split:go?.split,
         jump:!!(jump||M.landing&&old?.jump),heel:f.heel,pitch:f.sole[1],up:f.up[1]};
     });
     // Brake the swing feet together when their midpoint outruns the hips.
     // A planted foot keeps its pivot through the whole change of direction.
     if(last.soles&&walk){
       const [a,b]=soles,[c,d]=last.soles;
+      // The end points alone don't keep a passing shin clear. Curve
+      // the free foot around the support, sharing the arc in flight.
+      if(loaded){
+        const x=b.x-a.x,z=b.z-a.z;
+        const width=x*lane[0]+z*lane[2],front=x*lane[2]-z*lane[0],along=Math.abs(front);
+        const cross=crossing(b,d,a,lane,front);
+        if(cross)passShin(b,feet[1],cross,lane,width,front,6*dt*ease((Math.max(b.lift,d.lift)-.002)/.033));
+        const gap=Math.max(0,.22-width)*(1-ease((along-.28)/.26))*(cross?ease((width+.05)/.12)*(1-ease((along-.06)/.1)):1);
+        if(gap){
+          const w=soles.map((o,j)=>ease((Math.max(o.lift,last.soles[j].lift)-.002)/.033));
+          const step=Math.min(gap/Math.max(1,w[0]+w[1]),6*dt);
+          soles.forEach((o,j)=>{
+            const move=(j?1:-1)*step*w[j];
+            feet[j].foot[0]=o.x+=move*lane[0];
+            feet[j].foot[2]=o.z+=move*lane[2];
+            // Don't steer back into the standing ankle on the final
+            // approach to a target committed before the change of pace.
+            if(o.run?.to&&o.run.left<.085&&soles[1-j].lift<=.002){
+              const [x,z]=o.run.to;
+              o.run.to=[x+move*lane[0],z+move*lane[2]];
+            }
+          });
+        }
+      }
       const dx=(a.x+b.x)*.5-q.center[0],dz=(a.z+b.z)*.5-q.center[2];
       const r=Math.hypot(dx,dz);
       if(r>.15){
@@ -15589,6 +15866,7 @@ const Athlete=(()=>{
         const vx=(a.x+b.x-c.x-d.x)*.5/dt-p.vx,vz=(a.z+b.z-c.z-d.z)*.5/dt-p.vz;
         const brake=clamp((r-.18)*1050+(ux*vx+uz*vz)*39,0,120)*ease((r-.15)/.085);
         soles.forEach((o,j)=>{
+          if(loaded&&(o.reach||o.supportLeft!=null))return;
           const air=ease((Math.min(o.lift,last.soles[j].lift)-.003)/.023);
           const dv=Math.min(dt,.018)*brake*air;
           o.vx-=ux*dv;o.vz-=uz*dv;
@@ -15598,6 +15876,198 @@ const Athlete=(()=>{
       }
     }
     return soles;
+  }
+
+  // A reach across the body sends the racket shoe past the other leg. Which
+  // way it goes round that shin is settled once: 1 in front, -1 behind.
+  function crossing(o,prev,other,lane,front){
+    const to=o.reach?.to;
+    if(!to||!o.reach.remaining||(to[0]-other.x)*lane[0]+(to[1]-other.z)*lane[2]>.12)return o.cross=0;
+    const goal=(to[0]-other.x)*lane[2]-(to[1]-other.z)*lane[0];
+    return o.cross=prev?.cross||(front+goal>=-.1?1:-1);
+  }
+  // Go round, instead of being held back on the near side of it.
+  function passShin(o,f,cross,lane,width,front,most){
+    const need=(cross<0?.3:.24)*(1-ease((Math.abs(width+.07)-.17)/.16))-cross*front;
+    if(!(need>0))return;
+    const move=cross*Math.min(need,most);
+    f.foot[0]=o.x+=move*lane[2];f.foot[2]=o.z-=move*lane[0];
+  }
+
+  // The stride describes a footfall, not the rotation of the ankle under
+  // load. Keep the latter out of the next stride's velocity and arm swing.
+  function rockFeet(q,soles,last){
+    for(let j=0;j<2;j++){
+      const f=q.feet[j],o=soles[j],prev=last.soles?.[j],old=prev?.rock;
+      const k=j?1:-1,hip=q.waist(k*.103,-.03,0),dt=last.step;
+      // The final hip height includes impact compression. Keep a passing
+      // foot low when the folded knee leaves little room for the ankle.
+      if(!q.M.flight&&!q.M.landing&&q.center[1]<.63){
+        o.lift=Math.min(o.lift,.049+.09*ease((q.center[1]-.55)/.08));
+        f.foot[1]=soleHeight(f)+o.lift;
+      }
+      const lift=f.foot[1]-soleHeight(f),planted=old&&prev.lift<=.002&&o.lift<=.002;
+      const base=Math.asin(clamp(f.sole[1],-1,1));
+      // The front ankle of a lunge is braced from the reach to the push
+      // back, unless the body runs on past the shoe.
+      const held=j&&!o.past&&(o.reach||old?.flat&&q.sw&&q.sw.point.y<1.75&&q.sw.time<.25)?1:0;
+      const flat=clamp(held,(old?.flat||0)-dt*7,(old?.flat||0)+dt*25);
+      let pitch=base,bank=0,forward;
+      // Project the shin on the unrolled shoe using the same two lengths
+      // and knee pole as the kit. Begin taking the load on the way down.
+      const load=1-ease((lift-.045)/.075);
+      if(load){
+        const axis=sub(hip,f.foot),d=Math.max(.001,len(axis)),u=mul(axis,1/d);
+        const pole=mad(mul(f.heel,-1),f.out,.15*k);
+        const a=clamp((d*d+.435**2-.438**2)/(.87*d),-1,1);
+        const shin=mad(mul(u,a),unit(reject(pole,u)),Math.sqrt(1-a*a));
+        forward=Math.atan2(-dot(shin,f.heel),shin[1]);
+        const side=Math.asin(clamp(dot(shin,f.out),-1,1));
+        // A fast lunge can carry the knee through its remaining flexion
+        // before the heel has time to rise. Start the roll a little early.
+        const rate=old?.forward!=null&&dt>0?(forward-old.forward)/dt:0;
+        const lean=forward+clamp(.025*(rate-1),0,.28)*ease((forward-.15)/.28)*(1-.6*flat);
+        // A braced ankle and a waiting one fold further before the heel
+        // comes up. The breathing must not rock a standing shoe.
+        const rest=q.sw?0:1-ease((Math.hypot(q.M.vx,q.M.vz)-.1)/.7);
+        const bend=lean-clamp(lean,-19*rad,mix(30,42,Math.max(flat,rest))*rad);
+        const goal=clamp(1.16*bend,-.69,1.08);
+        if(bend)pitch=mix(base,bend>0?Math.max(base,goal):Math.min(base,goal),load);
+        // Unwind a running toe-off as the shin swings behind the shoe.
+        const back=forward+clamp(.014*rate,-.22,0);
+        pitch=mix(pitch,Math.min(pitch,Math.max(-.69,back+.23)),load);
+        bank=load*clamp(side-clamp(side,-17*rad,17*rad),-.6,.6);
+        // Push off over the ball. The heel does not sink again while the
+        // hip is leaving the shoe behind.
+        if(planted&&old.pitch>pitch){
+          const away=-q.M.vx*f.heel[0]-q.M.vz*f.heel[2];
+          pitch=mix(pitch,old.pitch,ease((-dot(axis,f.heel)-.05)/.15)*ease((away-.6)/1.4));
+        }
+      }
+      if(o.reach){
+        // Keep the toes under the passing knee, then show the heel
+        // without exposing the whole sole on a stretched interception.
+        pitch=Math.max(-.23,pitch);
+        if(o.air&&forward>0)pitch=Math.max(pitch,forward-.47);
+      }
+      if(old){
+        const follow=(a,b,rate)=>a+clamp((b-a)*(1-Math.exp(-dt*65)),-dt*rate,dt*rate);
+        pitch=follow(old.pitch,pitch,planted?11:13);
+        bank=follow(old.bank,bank,planted?4.5:9);
+        if(planted){
+          // The ankle traces a longer arc over the toe than the heel.
+          // Budget the swivel first, then share the remaining travel
+          // between the two axes without moving the contact point.
+          const radius=pitch>0?.176:.094;
+          const height=.107+radius*Math.abs(Math.sin((pitch+old.pitch)/2));
+          const turn=len(sub(prev.heel,f.heel));
+          const travel=Math.hypot(height*(pitch-old.pitch),.13*(bank-old.bank));
+          const scale=clamp((Math.max(.014,.84*dt)-.19*turn)/Math.max(.0001,travel));
+          pitch=mix(old.pitch,pitch,scale);bank=mix(old.bank,bank,scale);
+        }
+      }
+      const out=f.out,h=f.heel;
+      const s=Math.sin(pitch),c=Math.cos(pitch),b=Math.sin(bank),v=Math.cos(bank);
+      f.sole=mad(mul(h,c),Y,s);
+      const up=mad(mul(Y,c),h,-s);
+      f.up=mad(mul(up,v),out,b);
+      f.out=mad(mul(out,v),up,-b);
+      // Horizontal displacement from the flat footprint. Pitch about the
+      // ball or heel and bank about the loaded edge, 5 cm off centre.
+      const end=pitch>=0?.176:-.094;
+      const reach=end*(c-1)-s*(.092*v+.05*Math.abs(b));
+      const edge=.092*b+.05*Math.sign(bank)*(1-v);
+      let origin=mad(f.foot,h,.092*Math.sin(base)+(base>=0?.176:-.094)*(1-Math.cos(base)));
+      if(planted){
+        origin=mad(old.origin,sub(prev.heel,h),-end);
+        origin=mad(origin,sub(cross(Y,prev.heel),out),.05*Math.sign(bank));
+      }else if(old&&dt>0){
+        // Integrate the first 50 ms of toe-off (about 18 cm), even
+        // when two pictures span different numbers of simulation ticks.
+        const d=Math.hypot(origin[0]-old.origin[0],origin[2]-old.origin[2]);
+        const distance=t=>.75*t+46*t*t+110*Math.max(0,t-.035)**2;
+        // After that a shoe held back so far catches up at a running pace.
+        const rate=o.reach?.rate??1;
+        const launch=!o.air?Infinity:prev.air<.05*rate?
+          Math.min(18*dt,distance(o.air/rate)-distance(prev.air/rate)):18*dt;
+        // Position corrections at the reach boundary also have to slow
+        // down before touchdown. Apply the braking budget to the actual
+        // footprint, after steering it out of the other leg's path.
+        const left=o.air?o.run?.left??o.supportLeft??1:0;
+        const stop=prev.air&&!o.reach&&!q.M.flight?225*(left+.5*dt):Infinity;
+        const step=Math.min(launch,dt*stop);
+        if(d>step){
+          const from=origin;
+          origin=lerp(old.origin,origin,step/d);
+          o.x+=origin[0]-from[0];o.z+=origin[2]-from[2];
+          if(!o.run){o.vx*=step/d;o.vz*=step/d}
+          else o.pace=step/dt;
+          // The floor has to wait for a shoe that is held back, or it taps
+          // down behind the body and is dragged off again at once.
+          if(o.run?.to&&o.run.left>0){
+            const r=Math.hypot(o.run.to[0]-o.x,o.run.to[1]-o.z);
+            o.run.left=Math.max(o.run.left,Math.min(.1,Math.sqrt(r/110)));
+          }
+        }
+        // Leave space for the stance even when a short support step
+        // has to reach the floor before the longer leg swing is done.
+        if(prev.air&&!o.reach&&!q.M.flight&&!q.M.landing&&left<.088){
+          const t=.073+left;
+          const dx=origin[0]-hip[0]-q.M.vx*t,dz=origin[2]-hip[2]-q.M.vz*t;
+          const radius=Math.sqrt(Math.max(.02,.852**2-(hip[1]-soleHeight(f))**2));
+          const r=Math.hypot(dx,dz);
+          if(r>radius){
+            const w=Math.min(r-radius,dt*4)*ease((.088-left)/.04)*ease(left/.028)/r;
+            origin[0]-=w*dx;origin[2]-=w*dz;
+            o.x-=w*dx;o.z-=w*dz;
+          }
+        }
+      }
+      const ankle=mad(mad(origin,h,reach),out,edge);
+      ankle[1]=soleHeight(f)+lift;
+      const leg=sub(ankle,hip),span=len(leg);
+      const trailing=leg[0]*q.M.vx+leg[2]*q.M.vz<-.16;
+      const release=planted&&trailing&&prev.down>=.052&&!q.M.flight&&!q.M.landing;
+      const maxSpan=o.reach&&o.air?.862-.05*ease(o.reach.remaining/.065):.862;
+      if(span>(release?.83:planted?.87:maxSpan)){
+        // A hip can outrun the support after a late correction. Release
+        // that edge before bringing the ankle back into reach.
+        if(planted){
+          o.lift=Math.max(.012,Math.min(.04,span-.85));
+          o.air=dt;o.down=0;
+          ankle[1]+=o.lift;leg[1]+=o.lift;
+        }
+        const r=Math.hypot(leg[0],leg[2]);
+        const pull=clamp(1-Math.sqrt(Math.max(0,maxSpan**2-leg[1]**2))/(r||1));
+        const dx=pull*leg[0],dz=pull*leg[2];
+        ankle[0]-=dx;ankle[2]-=dz;
+        origin[0]-=dx;origin[2]-=dz;
+        o.x-=dx;o.z-=dz;
+      }
+      f.foot=ankle;
+      o.rock={pitch,bank,origin,forward,flat};
+    }
+    if(!last.soles||q.M.flight||q.M.landing||!last.step)return;
+    // The ankle moves off the footprint as the shoe rolls. With the
+    // support locked, steer just the passing shoe around the other shin.
+    const lane=q.right(clamp(q.hipAngle,-.76,.76)*.58);
+    const d=sub(q.feet[1].foot,q.feet[0].foot);
+    const along=Math.abs(d[0]*lane[2]-d[2]*lane[0]);
+    const gap=(.15-dot(lane,d))*(1-ease((along-.27)/.28))*(soles[1].cross?ease((dot(lane,d)+.05)/.12)*(1-ease((along-.06)/.1)):1);
+    if(gap>0){
+      const weight=soles.map(o=>ease(o.lift/.032)*ease(o.air/.036));
+      const step=Math.min(3.7*last.step,gap/Math.max(1,weight[0]+weight[1]));
+      soles.forEach((o,j)=>{
+        if(!weight[j])return;
+        const k=j?1:-1,f=q.feet[j],hip=q.waist(.103*k,-.03,0);
+        const v=sub(f.foot,hip),side=k*dot(v,lane);
+        const room=Math.sqrt(Math.max(0,.862**2-dot(v,v)+side*side))-side;
+        const move=k*Math.min(step*weight[j],Math.max(0,room));
+        f.foot=mad(f.foot,lane,move);
+        o.rock.origin=mad(o.rock.origin,lane,move);
+        o.x+=lane[0]*move;o.z+=lane[2]*move;
+      });
+    }
   }
 
   // Extend into the first plant, then absorb the descent on bent knees.
@@ -16231,7 +16701,11 @@ const Athlete=(()=>{
   // the measured elbow angle instead of the measured wrist distance.
   const elbowClip=[[.05,165],[.10,151],[.15,147],[.20,147],[.30,146],[.40,144],[.60,142],[.80,148],[1,152]];
   function finishArm(q,rec,grip,elbow,shaftDir){
-    const {t,weight,tracked,hit}=rec,{s,shoulder}=q;
+    const {t,tracked,hit}=rec,{s,shoulder}=q;
+    // The racket circles up while the trunk is still turning. A short
+    // reply can take over earlier, without holding the wrist at the hip.
+    const weight=rec.weight*(tracked?1-unwind((t-.265)/.30):1);
+    if(!weight)return {grip,elbow,shaftDir};
     const smash=hit.kind==='smash',a=k=>sample(handClip,t,k);
     const flow=weight*(tracked?ease((t-.023)/.095):ease((t-.067)/.132)*(smash?.15:.58));
     const line=sub(grip,shoulder);
@@ -16248,7 +16722,7 @@ const Athlete=(()=>{
     const wrist=mad(shoulder,dir,mix(reach,armSpan(sample(elbowClip,t,1)),fold));
     const out=lerp([.68*s,-.51,.76*s],mad(q.R,q.spine,-.4),turn);
     const pole=lerp(aim(shoulder,elbow),out,flow);
-    // Carry the head past the opposite hip before letting it hang.
+    // Carry the head past the opposite hip and forward into guard.
     const bat=unit(lerp([s*a(4),a(5),-s*a(6)],mad(mad(mul(q.R,a(4)),Y,a(5)),q.B,-a(6)),turn));
     const carry=tracked?weight*ease((t-.076)/.11):flow*.36;
     const shaft=arc(shaftDir,bat,carry,[s,0,0]);
@@ -16284,6 +16758,116 @@ const Athlete=(()=>{
     return {grip:wrist,elbow:hinge(shoulder,wrist,.314,.325,pole),
       shaftDir:arc(shaftDir,lag,.39*w*full,[s,0,0])};
   }
+  // Keep the racket head fixed. The handle must fit inside a sphere
+  // around the shoulder (reach) or around the previous grip (travel).
+  function fitHandle(dir,offset,shaft,radius,pole=dir){
+    const d=len(offset);
+    if(d<1e-6)return dir;
+    const axis=unit(offset);
+    const c=clamp((d*d+shaft*shaft-radius*radius)/(2*shaft*d),-1,1);
+    if(dot(axis,dir)>=c)return dir;
+    let tangent=reject(pole,axis);
+    if(len(tangent)<1e-6)tangent=reject(Math.abs(axis[1])<.9?Y:X,axis);
+    return mad(mul(axis,c),unit(tangent),Math.sqrt(1-c*c));
+  }
+  function turnBlock(dir,last,side){
+    const from=last.guard.dir,angle=Math.acos(clamp(dot(from,dir),-1,1));
+    const limit=Math.min(100*rad,38*last.step);
+    return angle>limit?arc(from,dir,limit/angle,side):dir;
+  }
+  // A body return has no room for a long backswing. Read the last step
+  // while the key is down, then use the released cork and the drawn pelvis.
+  function bodyBlock(q,p,game,last,shaft,grip,dir){
+    const {s,sw,plan,tau,center,shoulder}=q;
+    const b=sw?.point||plan?.b;
+    if(!b||b.y>=1.9||sw?.power||q.service||q.serve||q.veiled||q.recalled||game.portrait||
+        (!sw&&!p.prep)||tau>=.25||!last?.guard)return;
+    // Without a last picture (films, spectators) keep the ordinary stroke:
+    // the choice below has to be carried from one picture to the next.
+    const prev=last.guard.block;
+    let x=(b.x-center[0])*s,z=(center[2]-b.z)*s,y=b.y;
+    let w;
+    if(!sw){
+      // Allow for braking at the planned station. A player still chasing
+      // a wide shuttle needs the ordinary reaching stroke.
+      const eta=plan.t-game.age,dt=clamp(eta+.05,0,.36);
+      const station=(a,v,to=a)=>a+clamp(v*dt,Math.min(0,to-a),Math.max(0,to-a));
+      x=(b.x-station(p.x,p.vx,plan.x))*s;
+      z=(station(p.z,p.vz,plan.z)-b.z)*s;
+      const lead=p===game.you?.046:0;
+      const incoming=(game.ball?.vz||0)*s;
+      z-=clamp(incoming*lead,0,.39);
+      y+=(b.vy||0)*lead;
+      // Only a low scoop or a fast incoming drive can close the extra
+      // gap during a running approach. Otherwise keep the reach.
+      const chase=lead?ease((-p.vz*s-1)/3)*Math.max(ease((1.22-y)/.29),ease((incoming-7)/1.8)):0;
+      w=ease((.38-eta)/.15)*ease((.67-Math.abs(x))/.18)*ease((.44+.54*chase-Math.abs(z))/.17);
+    }else{
+      // Fade just outside 45 cm sideways / 40 cm forward. Carry the
+      // approach through the last stride and the hit through recovery.
+      const step=clamp(-tau,0,.09);
+      w=ease((.51-Math.abs(x-p.vx*s*step))/.06)*ease((.42-Math.abs(z+p.vz*s*step))/.02);
+      if(prev&&(tau<0||tau<=.018&&prev.contact&&!prev.hit)){
+        const carry=ease((.46+4*step-Math.abs(z))/.06)*ease((.51+3*step-Math.abs(x))/.06);
+        w=Math.max(w,prev.w*carry);
+      }
+    }
+    // Only for a shuttle in front on the racket side. Across the body, or
+    // beside the hips, the hand would end up on the shoulder.
+    w*=ease((x+.10)/.15)*ease((z+.10)/.20);
+    // Choose while there is time to get there. Then carry the choice, all
+    // or nothing, through the hit.
+    const settle=.065,left=sw?-tau:plan.t-game.age;
+    let on=!!prev?.on,u=prev?.u||0;
+    if(left>settle)on=w>(on?.35:.65);
+    if(!prev?.hit)u=clamp(on?1:0,u-last.step/settle,u+last.step/settle);
+    if(!u)return;
+    w=ease(u);
+    const side=[s,0,0],front=[0,0,-s];
+    const crossBody=ease((.072-x)/.39);
+    const ready=[center[0]+s*(.49-.27*crossBody),mix(shoulder[1]-.16,Math.min(y,shoulder[1]-.02),.33),
+      center[2]-s*(.30+.17*crossBody)];
+    // Keep the hand beside the ribs and the head above it, lower only for
+    // a cork far below the shoulder. On a backhand bring the handle across
+    // with the elbow still outside the shirt.
+    const high=ease((y-1.24)/.35),rel=y-shoulder[1],chestHigh=ease((rel-.05)/.25);
+    const fore=mix(-.18,.24,ease((rel+.36)/.24))+.85*ease((rel-.12)/.24);
+    const pitch=mix(fore,mix(-.95,.63,ease((y-.68)/.49)),crossBody);
+    const across=add(mul(side,-Math.cos(pitch)),mul(Y,Math.sin(pitch)));
+    const base=unit(mad(across,front,mix(mix(.74,.45,chestHigh),.09,crossBody)));
+    let wrist=ready,bat=base;
+    if(sw){
+      const tip=mad(grip,dir,shaft);
+      const at=lerp(point(b),tip,1-ease((Math.abs(tau)-.011)/.026));
+      // Square to the outgoing path where reach allows. A shuttle
+      // already past the opposite hip needs the grip clear of the ribs.
+      const heading=sw.velocity||sw.exit;
+      const square=heading?-dot(across,heading)/Math.max(.1,dot(front,heading)):0;
+      const depth=(center[2]-at[2])*s;
+      const f=mix(clamp(square,mix(.62,-.20,chestHigh),mix(.95,.22,chestHigh)),clamp((depth-.16)/shaft,-1.14,-.26),crossBody);
+      const rear=clamp((.28-depth)/shaft,0,.82)*ease((.035-depth)/.066)*crossBody;
+      // Do not take the hand behind the hips to point the head forward.
+      const room=clamp(depth/shaft,0,.7);
+      const slope=Math.min(f,rear?-rear/Math.sqrt(1-rear*rear):room/Math.sqrt(1-room*room));
+      let contact=prev?.hit?prev.contact:unit(mad(across,front,slope));
+      if(!prev?.hit||tau<=.011){
+        const pole=mad(mad(contact,Y,.29),front,.22*(1-high));
+        contact=fitHandle(contact,sub(at,shoulder),shaft,.617,pole);
+      }
+      const wind=sw.wind||.088,enter=ease((tau+wind)/Math.max(.012,wind-.011));
+      // A late release can turn an overhead into a low return. Start
+      // from the raised racket that was on screen at release.
+      if(tau<0&&plan?.b.y>=1.9)w*=enter;
+      const through=ease((tau-.011)/.086);
+      const end=mad(ready,front,.17);
+      const lifted=unit(mad(mad(base,front,.71),Y,.41));
+      wrist=lerp(lerp(ready,mad(at,contact,-shaft),enter),end,through);
+      bat=arc(arc(base,contact,enter,side),lifted,through,side);
+      return {w,u,on,hit:tau>=0,contact,wrist,bat};
+    }
+    return {w,u,on,wrist,bat};
+  }
+
   // The most of a gap to close now: at a fixed pace, or enough to be there
   // when the shuttle comes, `left` seconds from now.
   const enough=(gap,pace,{step,left})=>left?Math.max(pace,gap*Math.min(1,step/left)):pace;
@@ -16494,11 +17078,19 @@ const Athlete=(()=>{
       if(yaw!==q.yaw||spine!==q.spine)turnChest(q,yaw,spine);
     }
     // Keep the service plant for the first recovery step.
-    const soles=last&&!game.portrait?landFeet(q,p,last,game.age):null;
-    const touch=soles&&!q.serve&&!q.veiled?landingHeight(q,last,game):null;
-    if(soles)for(let j=0;j<2;j++){
+    // Let support steps adapt independently. The original stride still
+    // drives the pelvis and racket clearance, including the frame just
+    // before contact. The arms answer the legs on this screen. Both paths
+    // share the stride planner.
+    const legs=last&&!game.portrait?{...q,waiting:seen&&!seen.news,
+      rate:last.rate??1,feet:q.feet.map(f=>({...f}))}:null;
+    const soles=legs?landFeet(legs,p,last,game.age,true):null;
+    const drive=legs?{...last,soles:last.stride}:null;
+    const stride=drive?landFeet(q,p,drive,game.age):null;
+    const touch=stride&&!q.serve&&!q.veiled?landingHeight(q,drive,game):null;
+    if(stride)for(let j=0;j<2;j++){
       const f=q.feet[j],hip=q.waist(j?.103:-.103,-.03,0),v=sub(f.foot,hip),d=len(v);
-      if(d>.867){f.foot=mad(hip,v,.866/d);f.foot[1]=Math.max(f.foot[1],soleHeight(f));soles[j].x=f.foot[0];soles[j].z=f.foot[2]}
+      if(d>.867){f.foot=mad(hip,v,.866/d);f.foot[1]=Math.max(f.foot[1],soleHeight(f));stride[j].x=f.foot[0];stride[j].z=f.foot[2]}
     }
     const stand=q.spine;
     lunge(q,p,game,last);
@@ -16507,6 +17099,15 @@ const Athlete=(()=>{
     q.firstPerson=firstPerson;
     if(game.portrait)portraitPose(q);
     const {s,me,M,sw,tau,step,service,serve,plan,target,high,reach,follow,power,lefty,anticipate,backhand,yaw,hipAngle,center,feet,R,B,chest,shoulder}=q;
+    if(legs){
+      for(const k of [-1,1]){
+        const f=feet[k>0?1:0];
+        f.hip=q.waist(k*.103,-.03,0);
+        f.knee=hinge(f.hip,f.foot,.438,.435,mad(mul(f.heel,-1),f.out,.15*k));
+      }
+      q.feet=legs.feet;
+      rockFeet(q,soles,last);
+    }
     const {head,ink,arm}=Kit.dress(m,p,q,hinge);
     const servePos=serve?point(game.servePoint()):null;
     const stroke=sw?.kind||p.prep;
@@ -16922,15 +17523,42 @@ const Athlete=(()=>{
         elbow=hinge(shoulder,grip,.314,.325,rightPole);
       }
     }
+    const bodyReturn=!smashing&&bodyBlock(q,p,game,last,shaft,grip,shaftDir);
+    // The picture nearest to the hit has the strings on the cork, also when
+    // pictures are far apart.
+    const hitting=clamp(.52*(last?.step||0),.011,.026),slow=clamp(60*(last?.step||0),1,3);
+    const compact=bodyReturn?bodyReturn.w*(1-ease((tau-.107)/.143)):0;
+    // Scoop below the waist with a shorter wrist movement.
+    const wristRange=compact&&sw?.point?ease((sw.point.y-1)/.12):1;
+    if(compact){
+      const locked=sw&&Math.abs(tau)<=hitting;
+      const tip=mad(grip,shaftDir,shaft);
+      shaftDir=arc(shaftDir,bodyReturn.bat,compact,side);
+      if(locked&&last?.guard){
+        shaftDir=turnBlock(shaftDir,last,side);
+        shaftDir=fitHandle(shaftDir,sub(sub(tip,center),last.guard.hand),shaft,mix(.15,.295,wristRange)*slow);
+      }
+      if(locked)shaftDir=fitHandle(shaftDir,sub(tip,shoulder),shaft,.638);
+      const hand=locked?mad(tip,shaftDir,-shaft):lerp(grip,bodyReturn.wrist,compact);
+      const line=sub(hand,shoulder);
+      grip=mad(shoulder,line,Math.min(1,.638/Math.max(.001,len(line))));
+      const across=ease((.16-(grip[0]-center[0])*s)/.23);
+      const pole=lerp(aim(shoulder,elbow),[s,-.34,s*(.56-1.25*across)],compact);
+      elbow=hinge(shoulder,grip,.314,.325,pole);
+      const exit=sw?.velocity||sw?.exit;
+      const square=exit?compact*(1-ease((Math.abs(tau)-.011)/.081)):compact;
+      faceNormal=unit(lerp(faceNormal,exit?unit(exit):mad(front,Y,.88),square));
+      pronation*=1-square;
+    }
     // Carry one hand path through guard, preparation and recovery.
     // Open the speed limits progressively as the contact takes over.
     const guardPose=last&&!serve&&!service&&!game.portrait&&!q.veiled;
     const apart=guardPose?(sw?ease((Math.abs(tau)-.011)/.022):1):0;
-    if(apart&&lowBall){
+    if(apart&&lowBall&&!compact){
       // Turn around the rib cage before crossing to the other side.
       for(const y of [.1,.245,.39])shaftDir=clearBall(shaftDir,sub(chest(0,y,0),grip),.225,apart,front);
     }
-    if(guardPose&&last.guard&&(!sw||Math.abs(sw.time)>.011)){
+    if(guardPose&&last.guard&&(!sw||Math.abs(sw.time)>(compact?hitting:.011))){
       const prev=last.guard,dt=last.step;
       const prepare=ease((.38-planned)/.2);
       const release=sw&&tau<0?(lowBall?ease((tau+.048)/.037):ease((tau+.052)/.033)):0;
@@ -16946,7 +17574,10 @@ const Athlete=(()=>{
       // Carry the previous hand velocity into a late preparation. Leave
       // room to brake before the wrist has to reverse for the stroke.
       const dist=len(delta),speedLimit=4.6+1.26*drop;
-      let travel=mul(delta,share(dist,speedLimit));
+      // A long overhead wind-up can release most of the wrist travel
+      // at once. Spread that reach over the last few pre-contact poses.
+      const cap=release&&!lowBall&&sw.wind>.08?16*dt/Math.max(dist,.0001):1;
+      let travel=mul(delta,Math.min(share(dist,speedLimit),cap));
       const guided=sw?tau<0?ease((-tau-.068)/.046):ease((tau-.049)/.043):1;
       if(guided&&prev.velocity&&dt>0){
         const accel=165,step=accel*dt;
@@ -16956,13 +17587,25 @@ const Athlete=(()=>{
         const change=sub(goal,coast);
         travel=lerp(travel,mad(coast,change,Math.min(1,limit/Math.max(.00001,len(change)))),guided);
       }
-      const hand=add(add(center,prev.hand),travel);
-      const line=sub(hand,shoulder);
-      grip=mad(shoulder,line,Math.min(1,.638/Math.max(.001,len(line))));
+      let hand=add(add(center,prev.hand),travel);
+      // Keep the returning wrist in front when the chest turns side-on.
+      if(run||rec||compact){
+        const v=sub(hand,center),near=1-ease((Math.abs(dot(v,R))-.09)/.13);
+        const gap=dot(v,B)+.145;
+        if(gap>0)hand=compact?mad(hand,front,gap*near*Math.max(apart,compact)):mad(hand,B,-gap*near*apart);
+      }
+      // Include the correction around the ribs in the wrist travel.
+      if(compact){
+        const start=add(center,prev.hand),move=sub(hand,start);
+        const d=len(move),limit=mix(.15,.24,wristRange)*slow;
+        if(d>limit)hand=mad(start,move,limit/d);
+      }
+      const line=sub(hand,shoulder),reach=Math.max(.001,len(line));
+      grip=mad(shoulder,line,clamp(reach,armSpan(55)*compact,.638)/reach);
       const axis=aim(shoulder,grip);
       // Keep the elbow outside the shirt as the hand crosses the chest.
       const near=ease((.37-dot(sub(grip,center),R))/.24);
-      const protect=apart*Math.max(run,lowBall?1:0)*near;
+      const protect=apart*Math.max(run,lowBall?1:0,rec?ease((rec.t-.26)/.14):0)*near;
       const outside=mad(mad(R,B,-.53),q.spine,-.63);
       const carry=mad(prev.arm,prev.line,-protect*dot(prev.arm,prev.line));
       const from=unit(reject(carry,axis));
@@ -16971,14 +17614,58 @@ const Athlete=(()=>{
       const pole=arc(from,to,share(bend,14),side);
       elbow=hinge(shoulder,grip,.314,.325,pole);
     }
+    // A folded forearm can carry the previous elbow plane through
+    // the shirt as the shoulder passes the grip. Open it out again.
+    if(compact){
+      const v=sub(elbow,center),u=dot(v,q.spine);
+      const inside=ease((.21-Math.hypot(dot(v,R),dot(v,B)))/.105)*ease((.48-u)/.09);
+      if(inside){
+        const pole=unit(mad(mad(R,front,.38),Y,-.72));
+        elbow=hinge(shoulder,grip,.314,.325,lerp(aim(shoulder,elbow),pole,inside*compact));
+      }
+    }
     if(apart){
       if(lowBall){
+        // Bring a close block around in front of the legs. Ease out of
+        // the loop as the racket turns onto the incoming cork.
+        if(!compact&&plan&&(!sw||tau<0)){
+          const back=s*shaftDir[2],depth=s*(center[2]-grip[2]);
+          const spare=clamp((s*grip[2]-.12)/.692,0,.5);
+          const limit=clamp((depth-.26)/shaft,-spare,.95);
+          if(back>limit&&shaftDir[1]<0){
+            const loop=ease(-shaftDir[1]/.26)*ease((.26-planned)/.09)*(sw?ease((-tau-.011)/.013):1);
+            const out=unit([shaftDir[0],shaftDir[1],0]);
+            shaftDir=arc(shaftDir,mad(mul(out,Math.sqrt(1-limit*limit)),front,-limit),loop,side);
+            // A moving grip changes the clearance plane during release.
+            // Turn into it over several poses before contact takes over.
+            if(loop&&sw&&last.guard){
+              const from=last.guard.dir,angle=Math.acos(clamp(dot(from,shaftDir),-1,1));
+              if(angle>38*last.step)shaftDir=arc(from,shaftDir,38*last.step/angle,side);
+            }
+          }
+        }
         const along=reject(q.spine,shaftDir);
         const y=clamp(dot(sub(grip,center),along)/Math.max(.001,dot(along,along)),.055,.44);
-        shaftDir=clearBall(shaftDir,sub(chest(0,y,0),grip),.188,apart,front);
+        shaftDir=clearBall(shaftDir,sub(chest(0,y,0),grip),.188,apart*(1-compact),front);
       }
       if(grip[1]<1.35)shaftDir=clearLegs(feet,grip,shaftDir,apart,side,lowBall?.101:0);
-      if(lowBall)shaftDir=clearBall(shaftDir,sub(head,grip),.188,apart,front);
+      if(grip[1]<1.35&&q.feet!==feet){
+        // The legs on this screen can stand elsewhere than the recorded
+        // stride. Turn out of their way over a few pictures.
+        const from=last?.guard?.dir,turn=d=>from?Math.acos(clamp(dot(from,d),-1,1)):0;
+        const free=clearLegs(q.feet,grip,shaftDir,apart,side,0),angle=turn(free);
+        const most=Math.max(turn(shaftDir),25*(last?.step||0));
+        shaftDir=angle>most?arc(from,free,most/angle,side):free;
+      }
+      if(lowBall){
+        const room=Math.max(apart,compact*ease((Math.abs(tau)-.011)/.005));
+        shaftDir=clearBall(shaftDir,sub(head,grip),.188+.018*compact,room,front);
+      }
+    }
+    if(compact&&(!sw||Math.abs(tau)>hitting)){
+      const around=compact*(sw?ease((Math.abs(tau)-hitting)/.02):1);
+      for(const y of [.1,.245,.39])shaftDir=clearBall(shaftDir,sub(chest(0,y,0),grip),.2,around,front);
+      shaftDir=turnBlock(shaftDir,last,side);
     }
     let trail;
     if(shown){
@@ -16990,8 +17677,12 @@ const Athlete=(()=>{
     if(last){
       const hand=sub(grip,center),prev=last.guard;
       const velocity=prev&&last.step>0?mul(sub(hand,prev.hand),1/last.step):prev?.velocity;
-      trail={...trail,base:[p.x,p.z],at:game.clock,hit:rec?.hit,turn:yaw,belt:hipAngle,soles,touch,back:q.back,arms:M.swingLeg,center,axis:q.spine,stand,
+      trail={...trail,base:[p.x,p.z],at:game.clock,hit:rec?.hit,turn:yaw,belt:hipAngle,soles,stride,touch,back:q.back,arms:M.swingLeg,center,axis:q.spine,stand,
         guard:guardPose?{arm:sub(elbow,shoulder),line:aim(shoulder,grip),hand,velocity,dir:shaftDir}:null};
+      if(compact&&trail.guard){
+        const {w,u,on,hit,contact}=bodyReturn;
+        trail.guard.block={w,u,on,hit,contact};
+      }
     }
     const thumbGrip=serve||service?1-ease((tau-.09)/.16):0;
     arm(1,shoulder,elbow,grip,shaftDir,undefined,thumbGrip,tension);
@@ -17085,7 +17776,7 @@ const Athlete=(()=>{
     // axis of the hand for overheads and square it towards the exit.
     const transverse=reject(mul(side,-1),shaftDir);
     let across=cross(shaftDir,faceNormal);
-    const overhead=high*(sw?1-ease((tau-.23)/.2):anticipate);
+    const overhead=high*(sw?1-ease((tau-.23)/.2):anticipate)*(1-compact);
     if(overhead>0){
       const square=ease((shaftDir[1]-.42)/.45);
       const plane=lerp(transverse,across,square);
@@ -17101,14 +17792,14 @@ const Athlete=(()=>{
         // Both faces of the strings look alike.
         const from=unit(mul(flat,dot(flat,across)<0?-1:1));
         const angle=Math.acos(clamp(dot(from,across),-1,1));
-        const free=sw?ease((Math.abs(tau)-.08)/.05):1;
+        const free=sw?Math.max(ease((Math.abs(tau)-.08)/.05),compact*ease((Math.abs(tau)-.011)/.021)):1;
         const most=mix(angle,Math.min(angle,16*last.step),free);
         if(angle>most+1e-6)across=arc(from,across,most/angle,shaftDir);
       }
     }
     if(trail?.guard)trail.guard.plane=across;
     const tip=racket(m,grip,shaftDir,across,p.outfit?.bat?.[2]??ink,p.outfit?.bat?.[1]??(me?0xcaff54:0xff9949),shaft,q);
-    return {tip,grip,head,shoulder,elbow,reach,center,feet,hipAngle,yaw,across,supportElbow,leftHand,trail};
+    return {tip,grip,head,shoulder,elbow,reach,center,feet:q.feet,hipAngle,yaw,across,supportElbow,leftHand,trail};
   }
   // Remember what this frame showed of each player, so the next one can
   // go on from there. `seconds` is the time in the rally since that picture.
@@ -17116,13 +17807,25 @@ const Athlete=(()=>{
   // carries its own copy and looks the same in the instant replay.
   function follow(game,shown,seconds){
     if(game.replaying)return;
+    // Online play advances one rally tick per network tick. Save the
+    // scale with the picture so instant replay uses the same foot timing.
+    const rate=game.network?1000*Rally.dt/(typeof Netplay==='undefined'?5:Netplay.tickMs)
+      :game.rate?.()??1;
     for(const [i,p] of (game.doubles?game.roster:[game.you,game.ai]).entries()){
       const far=remote(game,p);
       // The end of a winner still shows after the shuttle has landed.
-      const link={...(game.phase==='play'||game.phase==='point')&&seconds<.12&&shown?.[i]?.trail,step:seconds},b=link.base;
+      const link={...(game.phase==='play'||game.phase==='point')&&seconds<.12&&shown?.[i]?.trail,step:seconds,rate},b=link.base;
       // A new match, a retry or a correction by the server is no movement.
       const jump=b?game.clock<link.at-.05?9:Math.hypot(p.x-b[0],p.z-b[1])-7*seconds:0;
-      if(jump>.3)link.soles=link.center=link.touch=link.back=undefined;
+      if(jump>.3){
+        // A small correction can keep a fresh plant within reach.
+        // For a larger one, carry over just the time off the floor.
+        if(link.soles&&game.clock>link.at-.25)link.hover=Math.min(link.soles[0].air,link.soles[1].air);
+        const support=link.hover===0&&link.soles.some(o=>o.lift<=.002&&o.down<.052)&&
+          Math.hypot(p.x-b[0],p.z-b[1])<.42;
+        if(!support)link.soles=undefined;
+        link.stride=link.center=link.touch=link.back=undefined;
+      }
       if(jump>1.2)link.guard=link.freeArm=link.hit=link.turn=link.belt=link.axis=undefined;
       if(far)p.link=link;
       else{
@@ -17142,7 +17845,17 @@ const Athlete=(()=>{
     const step=clock==null?link.step:clock-link.at;
     return soles.map(o=>!!o.run?.to&&o.lift>.002&&o.run.left<=1.02*step);
   }
-  return {draw,follow,treads,arc,portraitPose};
+  // Sound is updated after follow and before draw. A held windup of a
+  // remote player is not a commitment to plant on this picture.
+  function heelStrike(game,p){
+    const last=before(game,p),o=last?.soles?.[1];
+    if(!o?.reach||p.body.flight||p.body.landing||p.body.split>.05)return null;
+    const seen=remote(game,p)&&p.link?witness(game,p):null;
+    const sw=seen?seen.p.swing:p.swing;
+    return !!(last.step>0&&o.air&&o.reach.remaining>0&&(!seen||seen.news)&&
+      sw&&sw.point.y<=1.75&&!heelFall(-sw.time,last.soles,last.step)&&sw.time<=last.step+.001);
+  }
+  return {draw,follow,treads,heelStrike,arc,portraitPose};
 })();
 
 // Both cameras read the locally oriented court. The simulation, aiming
@@ -18793,8 +19506,8 @@ const Timbre=(()=>{
   }
   // Broad peaking cut after peak matching, so normalization cannot put the
   // removed resonance back. A short cut fades out before the strings decay.
-  function soften(a,hz,db,seconds=0){
-    const w=tau*hz/rate,amp=10**(-db/40),alpha=Math.sin(w)/(2*1.8);
+  function soften(a,hz,db,seconds=0,Q=1.8){
+    const w=tau*hz/rate,amp=10**(-db/40),alpha=Math.sin(w)/(2*Q);
     const scale=1/(1+alpha/amp),b=alpha*(amp-1/amp)*scale;
     const p=2*Math.cos(w)*scale,q=(1-alpha/amp)*scale;
     const n=seconds?Math.min(a.length,Math.round(seconds*rate)):a.length;
@@ -18983,12 +19696,16 @@ const Timbre=(()=>{
     }
     return normalize(a);
   }
-  // About -3 dB over 100–200 Hz across the six steps, after peak matching.
-  function finishSole(name,a){
-    return name==='land'?a:soften(a,150,3.9);
+  // Boost the floor resonance after peak matching. The same shoe can
+  // be heard in a normal stride and a hard stop, with separate buffers.
+  function finishSole(name,a,brake=false){
+    const running=name.startsWith('shoe');
+    if(running)soften(a,158,-1.29);
+    else if(name==='plant')soften(a,150,3.9);
+    return brake||!running?soften(a,127,-4.95,0,.7):a;
   }
-  function drum(name){
-    if(name.startsWith('shoe')||name==='land'||name==='plant')return finishSole(name,sole(name));
+  function drum(name,brake=false){
+    if(name.startsWith('shoe')||name==='land'||name==='plant')return finishSole(name,sole(name),brake);
     if(name==='squeak'||name.startsWith('skid'))return rubber(name);
     const a=buffer(name==='swing'?.171:name==='cork'?.096:.52),r=random(32057),snare=band(1920,2140),air=band(4650,2400),body=band(328,316);
     let phase=0,last=0;
@@ -19013,10 +19730,18 @@ const Timbre=(()=>{
     if(name==='mesh'){ring(a,5,143,.035,.37);ring(a,87,238,.021,.19)}
     if(name==='cork'){
       ring(a,2,396,.012,.39);ring(a,34,182,.021,.24);
-      normalize(a);
       soften(a,182,7.7);
-      for(let i=a.length-240;i<a.length;i++)a[i]*=(a.length-1-i)/240;
-      return a;
+      // Keep the dry attack clear of the shoe thump. The same contact
+      // rebounds more softly and dies sooner, before the point chime.
+      soften(a,2270,-4.5,0,.8);
+      normalize(a);
+      const delay=Math.round(.12*rate),pair=new Float32Array(delay+a.length);
+      for(let i=0;i<a.length;i++){
+        const dry=a[i]*Math.min(1,(a.length-1-i)/240);
+        pair[i]=dry;
+        pair[i+delay]=.47*dry*Math.exp(-i/(.016*rate));
+      }
+      return pair;
     }
     if(name==='brush')ring(a,0,196,.039,.136);
     return normalize(a);
@@ -19262,7 +19987,7 @@ const CourtFoley=(()=>{
     return out;
   }
   // A single cached buffer keeps the shoe and floor on the same step.
-  function motion(name){
+  function motion(name,brake=false){
     const swing=name==='swing',rubber=name==='squeak'||name.startsWith('skid');
     const variant=+name.at(-1)||0,base=variant?name.slice(0,-1):name;
     const take=clip(rubber?'squeak':name==='land'?'shoeAlt':name==='plant'?'shoe':base);
@@ -19293,7 +20018,7 @@ const CourtFoley=(()=>{
       out[i]=gain*(x+smooth*(prev-2*x+(out[i+1]||0)));
       prev=x;
     }
-    return step?Timbre.finishSole(name,out):out;
+    return step?Timbre.finishSole(name,out,brake):out;
   }
   return {ready,clip,strike,motion};
 })();
@@ -19469,11 +20194,12 @@ class Sound {
       const take=this.foley?.strike(kind,grade,variant);
       return this.samples[key]=[take||Timbre.contact(kind===4?2:kind,grade,variant)];
     }
-    if(this.foley&&Sound.motion.includes(key)){
-      const take=this.foley.motion(key);
+    const brake=key.startsWith('brake-'),motion=brake?key.slice(6):key;
+    if(this.foley&&Sound.motion.includes(motion)){
+      const take=this.foley.motion(motion,brake);
       if(take)return this.samples[key]=[take];
     }
-    return this.samples[key]=[['keys','bass','bell','pluck'].includes(key)?Timbre.instrument(key):Timbre.drum(key)];
+    return this.samples[key]=[['keys','bass','bell','pluck'].includes(key)?Timbre.instrument(key):Timbre.drum(motion,brake)];
   }
   preload(){
     if(typeof window==='undefined'||!window.setTimeout||!this.enabled||this.warming)return;
@@ -19846,7 +20572,7 @@ class Sound {
       else{
         // An in-bounds shuttle used to play a slowed-down racket contact.
         const out=e.reason==='아웃'&&e.detail;
-        this.effect('cork',(out?.47:.19)*10**(-8/20),x,out?1:1.2);
+        this.effect('cork',out?.19:.158,x,out?1:1.2);
       }
       const rally=e.rally??0,point=this.points++;
       const response=Timbre.random(Math.imul(point+1,374761393));
@@ -19905,7 +20631,8 @@ class Sound {
       reach?.19:.16*10**((-2+accent+5*(this.rng()-.5))/20);
     const gain=k*(t<this.duckUntil?.63:1)*(!landing&&t-this.stepAt<.055?.52:1);
     this.stepAt=t;
-    this.effect(shoe,weight*gain,pan,(landing&&m.stamp>0?1.04:.93)+this.rng()*.14);
+    const sample=hard&&!landing&&!reach?'brake-'+shoe:shoe;
+    this.effect(shoe,weight*gain,pan,(landing&&m.stamp>0?1.04:.93)+this.rng()*.14,0,false,0,sample);
     // Older step events only report the force of a plant. A moving player
     // must actually brake or turn; a jump landing never skids.
     const plant=m.impact>.8&&p.vx==null&&p.vz==null;
@@ -19980,12 +20707,19 @@ class Sound {
         const src=this.effect('swing',level*gain,x,rate)?.source;
         if(src){src.side=p.side;this.swings.add(src)}
       }
-      // Offline, running shoes are heard as they come down in the picture.
-      // Landings, lunges and splits stay with the match.
+      // The match may plant the racket foot well before the visible heel.
+      // Replace that cue once, leaving split steps and jump landings alone.
+      const heel=g.replaying||typeof Athlete==='undefined'?null:Athlete.heelStrike?.(g,p);
+      if(heel&&(!cues||cues.plant!==g.rally)){
+        if(cues)cues.plant=g.rally;
+        this.foot({...p,body:{...m,stamp:1,impact:.86}});
+      }
       const run=g.network||g.replaying||typeof Athlete==='undefined'?null:Athlete.treads(p);
       run?.forEach((down,j)=>{if(down)this.foot(p,undefined,false,j?1:-1)});
       if(cues?this.contacts.get(p)>=m.stepId:this.contacts.get(p)===m.stepId)continue;
       this.contacts.set(p,m.stepId);
+      if(m.impact===.86&&(heel!=null||swing?.point?.y<1.75&&swing.time>=0&&swing.time<.2&&
+         this.ctx.currentTime-(this.footfalls.get(2*(p.slot??p.side)+1)??-Infinity)<.2))continue;
       if(run&&m.impact<.86)continue;
       this.foot(p,undefined,g.network&&!g.replaying);
     }
