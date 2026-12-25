@@ -6841,7 +6841,7 @@ const Netplay=(()=>{
   class Prediction {
     constructor(side){
       this.side=side;this.seq=0;this.rtt=50;this.local=[];
-      this.played=new Set();this.way=[];
+      this.played=new Set();this.way=[];this.news=[{at:-Infinity,late:-4}];
     }
     // Only a server event may confirm contact. Reconciliation can undo
     // a speculative swing, but cannot take back the sound of a smash.
@@ -6853,6 +6853,7 @@ const Netplay=(()=>{
     sync(frame,now){
       const reset=this.frame?.epoch!==frame.epoch;
       if(reset&&frame.tick===0)this.played.clear();
+      if(reset)this.seen=null;
       this.frame=frame;this.time=now;
       this.index=frame.game.humans?.indexOf(this.side)??(this.side===1?0:1);
       const ack=frame.ack[this.index];
@@ -6867,6 +6868,14 @@ const Netplay=(()=>{
       this.queue=[...this.actions,...this.local].sort(order);
     }
     accept(a){
+      // How late the keys of other people come: how far the last picture was
+      // already past them, less the lead of this screen. Only pictures use it.
+      // A thumb that steers sends 24 keys in a second or two: too short a look
+      // at an unsteady line. So the last 8 s count, and at least 24 keys.
+      if(a.side!==this.side&&this.seen!=null){
+        const {news}=this;news.push({at:this.time,late:this.seen-a.t});
+        while(news.length>24&&news[0].at<this.time-8000)news.shift();
+      }
       const old=a.side===this.side?this.local.find(x=>x.n===a.n):null;
       if(old)this.local.splice(this.local.indexOf(old),1);
       this.actions.push(a);
@@ -6898,32 +6907,44 @@ const Netplay=(()=>{
     }
     // The word of a hit comes up to the whole lead of this screen after it, less
     // the wind-up. On a long line the shuttle fell past the racket until then and
-    // went back. So a shuttle on its way to another person slows down a little,
-    // and is no further than it could have been hit unknown to this screen. Only
-    // its picture waits: not the clock, a point, or any shuttle that comes to me.
+    // went back. So a shuttle on its way to another person, rival or partner, slows
+    // down a little, and is no further than it could have been hit unknown to this
+    // screen. Only its picture waits: not the clock, a point, or any shuttle that
+    // comes to me, not even one that a partner has just left to me.
     show(g){
-      const r=this.g,over=r.phase==='point';
+      const r=this.g,over=r.phase==='point',lead=Math.min(205,32+this.rtt)/tickMs;
+      this.seen=this.tick-lead;
       if(!r.ball||r.phase!=='play'&&!over){this.wait=null;return g}
       const now=tickOf(r),age=Math.round((r.age+(over?r.wait:0))/R.dt),id=[r.rounds-Number(over),r.rally,r.last].join();
-      const w=this.wait?.id===id?this.wait:this.wait={id,now:now-age,at:now-age,lag:0,goal:0,by:0,late:Infinity};
-      const passed=Math.max(0,now-w.now),lead=Math.min(205,32+this.rtt)/tickMs;
-      if(r.last!==Math.sign(this.side)||r.doubles&&!r.humans.includes(r.owner))w.goal=0;
+      const w=this.wait?.id===id?this.wait:this.wait={id,now:now-age,at:now-age,lag:0,wind:22,goals:[],late:Infinity};
+      // Mine is the real one. If a partner takes it over, his begins to wait here.
+      if(r.doubles?r.owner===this.side:r.last!==Math.sign(this.side)){Object.assign(w,{now,at:now,lag:0});return g}
+      const passed=Math.max(0,now-w.now);
+      if(r.doubles&&!r.humans.includes(r.owner))w.goals=[];
       else if(!over&&w.late){
-        // A long press winds up for 11 ticks, a short one for longer. Until the
-        // press is known, the shuttle needs to wait only for a short one, and on
-        // a shorter line for less of it: such a hit is known almost at once.
-        const most=Math.max(0,Math.min(lead-9,(this.rtt-80)*.9)),press=r.hold?age-r.held/R.dt:null;
+        // On a steady line the keys come some 40 ms before the worst case. Wait
+        // for the latest of the last ones, plus 10 ms, but never for a worse one.
+        const slack=Math.max(-6,Math.min(2,Math.max(...this.news.map(k=>k.late))+2)),most=Math.max(0,Math.min(lead+slack-11,(this.rtt-66)*.6));
         const floor=r.flight.path.length*2+(r.flight.offset||0)/R.dt,meet=r.plan?r.plan.t/R.dt:floor,early=meet-Math.min(24,.15*meet);
-        w.goal=Math.max(w.lag,most-(r.hold?0:r.windup()/R.dt-11+Math.max(0,Math.min(4,12-this.rtt/15))));
-        w.by=(r.hold?Math.max(early,press+43):early)+w.goal;
-        w.late=Math.max(floor-meet<20?0:meet+18,floor-3*w.goal);
+        // A long press winds up for 11 ticks, a short one for longer. Until the
+        // press is known, the shuttle needs to wait only for a short one: such a
+        // hit is known earlier. A press just before the hit may still be short:
+        // then the rest of the wait comes as late as half the speed allows.
+        const press=r.hold?age-r.held/R.dt:null;if(!r.hold||r.held<=.13)w.wind=r.windup()/R.dt;
+        const short=Math.max(0,most+11-w.wind);w.goals=[[short,early+short]];
+        if(r.hold)w.goals.push([most,Math.max(early,press+43)+most,press+43>early]);
+        w.late=Math.max(floor-meet<20?0:meet+18,floor-3*Math.max(w.lag,r.hold?most:short));
       }
       // Too late for nearly every hit: be on the floor when it really is.
-      if(w.at-now+age>=w.late)w.goal=w.late=0;
+      if(w.at-now+age>=w.late){w.goals=[];w.late=0}
       // The first tenth of a second belongs to the stroke: it leaves the racket
       // at its full speed, and slows down little by little after that.
       const pace=passed*Math.max(0,Math.min(1,(age-12)/20));
-      const lag=w.goal<w.lag?Math.max(w.goal,w.lag-passed/2):w.lag+(w.goal-w.lag)*pace/Math.max(passed,w.by-age+passed,1);
+      let lag=w.goals.length?w.lag:Math.max(0,w.lag-passed/2);
+      for(const [goal,by,last] of w.goals){
+        const more=goal-w.lag,left=Math.max(0,by-age);
+        lag=Math.max(lag,w.lag+pace*Math.min(.5,last?(more-left/2)/Math.max(1,passed):more/Math.max(1,left+passed)));
+      }
       const at=Math.min(now,Math.max(w.at,now-lag));
       Object.assign(w,{now,at,lag:now-at});
       if(at===now)return g;
@@ -7499,6 +7520,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.18',preview:'views',strokes:true,date:'2026.12.25',title:'멀리 있는 친구도 라켓으로',
+    brief:'인터넷이 먼 친구의 타구가 자연스러워요.',points:[['1218-partner','친구 셔틀이 되돌아오지 않아요'],['1218-rival','상대가 라켓에 맞혀요'],['1218-button','멈춘 화면이 빨리 풀려요']],items:[
+    ['1218-partner','친구 셔틀이 되돌아오지 않아요','온라인 복식에서 인터넷이 조금 먼 친구가 칠 때, 셔틀이 라켓을 지나 떨어졌다가 되돌아와 맞던 장면이 거의 없어졌어요. 셔틀이 친구에게 다가가며 조금 느려지고, 내가 칠 셔틀은 언제나 실제 위치 그대로예요.','net'],
+    ['1218-rival','상대가 라켓에 맞혀요','인터넷이 먼 상대가 칠 때 셔틀이 라켓에서 떨어진 채 맞던 거리를 절반쯤으로 줄였어요. 떨어졌다가 되돌아오던 셔틀도 줄었어요.','net'],
+    ['1218-button','멈춘 화면이 빨리 풀려요','경기가 멈춰 있을 때 인터넷이 막히면 계속하기를 눌러도 8초쯤 아무 일이 없었어요. 이제 3초쯤이면 새 연결로 이어지고, 그사이에 누른 것도 사라지지 않아요.','net'],
+    ['1218-chat','보내지 못한 말은 돌려드려요','연결이 바뀌는 사이에 보낸 메시지는 갔는지 알 수 없었어요. 이제 입력칸에 다시 넣고 알려 드려요.','fix']
+  ]},
   {version:'12.17',preview:'views',strokes:true,date:'2026.12.25',title:'발이 몸을 받쳐 주는 선수',
     brief:'낮은 공을 칠 때 앞발로 버텨요.',points:[['1217-lunge','앞발로 딛고 버텨요'],['1217-racket','친 뒤 라켓을 금방 들어요'],['1217-sound','발의 무게가 들려요']],items:[
     ['1217-lunge','앞발로 딛고 버텨요','낮은 공을 칠 때 무릎이 바닥으로 무너지거나 몸이 발 밖으로 쓰러지듯 나가던 자세를 크게 줄였어요. 이제 앞발을 몸 앞에 뒤꿈치부터 딛고, 그 발로 버티면서 쳐요.','motion'],
@@ -8862,7 +8890,7 @@ const Friend=(()=>{
   }
   function lobby({roomLength,$,text,show,menu,back,enter,leave,sound,hit,outfit,album,closePrefs,askExit,homeOrigin,updateProfile,previewShot,spectator,watchMode,practise,rest,chime,warmup,sideways,unturn,goalsOn}){
     const dialog=$('#online'),field=$('#roomInput'),notice=$('#roomNotice'),resume=$('#roomResume');
-    let ws,spare,spareAt=0,swap=false,seatLine,timer,pulse,guard,code='',ticket='',side,match,pred,renew=false,screen='',link='',lastMessage,probe,latency=null;
+    let ws,spare,past,spareAt=0,swap=false,seatLine,timer,pulse,guard,code='',ticket='',side,match,pred,renew=false,screen='',link='',lastMessage,probe,latency=null;
     let recap,augmented=false,count=2,listed=false,joinId='',locked=false,teamPlay=false;
     let pauses=2,nextPause=0,roomTarget=7;
     let watching=false,viewer=0,watchable=false,audience=0;
@@ -8890,7 +8918,7 @@ const Friend=(()=>{
     const draft=$('#roomDraft');
     draft.onclick=e=>{
       const id=e.target.closest('[data-pick]')?.dataset.pick;
-      if(id&&pred&&screen==='match')send({op:'pick',id,epoch:pred.frame.epoch});
+      if(id&&pred&&screen==='match')press({op:'pick',id,epoch:pred.frame.epoch});
     };
     let series=[0,0],counted=false,matchId='',rematchVote='',detached=false;
     // The goals of two people. Four and robots play without them, and so does
@@ -8947,6 +8975,18 @@ const Friend=(()=>{
     const lounge=Lobby.mount({$,text,show,chime,depart,kick:seat=>send({op:'kick',seat})});
     // True while the player hits practice shots and the socket keeps the seat.
     let warming=false;
+    // What was pressed on a standing court and has no answer yet. A second line
+    // may take the seat while the press still waits in the first, and the first is
+    // thrown away then. So the press goes out again on the new line. Not when it is
+    // older than 8 s or this page had to connect anew: then it is asked once more.
+    let wish=null;
+    function press(m){wish={m,at:performance.now()};send(m)}
+    function pressed(s,i){
+      if(!wish)return;
+      const {op,id}=wish.m,open=op==='pick'?!s.picked[i]&&!!s.frame.game.draft?.[side>0?0:1].includes(id):s.paused[i];
+      if(!open||performance.now()-wish.at>8000)wish=null;
+      else if(renew)send(op==='pick'?{op,id,epoch:s.frame.epoch}:{op});
+    }
     function beat(){
       probe=performance.now();send({op:'ping',...(warming&&lounge.busy?{warm:true}:{})});
     }
@@ -9104,11 +9144,19 @@ const Friend=(()=>{
     };
     $('#roomChat').onclick=$('#liveChat').onclick=$('#watchChat').onclick=toggleChat;
     $('#chatClose').onclick=closeChat;
+    // My message until it comes back from the relay. If the line changes before
+    // that, nobody knows whether it went out: it returns to where it was written.
+    let said='';
+    function unsaid(){
+      if(!said)return;
+      if(!inputBox.value)inputBox.value=said;
+      said='';flash('메시지가 가지 않았을 수 있어요. 다시 보내 주세요.');
+    }
     function say(value){
       const message=Netplay.clean(value);
       if(!message)return;
       if(ws?.readyState!==1){flash('연결을 확인해 주세요.');return}
-      send({op:'chat',text:message,...(watchable&&match?{audience:true}:{})});
+      send({op:'chat',text:message,...(watchable&&match?{audience:true}:{})});said=message;
       if(value===inputBox.value)inputBox.value='';
       closeChat();
     }
@@ -9119,7 +9167,7 @@ const Friend=(()=>{
     };
     function chat(m){
       const guest=Number.isInteger(m.viewer),mine=guest?viewer===m.viewer:!viewer&&m.side===side;
-      if(!mine&&muted)return;
+      if(mine)said='';else if(muted)return;
       const author=guest?'관전 '+m.viewer:viewer?(m.side>0?'A':'B')+'팀 '+Math.abs(m.side)+'번':
         match?.names?.[match?.humans?.indexOf(m.side)]||!match&&lounge.name(m.side)||opponent?.name||'상대';
       const label=mine?(guest?'나 · 관전':'나'):author,value=Netplay.clean(m.text);
@@ -9140,7 +9188,15 @@ const Friend=(()=>{
       show(recentChat,true);clearTimeout(chatTimer);
       chatTimer=setTimeout(hideMessages,5500);
     }
+    // The word about a silent line has done its work once the line is back.
+    let shaky=0;
+    function steady(){
+      if(!shaky)return;
+      const rest=Math.max(600,1200-performance.now()+shaky);
+      shaky=0;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>show(bubble,false),rest);
+    }
     function flash(message,spoken=false){
+      shaky=0;
       bubble.classList.toggle('spokenOnly',spoken);
       text(bubble,message);show(bubble,true);clearTimeout(bubbleTimer);
       bubbleTimer=setTimeout(()=>show(bubble,false),2400);
@@ -9183,7 +9239,7 @@ const Friend=(()=>{
     }
     function stop(){
       clearTimeout(timer);clearInterval(pulse);clearInterval(guard);drop();
-      const prior=ws;ws=null;
+      const prior=ws;ws=null;past?.close();past=null;
       if(prior)prior.close();
     }
     function clear(){
@@ -9194,7 +9250,7 @@ const Friend=(()=>{
       if(viewer)spectator.stop();
       watching=watchable=false;viewer=audience=0;chatLabel();
       hideMessages();log.replaceChildren();joinPin.value='';
-      forgetSeat();series=[0,0];counted=detached=false;matchId=rematchVote='';stop();latency=null;failedAt=attempt=hold=0;ticket=code='';move=null;previousMove='';
+      forgetSeat();said='';series=[0,0];counted=detached=false;matchId=rematchVote='';stop();latency=null;failedAt=attempt=hold=0;ticket=code='';move=null;previousMove='';
       if(match){match=pred=null;renew=false;leave()}
       unturn();dropBack();
     }
@@ -9412,7 +9468,7 @@ const Friend=(()=>{
       recap.losses=new Map(Object.entries(totals.losses));
     }
     function receive(m){
-      lastMessage=performance.now();
+      lastMessage=performance.now();steady();
       if(spare?.readyState===0)drop();
       if(m.type==='error'){fail(m.reason);return}
       if(m.type==='audience'){audience=m.count;chatLabel();return}
@@ -9430,6 +9486,7 @@ const Friend=(()=>{
         hub.refreshStats();album.receive(m.tape,side,oldState.looks,matchId);return;
       }
       if(m.type==='chatLimited'){
+        said='';
         if(!inputBox.value)inputBox.value=m.text;
         flash('전송하지 못했어요. 1초 뒤 다시 보내세요.');
         return;
@@ -9442,6 +9499,7 @@ const Friend=(()=>{
         return;
       }
       if(m.type==='seat'){
+        if(seatLine!==ws)unsaid();
         roomTarget=Rally.targetOf(m);roomAuto=m.autoAll===true;
         code=m.code;ticket=m.resume;side=m.side;swap=m.swap===true;seatLine=ws;count=m.count||2;attempt=failedAt=0;
         hold=m.waiting&&Number.isInteger(m.hold)&&m.hold>0?m.hold:0;
@@ -9467,8 +9525,13 @@ const Friend=(()=>{
         const arrived=!match&&!restoring&&(screen==='invite'||warming);
         if(!match){settle();lounge.began()}
         const newGame=!match||(m.matchId?m.matchId!==matchId:counted&&m.frame.game.rounds===0);
+        // A line that changed while the court stands still has nothing new to
+        // show. Whoever writes a message there goes on writing.
+        const same=renew&&screen==='match'&&oldState.frame.epoch===m.frame.epoch&&
+          ([...m.offline,...m.paused].some(Boolean)||!!m.frame.game.draft&&String(oldState.picked)===String(m.picked));
         oldState=m;matchId=m.matchId||'';
         const humans=m.frame.game.humans;
+        pressed(m,humans?.indexOf(side)??(side===1?0:1));
         if(!match)matchFriends(m.profiles,humans||[1,-1]);
         if(newGame){
           if(album.viewing)album.close();
@@ -9508,7 +9571,7 @@ const Friend=(()=>{
           if(m.again[humans?.indexOf(side)??(side===1?0:1)])rematchVote='';
           else send({op:'again',matchId});
         }
-        stateOverlay();
+        if(!same)stateOverlay();
         if(arrived){
           lounge.start(screen==='live');chime();
           if(screen!=='live')flash('모두 모였어요');
@@ -9564,10 +9627,22 @@ const Friend=(()=>{
     function drop(){const line=spare;spare=null;line?.close()}
     // From here on the first line is nothing but history. No key goes out until
     // the court comes on the new one.
-    function take(){const prior=ws;ws=spare;spare=null;renew=true;prior.close()}
+    function take(){
+      const prior=ws;ws=spare;spare=null;renew=true;
+      if(screen!=='match'){prior.close();return}
+      // People write while the court stands. The relay sends a message on one
+      // line only, so what waits in this one is still read when it speaks again.
+      past?.close();past=prior;
+      prior.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(past===prior&&m.type==='chat')chat(m)};
+      setTimeout(()=>{if(past===prior)past=null;prior.close()},9000);
+    }
     function standby(){
       const now=performance.now();
-      if(!swap||screen!=='live'||document.hidden||now-lastMessage<2500||now<spareAt||spare?.readyState===1)return;
+      if(!swap||document.hidden||now-lastMessage<2500||now<spareAt||spare?.readyState===1)return;
+      // On a standing court as well, where the button would go nowhere. Not after
+      // the match: its long recording comes again on every new line, and on a weak
+      // one it might never arrive.
+      if(screen!=='live'&&(screen!=='match'||pred.frame.game.phase==='over'))return;
       // One that is not open after 3 s may hang on the lost network as well.
       drop();spareAt=now+3000;
       let socket;
@@ -9600,7 +9675,7 @@ const Friend=(()=>{
         entry={key,reclaim,started:performance.now(),attempts:0,sent:false};
       }
       if(op!=='resume')forgetSeat();
-      stop();watching=op==='watch';joinId=entry||watching?id:'';
+      stop();wish=null;watching=op==='watch';joinId=entry||watching?id:'';
       // A key pressed before the seat is confirmed on the new line may follow
       // others that were lost with the old one. The relay refuses such a gap.
       if(match)renew=true;
@@ -9677,7 +9752,7 @@ const Friend=(()=>{
         if(quiet>7500&&(spare?.readyState!==1||performance.now()>spareAt)){disconnected();return}
         // The court runs on for less than a second without the relay, then the
         // shuttle hangs in the air. Say why until the line is back or replaced.
-        if(quiet>2500&&screen==='live')flash('연결이 불안정해요. 잠시만 기다려 주세요.');
+        if(quiet>2500&&screen==='live'){const since=shaky||performance.now();flash('연결이 불안정해요. 잠시만 기다려 주세요.');shaky=since}
         if(ticket||viewer)beat()
       },2000);
     }
@@ -9748,7 +9823,7 @@ const Friend=(()=>{
       if(resume.disabled||detached)return;
       if(pred.frame.game.phase==='over'){
         rematchVote=matchId;lease.write(seatState(),true);send({op:'again',matchId:matchId||undefined});
-      }else send({op:'continue'});
+      }else press({op:'continue'});
     };
     return {
       recover,
