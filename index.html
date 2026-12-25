@@ -7499,6 +7499,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.16',preview:'views',strokes:true,date:'2026.12.25',title:'끊겨도 3초쯤이면 다시 코트로',
+    brief:'인터넷이 바뀌어도 금방 돌아와요.',points:[['1216-quick','3초쯤이면 다시 쳐요'],['1216-serve','서브 앞에서 멈추지 않아요'],['1216-thumb','돌아와도 내 손대로 움직여요']],items:[
+    ['1216-quick','3초쯤이면 다시 쳐요','경기 중에 와이파이에서 모바일 데이터로 바뀌거나 쓰던 연결이 끊기면 다시 치기까지 8초에서 10초쯤 걸렸어요. 새 인터넷이 바로 되면 이제 3초쯤 걸려요. 인터넷이 아예 안 되는 동안에는 지금처럼 기다려야 해요.','net'],
+    ['1216-serve','서브 앞에서 멈추지 않아요','서브를 기다리다 잠깐 끊겼다 돌아오면 모두 멈추고 계속하기를 눌러야 했어요. 몇 초 안에 돌아오면 이제 누르지 않아도 그대로 이어지고, 다른 사람의 경기도 멈추지 않아요.','net'],
+    ['1216-thumb','돌아와도 내 손대로 움직여요','끊긴 사이에 방향 조작을 놓거나 바꾸면, 돌아온 뒤에도 선수가 전에 가던 쪽으로 계속 달릴 수 있던 문제를 고쳤어요.','fix'],
+    ['1216-room','다른 방의 문제에 휘말리지 않아요','한 방에서 오류가 나면 다른 방의 경기까지 끝날 수 있던 문제를 고쳤어요. 이제 문제가 난 방만 닫혀요.','fix']
+  ]},
   {version:'12.15',preview:'views',strokes:true,date:'2026.12.25',title:'잠깐 끊겨도 이어지는 경기',
     brief:'인터넷이 잠깐 끊겨도 자리를 지켜요.',points:[['1215-seat','끊겼다 돌아와도 그 자리예요'],['1215-switch','인터넷이 바뀌어도 이어져요'],['1215-notice','연결이 불안하면 알려 드려요']],items:[
     ['1215-seat','끊겼다 돌아와도 그 자리예요','온라인에서 움직이는 중에 인터넷이 몇 초 끊겼다 돌아오면 방에서 나가지고 경기가 끝나던 문제를 고쳤어요. 연결이 돌아오면 같은 자리에서 이어서 쳐요.','net'],
@@ -8848,7 +8855,7 @@ const Friend=(()=>{
   }
   function lobby({roomLength,$,text,show,menu,back,enter,leave,sound,hit,outfit,album,closePrefs,askExit,homeOrigin,updateProfile,previewShot,spectator,watchMode,practise,rest,chime,warmup,sideways,unturn,goalsOn}){
     const dialog=$('#online'),field=$('#roomInput'),notice=$('#roomNotice'),resume=$('#roomResume');
-    let ws,seatLine,timer,pulse,code='',ticket='',side,match,pred,renew=false,screen='',link='',lastMessage,probe,latency=null;
+    let ws,spare,spareAt=0,swap=false,seatLine,timer,pulse,guard,code='',ticket='',side,match,pred,renew=false,screen='',link='',lastMessage,probe,latency=null;
     let recap,augmented=false,count=2,listed=false,joinId='',locked=false,teamPlay=false;
     let pauses=2,nextPause=0,roomTarget=7;
     let watching=false,viewer=0,watchable=false,audience=0;
@@ -8888,6 +8895,8 @@ const Friend=(()=>{
       if(made)$('#roomScore').dataset.goals=made.join(' – ');else delete $('#roomScore').dataset.goals;
     }
     let failedAt=0,attempt=0,refused=-Infinity,move,previousMove='',lastMove=0,paused=false,oldState;
+    const still={x:0,z:0};
+    let stick=still; // where the thumb is while the court is open
     const lease=SeatReturn.create(window,Netplay.version,Netplay.codePattern);
     const returnButton=$('#homeRejoin');
     let restoring,returnTimer;
@@ -9150,7 +9159,7 @@ const Friend=(()=>{
       dock(page==='invite');closeChat();show($('#liveChat'),false);
       show($('#roomChat'),page==='match');
       clearTimeout(refreshTimer);show(refresh,false);
-      screen=page;if(!reviewing){menu();show(dialog,true)}
+      screen=page;move=null;stick=still;if(!reviewing){menu();show(dialog,true)}
       text($('#roomTitle'),title);text($('#roomHint'),hint);text(notice,note);
       show($('#roomForm'),page==='form');show($('#roomInvite'),page==='invite');
       show($('#roomUnlock'),page==='unlock');
@@ -9166,7 +9175,7 @@ const Friend=(()=>{
       hub.open(tab,note);
     }
     function stop(){
-      clearTimeout(timer);clearInterval(pulse);
+      clearTimeout(timer);clearInterval(pulse);clearInterval(guard);drop();
       const prior=ws;ws=null;
       if(prior)prior.close();
     }
@@ -9382,7 +9391,9 @@ const Friend=(()=>{
       }else{
         if(screen==='live'&&Netplay.inRally(m.frame.game))return;
         if(recentChat.parentElement!==$('#courtActions'))$('#courtActions').append(recentChat);
-        closeChat();show($('#liveChat'),true);screen='live';show(dialog,false);enter(match,!pred.queue.some(a=>a.op==='down'));
+        // Whoever types while the line changes goes on typing.
+        if(screen!=='live')closeChat();
+        show($('#liveChat'),true);screen='live';show(dialog,false);enter(match,!pred.queue.some(a=>a.op==='down'));
         if(match.phase==='point'&&m.frame.point)hit(Netplay.event(m.frame.point,side),true);
         // Only an explicit request uses one of this seat's pauses.
       }
@@ -9395,6 +9406,7 @@ const Friend=(()=>{
     }
     function receive(m){
       lastMessage=performance.now();
+      if(spare?.readyState===0)drop();
       if(m.type==='error'){fail(m.reason);return}
       if(m.type==='audience'){audience=m.count;chatLabel();return}
       if(m.type==='watch'&&watching){
@@ -9424,7 +9436,7 @@ const Friend=(()=>{
       }
       if(m.type==='seat'){
         roomTarget=Rally.targetOf(m);roomAuto=m.autoAll===true;
-        code=m.code;ticket=m.resume;side=m.side;seatLine=ws;count=m.count||2;attempt=failedAt=0;
+        code=m.code;ticket=m.resume;side=m.side;swap=m.swap===true;seatLine=ws;count=m.count||2;attempt=failedAt=0;
         hold=m.waiting&&Number.isInteger(m.hold)&&m.hold>0?m.hold:0;
         // A live reconnect keeps the court epoch. Drop unacknowledged
         // local actions and restart numbering from the next server frame.
@@ -9478,9 +9490,11 @@ const Friend=(()=>{
           match.humans=humans;
           if(humans)match.names=humans.map((slot,i)=>Netplay.profile(m.profiles?.[i])?.name||'선수 '+(i+1));
         }else if(renew)pred=new Netplay.Prediction(side);
-        renew=false;
+        // The relay knows only the direction from before the outage. A thumb that
+        // was lifted or turned since then has to be told on the new line.
+        if(renew)move=stick;
+        previousMove='';renew=false;
         paused=(!Netplay.inRally(m.frame.game)&&m.offline.some(Boolean))||m.paused.some(Boolean);
-        move=null;previousMove='';
         pred.sync(m.frame,lastMessage);match.project(pred.g,m.frame.game);
         restoreStats(m.frame);
         if(rematchVote&&rematchVote===matchId&&m.frame.game.phase==='over'){
@@ -9532,9 +9546,37 @@ const Friend=(()=>{
         connect('resume');
       }
     }
-    window.addEventListener('online',wake);
+    // What still knocks on the lost network makes room for a new attempt.
+    window.addEventListener('online',()=>{spareAt=0;wake()});
     window.addEventListener('pageshow',wake);
     document.addEventListener('visibilitychange',wake);
+    // A phone that goes from Wi-Fi to mobile data leaves a line behind that never
+    // answers and never reports an error, and the shuttle hangs. So a second line
+    // opens beside a silent one in a live match. It asks for the seat as soon as
+    // it is open. If the first line speaks before that, the second goes unused.
+    function drop(){const line=spare;spare=null;line?.close()}
+    // From here on the first line is nothing but history. No key goes out until
+    // the court comes on the new one.
+    function take(){const prior=ws;ws=spare;spare=null;renew=true;prior.close()}
+    function standby(){
+      const now=performance.now();
+      if(!swap||screen!=='live'||document.hidden||now-lastMessage<2500||now<spareAt||spare?.readyState===1)return;
+      // One that is not open after 3 s may hang on the lost network as well.
+      drop();spareAt=now+3000;
+      let socket;
+      try{spare=socket=new WebSocket(endpoint())}catch{return}
+      socket.onopen=()=>socket.send(JSON.stringify({v:Netplay.version,op:'resume',...Netplay.capabilities,code,resume:ticket}));
+      socket.onmessage=e=>{
+        if(socket===spare)take();
+        if(socket!==ws)return;
+        let m;try{m=JSON.parse(e.data)}catch{fail('failed');return}
+        receive(m);
+      };
+      socket.onclose=()=>{
+        if(socket===spare){spare=null;spareAt=performance.now()+1000}
+        else if(socket===ws)if(spare)take();else retry();
+      };
+    }
     function connect(op,id,password,entry){
       if(op==='join'&&!entry){
         // Keep this claim in memory only, separate from the public profile
@@ -9619,11 +9661,13 @@ const Friend=(()=>{
         }
         receive(m);
       };
-      socket.onclose=()=>{if(socket===ws)disconnected()};
+      // The relay closes this line when it moves the seat to the second one.
+      socket.onclose=()=>{if(socket===ws)if(spare)take();else disconnected()};
+      guard=setInterval(standby,500);
       pulse=setInterval(()=>{
-        if(socket!==ws)return;
         const quiet=performance.now()-lastMessage;
-        if(quiet>7500){disconnected();return}
+        // A second line that has just asked for the seat gets its answer first.
+        if(quiet>7500&&(spare?.readyState!==1||performance.now()>spareAt)){disconnected();return}
         // The court runs on for less than a second without the relay, then the
         // shuttle hangs in the air. Say why until the line is back or replaced.
         if(quiet>2500&&screen==='live')flash('연결이 불안정해요. 잠시만 기다려 주세요.');
@@ -9720,7 +9764,7 @@ const Friend=(()=>{
         if(docked&&document.activeElement===inputBox){inputBox.blur();return}
         if(!panel.hidden&&!docked){closeChat();return}
         if(screen!=='match')close();else if(!resume.disabled&&pred.frame.game.phase!=='over')resume.onclick()},
-      steer(x,z){move={x:Math.round(x*100)/100,z:Math.round(z*100)/100};flush(!x&&!z)},
+      steer(x,z){move=stick={x:Math.round(x*100)/100,z:Math.round(z*100)/100};flush(!x&&!z)},
       stroke(op,kind){
         flush(true);
         if(kind==='bolt'){
@@ -24063,12 +24107,12 @@ const CourtUI=(()=>{
       if(game===offline)localPoint=[$('#result small').textContent,$('#result strong').textContent];
       if(mode==='archive')album.close();
       // Nothing pressed in the lobby or in practice may play the first shot.
-      if(mode||game!==view){controls.handoff();document.activeElement?.blur?.();phone.live()}
+      if(mode||game!==view){closePrefs();controls.handoff();document.activeElement?.blur?.();phone.live()}
       // Another match, or this one from another seat.
       if(game!==view)netReturns.clear();
       // Or a serve that a pause or a lost line has undone: it will come again.
       if(game!==view||fresh&&view.phase==='ready')audio.struck=[];
-      closePrefs();game=view;game.cues=netGuide;mode='';gradeUntil=freeze=budget=0;lastEvent=null;
+      game=view;game.cues=netGuide;mode='';gradeUntil=freeze=budget=0;lastEvent=null;
       previous=0;needsRedraw=true;updateFormat();show($('#hud'),true);hud();
     },
     leave(){
