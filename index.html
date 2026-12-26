@@ -7520,6 +7520,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.20.1',preview:'views',strokes:true,date:'2026.12.26',title:'점프 스매시, 접고 펴는 두 다리',
+    brief:'도약부터 타격까지 다리와 라켓이 이어져요.',points:[['12201-fold','두 발을 뒤로 접어요'],['12201-reach','타점에서 다리를 펴요']],items:[
+    ['12201-fold','두 발을 뒤로 접어요','점프 스매시를 할 때 양쪽 뒤꿈치가 몸 뒤로 올라가요. 두 무릎을 서로 다른 깊이로 굽혀요.','motion'],
+    ['12201-load','라켓 머리가 손보다 늦게 올라와요','도약할 때 라켓 머리가 손보다 아래로 내려갔다가 타격에 맞춰 올라와요.','motion'],
+    ['12201-reach','타점에서 다리를 펴요','셔틀을 칠 때까지 한쪽 다리가 계속 접혀 있지 않도록 했어요. 내려올 때는 두 발이 차례로 착지를 준비해요.','motion'],
+    ['12201-same','타이밍은 그대로예요','점프 높이와 셔틀에 맞춰 버튼을 놓는 시점, 타격 판정은 바뀌지 않았어요.','shot']
+  ]},
   {version:'12.20',preview:'views',strokes:true,date:'2026.12.26',title:'낮은 공엔 한 발 더, 높은 공은 더 높이',
     brief:'발을 딛고 치고, 클리어 높이가 구분돼요.',points:[['1220-step','앞발로 버티고 밀어내요'],['1220-sky','높은 클리어가 더 높이 보여요']],items:[
     ['1220-step','앞발로 버티고 밀어내요','낮은 셔틀에 길게 내디딜 때 앞발이 뒤로 밀리지 않게 했어요. 친 뒤에는 뒤꿈치를 들고 다음 걸음으로 이어져요.','motion'],
@@ -14969,7 +14976,16 @@ const Strokes=(()=>{
     }
     return old||now?[old,now]:null;
   }
-  return {choose,pose,plant,follow,stand,gate,windows,during,ramp};
+  // The jump still uses the two-link rig, not a recorded stroke. Time is
+  // the fraction of flight; reach is hip to ankle in metres, left then right.
+  const jump={
+    fold:.173,wide:.32,heel:.128,lag:.45,
+    reach:[
+      [0,.82,.81],[.18,.797,.758],[.34,.798,.708],[.43,.816,.758],
+      [.52,.835,.795],[.66,.827,.81],[.78,.797,.835],[1,.79,.8]
+    ]
+  };
+  return {choose,pose,plant,follow,stand,gate,windows,during,ramp,jump};
 })();
 
 // Two-link chains use a pole vector to keep elbows out and knees pointing
@@ -15256,11 +15272,6 @@ const Athlete=(()=>{
     const transfer=load*mix(-.026,.038,ease((t-.032)/.102));
     shiftWeight(q,mul(mad([0,settleY,-.045*s*load],q.hipR,transfer),weight));
   }
-  // Hip to ankle, in metres. The trailing heel folds later and deeper.
-  const jumpLegs=[
-    [0,.82,.81],[.18,.797,.758],[.34,.798,.708],[.43,.816,.72],
-    [.57,.84,.748],[.66,.827,.78],[.78,.797,.835],[1,.79,.8]
-  ];
   // A loaded jump is the only flight taller than the short overhead hop.
   // Work on Posture's fresh drawing joints. The simulation owns each plant,
   // contact shoulder and trajectory, including when a player changes shot.
@@ -15289,17 +15300,21 @@ const Athlete=(()=>{
     // hit, then split the feet fore/aft, racket foot forward for recovery.
     const tuck=1-ease((u-.24)/.48);
     const pass=ease((u-.47)/.34);
-    const fold=strength*ease(u/.237),down=strength*ease((u-.602)/.18);
+    const clip=Strokes.jump;
+    const fold=strength*ease(u/clip.fold),down=strength*ease((u-.602)/.18);
     for(let j=0;j<2;j++){
       const k=j===1?1:-1,f=feet[j],hip=waist(.103*k,-.03,0);
       let t=fold*(1-ease((u-(j?.71:.68))/(j?.273:.266)));
       const yaw=.48*q.hipAngle+k*(.07+.08*pass);
       const out=right(yaw),heel=cross(out,Y);
       const across=k*(.038+.027*pass);
-      const behind=.04+(.248+.074*k)*tuck+.052*k*(1-pass)-(.164*k+.019)*pass;
+      // The non-racket heel comes up early, then releases first so that
+      // the leg cannot pull the pelvis back through an early contact.
+      const foldBack=j?0:clip.heel*(1-ease((u-.22)/.15));
+      const behind=.04+(.248+.074*k)*tuck+foldBack+.052*k*(1-pass)-(.164*k+.019)*pass;
       // Preserve shin and thigh lengths. Pitch the toes down while the
       // heels fold, leaving a soft knee at full extension.
-      const reach=sample(jumpLegs,u,j+1);
+      const reach=sample(clip.reach,u,j+1);
       const pitch=.41+(.46+.12*k)*tuck-.18*pass;
       const clear=.102*ease((u-.22)/.24)*(1-ease((u-.64)/.23));
       const y=Math.max(.096*Math.cos(pitch)+.188*Math.sin(pitch)+clear,
@@ -15307,7 +15322,7 @@ const Athlete=(()=>{
       const target=mad(mad(hip,out,across),heel,behind);
       target[1]=y;
       // Keep the knee flexed at the apex even after a wide take-off.
-      t*=1-.47*ease((len(sub(target,f.foot))-.5)/.52)*(1-ease(u/.39));
+      t*=1-.47*ease((len(sub(target,f.foot))-.5)/.52)*(1-ease(u/clip.wide));
       f.out=unit(lerp(f.out,out,t));f.heel=cross(f.out,Y);
       const angle=mix(Math.asin(clamp(f.sole[1],-1,1)),pitch,t);
       f.sole=mad(mul(f.heel,Math.cos(angle)),Y,Math.sin(angle));
@@ -16015,7 +16030,7 @@ const Athlete=(()=>{
         // Keep the bend while a trailing ankle catches the jump arc.
         if(jump&&lift>.002&&M.air<.78){
           const hip=q.waist(k*.103,-.03,0);
-          const span=sample(jumpLegs,M.air,j+1);
+          const span=sample(Strokes.jump.reach,M.air,j+1);
           const height=hip[1]-Math.sqrt(Math.max(0,span*span-(x-hip[0])**2-(z-hip[2])**2));
           const fold=ease((M.air-.08)/.18)*(1-ease((M.air-.54)/.24))*ease((a.height-.108)/.112);
           const clear=.10*ease((M.air-.2)/.24)*(1-ease((M.air-.64)/.23));
@@ -17048,7 +17063,11 @@ const Athlete=(()=>{
     }
     const wrist=mad(shoulder,dir,reach);
     const pole=mad(aim(shoulder,elbow),[.31*s,-.36,-.55*s],.36*w);
-    const lag=unit([.21*s,.21+.34*ease((.108-time)/.06),.86*s]);
+    // A loaded jump lets the head trail the wrist while the heels fold.
+    // Use only the visible flight, never the opponent's choice of key.
+    const airborne=ease(((q.M.flight?.height??0)-.108)/.112);
+    const dip=Strokes.jump.lag*airborne*(1-ease((q.M.air-.235)/.18));
+    const lag=unit([.21*s,.21+.34*ease((.108-time)/.06)-dip,.86*s]);
     return {grip:wrist,elbow:hinge(shoulder,wrist,.314,.325,pole),
       shaftDir:arc(shaftDir,lag,.39*w*full,[s,0,0])};
   }
