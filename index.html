@@ -7520,6 +7520,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.20.2',preview:'views',strokes:true,date:'2026.12.26',title:'타격에서 다음 발걸음으로',
+    brief:'공을 친 뒤 뒷발이 부드럽게 따라와요.',points:[['12202-stride','뒷발이 한 번에 튀지 않게'],['12202-sole','기울어진 신발도 바닥 위로']],items:[
+    ['12202-stride','뒷발이 따라와요','멀리 뻗어 친 뒤 달리기로 돌아갈 때 뒷발이 한 번에 몸 앞으로 튀던 현상을 줄였어요.','motion'],
+    ['12202-approach','급하게 받을 때도 한 걸음씩','달리다가 몸 가까이 온 낮은 공을 받으러 발을 내딛을 때, 발이 먼 곳으로 갑자기 옮겨 가지 않게 했어요.','motion'],
+    ['12202-sole','신발이 바닥을 뚫지 않게','높은 공을 준비하다 자세를 바꿔도 신발의 기울기에 맞춰 발끝과 뒤꿈치가 바닥 위에 머물러요.','motion'],
+    ['12202-play','조작은 그대로예요','발이 옮겨 가는 모습만 다듬었어요. 이동 속도와 셔틀 궤적, 타격 판정은 바뀌지 않았어요.','motion']
+  ]},
   {version:'12.20.1',preview:'views',strokes:true,date:'2026.12.26',title:'점프 스매시, 접고 펴는 두 다리',
     brief:'도약부터 타격까지 다리와 라켓이 이어져요.',points:[['12201-fold','두 발을 뒤로 접어요'],['12201-reach','타점에서 다리를 펴요']],items:[
     ['12201-fold','두 발을 뒤로 접어요','점프 스매시를 할 때 양쪽 뒤꿈치가 몸 뒤로 올라가요. 두 무릎을 서로 다른 깊이로 굽혀요.','motion'],
@@ -14894,6 +14901,23 @@ const Strokes=(()=>{
   const windows=high=>high?{body:[-.62,-.30,.44,.84],feet:[[-.52,-.30,.62,.84],[-.62,-.38,.46,.68]]}:
     {body:[-.46,-.17,.27,.62],feet:[[-.46,-.25,.17,.36],[-.35,-.06,.25,.47]]};
   const during=([a,b,c,d],t)=>ramp(a,b,t)*(1-ramp(c,d,t));
+  // Remove only the hop that the recording is taking over. A tilted
+  // shoe can already be on the court with its ankle well above 9 cm.
+  function settle(ankle,floor,hop,weight){
+    return Math.max(floor,ankle-hop*weight);
+  }
+  // A stroke and a running step can put the same shoe a metre apart.
+  // Carry the remaining travel into the next picture, not into the
+  // stride planner. Ease from a free swing to a fast recovery (m/s).
+  function transfer(from,to,dt,floor){
+    const d=len(sub(to,from)),free=9*dt;
+    if(d<=free)return to;
+    if(!dt)return from;
+    const travel=free+4*dt*(1-Math.exp(-(d-free)/(4*dt)));
+    const foot=lerp(from,to,travel/d);
+    foot[1]=Math.max(foot[1],floor+.032*ease((d-travel)/.10));
+    return foot;
+  }
   // Only the long front step bears the lunge. The recording slides the
   // ankle back while the shoe is still flat. Brake on the heel, hold the
   // footprint through contact, then push off the ball of the foot.
@@ -14985,7 +15009,7 @@ const Strokes=(()=>{
       [.52,.835,.795],[.66,.827,.81],[.78,.797,.835],[1,.79,.8]
     ]
   };
-  return {choose,pose,plant,follow,stand,gate,windows,during,ramp,jump};
+  return {choose,pose,plant,settle,transfer,follow,stand,gate,windows,during,ramp,jump};
 })();
 
 // Two-link chains use a pole vector to keep elbows out and knees pointing
@@ -17431,7 +17455,7 @@ const Athlete=(()=>{
           const hop=(q.M.hop||0)*w;
           return list.map((f,j)=>{
             const k=wf[j];
-            if(hop)f={...f,foot:[f.foot[0],Math.max(Math.min(f.foot[1],.094),f.foot[1]-hop),f.foot[2]]};
+            if(hop)f={...f,foot:[f.foot[0],Strokes.settle(f.foot[1],soleHeight(f),hop,k),f.foot[2]]};
             if(!k)return f;
             const g=j&&!take.high?Strokes.plant(c.feet,hit.feet,t):c.feet[j];
             const goal=[standX+s*g.at[0],0,standZ+s*g.at[2]];
@@ -17488,9 +17512,20 @@ const Athlete=(()=>{
       rockFeet(q,soles,last);
     }
     for(const T of Ts)q.feet=T.plant(q.feet);
-    if(lead)q.feet=q.feet.map((f,j)=>{
-      const hip=q.waist(j?.103:-.103,-.03,0),v=sub(f.foot,hip),d=len(v);
-      return d>.868?{...f,foot:mad(hip,v,.868/d)}:f;
+    // The running stride keeps its own timing. Only the drawn shoe
+    // finishes crossing from the stroke, including after the clip ends.
+    if(soles)q.feet.forEach((f,j)=>{
+      const prev=last.soles?.[j];
+      if(prev?.shown&&(Ts.length||prev.crossing)&&Math.hypot(p.x-last.base[0],p.z-last.base[1])<.3){
+        const foot=Strokes.transfer(prev.shown,f.foot,last.step,soleHeight(f));
+        soles[j].crossing=foot!==f.foot;
+        f.foot=foot;
+      }else soles[j].crossing=false;
+      if(lead||soles[j].crossing){
+        const hip=q.waist(j?.103:-.103,-.03,0),v=sub(f.foot,hip),d=len(v);
+        if(d>.868)f.foot=mad(hip,v,.868/d);
+      }
+      soles[j].shown=f.foot;
     });
     const {head,ink,arm}=Kit.dress(m,p,q,hinge);
     const servePos=serve?point(game.servePoint()):null;
