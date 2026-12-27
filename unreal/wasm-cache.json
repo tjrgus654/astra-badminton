@@ -1,6 +1,6 @@
 [
   {"url": "ClearStudy/Binaries/Wasm/ClearStudy-Wasm-Shipping.js", "size": 278377, "sha1": "30b9bbf2af84b8535cf2a44b7546a8782390e539", "br": 60010},
-  {"url": "ClearStudy/Binaries/Wasm/ClearStudy-Wasm-Shipping.wasm", "size": 79218363, "sha1": "07ae5c25d892fa925cb7ba5ec28734d4c578911f", "br": 18851345, "code": "a7fde092a9b1c410093b722009334deb88c1abab"},
+  {"url": "ClearStudy/Binaries/Wasm/ClearStudy-Wasm-Shipping.wasm", "size": 79222887, "sha1": "0621f0aaac0beaedac18a3a66f519f00c00b36ae", "code": "a7fde092a9b1c410093b722009334deb88c1abab", "br": 15433461},
   {"url": "ClearStudy/Content/Paks/ClearStudy-Wasm.pak", "size": 59055937, "sha1": "18936c1634bf5e1ce5625dd9c1fbe588b409e6d9", "br": 38286140},
   {"url": "ClearStudy/Content/Paks/ClearStudy-Wasm.ucas", "size": 14817120, "sha1": "3aa5f9508402622a1a47989943caf7076f27f8f6", "br": 0},
   {"url": "ClearStudy/Content/Paks/ClearStudy-Wasm.utoc", "size": 49127, "sha1": "8fd5969a1e07f48a797d166337cfce1872e7231d", "br": 27533},

@@ -2724,6 +2724,15 @@ incoming,canHit:false,shot:local?.lastKind??null,server:world.server??1,
 pending:false,queued:null,held:null,rate:1
 };
 }
+function strings(e,actor){
+const defence=['body','back','fore'].includes(e.defence)?e.defence:null;
+const speed=Math.hypot(actor?.vx||0,actor?.vz||0);
+const rush=Math.max(0,Math.min(1,(speed-1.85)/4.25));
+const bed=Math.max(0,Math.min(1,(e.q||0)-rush*(e.jump?.026:defence?.044:.083)));
+const centre=e.type==='hit'&&['clear','smash','drop'].includes(e.kind)&&!e.floated&&
+bed>=(defence?.85:e.kind==='smash'?(e.jump?.945:.958):.946);
+return {centre,defence,bed};
+}
 const duelRules=Object.freeze({
 straightAim:true,serveAim:true,shotRisk:true,frontPush:true,clearFlight:true,clearLoft:true,
 frontLift:true,arcShot:true,softDrop:true,moveChoice:true,autoAll:true,targetPoints:7
@@ -2737,10 +2746,15 @@ const duel=recording?.duel??options.duel===true;
 const seat=side=>side===1?seats[0]:seats[1];
 const seats=[1,-1].map(side=>({side,held:new Set(),assist:options.assist!==false}));
 let match,tick,debt,packet,pressed,request,startAssist,inputLog,cursor,lastEvent,contact;
+let disguised=false;
+const lateSwitch=recording?recording.lateSwitch===true:true;
 function event(e){
 lastEvent={type:e.type,kind:e.kind??'',side:e.side??0,tick,
 speed:e.speed??0,quality:e.q??0,jump:!!e.jump,early:!!e.early,shot:e.shot??e.kind??'',drive:!!e.drive};
-if(e.type==='hit')contact=lastEvent;
+if(e.type==='hit'){
+Object.assign(lastEvent,strings(e,e.side===1?match.you:match.ai));
+contact=lastEvent;
+}
 }
 function invalidate(){
 packet=null;
@@ -2748,7 +2762,7 @@ for(const s of seats)s.cached=null;
 }
 function begin(){
 tick=0;debt=0;invalidate();inputLog=[];cursor=0;
-pressed=null;request=null;lastEvent=null;contact=null;
+pressed=null;request=null;lastEvent=null;contact=null;disguised=false;
 for(const [i,s] of seats.entries()){
 s.held.clear();
 if(recording)s.assist=recording.assist[i];
@@ -2769,7 +2783,7 @@ const [up,left,down,right]=movement.map(pair=>Number(pair.some(code=>s.held.has(
 match.setMove((right-left)*s.side,(down-up)*s.side,s.side);
 }
 function release(){
-if(match.hold)match.release(match.hold,-match.last);
+if(match.hold)match.release(request||match.hold,-match.last);
 request=null;pressed=null;
 }
 function accept(code,down,side){
@@ -2803,14 +2817,17 @@ return true;
 }
 if(!incoming||match.pending||match.cool>0)return true;
 if(s.assist&&request){
-if(match.hold!==kind){match.hold=match.receiver.prep=kind;if(kind==='smash')match.prepareSmash()}
+if(match.hold!==kind){
+if(lateSwitch)disguised=true;
+else {match.hold=match.receiver.prep=kind;if(kind==='smash')match.prepareSmash()}
+}
 }else match.press(kind,side);
 if(!match.hold)return true;
 pressed=code;
 if(s.assist)request=kind;
 }else if(pressed===code&&incoming){
 pressed=null;
-if(!s.assist||!match.plan||match.plan.t-match.age<=match.windup()||match.canHit())release();
+if(!s.assist||!match.plan||match.plan.t-match.age<=match.windup()||match.canHit(request||match.hold))release();
 }
 return true;
 }
@@ -2851,7 +2868,7 @@ finally{this.autoMove=originalMove;this.autoAll=originalAll}
 function advance(){
 if(request&&match.hold){
 const eta=match.plan?match.plan.t-match.age:0;
-if(eta<=match.windup()+Rally.dt*.5&&(match.canHit()||eta<-.11||!match.plan))release();
+if(eta<=match.windup()+Rally.dt*.5&&(match.canHit(request)||eta<-.11||!match.plan))release();
 }
 const phase=match.phase;
 tick++;
@@ -2902,7 +2919,7 @@ debt-=cost;advance();source();
 return frame();
 }
 function tape(){
-return {version:1,seed,assist:startAssist.slice(),duel,level,ticks:tick,
+return {version:1,seed,assist:startAssist.slice(),duel,level,ticks:tick,...(disguised?{lateSwitch:true}:{}),
 inputs:(recording?recording.inputs.slice(0,cursor):inputLog).map(row=>row.slice())};
 }
 function pack(side=1){
@@ -2931,12 +2948,12 @@ previous=item[0];
 return create({recording:tape});
 }
 function writeEvent(e){
-return e&&[e.type,e.kind,e.side,e.tick,e.speed,e.quality,Number(e.jump),Number(e.early),e.shot,Number(e.drive)];
+return e&&[e.type,e.kind,e.side,e.tick,e.speed,e.quality,Number(e.jump),Number(e.early),e.shot,Number(e.drive),...(e.type==='hit'?[Number(e.centre),e.defence,e.bed]:[])];
 }
 function readEvent(ev){
 if(!ev)return null;
-const [type,kind,side,tick,speed,quality,jump,early,shot,drive]=ev;
-return {type,kind,side,tick,speed,quality,jump:!!jump,early:!!early,shot,drive:!!drive};
+const [type,kind,side,tick,speed,quality,jump,early,shot,drive,centre,defence,bed]=ev;
+return {type,kind,side,tick,speed,quality,jump:!!jump,early:!!early,shot,drive:!!drive,...(bed==null?{}:{centre:!!centre,defence,bed})};
 }
 function unpack(data){
 if(!Array.isArray(data)||![1,-1].includes(data[1]))throw TypeError('Invalid rally packet');
@@ -2957,13 +2974,17 @@ f.hit=readEvent(contact);f.event=event===0?f.hit:readEvent(event);f.speed=f.hit?
 if(f.plan&&plan)[f.plan.eta,f.plan.footX,f.plan.footZ]=plan;
 return f;
 }
-const api=Object.freeze({create,replay,unpack,decode:(packet,side=1)=>decode(packet,null,side),dt:Rally.dt,protocol:11});
+const api=Object.freeze({create,replay,unpack,strings,decode:(packet,side=1)=>decode(packet,null,side),dt:Rally.dt,protocol:11});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.ShuttleBridge=api;
 (function (root) {
 'use strict';
 const N=Netplay;
 const labels={
+accountExpired:'셔틀비트에서 다시 로그인해 주세요.',
+rankTimeout:'3분 동안 맞는 선수를 찾지 못했습니다. 다시 신청할 수 있습니다.',
+rankLimit:'랭크전의 서브 또는 일시정지 대기 시간이 끝났습니다.',
+already:'같은 계정이 이미 다른 경기에 참가 중입니다.',
 missing:'찾을 수 없는 방입니다. 코드 여섯 자리를 확인하세요.',
 invalidCode:'초대 링크 또는 영문과 숫자로 된 방 코드 여섯 자리를 확인하세요.',
 unsupported:'비공개 일반 단식 초대방만 이용할 수 있습니다.',
@@ -3015,7 +3036,7 @@ if(data&&data.code===id&&data.target===target&&Number.isFinite(data.until)&&Date
 function canRestore({endpoint,code}={}){
 return !!seatRecord(parse(code),safeEndpoint(endpoint));
 }
-function create({endpoint,code='',onStatus=()=>{},autoAll=true,assist=true,inviteUrl,restore=false}={}){
+function create({endpoint,code='',onStatus=()=>{},autoAll=true,assist=true,inviteUrl,restore=false,ranked=false,token,bestOf=1}={}){
 const target=safeEndpoint(endpoint),asked=code!=='';
 const now=()=>root.performance.now();
 const visible=()=>!root.document?.hidden;
@@ -3026,18 +3047,20 @@ let stopped=false,suspended=false,newJoin=true,requested=false,claim='',seated=f
 let pred=null,view=null,old=null,fell=null,soon=0,spoke=-Infinity;
 let roomAuto=autoAll!==false,help=assist!==false,count=0,points=7;
 let stats=fresh(),lastEvent=null,lastHit=null,predicted=null,lastContact='',vote='',messageUntil=0;
-let displayTime=0;
+let displayTime=0,competition=null,warning='',warnUntil=0,gameNo=0;
+const freshMarks=()=>({centre:[0,0],saves:[0,0]});
+let precision=freshMarks();
 let latest=api.create({duel:true,record:false}).frame();
 let selected=null,pressed=null,waitingMove=null,priorMove='',sentAt=-Infinity;
 const down=new Set();
-let state=Object.freeze({state:'connecting',side:0,code:id,invite:'',players:0,autoAll:roomAuto,assist:help,
+let state=Object.freeze({state:'connecting',ranked,bestOf,side:0,code:id,invite:'',players:0,autoAll:roomAuto,assist:help,
 targetPoints:7,scoreCap:11,rematch:false,peerRematch:false,pausedByMe:false,peerLeft:false,detached:false,stats:Object.freeze(fresh()),
 message:'초대 코트에 연결하고 있습니다.'});
 const index=()=>seat===1?0:1;
 const owned=()=>pred?.g?.phase==='play'&&pred.g.last===-seat;
 const active=()=>!stopped&&!suspended&&seated&&state.state==='live'&&!!pred&&socket?.readyState===1;
 function invitation(){
-if(!id||!ticket)return '';
+if(!id||!ticket||ranked)return '';
 try{
 const page=new URL(root.location.href);
 if(inviteUrl){
@@ -3049,7 +3072,7 @@ return page.href;
 }catch{return ''}
 }
 function update(values,notify=true){
-state=Object.freeze({...state,code:id,side:seat,invite:invitation(),players:count,
+state=Object.freeze({...state,code:id,side:seat,ranked,bestOf,competition,precision,gameNo,invite:invitation(),players:count,
 assist:help,autoAll:roomAuto,targetPoints:points,scoreCap:Rally.scoreCap({targetPoints:points}),
 stats:Object.freeze({...stats}),...values});
 if(notify)onStatus(state);
@@ -3061,7 +3084,7 @@ const storage=()=> 'shuttlebeat.webcourt.v11.'+id;
 function remember(){
 if(!ticket||!id)return;
 try{
-root.sessionStorage.setItem(storage(),JSON.stringify({code:id,target,seat,ticket,matchId,vote,
+root.sessionStorage.setItem(storage(),JSON.stringify({code:id,target,seat,ticket,matchId,vote,ranked,bestOf,
 stats,lastContact,lastHit,help,hold,until:Date.now()+(hold||30000)}));
 }catch{}
 }
@@ -3078,6 +3101,7 @@ try{
 const nav=root.performance.getEntriesByType?.('navigation')?.[0]?.type;
 if(!restore&&nav!=='reload'&&nav!=='back_forward')return;
 const data=seatRecord(id,target);if(!data)return;
+ranked=data.ranked===true;bestOf=data.bestOf===3?3:1;
 ticket=data.ticket;seat=data.seat;matchId=data.matchId||'';vote=data.vote||'';
 if(data.stats&&Object.keys(stats).every(k=>Number.isSafeInteger(data.stats[k])&&data.stats[k]>=0))
 for(const k of Object.keys(stats))stats[k]=data.stats[k];
@@ -3113,11 +3137,12 @@ if(stopped)return;
 const finished=state.state==='finished'||latest.done&&pred?.frame?.game?.phase==='over';
 forget();discard();ticket='';count=0;
 update({state:finished?'finished':'error',reason:why,invite:'',players:0,
-detached:finished,rematch:false,peerRematch:false,peerLeft:why==='left',message:labels[why]||labels.failed});
+detached:finished,rematch:false,peerRematch:false,peerLeft:why==='left',
+message:competition?.forfeit?(competition.winner===1?'상대 기권 · 승리':'시간 초과 · 기권패'):labels[why]||labels.failed});
 }
 function close(){
 if(stopped)return;
-if(ticket)send({op:'leave'});
+if(ticket||ranked)send({op:'leave'});
 forget();discard();ticket='';count=0;
 update({state:'closed',message:labels.closed,invite:'',players:0});
 }
@@ -3135,7 +3160,7 @@ function online(){if(!stopped&&!suspended&&!socket&&ticket){clearTimeout(retry);
 function visibility(){
 if(stopped||suspended)return;
 if(!visible()){release();if(soon&&old?.lost?.[index()])send({op:'soon',on:false})}
-if(ticket)beat();
+if(ticket)beat();else if(ranked&&state.state==='queued')send({op:'ping',away:!visible()});
 if(visible()&&ticket&&(!socket||now()-quiet>7600))lostLine();
 }
 function lostLine(){
@@ -3228,8 +3253,7 @@ if(isDown){
 if(g.phase==='ready'&&g.server===seat){flush(true);return localInput('down',{kind})}
 if(!owned()||g.pending||g.cool>0)return false;
 flush(true);
-if(selected&&selected.kind!==kind)localInput('cancel');
-if(!selected||selected.kind!==kind){
+if(!selected){
 if(!localInput('down',{kind}))return false;
 }
 pressed=name;
@@ -3264,7 +3288,7 @@ const first=[lastHit,predicted,latest.hit].find(h=>matches(h,round,e.rally,local
 const point=local.p&&{x:local.p.x,y:local.p.y,z:local.p.z};
 return {type:'hit',round,rally:e.rally,side:local.side,tick:first?.tick??tick,confirmed,
 kind:e.kind,shot:e.shot||e.kind,speed:e.speed,quality:e.q??0,jump:!!e.jump,
-early:!!e.early,drive:!!e.drive,point,velocity};
+early:!!e.early,drive:!!e.drive,point,velocity,...(confirmed&&e.mark||strings(e,actor))};
 }
 function preview(e){
 if(e.type==='hit')predicted=contact(e,pred.g,pred.g.rounds,pred.tick,false);
@@ -3278,7 +3302,8 @@ const s=(v.last===1?v.you:v.ai).swing;
 if(s?.point&&s.velocity&&s.time>=0){
 return lastHit={type:'hit',round,rally:v.rally,side:v.last,tick:Math.max(0,pred.tick-Math.round(s.time/Rally.dt)),
 confirmed:true,kind:s.kind,shot:s.shot||s.kind,speed:Math.round(3.6*Math.hypot(...s.velocity)),
-quality:s.q??0,jump:false,early:false,drive:!!s.drive,point:{...s.point},velocity:s.velocity.slice()};
+quality:s.q??0,jump:false,early:false,drive:!!s.drive,point:{...s.point},velocity:s.velocity.slice(),
+restored:true,centre:false,defence:s.block||null,bed:s.q||0};
 }
 return null;
 }
@@ -3303,6 +3328,9 @@ const stamp=[round,e.rally,e.side].join('/');
 lastHit=lastEvent=contact(source,g,round,packet.tick,true);
 if(lastContact!==stamp){
 lastContact=stamp;
+const i=e.side===1?0:1;
+if(lastHit.centre)precision.centre[i]++;
+if(lastHit.defence)precision.saves[i]++;
 stats.peak=Math.max(stats.peak,Math.round(e.speed||0));
 stats.high=Math.max(stats.high,e.rally||0);
 if(e.jump)stats.jumps++;
@@ -3362,6 +3390,7 @@ seconds?seconds+'초 후 다시 시작합니다.':old.lost?.some(Boolean)?'두 �
 else if(offline)message='친구가 연결을 복구하고 있습니다. 이번 랠리는 계속됩니다.';
 else if(messageUntil>now()&&state.state===phase)message=state.message;
 count=old.offline.filter(v=>!v).length;
+if(phase==='paused'&&warning&&now()<warnUntil&&!offline&&!seconds)message=warning;
 const values={state:phase,rematch,peerRematch,pausedByMe,players:count,message,seconds,
 peerLeft:false,detached:false,reason:''};
 if(Object.keys(values).some(k=>state[k]!==values[k]))update(values);
@@ -3392,16 +3421,16 @@ remember();countIn();
 }
 function claimSeat(m){
 if(!N.codePattern.test(m.code)||id&&m.code!==id||m.mode!=='single'||m.count!==2||
-m.listed||m.locked||m.teamPlay||m.augmented||m.watchable||
+m.listed||m.locked||m.teamPlay||m.augmented||m.watchable||(m.ranked===true)!==ranked||
 (m.verified!==undefined&&m.verified!==true)||Rally.targetOf(m)!==7||
 ![1,-1].includes(m.side)||ticket&&m.side!==seat||!/^[A-Za-z0-9_-]{32}$/.test(m.resume))return leaveUnsupported();
 clearTimeout(timeout);
 seated=true;requested=false;claim='';tries=0;deadline=0;
-seat=m.side;id=m.code;ticket=m.resume;count=m.size;
+seat=m.side;id=m.code;ticket=m.resume;count=m.size;bestOf=m.bestOf===3?3:1;token=undefined;
 points=Rally.targetOf(m);roomAuto=m.autoAll===true;hold=m.waiting?m.hold||150000:0;
 neutral();pred=view=old=fell=null;soon=0;spoke=-Infinity;
 remember();beat();
-if(m.waiting)update({state:'waiting',message:'친구에게 초대 링크나 방 코드를 알려주세요.'});
+if(m.waiting&&!ranked)update({state:'waiting',message:'친구에게 초대 링크나 방 코드를 알려주세요.'});
 }
 function receive(m){
 quiet=now();
@@ -3410,8 +3439,25 @@ if(m.reason==='occupied'&&ticket&&tries<4)return lostLine();
 if(m.reason==='version'&&!ticket&&id)return fail('length');
 return fail(m.reason);
 }
-if(m.type==='seat')return claimSeat(m);
+if(m.type==='queued'&&ranked&&!ticket){
+clearTimeout(timeout);
+if(state.state!=='queued'){lastBeat=now();send({op:'ping',away:!visible()})}
+return update({state:'queued',rating:m.rating,wait:m.wait,range:m.range,
+message:'단식 '+m.rating+'점　·　'+(m.range==null?'전체 구간':'±'+m.range+'점')+'　·　'+m.wait+'초'});
+}
+if(m.type==='seat'){warnUntil=0;return claimSeat(m)}
+if(m.type==='competition'&&seated&&m.matchId===matchId){
+const {type,matchId:unused,precision:marks,...table}=m;
+competition=Object.freeze(table);
+if(marks)precision=marks;
+return update({});
+}
 if(!seated)return;
+if(m.type==='rankTime'&&ranked){
+warning=(m.side===seat?'내 ':'상대 ')+(m.recovery?'복귀':m.paused?'일시정지':'서브')+' 제한까지 '+m.seconds+'초';
+warnUntil=now()+1310;transient(warning);
+return;
+}
 if(m.type==='pong'){
 if(probe>=0){rtt=Math.max(1,Math.min(500,now()-probe));probe=-1;if(pred)pred.rtt=rtt}
 }else if(m.type==='waiting'){
@@ -3419,8 +3465,9 @@ if(m.count!==2||m.listed)return leaveUnsupported();
 count=m.size;
 update({state:'waiting',message:count<2?'친구에게 초대 링크나 방 코드를 알려주세요.':'친구의 접속을 확인하고 있습니다.'});
 }else if(m.type==='state'){
+warnUntil=0;
 const changed=!!matchId&&m.matchId!==matchId;
-if(changed){displayTime=0;stats=fresh();lastEvent=lastHit=predicted=null;lastContact=vote='';messageUntil=0}
+if(changed){gameNo++;competition=null;precision=freshMarks();displayTime=0;stats=fresh();lastEvent=lastHit=predicted=null;lastContact=vote='';messageUntil=0}
 if(!pred||changed){
 pred=new N.Prediction(seat);pred.rtt=rtt;
 view=new N.View(seat,[{},{}]);neutral();fell=null;
@@ -3436,7 +3483,13 @@ transient(m.left?'다시 멈추려면 '+Math.ceil(m.wait/1000)+'초를 기다리
 }
 }
 function poll(){
-if(!seated)return;
+if(!seated){
+if(state.state==='queued'){
+if(now()-quiet>7500)return lostLine();
+if(now()-lastBeat>=2000){lastBeat=now();send({op:'ping',away:!visible()})}
+}
+return;
+}
 const t=now();
 if(t-quiet>7500)return lostLine();
 if(t-lastBeat>=2000)beat();
@@ -3474,13 +3527,15 @@ ws.onerror=()=>{};
 ws.onclose=()=>{if(socket===ws)lostLine()};
 ws.onopen=()=>{
 if(socket!==ws)return;
-const op=ticket||requested&&claim?'resume':id?'join':'create';
+const op=ticket||requested&&claim?'resume':ranked?'rank':id?'join':'create';
 if(op==='join'){
 const bytes=new Uint8Array(24);
 root.crypto.getRandomValues(bytes);
 claim=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 }
-const request={v:N.version,op,...N.capabilities};
+const request={v:N.version,op,...N.capabilities,competition:true};
+if(op==='rank')request.token=token;
+if(op==='create'&&bestOf===3)request.bestOf=3;
 if(id)request.code=id;
 if(id&&!ticket)request.scoreChoice=false;
 if(op==='join')request.privateSingles=true;

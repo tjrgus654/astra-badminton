@@ -2,6 +2,7 @@
  const root=document.createElement('div');root.id='sb';
  root.hidden=true;
  root.innerHTML=`
+ <div id="sb-lights" aria-hidden="true"></div>
  <canvas id="sb-glow" aria-hidden="true"></canvas>
  <section class="sb-head">
   <div class="sb-brand"><img src="logo.svg" alt=""><div>SHUTTLEBEAT</div><span id="sb-kind">한 랠리</span></div>
@@ -16,7 +17,7 @@
   <button id="sb-fs" title="전체 화면 (F)" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
   <button id="sb-menu" title="메뉴 (Esc)" aria-label="경기 메뉴"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
  </div>
- <div class="sb-speed" hidden><div id="sb-velocity"></div><em>km/h</em><span id="sb-stroke"></span></div>
+ <div class="sb-speed" hidden><div id="sb-velocity"></div><em>km/h</em><span id="sb-stroke"></span><strong id="sb-touch" hidden></strong></div>
  <div id="sb-prompt" aria-live="polite"></div><div id="sb-note" role="status" hidden></div>
  <div class="sb-dock">
   <div class="sb-help"><span class="sb-keys">← ↑ ↓ →</span><span id="sb-motion">이동 · 조준</span><button id="sb-assist" type="button">G &nbsp;보조 켬</button></div>
@@ -27,7 +28,7 @@
   </div>
   <button id="sb-hint">조작법 <kbd>?</kbd></button>
  </div>
- <div id="sb-end" hidden><span id="sb-end-type"></span><h2></h2><p></p><div id="sb-record"></div><div id="sb-end-actions"><button id="sb-again" class="sb-main">한 번 더</button><button id="sb-watch">다시보기</button></div></div>
+ <div id="sb-end" hidden><span id="sb-end-type"></span><h2></h2><p></p><div id="sb-record"></div><div id="sb-grades"></div><div id="sb-series"></div><div id="sb-end-actions"><button id="sb-again" class="sb-main">한 번 더</button><button id="sb-watch">다시보기</button></div></div>
  <div id="sb-overlay" hidden>
    <section role="dialog" aria-modal="true" aria-labelledby="sb-title">
     <div class="sb-card-title"><div><small>SHUTTLEBEAT</small><h2 id="sb-title"></h2></div>

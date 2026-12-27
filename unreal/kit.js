@@ -89,6 +89,11 @@ function create(){
      packet[n+20]=i===0?clamp(f.input?.x||0,-1,1):0;
    }
    packet[88]=+training;packet[89]=+couch;packet[90]=f.targetPoints||5;
+   // These two unused slots are visual-only, after contact. Never feed
+   // either the reaction or the grade back into Rally or a network input.
+   packet[91]=f.hit?.defence?clamp((f.hit.defence==='body'?1.08:.97)-(f.speed||0)*.0036,.42,1):0;
+   packet[92]=f.hit?.bed??f.hit?.quality??0;
+   packet[93]=+(!!f.hit&&f.hit.confirmed!==false&&!f.hit.restored);
    old=f.time;
    if(!window.shuttlePresent(packet,window.shuttlePresent.samples===64?out:legacy))return false;
    if(out[2]!==generation||!out[0]||out[0]===shown)return false;

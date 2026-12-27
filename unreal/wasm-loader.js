@@ -12,7 +12,7 @@ function swUrl() {
   if (pageMeta('ue-sw-late-fill') === 'early') p.set('late', 'early');
   if (pageMeta('ue-sw-waves') === '1') p.set('waves', '1');
 
-  p.set('court','d817707c9f53022f3fb8');
+  p.set('court','1329b4485a17f9056a46');
   const q = p.toString();
   return q ? 'sw.js?' + q : 'sw.js';
 }

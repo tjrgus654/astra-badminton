@@ -199,8 +199,9 @@
   };
   // Fetching does not disturb the compat check's timed draws (only creating would): a stage with one pack, or a link that
   // names the tier, starts its pack's fetch at once
+  const usableCourtGPU = async () => { try { return !!navigator.gpu && !(await window.ueCompat.probe()).message; } catch { return false; } };
   if (mode === 'replay' && globalThis.crossOriginIsolated && navigator.serviceWorker?.controller) {
-    listing.then((entries) => {
+    listing.then(async (entries) => { if (!await usableCourtGPU()) return;
       const tiers = ['desktop', 'deferred', 'forward'].filter((t) => packEntry(entries, t));
       const asked = query.get('tier') === 'mobile' ? 'forward' : query.get('tier');
       const linked = tierOf([]);
@@ -879,6 +880,7 @@
   async function begin(startArgs) {
     let args = [];
     try { args = (await startArgs) || []; } catch (e) { args = []; }
+    if (!await usableCourtGPU()) return null;
     marks.pick = now();
     const tier = tierOf(args);
     marks.tier = tier;

@@ -200,3 +200,33 @@ body #canvas{outline:0;cursor:default}
  #sb[data-phase="play"] #sb-prompt,#sb[data-phase="service"] #sb-prompt{max-width:56vw}
 }
 
+
+/* A small colour change around the stands leaves the landing area unchanged. */
+#sb-lights{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,var(--stand,transparent),transparent 23%),linear-gradient(to right,var(--rim,transparent),transparent 10%,transparent 90%,var(--rim,transparent));opacity:0;transition:opacity .55s}
+#sb[data-lights=even]{--stand:#5aa7ff40;--rim:#396fc622}
+#sb[data-lights=lead]{--stand:#47e2bb3b;--rim:#60efcd1d}
+#sb[data-lights=chase]{--stand:#f3ab553b;--rim:#ed96591c}
+#sb[data-lights=last]{--stand:#ffc85b46;--rim:#ffb94f25}
+#sb:not([data-lights=""])[data-lights] #sb-lights{opacity:1}
+#sb[data-phase=play][data-lights] #sb-lights{opacity:.54}
+#sb-touch{display:inline-block;margin-top:.42em;color:#ffe9b2;letter-spacing:.035em;padding:.23em .65em;background:linear-gradient(104deg,#382917c9,#171d26ed);font-weight:800;font-size:.9em;border-right:3px solid #ffc05f;border-radius:4px 1px 1px 4px}
+#sb-touch.guard{color:#99faf6;background:#092932db;border-color:#74f2df}
+#sb-touch[hidden]{display:none}
+#sb #sb-grades:not(:empty),#sb #sb-series:not(:empty){font-size:.85em;line-height:1.6;color:var(--sb-foam);margin:.42em 0 0;word-break:keep-all}
+@media(prefers-reduced-motion:reduce){#sb-lights{display:none}}
+#sb-main .sb-routes{display:grid;grid-template-columns:1fr 1.24fr;gap:.62em}
+#sb-main .sb-routes button:first-child{background:linear-gradient(120deg,#153846,#103035);border-color:#52d2ba70;color:#a1ffe4}
+#sb-main .sb-auth{flex-direction:column;gap:.85em}
+#sb-main .sb-auth label{display:grid;gap:.42em;text-align:left;font-size:.93em;color:#cddfe8}
+#sb-main .sb-auth input{text-transform:none;letter-spacing:.02em;width:100%;min-height:2.7em}
+#sb-main .sb-auth button{background:#91f9dd;color:#0c2427}
+#sb-main .sb-rating{font-weight:700;line-height:1.7;color:#9cf4db;padding:.8em 1em;border:1px solid #9effdf35;background:#123c414d;border-radius:10px;font-variant-numeric:tabular-nums}
+#sb #sb-series:not(:empty){color:#9cf4db;font-weight:700}
+#sb .sb-main-line>p{margin-right:auto}
+#sb #sb-end{max-height:88vh;overflow:auto;overscroll-behavior:contain}
+@media(max-width:450px){
+ #sb .sb-main-line{flex-wrap:wrap}
+ #sb .sb-main-line>p{font-size:.85em}
+ #sb-main .sb-routes{grid-template-columns:1fr}
+ #sb #sb-end-actions{flex-wrap:wrap}
+}
