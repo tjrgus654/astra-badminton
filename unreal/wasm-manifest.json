@@ -1,0 +1,16 @@
+[
+  {"path": "/ClearStudy/Content/Paks/ClearStudy-Wasm.pak", "url": "ClearStudy/Content/Paks/ClearStudy-Wasm.pak", "size": 59055937, "sha1": "18936c1634bf5e1ce5625dd9c1fbe588b409e6d9"},
+  {"path": "/ClearStudy/Content/Paks/ClearStudy-Wasm.ucas", "url": "ClearStudy/Content/Paks/ClearStudy-Wasm.ucas", "size": 14817120, "sha1": "3aa5f9508402622a1a47989943caf7076f27f8f6"},
+  {"path": "/ClearStudy/Content/Paks/ClearStudy-Wasm.utoc", "url": "ClearStudy/Content/Paks/ClearStudy-Wasm.utoc", "size": 49127, "sha1": "8fd5969a1e07f48a797d166337cfce1872e7231d"},
+  {"path": "/ClearStudy/Content/Paks/global.ucas", "url": "ClearStudy/Content/Paks/global.ucas", "size": 16, "sha1": "e129f27c5103bc5cc44bcdf0a15e160d445066ff"},
+  {"path": "/ClearStudy/Content/Paks/global.utoc", "url": "ClearStudy/Content/Paks/global.utoc", "size": 206, "sha1": "feefe947075479c18ecefc4229e5e36a5e043313"},
+  {"path": "/ClearStudy/Content/ShaderArchive-ClearStudy-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.ushaderbytecode", "url": "ClearStudy/Content/ShaderArchive-ClearStudy-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.ushaderbytecode", "size": 1242374, "sha1": "d2cb69c2daa4da751360f2cf75e108813cbd87e8", "tier": "deferred"},
+  {"path": "/ClearStudy/Content/ShaderArchive-Global-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.ushaderbytecode", "url": "ClearStudy/Content/ShaderArchive-Global-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.ushaderbytecode", "size": 4722189, "sha1": "7e57bb55b77e3ca2819ac3338220f770fbac148c", "tier": "deferred"},
+  {"path": "/ClearStudy/Content/ShaderTypeInfo-ClearStudy-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.stinfo", "url": "ClearStudy/Content/ShaderTypeInfo-ClearStudy-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.stinfo", "size": 5400, "sha1": "1dd242626bc6a32bd37c5807e26dc96d93461d79", "tier": "deferred"},
+  {"path": "/ClearStudy/Content/ShaderTypeInfo-Global-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.stinfo", "url": "ClearStudy/Content/ShaderTypeInfo-Global-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.stinfo", "size": 18484, "sha1": "5f004e31924925be23fec9bcdb19d1cda9107aae", "tier": "deferred"},
+  {"path": "/Engine/Config/StagedBuild_ClearStudy.ini", "url": "Engine/Config/StagedBuild_ClearStudy.ini", "size": 3, "sha1": "57218c316b6921e2cd61027a2387edc31a2d9471"},
+  {"path": "/Engine/Content/Renderer/TessellationTable.bin", "url": "Engine/Content/Renderer/TessellationTable.bin", "size": 259568, "sha1": "3a3402ca2d3531ab8352c818ea1181288bd78c72"},
+  {"path": "/Engine/GlobalShaderCache-SP_WEBGPU_ES3_1_DEFERRED.bin", "url": "Engine/GlobalShaderCache-SP_WEBGPU_ES3_1_DEFERRED.bin", "size": 634076, "sha1": "a392d4675ecd55773b70d86223ee67a46b6c9218", "tier": "deferred"},
+  {"path": "/ClearStudy/Content/WebGPUPrewarm-SF_WEBGPU_ES3_1.json", "url": "ClearStudy/Content/WebGPUPrewarm-SF_WEBGPU_ES3_1.json", "size": 224450, "sha1": "d701f90e654644f9535ff6fee9375062587c5223"},
+  {"path": "/ClearStudy/Content/WebGPUPrewarm-SF_WEBGPU_ES3_1_DEFERRED.json", "url": "ClearStudy/Content/WebGPUPrewarm-SF_WEBGPU_ES3_1_DEFERRED.json", "size": 32163, "sha1": "f5289cdf4d20b5aeb00c0dd73c2575f55227ca57"}
+]

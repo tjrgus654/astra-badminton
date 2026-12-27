@@ -1,0 +1,52 @@
+SHUTTLEBEAT · Unreal court
+
+셔틀비트의 경기 규칙으로 연습하고 친구와 함께 뛰는 웹 코트입니다.
+실제 선수의 포핸드 클리어를 바탕으로 가상의 선수 두 명을 만들었습니다.
+서브, 풋워크, 점프, 타점과 그립은 실시간 경기용으로 별도 구성했습니다.
+
+Shuttlebeat uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.
+Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.
+https://www.unrealengine.com/eula/unrealengine
+
+Original motion
+Seong et al. (2024), MultiSenseBadminton, Sub14 expert, Forehand Clear 001.
+Data Archive Part 2, dataset 25383001, archive 44974657, CC0 1.0.
+https://doi.org/10.6084/m9.figshare.c.6725706.v1
+https://springernature.figshare.com/articles/dataset/Data_Archive_Part_2/25383001
+https://www.nature.com/articles/s41597-024-03144-z
+https://creativecommons.org/publicdomain/zero/1.0/
+
+One retargeted forehand clear is derived from Clear 001. The fictional players
+do not use participant imagery, facial data or a field recording. The arena adds
+original gameplay animation, including assisted footwork, grip, served shots,
+lunges, blocks, jumps, eye tracking and contact adjustments. The flight model,
+match rules, opponents and scoring are part of Shuttlebeat.
+
+Character and clothes
+The head and visible body surfaces start from an original MetaHuman Character
+created locally with Epic Games' MetaHuman Creator tools. Custom skinning, hair,
+eye shader, fitted kit, body proportions and a runtime deformation pipeline are used.
+The full Cine assembly and a strand-based groom are not used here.
+The fitted sports assets and equipment originated in the supplied MPFB study.
+"Male trouser short 2" by Elvaerwyn, MakeHuman Community, CC-BY.
+http://www.makehumancommunity.org/node/1806
+"Tennis shoes" by punkduck, MakeHuman Community, CC-BY.
+http://www.makehumancommunity.org/node/748
+The upstream asset records specify CC-BY without a version. Both items have
+been resized, reskinned, retextured and animated for the Unreal performance.
+"elvs_crude_t-shirt_male" by Elvaerwyn after the Crude T-shirt by Joel Palmius, CC0.
+MakeHuman system assets from the original study include short02, eyebrow001,
+eyelashes01 and high-poly brown eyes (CC0). Skin detail uses normal and specular
+maps from MINDFRONT's mindfront_skin_male_african_middleage (skins02_cc0).
+Material masks are adapted for these characters.
+
+Court audio and rendering
+The stadium, audience, court, racket effects, cameras and game interface are
+custom work for Shuttlebeat. Court ambience, shoes and shuttle contacts combine
+synthesized sounds with effects created using OpenAI Sound. There is no music.
+
+Runtime notices
+Portions of this software are copyright © The FreeType Project
+(http://www.freetype.org). All rights reserved. See NOTICES.txt.
+The transfer decoder uses brotli-dec-wasm 2.3.2 under the MIT license.
+See Brotli-LICENSE.txt in this directory.
