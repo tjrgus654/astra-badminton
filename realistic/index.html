@@ -2155,6 +2155,35 @@ article button,#clubDialog button{touch-action:pan-y}
   #home .choiceTop:has(#soloTarget:not([hidden])) #chooseTitle{font-size:0}
   #home .choiceTop:has(#soloTarget:not([hidden])) #chooseTitle::after{content:"싱글";font-size:14px}
 }
+
+/* Switch on the home screen at either public URL. */
+#courtEdition[hidden]{display:none}
+#courtEdition{display:flex;align-items:center;gap:4px;padding:4px;border-radius:30px;background:var(--night);box-shadow:inset 0 0 0 1px #e0f4ff42,0 5px 21px #08122640;flex:none}
+#courtEdition :is(a,span){display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 17px;white-space:nowrap;font-size:14px;font-weight:800;color:#effaff;text-decoration:none;border-radius:25px}
+#courtEdition [aria-current]{color:#0c2233;background:var(--mint)}
+#courtEdition svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#courtEdition small{font-size:10px;font-weight:800;color:var(--gold);background:#ffca4c18;line-height:1.45;border-radius:5px;padding:2px 5px}
+#courtEdition a:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+@media(hover:hover){#courtEdition a:hover{background:#2b4669;color:#fff}}
+@media(max-width:875px),(max-height:540px){
+  #courtEdition :is(a,span){min-height:36px;gap:5px;padding-inline:10px;font-size:13px}
+  #courtEdition svg{display:none}
+  #home #homeProfile{max-width:150px}
+}
+@media(max-width:680px){
+  #courtEdition small{display:none}
+  #home #homeProfile{max-width:108px}
+}
+@media(max-width:555px) and (orientation:portrait),(max-aspect-ratio:3/5){
+  #homeTop{position:relative}
+  #courtEdition{position:absolute;left:0;top:calc(100% + .8vh);z-index:2;gap:1px;padding:3px}
+  #courtEdition :is(a,span){min-height:33px;padding-inline:11px;font-size:12px}
+  #home #homeProfile{max-width:38vw}
+}
+@media(max-height:410px) and (max-width:600px){
+  #courtEdition :is(a,span){padding-inline:7px;font-size:12px;min-height:32px}
+  #home .brand{font-size:15px}
+}
 /* The camera uses these same four insets when sizing the playing surface. */
 @media(pointer:coarse){
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -2922,6 +2951,13 @@ article button,#clubDialog button{touch-action:pan-y}
         </svg>
         <div>SHUTTLE<span>BEAT</span><small>COURT EDITION</small></div>
       </div>
+      <nav id="courtEdition" hidden aria-label="플레이 방식">
+        <span aria-current="page">웹 코트</span>
+        <a id="unrealCourt" title="언리얼 코트 열기 · WebGPU 지원 PC에서 처음 약 77MB 다운로드">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5M3 7l9 5v10"/></svg>
+          언리얼<small>베타</small>
+        </a>
+      </nav>
       <div id="homeTools">
         <button id="homeProfile">
           <span id="profileRing"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 1 1 16 0v1"/></svg></span>
@@ -7520,6 +7556,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.20.3',preview:'views',strokes:true,date:'2026.12.27',title:'웹과 언리얼, 두 코트에서 만나요',
+    brief:'홈에서 언리얼 코트도 선택할 수 있어요.',points:[['12203-unreal','홈에서 언리얼 코트로'],['12203-friend','초대 링크로 단식 한 판']],items:[
+    ['12203-unreal','원하는 코트에서 시작하세요','기존 웹 코트는 그대로 열려요. WebGPU를 지원하는 PC에서는 홈의 언리얼 버튼으로 새 코트도 만나 보세요. 처음에 약 77MB를 받아요.','view'],
+    ['12203-friend','친구와 7점 단식','언리얼에서 친구 대전을 누르고 초대 방을 만드세요. 친구에게 링크를 보내거나 방 코드를 알려주면 함께 뛸 수 있어요.','net'],
+    ['12203-local','한 키보드로 둘이 한 판','친구 대전에서 ‘한 화면에서 둘이 하기’를 고르면 5점 경기예요. 아래 선수는 WASD와 Z·X·C, 위 선수는 방향키와 J·K·L로 움직이고 쳐요. 각자 G와 H로 보조를 켜거나 끌 수 있어요.','input'],
+    ['12203-action','발을 딛고, 뛰고, 내려치고','언리얼 코트에서는 디딤과 방향 전환에 맞춘 소리, 점프 스매시와 경기 후 하이라이트를 만날 수 있어요.','motion']
+  ]},
   {version:'12.20.2',preview:'views',strokes:true,date:'2026.12.26',title:'타격에서 다음 발걸음으로',
     brief:'공을 친 뒤 뒷발이 부드럽게 따라와요.',points:[['12202-stride','뒷발이 한 번에 튀지 않게'],['12202-sole','기울어진 신발도 바닥 위로']],items:[
     ['12202-stride','뒷발이 따라와요','멀리 뻗어 친 뒤 달리기로 돌아갈 때 뒷발이 한 번에 몸 앞으로 튀던 현상을 줄였어요.','motion'],
@@ -24012,6 +24055,14 @@ const CourtUI=(()=>{
 (()=>{
   'use strict';
   const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
+  // A regular link keeps the standard edition free of engine downloads.
+  // The offline ZIP still works as a single document.
+  const editionLink=$('#unrealCourt');
+  if(editionLink&&/^https?:$/.test(window.location?.protocol)){
+    const base=/\/realistic\/(?:index\.html)?$/.test(location.pathname)?'../':'./';
+    editionLink.href=new URL(base+'unreal/',location.href).href;
+    $('#courtEdition').hidden=false;
+  }
   const canvas=$('#court'),fx=$('#sparks'),ctx=fx.getContext('2d');
   let width,height,renderer,scene,lost=false;
   const saved=ProfileStore.load();
