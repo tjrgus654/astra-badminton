@@ -2953,7 +2953,7 @@ article button,#clubDialog button{touch-action:pan-y}
       </div>
       <nav id="courtEdition" hidden aria-label="플레이 방식">
         <span aria-current="page">웹 코트</span>
-        <a id="unrealCourt" title="언리얼 코트 열기 · WebGPU 지원 PC에서 처음 약 77MB 다운로드">
+        <a id="unrealCourt" title="언리얼 코트 열기 · WebGPU 지원 PC에서 처음 약 74MB 다운로드">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5M3 7l9 5v10"/></svg>
           언리얼<small>베타</small>
         </a>
@@ -7556,6 +7556,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.20.4',preview:'views',strokes:true,date:'2026.12.27',title:'언리얼 코트에서 노리는 정타',
+    brief:'정타를 노리고, 친구와 3판 2선승에 도전하세요.',points:[['12204-centre','발을 딛고 정타 한 방'],['12204-ranked','단식 랭크전과 3판 2선승']],items:[
+    ['12204-centre','정타를 느껴 보세요','좋은 타점에 균형을 잡고 치면 빛과 소리로 정타를 알려 줘요. 셔틀콕의 체공 시간과 점수 규칙은 그대로예요.','motion'],
+    ['12204-trick','클리어인 줄 알았지?','언리얼에서 예약을 켜고 Z로 준비한 뒤 스윙 전에 X나 C로 바꿔 보세요. 드롭으로 앞을 노리거나 스매시로 내려칠 수 있어요.','input'],
+    ['12204-ranked','친구와 세 판, 또는 랭크 한 판','언리얼 친구 대전에서 3판 2선승을 선택할 수 있어요. 단식 랭크전은 셔틀비트 계정으로 로그인하면 비슷한 점수의 선수를 찾아 줘요.','net'],
+    ['12204-highlight','위기를 넘긴 한 타','강타를 받아낸 뒤 라켓이 되밀리고 착지할 때 무릎을 굽혀요. 대전이 끝나면 하이라이트의 결정타를 다른 각도에서 다시 볼 수 있어요.','view']
+  ]},
   {version:'12.20.3',preview:'views',strokes:true,date:'2026.12.27',title:'웹과 언리얼, 두 코트에서 만나요',
     brief:'홈에서 언리얼 코트도 선택할 수 있어요.',points:[['12203-unreal','홈에서 언리얼 코트로'],['12203-friend','초대 링크로 단식 한 판']],items:[
     ['12203-unreal','원하는 코트에서 시작하세요','기존 웹 코트는 그대로 열려요. WebGPU를 지원하는 PC에서는 홈의 언리얼 버튼으로 새 코트도 만나 보세요. 처음에 약 77MB를 받아요.','view'],
