@@ -1024,6 +1024,14 @@ article button,#clubDialog button{touch-action:pan-y}
 .shots button{transition:opacity .16s}
 .shots button.urged{color:var(--gold);border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 16px #ffdf6973;border-radius:18px}
 .shots button.urged kbd{background:var(--gold);color:var(--ink);text-shadow:none}
+#hud.feedWait #shotKeys button.drivePrep{opacity:1;color:var(--mint)}
+#shotKeys .driveReady{background:var(--gold);color:var(--ink);text-shadow:none;box-shadow:0 0 0 2px var(--gold);border-radius:14px}
+#shotKeys .driveReady kbd{background:var(--ink);color:var(--gold)}
+#attackLabel{min-width:4em;text-align:center;white-space:nowrap}
+@media(pointer:coarse),(max-width:660px){
+  #attackLabel{font-size:11px;letter-spacing:-.04em;min-width:0}
+  #shotKeys .driveReady{border-radius:50%}
+}
 @media(pointer:coarse){.shots button.urged{border-radius:50%}}
 @media(orientation:portrait) and (max-height:620px){
   #hud.drilling #controls .center:has(#serve:not([hidden])){top:-55px}
@@ -2030,6 +2038,12 @@ article button,#clubDialog button{touch-action:pan-y}
 #chooseGame :is(#soloChoices,#practiceChoices) button:nth-child(2){background:linear-gradient(135deg,#195861,#144053)}
 #chooseGame :is(#soloChoices,#practiceChoices) button:nth-child(3){background:linear-gradient(145deg,#51394b,#453046)}
 #chooseGame :is(#soloChoices,#practiceChoices) button:nth-child(3) svg{color:var(--gold)}
+#chooseGame #practiceChoices #homeDrive{
+  grid-column:1/-1;flex-direction:row;gap:10px;min-height:clamp(46px,8vh,66px);
+  background:#124b50;box-shadow:inset 0 0 0 1px #81f5da77
+}
+#chooseGame #homeDrive svg{width:30px;height:22px;margin:0;color:var(--mint)}
+@media(max-width:420px),(max-height:440px){#homeDrive small{display:none}}
 #chooseGame strong{font-size:clamp(16px,1.4vw,22px);letter-spacing:-.04em}
 #chooseGame small{font-size:12px;color:#deefff}
 #chooseGame b,#chooseGame button:not(#homeBack) svg{font:950 italic 23px/1 Arial;color:var(--mint);margin-bottom:6px}
@@ -2105,6 +2119,7 @@ article button,#clubDialog button{touch-action:pan-y}
   .choiceTop{margin-bottom:2px}
   #chooseTitle{font-size:17px}
   #chooseGame div:not(.choiceTop) button{min-height:clamp(68px,23vh,115px);gap:2px}
+  #chooseGame #practiceChoices button:not(#homeDrive){min-height:clamp(60px,calc(47vh - 108px),104px)}
   #chooseGame b,#chooseGame button:not(#homeBack) svg{margin-bottom:2px;font-size:17px}
   #chooseGame strong{font-size:14px}#chooseGame small{font-size:11px}
   #soloChoices,#practiceChoices{gap:6px}
@@ -3035,7 +3050,7 @@ article button,#clubDialog button{touch-action:pan-y}
           </svg>
         </button>
         <button id="homePractice" class="gameChoice">
-          <span><strong>연습</strong><small>첫 랠리 시범 · 5구 몸풀기</small></span>
+          <span><strong>연습</strong><small>드라이브 5구 · 몸풀기 · 복식</small></span>
           <svg viewBox="0 0 158 90" aria-hidden="true">
             <path fill="#f6d5ac" opacity=".12" d="M0 90 90 0h44L44 90zm65 0L155 0h16L81 90z"/>
             <g transform="rotate(14 101 46)" stroke="#ffd564">
@@ -3069,6 +3084,7 @@ article button,#clubDialog button{touch-action:pan-y}
           <button id="soloMore"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg><strong>전체 모드</strong><small>증강전 · 점령전 등</small></button>
         </div>
         <div id="practiceChoices" hidden>
+          <button id="homeDrive"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M2 13Q13 8 29 11m-6-5 6 5-7 4M4 17l9-1"/></svg><strong>드라이브 5구</strong><small>낮고 빠르게 받아치기</small></button>
           <button id="homeLesson"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><strong>첫 랠리 시범</strong><small>10초로 익히기</small></button>
           <button id="homeWarmup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><strong>5구 몸풀기</strong><small>리시브 · 이동 선택</small></button>
           <button id="homeCover"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="m5 13 4 5m1-5v6H4M19 11l-4-5m-1 5V5h6"/></svg><strong>복식 커버</strong><small>파트너 뒤 받치기</small></button>
@@ -3190,7 +3206,7 @@ article button,#clubDialog button{touch-action:pan-y}
       <div class="shots" id="shotKeys">
         <button data-kind="clear"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 18Q11 -7 28 14m-5-1 5 1-1-5"/></svg><kbd id="capZ">Z</kbd><span>클리어</span></button>
         <button data-kind="drop"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 6Q17 3 23 18m-5-2 5 2 2-5"/></svg><kbd id="capX">X</kbd><span>드롭</span></button>
-        <button data-kind="smash"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 4 28 17m-7 0h7l-3-6M2 10l10 5"/></svg><kbd id="capC">C</kbd><span>스매시</span></button>
+        <button data-kind="smash"><svg aria-hidden="true" viewBox="0 0 31 22"><path d="M3 4 28 17m-7 0h7l-3-6M2 10l10 5"/></svg><kbd id="capC">C</kbd><span id="attackLabel">스매시</span></button>
       </div>
       <div id="farHelp" class="duoHelp" hidden>
         <span><b>2P · 위</b> 방향키 &nbsp; J K L</span>
@@ -5640,7 +5656,7 @@ const Rally = (function rules(hypot) {
     // The ring promises that releasing NOW can reach the cork. Run just
     // the player's next 11 or 22 ticks, with the same drift and foot plants
     // as a real stroke. Never consume RNG, predict an AI read or assist a hit.
-    canHit(kind=this.hold||'clear',cue=false,collisions=false){
+    canHit(kind=this.hold||'clear',cue=false,collisions=false,preview=null){
       if(this.phase!=='play'||(!this.shared&&this.last!==-1)||this.pending||this.cool>0)return false;
       const wind=this.windup(),active=this.receiver,b=this.ball;
       if(active.dazed>0)return false;
@@ -5685,7 +5701,12 @@ const Rally = (function rules(hypot) {
           else Steps.update(p,g,dt);
         }
       }
-      return fitness(p,goal,kind==='smash')>=-.045&&Rig.reachable(g,p,goal,kind);
+      const reachable=fitness(p,goal,kind==='smash')>=-.045&&Rig.reachable(g,p,goal,kind);
+      // Reuse the predicted wrist-side position, not the player's position
+      // before the wind-up. This output never enters a saved game.
+      if(preview&&reachable)preview.drive=!this.pushWindow(goal)&&this.canDrive(goal)&&
+        (!this.attack||grip(p,goal)==='fore');
+      return reachable;
     }
     get aimDoubles(){return this.doubles&&this.serveAim===true}
     // Rules introduced in v11.6. New local matches and rooms where every
@@ -7875,6 +7896,13 @@ class Recap {
 // An item is [id,title,body] with an optional tag from notes.js. The newest
 // release also carries a one-line brief and up to three [id,phrase] points.
 const Updates=[
+  {version:'12.22.0',preview:'views',strokes:true,date:'2026.12.31',title:'드라이브를 익혀 보세요',
+    brief:'낮고 빠르게 받아치는 드라이브 연습',points:[['12220-drill','드라이브 5구 연습'],['12220-cue','경기 중 드라이브 안내']],items:[
+    ['12220-drill','드라이브 5구','홈의 연습에서 드라이브 5구를 골라 보세요. C나 L 키, 또는 드라이브 버튼을 누르고 있다가 노랗게 바뀌면 놓아요.','input'],
+    ['12220-pace','느린 속도로 시작해요','드라이브 5구는 0.65배 속도와 자동 이동으로 시작해요. 익숙해지면 위쪽 속도 버튼으로 원래 속도로 바꾸고, 연습 시작 전에 직접 이동으로 바꿀 수 있어요.','input'],
+    ['12220-retry','놓친 공만 다시','드라이브로 상대 코트 안에 넣어야 성공이에요. 다섯 번을 마치면 놓친 공만 골라 다시 칠 수 있어요.','input'],
+    ['12220-cue','드라이브 기회를 알려줘요','혼자 하는 경기에서 드라이브로 받아칠 수 있는 순간에 공격 버튼이 노랗게 바뀌어요. 타점·타이밍 안내를 켜면 보여요.','shot']
+  ]},
   {version:'12.21.0',preview:'views',strokes:true,date:'2026.12.30',title:'세계 1위에 도전하세요',
     brief:'도전보다 한 단계 위, 안세영 [AI]와 한 판',points:[['12210-rival','세계 1위 난이도'],['12210-block','직선 공격을 읽는 수비'],['12210-pair','친구와 함께 로봇 복식']],items:[
     ['12210-rival','안세영 [AI]와 맞붙기','단식이나 복식에서 상대 난이도를 세계 1위로 바꿔 보세요. 이름 뒤에 [AI]가 붙은 상대는 회원이 아닌 게임 속 봇이에요.','input'],
@@ -21988,13 +22016,13 @@ const ReturnCoach=(()=>{
         return this.results[n]?(this.first?'fixed':'in'):'out';
       });
     }
-    restart(){return new Series(this.items)}
+    restart(){return new this.constructor(this.items)}
     retry(){
       if(!this.missed)return null;
       // Retain original indices: re-numbering flips the server's court
       // whenever the preceding pass skipped an odd number of successes.
       const missed=this.order.filter((_,i)=>!this.results[i]);
-      return new Series(this.items,missed,this.first??this.results.slice());
+      return new this.constructor(this.items,missed,this.first??this.results.slice());
     }
     feed(Match,configure){
       if(this.done)return null;
@@ -22020,9 +22048,38 @@ const ReturnCoach=(()=>{
     }
   }
   class Warmup extends Series{
-    constructor(){
+    constructor(items,order,first){
       const serves=[['serve',0],['short',0],['serve',1],['short',1],['serve',-1]];
-      super(serves.map(([service,course],i)=>({service,course,number:i+1,name:shots[service]})));
+      super(items??serves.map(([service,course],i)=>({service,course,number:i+1,name:shots[service]})),order,first);
+    }
+  }
+  class DriveSet extends Series{
+    constructor(items,order,first){
+      super(items??[
+        ['기본',2.35,4.80,1.78,.68],['오른쪽',2.25,5.15,1.86,.76],
+        ['낮은 공',2.46,5.65,1.74,.85],['빠른 공',2.38,5.85,1.96,.88],
+        ['깊은 공',2.52,6.14,1.80,.99]
+      ].map(([name,x,z,y,q],i)=>({name,x,z,y,q,number:i+1})),order,first);
+    }
+    get title(){return '드라이브 5구'}
+    feed(Match,configure){
+      if(this.done)return null;
+      const g=configure(new Match(()=>{},()=>.57));
+      const {x,z,y,q}=this.current;
+      g.server=-1;g.ready();g.phase='play';g.rally=1;
+      // A coach feeds the incoming shot. Only player input can return it.
+      g.launch(-1,{x:g.ai.x+.24,y,z:g.ai.z+.31},{x,z,drive:true},'smash',q,false);
+      const {flight,emit,rng,...state}=g;
+      this.returned=false;
+      return JSON.stringify(state);
+    }
+    record(g,e){
+      if(e.type==='hit'&&e.side===1)this.returned=!!e.drive&&!e.push;
+      if(e.type==='point'&&!this.returned&&!this.done){
+        this.results.push(false);
+        return;
+      }
+      super.record(g,e);
     }
   }
   // Top-down court with the viewer at the bottom, 10 units to a metre.
@@ -22062,7 +22119,7 @@ const ReturnCoach=(()=>{
       return true;
     }
   }
-  return {Book,Series,Warmup,direction,court,surface,place,label,DropCue};
+  return {Book,Series,Warmup,DriveSet,direction,court,surface,place,label,DropCue};
 })();
 if(typeof module!=='undefined')module.exports=ReturnCoach;
 
@@ -24628,6 +24685,11 @@ const CourtUI=(()=>{
     practice.feed=feed;practice.series=series;practice.counted=false;
     text($('#endPractice'),practice.archive?'다시보기로':practice.lobby?'로비로':practice.list?'목록으로':practice.home?'홈으로':'경기 복귀');
     game=replay.practice(event,offline,feed);
+    if(series instanceof ReturnCoach.DriveSet){
+      practice.move??=true;practice.reserve??=false;
+      game.autoMove=practice.move;
+      if(!practice.home)practice.slow=true;
+    }
     // Repeat the example's movement for this set, without rewriting preferences.
     if(practice.followingDemo)game.autoMove=true;
     else if(practice.home)game.autoMove=practice.move??game.autoMove;
@@ -24793,7 +24855,8 @@ const CourtUI=(()=>{
   }
   function seriesResult(series,reason){
     const {number,name}=series.last,ok=series.results.at(-1);
-    const outcome=ok?'성공':reason==='인'?'리턴 실패':reason;
+    const outcome=ok?'성공':series instanceof ReturnCoach.DriveSet&&!series.returned?
+      '드라이브로 받아보세요':reason==='인'?'리턴 실패':reason;
     text($('#result small'),number+'번 '+name+'  ·  '+outcome);
     const tally=series.count+' / '+series.order.length+' 성공';
     text($('#result strong'),series.done?(series.first?'재도전 ':'')+tally:
@@ -25957,12 +26020,12 @@ const CourtUI=(()=>{
     if(!inProgress()||different)resetMatch(format);
     parked=null;toCourt();
   }
-  function homeTraining(list){
+  function homeTraining(list,series=new ReturnCoach.Warmup()){
     list=list===true; // Also used as a click handler.
     phone.sideways(()=>{
       if(mode!=='home'||homePage!=='practice')return;
       parked=null;show(home,false);
-      tryFeed(null,new ReturnCoach.Warmup());
+      tryFeed(null,series);
       if(!practice)return;
       practice.home=true;practice.list=list;updateFormat();text($('#endPractice'),list?'목록으로':'홈으로');
     },()=>{if(list)goOnline('list')});
@@ -25997,6 +26060,7 @@ const CourtUI=(()=>{
   $('#soloMore').onclick=()=>club('formats',$('#soloMore'));
   $('#homeLesson').onclick=()=>seeExample('solo',null,$('#homeLesson'));
   $('#homeWarmup').onclick=homeTraining;
+  $('#homeDrive').onclick=()=>homeTraining(false,new ReturnCoach.DriveSet());
   $('#warmup').onclick=()=>{if(firstServe())tryFeed(null,new ReturnCoach.Warmup())};
   $('#homeCover').onclick=()=>{homeLabSource='#homeCover';seeExample('cover',null,$('#homeCover'))};
   $('#homeTeam').onclick=()=>{homeLabSource='#homeTeam';lab.open('bump')};
@@ -26506,7 +26570,9 @@ const CourtUI=(()=>{
       if(waitingFeed){
         text($('#feedCourse'),practice.archive?'저장한 경기 · 혼자 연습':series?series.current.number+'번 '+series.current.name:'');
         const clear=touch.matches?'클리어':controls.leftShots?'Z 키':'J 키';
-        text($('#feedHelp'),assisted()?'샷을 예약하고 원으로 이동해요':
+        text($('#feedHelp'),series instanceof ReturnCoach.DriveSet?
+          (touch.matches?'드라이브 버튼을':controls.leftShots?'C 키를':'L 키를')+' 누르고 노랗게 바뀌면 놓아요':
+          assisted()?'샷을 예약하고 원으로 이동해요':
           !cues()?'상대 코트 안에 넣어요':autoRunning()?clear+'를 누르고 노란 고리에 맞춰 놓아요':
           series?'원으로 이동해 상대 코트 안으로 넘겨요':'같은 공으로 연습해요 · 경기 점수는 그대로예요');
       }
@@ -26538,6 +26604,17 @@ const CourtUI=(()=>{
     const tip=showCue&&canHit&&!(game.frontPush&&assisted())&&game.future(game.windup());
     const pushCue=showCue&&(tip&&game.frontPush?game.pushWindow(tip):game.canPush(tip||game.plan.b));
     const suggest=!!(showCue&&game===offline&&solo&&!(game.frontPush&&pushCue)&&dropCue.show(game,canHit));
+    const attack=selectedShot()||game.hold;
+    const drivePractice=series instanceof ReturnCoach.DriveSet;
+    const driveReady=!!(showCue&&!friend.active&&!game.duo&&!pushCue&&!suggest&&!assisted()&&
+      (!attack||attack==='smash')&&guideSample?.player===game.receiver&&guideSample.clock===game.clock&&
+      guideSample.drive);
+    const drivePrep=drivePractice&&inc&&!game.pending;
+    const driveWait=drivePrep&&(!attack||attack==='smash')&&!assisted();
+    if(driveWait)cue.classList.toggle('fire',driveReady);
+    buttons[2].classList.toggle('drivePrep',drivePrep);
+    buttons[2].classList.toggle('driveReady',driveReady);
+    text($('#attackLabel'),driveReady||drivePrep?'드라이브':'스매시');
     buttons[1].classList.toggle('recommended',suggest);
     cue.classList.toggle('recommendDrop',suggest);
     const stunned=game.doubles&&playing&&game.you.dazed>0;
@@ -26550,7 +26627,9 @@ const CourtUI=(()=>{
         waitingCover()&&cues()?other+' 차례 · 꾹 눌러 커버':other+'가 받아요');
     }
     if(showCue&&!stunned){
-      text(cue,courtUI.returnHint(game,{solo,canHit,pushCue,suggest,touching:shotTouch.finger!==null,
+      text(cue,driveReady?(attack?'드라이브 · 지금 놓기!':touch.matches?'드라이브 · 지금 터치!':
+        (controls.leftShots?'C':'L')+' · 드라이브!'):driveWait?(attack?'노란색에 놓기':'드라이브 준비'):
+        courtUI.returnHint(game,{solo,canHit,pushCue,suggest,touching:shotTouch.finger!==null,
         reserved:assisted(),autoMove:autoRunning(),selected:selectedShot(),labels}));
     }
   }
@@ -26567,7 +26646,9 @@ const CourtUI=(()=>{
     if(a&&a.player===game.receiver&&a.clock===game.clock&&a.move===game.direction&&
        a.kind===kind&&a.hold===game.hold&&a.pending===game.pending&&a.plan===game.plan)return a.ok;
     guideSample={player:game.receiver,clock:game.clock,move:game.direction,kind,
-      hold:game.hold,pending:game.pending,plan:game.plan,ok:game.canHit(kind)};
+      hold:game.hold,pending:game.pending,plan:game.plan,drive:false};
+    guideSample.ok=game.canHit(kind,false,false,guideSample);
+    if(guideSample.drive&&kind!=='smash')guideSample.drive=!game.hold&&game.canHit('smash');
     return guideSample.ok;
   }
   // The first two tips follow play. Only the final tip has a time limit.
